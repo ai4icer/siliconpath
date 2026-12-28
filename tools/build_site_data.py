@@ -35,8 +35,11 @@ def load_micro():
             encoding="utf-8").splitlines():
         if line.startswith("| foundations."):
             cells = [c.strip() for c in line.strip("|").split("|")]
+            slug = cells[0].split(".", 1)[1]
+            written = (ROOT / "content" / "foundations" / f"{slug}.md").exists()
             micro.append({
                 "id": cells[0],
+                "file": f"content/foundations/{slug}.md" if written else None,
                 "title": cells[1],
                 "minutes": int(cells[2]),
                 "serves": [s.strip() for s in cells[3].split(",")],

@@ -279,6 +279,7 @@ const SILICONPATH_DATA = {
  "micro": [
   {
    "id": "foundations.phase-frequency-integral",
+   "file": "content/foundations/phase-frequency-integral.md",
    "title": "瞬时相位与频率积分 / Instantaneous Phase and Frequency",
    "minutes": 4,
    "serves": [
@@ -289,6 +290,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.phasor-rotation",
+   "file": null,
    "title": "复相量与旋转算子 / Complex Phasors and Rotation",
    "minutes": 4,
    "serves": [
@@ -299,6 +301,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.db-voltage-power",
+   "file": "content/foundations/db-voltage-power.md",
    "title": "电压与功率分贝换算 / Decibels for Voltage and Power",
    "minutes": 3,
    "serves": [
@@ -309,6 +312,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.dbc-hz-psd",
+   "file": "content/foundations/dbc-hz-psd.md",
    "title": "相噪功率谱密度单位 / Phase Noise Density in dBc/Hz",
    "minutes": 5,
    "serves": [
@@ -319,6 +323,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.fourier-spectrum-tones",
+   "file": null,
    "title": "傅里叶频谱与调频边带 / Fourier Spectrum and Modulation Tones",
    "minutes": 5,
    "serves": [
@@ -329,6 +334,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.laplace-poles-zeros",
+   "file": "content/foundations/laplace-poles-zeros.md",
    "title": "拉普拉斯极零点与时域响应 / Laplace Poles, Zeros, Time Response",
    "minutes": 6,
    "serves": [
@@ -339,6 +345,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.transfer-function-blocks",
+   "file": null,
    "title": "框图代数与闭环传递函数 / Block Diagram Algebra",
    "minutes": 5,
    "serves": [
@@ -349,6 +356,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.negative-feedback-loop",
+   "file": null,
    "title": "负反馈环路与开环增益 / Negative Feedback and Loop Gain",
    "minutes": 5,
    "serves": [
@@ -359,6 +367,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.bode-magnitude-phase",
+   "file": "content/foundations/bode-magnitude-phase.md",
    "title": "波特图与相位裕度 / Bode Plots and Phase Margin",
    "minutes": 6,
    "serves": [
@@ -369,6 +378,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.noise-psd-filtering",
+   "file": null,
    "title": "噪声功率谱通过线性系统 / Linear Filtering of Noise PSD",
    "minutes": 5,
    "serves": [
@@ -379,6 +389,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.variance-psd-integral",
+   "file": "content/foundations/variance-psd-integral.md",
    "title": "功率谱积分求方差 / Variance via PSD Integration",
    "minutes": 6,
    "serves": [
@@ -389,6 +400,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.sampling-aliasing-fold",
+   "file": null,
    "title": "采样定理与混叠折叠 / Sampling and Aliasing",
    "minutes": 5,
    "serves": [
@@ -399,6 +411,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.quantization-noise-floor",
+   "file": null,
    "title": "均匀量化误差与噪声基底 / Uniform Quantization Noise",
    "minutes": 5,
    "serves": [
@@ -409,6 +422,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.noise-shaping-intuition",
+   "file": null,
    "title": "一阶噪声整形直觉 / First-Order Noise Shaping",
    "minutes": 6,
    "serves": [
@@ -419,6 +433,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.z-transform-delay-intuition",
+   "file": null,
    "title": "Z 变换延迟与单位圆 / Z-Transform Delay Intuition",
    "minutes": 5,
    "serves": [
@@ -429,6 +444,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.small-signal-linearization",
+   "file": null,
    "title": "小信号线性化 / Small-Signal Taylor Linearization",
    "minutes": 5,
    "serves": [
@@ -439,6 +455,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.phase-detector-characteristic",
+   "file": null,
    "title": "鉴相特性与线性区 / Phase Detector Characteristic",
    "minutes": 4,
    "serves": [
@@ -449,6 +466,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.stochastic-averaging-spur",
+   "file": null,
    "title": "周期调制与离散杂散 / Periodic Averaging and Spurs",
    "minutes": 4,
    "serves": [
@@ -459,6 +477,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.kcl-kvl-node-loop",
+   "file": null,
    "title": "基尔霍夫定律与节点方程 / KCL and KVL",
    "minutes": 4,
    "serves": [
@@ -468,6 +487,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.rc-transient-response",
+   "file": "content/foundations/rc-transient-response.md",
    "title": "RC 阶跃响应与建立时间 / RC Step Transient",
    "minutes": 5,
    "serves": [
@@ -477,6 +497,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.capacitor-impedance-pole",
+   "file": null,
    "title": "电容阻抗与单极点 / Capacitor Impedance and Pole",
    "minutes": 4,
    "serves": [
@@ -486,6 +507,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.thevenin-equivalent",
+   "file": null,
    "title": "戴维南等效 / Thevenin Equivalent",
    "minutes": 4,
    "serves": [
@@ -495,6 +517,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.ideal-opamp-integrator",
+   "file": null,
    "title": "理想运放积分器 / Ideal Op-Amp Integrator",
    "minutes": 5,
    "serves": [
@@ -504,6 +527,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.mos-small-signal-gm-ro",
+   "file": "content/foundations/mos-small-signal-gm-ro.md",
    "title": "MOS 小信号 gm 与 ro / MOS Small-Signal gm and ro",
    "minutes": 6,
    "serves": [
@@ -513,6 +537,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.current-mirror-matching",
+   "file": "content/foundations/current-mirror-matching.md",
    "title": "电流镜与失配 / Current Mirror and Mismatch",
    "minutes": 5,
    "serves": [
@@ -522,6 +547,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.differential-pair-gain",
+   "file": null,
    "title": "差分对增益与共模抑制 / Differential Pair Gain",
    "minutes": 6,
    "serves": [
@@ -531,6 +557,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.cascode-output-resistance",
+   "file": null,
    "title": "共源共栅增阻 / Cascode Output Resistance",
    "minutes": 5,
    "serves": [
@@ -540,6 +567,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.comparator-regeneration",
+   "file": null,
    "title": "比较器判决与再生 / Comparator Regeneration",
    "minutes": 5,
    "serves": [
@@ -549,6 +577,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.switch-charge-injection",
+   "file": null,
    "title": "开关电荷注入与时钟馈通 / Switch Charge Injection",
    "minutes": 6,
    "serves": [
@@ -558,6 +587,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.capacitor-array-dac",
+   "file": null,
    "title": "电容阵列 DAC 权重 / Capacitor Array DAC",
    "minutes": 6,
    "serves": [
@@ -567,6 +597,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.thermal-noise-ktc",
+   "file": null,
    "title": "热噪声与 kT/C 采样噪声 / Thermal Noise and kT/C",
    "minutes": 5,
    "serves": [
@@ -576,6 +607,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.flicker-noise-corner",
+   "file": null,
    "title": "闪烁噪声与 1/f 转折 / Flicker Noise Corner",
    "minutes": 5,
    "serves": [
@@ -585,6 +617,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.lc-tank-resonance-q",
+   "file": "content/foundations/lc-tank-resonance-q.md",
    "title": "LC 谐振与品质因数 / LC Tank Resonance and Q",
    "minutes": 5,
    "serves": [
@@ -594,6 +627,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.oscillation-barkhausen-startup",
+   "file": null,
    "title": "振荡起振条件 / Oscillation Startup",
    "minutes": 6,
    "serves": [
@@ -603,6 +637,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.ring-oscillator-delay",
+   "file": null,
    "title": "环形振荡器单级延迟 / Ring Oscillator Delay",
    "minutes": 5,
    "serves": [
@@ -612,6 +647,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.varactor-tuning-cv",
+   "file": null,
    "title": "变容管 C-V 调谐 / Varactor Tuning",
    "minutes": 5,
    "serves": [
@@ -621,6 +657,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.charge-current-voltage-energy",
+   "file": null,
    "title": "电荷·电流·电压·能量 / Charge, Current, Voltage, Energy",
    "minutes": 4,
    "serves": [
@@ -630,6 +667,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.pn-junction",
+   "file": null,
    "title": "PN 结基础 / PN Junction Basics",
    "minutes": 5,
    "serves": [
@@ -639,6 +677,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.mos-threshold-capacitance",
+   "file": null,
    "title": "MOS 阈值与电容 / MOS Threshold and Capacitance",
    "minutes": 6,
    "serves": [
@@ -648,6 +687,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.flip-flops",
+   "file": null,
    "title": "触发器 / Flip-Flops",
    "minutes": 5,
    "serves": [
@@ -657,6 +697,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.counter-divider",
+   "file": null,
    "title": "计数器与分频器 / Counters and Dividers",
    "minutes": 6,
    "serves": [
@@ -666,6 +707,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.finite-state-machine",
+   "file": null,
    "title": "有限状态机 / Finite State Machines",
    "minutes": 5,
    "serves": [
@@ -675,6 +717,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.fixed-point-arithmetic",
+   "file": null,
    "title": "定点数运算 / Fixed-Point Arithmetic",
    "minutes": 6,
    "serves": [
@@ -684,6 +727,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.adc-dac-basics",
+   "file": null,
    "title": "ADC/DAC 基础 / ADC/DAC Basics",
    "minutes": 6,
    "serves": [
@@ -693,6 +737,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.setup-hold-time",
+   "file": null,
    "title": "建立与保持时间 / Setup and Hold Time",
    "minutes": 5,
    "serves": [
@@ -702,6 +747,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.metastability",
+   "file": null,
    "title": "亚稳态 / Metastability",
    "minutes": 6,
    "serves": [
@@ -711,6 +757,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.clock-skew",
+   "file": null,
    "title": "时钟偏斜 / Clock Skew",
    "minutes": 5,
    "serves": [
@@ -720,6 +767,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.supply-noise-coupling",
+   "file": null,
    "title": "电源噪声耦合 / Supply Noise Coupling",
    "minutes": 6,
    "serves": [
@@ -730,6 +778,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.pvt-variation",
+   "file": null,
    "title": "PVT 漂移 / PVT Variation",
    "minutes": 6,
    "serves": [
@@ -739,6 +788,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.device-mismatch",
+   "file": null,
    "title": "器件失配 / Device Mismatch",
    "minutes": 6,
    "serves": [
@@ -748,6 +798,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.temperature-coefficient",
+   "file": null,
    "title": "温度系数 / Temperature Coefficients",
    "minutes": 5,
    "serves": [
@@ -757,6 +808,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.layout-parasitics-intuition",
+   "file": null,
    "title": "版图寄生直觉 / Layout Parasitics",
    "minutes": 6,
    "serves": [

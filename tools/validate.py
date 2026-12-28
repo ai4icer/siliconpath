@@ -14,7 +14,9 @@ REQUIRED_FIELDS = ["id", "domain", "stage", "title_en", "title_zh",
 STAGES = {0, 1, 10, 50, 100}
 STATUSES = {"draft", "reviewed", "verified"}
 REQUIRED_SECTIONS = ["## Intuition", "## Model", "## Worked example",
-                     "## Misconceptions", "## Checkpoint", "## Frontier"]
+                     "## Misconceptions", "## Checkpoint"]
+# Concept nodes end with Frontier; micro-nodes end with Where it bites.
+FINAL_SECTIONS = ["## Frontier", "## Where it bites"]
 
 
 def parse(path):
@@ -57,6 +59,8 @@ def main():
         for section in REQUIRED_SECTIONS:
             if section not in body:
                 errors.append(f"{f}: missing body section '{section}'")
+        if not any(s in body for s in FINAL_SECTIONS):
+            errors.append(f"{f}: missing final section (Frontier or Where it bites)")
         nid = meta.get("id")
         if nid in nodes:
             errors.append(f"{f}: duplicate id '{nid}'")

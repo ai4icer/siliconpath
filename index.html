@@ -142,7 +142,12 @@
     ul.innerHTML = '';
     res.micro.forEach(function (m) {
       var li = document.createElement('li');
-      li.textContent = m.title + ' — ' + m.minutes + ' min';
+      if (m.file) {
+        li.innerHTML = '<a href="https://github.com/ai4icer/siliconpath/blob/main/' +
+          m.file + '" style="color:#7dd3fc">' + m.title + '</a> — ' + m.minutes + ' min';
+      } else {
+        li.textContent = m.title + ' — ' + m.minutes + ' min';
+      }
       ul.appendChild(li);
     });
   }
