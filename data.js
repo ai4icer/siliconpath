@@ -13,7 +13,11 @@ const SILICONPATH_DATA = {
      "id": "pll.loop-dynamics-stability",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "Why does the integral term in a digital loop filter remain non-zero even when the current phase error sample is zero? What sets the maximum stable loop bandwidth relative to f_ref?",
+    "a": null
+   }
   },
   {
    "id": "pll.background-calibration",
@@ -35,7 +39,11 @@ const SILICONPATH_DATA = {
      "id": "pll.dco-design",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "If the dither amplitude is doubled, how does the variance of the gain estimate change for a fixed measurement time? What spur risk does the dither itself introduce?",
+    "a": null
+   }
   },
   {
    "id": "pll.cp-pll-architecture",
@@ -49,7 +57,11 @@ const SILICONPATH_DATA = {
      "id": "pll.loop-dynamics-stability",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "How does the resistor R_p help stabilize a charge-pump PLL that includes a main integrating capacitor C_p? What happens to reference spurs when UP and DN currents are mismatched?",
+    "a": null
+   }
   },
   {
    "id": "pll.dco-design",
@@ -67,7 +79,11 @@ const SILICONPATH_DATA = {
      "id": "pll.vco-phase-noise",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "Why do DCO designs typically separate coarse and fine switched-capacitor banks instead of using a single uniform bank? What happens to loop dynamics when the fine-bank step size drifts over temperature?",
+    "a": null
+   }
   },
   {
    "id": "pll.digital-loop-filter",
@@ -81,7 +97,11 @@ const SILICONPATH_DATA = {
      "id": "pll.adpll-architecture",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "Derive the phase margin penalty if omega_z is moved to omega_c/3 instead of omega_c/10. How does reference-rate sampling delay further erode that margin?",
+    "a": null
+   }
   },
   {
    "id": "pll.divider-and-pfd",
@@ -95,7 +115,11 @@ const SILICONPATH_DATA = {
      "id": "pll.what-is-a-pll",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "How do UP and DN pulse widths behave when the reference edge arrives earlier than the divided feedback edge? Why does divider noise scale with N when referred to the VCO output?",
+    "a": null
+   }
   },
   {
    "id": "pll.fractional-n-sigma-delta",
@@ -113,7 +137,11 @@ const SILICONPATH_DATA = {
      "id": "pll.reference-spurs",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "How does increasing the sigma-delta modulator order alter the trade-off between in-band noise and high-frequency quantization noise? Why can alpha = 0.5 be a worst case for fractional spurs?",
+    "a": null
+   }
   },
   {
    "id": "pll.frontier-clocking",
@@ -131,7 +159,11 @@ const SILICONPATH_DATA = {
      "id": "pll.modeling-verification",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "Estimate the jitter penalty if one injection-locked stage in a distribution chain operates near its lock-range edge. Why does sub-sampling still need a divider somewhere in the system?",
+    "a": null
+   }
   },
   {
    "id": "pll.injection-locking",
@@ -149,7 +181,11 @@ const SILICONPATH_DATA = {
      "id": "pll.dco-design",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "Compute the injection current ratio needed to double the lock range at fixed Q. What happens to output phase noise as the operating point approaches the lock-range edge?",
+    "a": null
+   }
   },
   {
    "id": "pll.landscape",
@@ -158,7 +194,11 @@ const SILICONPATH_DATA = {
    "title_zh": "PLL 全景与时钟分类",
    "status": "reviewed",
    "file": "content/pll/landscape.md",
-   "prereqs": []
+   "prereqs": [],
+   "checkpoint": {
+    "q": "Which loop would you pick to multiply a 25 MHz crystal to 2.4 GHz, which to deskew a clock across a die, and which to recover timing from a serial data stream? How does increasing N in an integer-N loop affect step resolution and in-band reference noise?",
+    "a": null
+   }
   },
   {
    "id": "pll.loop-bandwidth-tradeoff",
@@ -176,7 +216,11 @@ const SILICONPATH_DATA = {
      "id": "pll.what-is-a-pll",
      "type": "soft"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "1. Sketch both shaped spectra and mark the optimum region. 2. Name two constraints that can force f_BW away from the noise optimum.",
+    "a": null
+   }
   },
   {
    "id": "pll.loop-dynamics-stability",
@@ -190,7 +234,11 @@ const SILICONPATH_DATA = {
      "id": "pll.divider-and-pfd",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "How does reducing phase margin from 60 degrees to 35 degrees change step response ringing and peaking? Why do parasitic poles above the crossover frequency require careful placement?",
+    "a": null
+   }
   },
   {
    "id": "pll.modeling-verification",
@@ -208,7 +256,11 @@ const SILICONPATH_DATA = {
      "id": "pll.reference-spurs",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "Why does the oscillator's own noise appear high-pass filtered at the output? Which model ingredients must be added before fractional spurs can appear in simulation?",
+    "a": null
+   }
   },
   {
    "id": "pll.phase-noise-and-jitter",
@@ -222,7 +274,11 @@ const SILICONPATH_DATA = {
      "id": "pll.what-is-a-pll",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "1. Recompute the example with integration to 100 MHz. What changes? 2. Why the factor of 2 in the integral?",
+    "a": null
+   }
   },
   {
    "id": "pll.reference-spurs",
@@ -236,7 +292,11 @@ const SILICONPATH_DATA = {
      "id": "pll.cp-pll-architecture",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "Why does a larger loop filter capacitor lower reference-spur amplitude for a given charge mismatch per cycle? Which other periodic disturbance paths create spurs at f_ref?",
+    "a": null
+   }
   },
   {
    "id": "pll.tdc-fundamentals",
@@ -250,7 +310,11 @@ const SILICONPATH_DATA = {
      "id": "pll.adpll-architecture",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "How does halving the TDC time resolution change the in-band quantization phase noise variance? Why does TDC range need to cover the worst-case phase error during acquisition?",
+    "a": null
+   }
   },
   {
    "id": "pll.vco-phase-noise",
@@ -264,7 +328,11 @@ const SILICONPATH_DATA = {
      "id": "pll.phase-noise-and-jitter",
      "type": "hard"
     }
-   ]
+   ],
+   "checkpoint": {
+    "q": "Why does a 1/delta_f^2 region change by 20 dB per decade of offset frequency? How does raising K_vco affect both tuning range and sensitivity to control-node noise?",
+    "a": null
+   }
   },
   {
    "id": "pll.what-is-a-pll",
@@ -273,7 +341,11 @@ const SILICONPATH_DATA = {
    "title_zh": "PLL 到底在做什么",
    "status": "reviewed",
    "file": "content/pll/what-is-a-pll.md",
-   "prereqs": []
+   "prereqs": [],
+   "checkpoint": {
+    "q": "1. Why does the output step size equal f_ref in an integer-N PLL? 2. Which noise source dominates far from the carrier, and why?",
+    "a": null
+   }
   }
  ],
  "micro": [
@@ -286,7 +358,11 @@ const SILICONPATH_DATA = {
     "pll.landscape",
     "pll.what-is-a-pll",
     "pll.tdc-fundamentals"
-   ]
+   ],
+   "checkpoint": {
+    "q": "phi(0) = pi/2, constant f = 50 MHz. What is phi(3 ns) in terms of pi?",
+    "a": "0.8*pi rad."
+   }
   },
   {
    "id": "foundations.phasor-rotation",
@@ -297,7 +373,8 @@ const SILICONPATH_DATA = {
     "pll.what-is-a-pll",
     "pll.injection-locking",
     "pll.modeling-verification"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.db-voltage-power",
@@ -308,7 +385,11 @@ const SILICONPATH_DATA = {
     "pll.phase-noise-and-jitter",
     "pll.vco-phase-noise",
     "pll.reference-spurs"
-   ]
+   ],
+   "checkpoint": {
+    "q": "Power drops 40 mW to 10 mW in a 50 ohm system. Change in dB?",
+    "a": "-6 dB."
+   }
   },
   {
    "id": "foundations.dbc-hz-psd",
@@ -319,7 +400,11 @@ const SILICONPATH_DATA = {
     "pll.phase-noise-and-jitter",
     "pll.vco-phase-noise",
     "pll.loop-bandwidth-tradeoff"
-   ]
+   ],
+   "checkpoint": {
+    "q": "L = -90 dBc/Hz flat across 1 MHz. Integrated noise in dBc?",
+    "a": "-90 + 60 = -30 dBc."
+   }
   },
   {
    "id": "foundations.fourier-spectrum-tones",
@@ -330,7 +415,11 @@ const SILICONPATH_DATA = {
     "pll.reference-spurs",
     "pll.fractional-n-sigma-delta",
     "pll.phase-noise-and-jitter"
-   ]
+   ],
+   "checkpoint": {
+    "q": "f_c = 50 MHz, f_m = 1 MHz. First sidebands?",
+    "a": "49 and 51 MHz."
+   }
   },
   {
    "id": "foundations.laplace-poles-zeros",
@@ -341,7 +430,11 @@ const SILICONPATH_DATA = {
     "pll.loop-dynamics-stability",
     "pll.cp-pll-architecture",
     "pll.digital-loop-filter"
-   ]
+   ],
+   "checkpoint": {
+    "q": "H(s) = 6/(s+3), unit step. Steady-state y?",
+    "a": "6/3 = 2."
+   }
   },
   {
    "id": "foundations.transfer-function-blocks",
@@ -352,7 +445,11 @@ const SILICONPATH_DATA = {
     "pll.loop-dynamics-stability",
     "pll.cp-pll-architecture",
     "pll.loop-bandwidth-tradeoff"
-   ]
+   ],
+   "checkpoint": {
+    "q": "G = 8, H = 0.25, negative feedback. T?",
+    "a": "8/3 ≈ 2.67."
+   }
   },
   {
    "id": "foundations.negative-feedback-loop",
@@ -363,7 +460,11 @@ const SILICONPATH_DATA = {
     "pll.loop-dynamics-stability",
     "pll.what-is-a-pll",
     "pll.loop-bandwidth-tradeoff"
-   ]
+   ],
+   "checkpoint": {
+    "q": "A = 19, beta = 1. Y/X?",
+    "a": "0.95."
+   }
   },
   {
    "id": "foundations.bode-magnitude-phase",
@@ -374,7 +475,11 @@ const SILICONPATH_DATA = {
     "pll.loop-dynamics-stability",
     "pll.cp-pll-architecture",
     "pll.loop-bandwidth-tradeoff"
-   ]
+   ],
+   "checkpoint": {
+    "q": "Single pole corner 2 Mrad/s, crossover 20 Mrad/s. Phase margin?",
+    "a": "180 - arctan(10) ≈ 95.7°."
+   }
   },
   {
    "id": "foundations.noise-psd-filtering",
@@ -385,7 +490,8 @@ const SILICONPATH_DATA = {
     "pll.vco-phase-noise",
     "pll.loop-bandwidth-tradeoff",
     "pll.phase-noise-and-jitter"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.variance-psd-integral",
@@ -396,7 +502,11 @@ const SILICONPATH_DATA = {
     "pll.phase-noise-and-jitter",
     "pll.vco-phase-noise",
     "pll.loop-bandwidth-tradeoff"
-   ]
+   ],
+   "checkpoint": {
+    "q": "S_phi = 4e-11 rad^2/Hz flat from 10 kHz to 210 kHz. Phase variance?",
+    "a": "4e-11 * 2e5 = 8e-6 rad^2."
+   }
   },
   {
    "id": "foundations.sampling-aliasing-fold",
@@ -407,7 +517,11 @@ const SILICONPATH_DATA = {
     "pll.fractional-n-sigma-delta",
     "pll.tdc-fundamentals",
     "pll.digital-loop-filter"
-   ]
+   ],
+   "checkpoint": {
+    "q": "f_s = 80 MHz, f_in = 50 MHz. Alias in [0, 40 MHz]?",
+    "a": "30 MHz."
+   }
   },
   {
    "id": "foundations.quantization-noise-floor",
@@ -418,7 +532,11 @@ const SILICONPATH_DATA = {
     "pll.tdc-fundamentals",
     "pll.fractional-n-sigma-delta",
     "pll.adpll-architecture"
-   ]
+   ],
+   "checkpoint": {
+    "q": "6-bit quantizer SNR?",
+    "a": "6.02*6 + 1.76 ≈ 37.9 dB."
+   }
   },
   {
    "id": "foundations.noise-shaping-intuition",
@@ -429,7 +547,8 @@ const SILICONPATH_DATA = {
     "pll.fractional-n-sigma-delta",
     "pll.digital-loop-filter",
     "pll.adpll-architecture"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.z-transform-delay-intuition",
@@ -440,7 +559,8 @@ const SILICONPATH_DATA = {
     "pll.digital-loop-filter",
     "pll.adpll-architecture",
     "pll.tdc-fundamentals"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.small-signal-linearization",
@@ -451,7 +571,8 @@ const SILICONPATH_DATA = {
     "pll.cp-pll-architecture",
     "pll.dco-design",
     "pll.tdc-fundamentals"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.phase-detector-characteristic",
@@ -462,7 +583,8 @@ const SILICONPATH_DATA = {
     "pll.divider-and-pfd",
     "pll.what-is-a-pll",
     "pll.injection-locking"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.stochastic-averaging-spur",
@@ -473,7 +595,8 @@ const SILICONPATH_DATA = {
     "pll.reference-spurs",
     "pll.fractional-n-sigma-delta",
     "pll.background-calibration"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.kcl-kvl-node-loop",
@@ -483,7 +606,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.loop-dynamics-stability"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.rc-transient-response",
@@ -493,7 +617,11 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.cp-pll-architecture"
-   ]
+   ],
+   "checkpoint": {
+    "q": "R = 4 kohm, C = 25 pF. Tau, and time to 0.5% error?",
+    "a": "tau = 100 ns, t = 100*ln(200) ≈ 530 ns."
+   }
   },
   {
    "id": "foundations.capacitor-impedance-pole",
@@ -503,7 +631,11 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.loop-bandwidth-tradeoff"
-   ]
+   ],
+   "checkpoint": {
+    "q": "R = 1 kohm, C = 1 pF. omega_p?",
+    "a": "1e9 rad/s."
+   }
   },
   {
    "id": "foundations.thevenin-equivalent",
@@ -513,7 +645,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.reference-spurs"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.ideal-opamp-integrator",
@@ -523,7 +656,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.digital-loop-filter"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.mos-small-signal-gm-ro",
@@ -533,7 +667,11 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.vco-phase-noise",
     "pll.dco-design"
-   ]
+   ],
+   "checkpoint": {
+    "q": "I_D = 200 uA, V_OV = 0.25 V, lambda = 0.1 /V. g_m and r_o?",
+    "a": "1.6 mS, 50 kohm."
+   }
   },
   {
    "id": "foundations.current-mirror-matching",
@@ -543,7 +681,11 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.reference-spurs"
-   ]
+   ],
+   "checkpoint": {
+    "q": "m=1, I_ref=200 uA, V_OV=0.4 V, lambda=0.02 /V, V_DS1=0.7 V, V_DS2=1.2 V, delta_V_TH=-4 mV. Percent change in I_out?",
+    "a": "+3%."
+   }
   },
   {
    "id": "foundations.differential-pair-gain",
@@ -553,7 +695,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.divider-and-pfd",
     "pll.tdc-fundamentals"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.cascode-output-resistance",
@@ -563,7 +706,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.dco-design"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.comparator-regeneration",
@@ -573,7 +717,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.tdc-fundamentals",
     "pll.adpll-architecture"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.switch-charge-injection",
@@ -583,7 +728,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.reference-spurs"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.capacitor-array-dac",
@@ -593,7 +739,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.dco-design",
     "pll.background-calibration"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.thermal-noise-ktc",
@@ -603,7 +750,11 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.phase-noise-and-jitter",
     "pll.vco-phase-noise"
-   ]
+   ],
+   "checkpoint": {
+    "q": "k*T = 4e-21 J, C = 10 pF. v_n^2?",
+    "a": "4e-10 V^2, RMS 20 uV."
+   }
   },
   {
    "id": "foundations.flicker-noise-corner",
@@ -613,7 +764,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.vco-phase-noise",
     "pll.phase-noise-and-jitter"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.lc-tank-resonance-q",
@@ -623,7 +775,11 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.vco-phase-noise",
     "pll.dco-design"
-   ]
+   ],
+   "checkpoint": {
+    "q": "L = 1 nH, C = 4 pF, R_p = 500 ohm. omega_0 and Q?",
+    "a": "1.58e10 rad/s, Q ≈ 31.6."
+   }
   },
   {
    "id": "foundations.oscillation-barkhausen-startup",
@@ -633,7 +789,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.injection-locking",
     "pll.vco-phase-noise"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.ring-oscillator-delay",
@@ -643,7 +800,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.tdc-fundamentals",
     "pll.dco-design"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.varactor-tuning-cv",
@@ -653,7 +811,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.dco-design",
     "pll.vco-phase-noise"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.charge-current-voltage-energy",
@@ -663,7 +822,11 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.what-is-a-pll",
     "pll.cp-pll-architecture"
-   ]
+   ],
+   "checkpoint": {
+    "q": "20 uA charges 1 pF for 2 ns. dV?",
+    "a": "40 mV."
+   }
   },
   {
    "id": "foundations.pn-junction",
@@ -673,7 +836,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.vco-phase-noise",
     "pll.dco-design"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.mos-threshold-capacitance",
@@ -683,7 +847,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.dco-design",
     "pll.vco-phase-noise"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.flip-flops",
@@ -693,7 +858,11 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.divider-and-pfd",
     "pll.adpll-architecture"
-   ]
+   ],
+   "checkpoint": {
+    "q": "Edge at 500 ps, t_c2q = 35 ps. Q updates at?",
+    "a": "535 ps."
+   }
   },
   {
    "id": "foundations.counter-divider",
@@ -703,7 +872,11 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.divider-and-pfd",
     "pll.fractional-n-sigma-delta"
-   ]
+   ],
+   "checkpoint": {
+    "q": "f_in = 1.6 GHz, N = 4. f_out?",
+    "a": "400 MHz."
+   }
   },
   {
    "id": "foundations.finite-state-machine",
@@ -713,7 +886,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.background-calibration",
     "pll.adpll-architecture"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.fixed-point-arithmetic",
@@ -723,7 +897,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.digital-loop-filter",
     "pll.adpll-architecture"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.adc-dac-basics",
@@ -733,7 +908,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.tdc-fundamentals",
     "pll.dco-design"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.setup-hold-time",
@@ -743,7 +919,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.tdc-fundamentals",
     "pll.adpll-architecture"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.metastability",
@@ -753,7 +930,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.tdc-fundamentals",
     "pll.divider-and-pfd"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.clock-skew",
@@ -763,7 +941,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.adpll-architecture",
     "pll.digital-loop-filter"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.supply-noise-coupling",
@@ -774,7 +953,8 @@ const SILICONPATH_DATA = {
     "pll.vco-phase-noise",
     "pll.reference-spurs",
     "pll.frontier-clocking"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.pvt-variation",
@@ -784,7 +964,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.background-calibration",
     "pll.dco-design"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.device-mismatch",
@@ -794,7 +975,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.dco-design"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.temperature-coefficient",
@@ -804,7 +986,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.vco-phase-noise",
     "pll.background-calibration"
-   ]
+   ],
+   "checkpoint": null
   },
   {
    "id": "foundations.layout-parasitics-intuition",
@@ -815,7 +998,8 @@ const SILICONPATH_DATA = {
     "pll.dco-design",
     "pll.vco-phase-noise",
     "pll.modeling-verification"
-   ]
+   ],
+   "checkpoint": null
   }
  ]
 };

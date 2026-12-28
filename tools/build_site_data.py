@@ -5,11 +5,23 @@ Usage: python3 tools/build_site_data.py
 Reads content/pll/*.md frontmatter and docs/MICRO-NODES.md table.
 """
 import json
+import re
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def checkpoint(text):
+    m = re.search(r"## Checkpoint\n\n(.+?)(?:\n\n##|\Z)", text, re.S)
+    if not m:
+        return None
+    body = " ".join(m.group(1).split())
+    a = re.search(r"\(Answer:\s*(.+?)\)\s*$", body)
+    if a:
+        return {"q": body[:a.start()].strip(), "a": a.group(1).strip()}
+    return {"q": body, "a": None}
 
 
 def load_nodes():
@@ -25,6 +37,7 @@ def load_nodes():
             "status": meta["status"],
             "file": f"content/pll/{f.name}",
             "prereqs": meta.get("prereqs") or [],
+            "checkpoint": checkpoint(text),
         })
     return nodes
 
@@ -36,13 +49,16 @@ def load_micro():
         if line.startswith("| foundations."):
             cells = [c.strip() for c in line.strip("|").split("|")]
             slug = cells[0].split(".", 1)[1]
-            written = (ROOT / "content" / "foundations" / f"{slug}.md").exists()
+            mfile = ROOT / "content" / "foundations" / f"{slug}.md"
+            written = mfile.exists()
             micro.append({
                 "id": cells[0],
                 "file": f"content/foundations/{slug}.md" if written else None,
                 "title": cells[1],
                 "minutes": int(cells[2]),
                 "serves": [s.strip() for s in cells[3].split(",")],
+                "checkpoint": checkpoint(mfile.read_text(encoding="utf-8"))
+                if written else None,
             })
     return micro
 

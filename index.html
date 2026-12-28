@@ -33,6 +33,12 @@
   .stats b{color:#7dd3fc}
   details{color:#9fb0d8;font-size:14px}
   details li{margin:0 0 4px}
+  button{background:#1e2a4a;color:#e8ecf8;border:1px solid #33477c;border-radius:10px;
+    padding:8px 16px;font-size:15px;cursor:pointer;margin:0 8px 8px 0}
+  button:hover{background:#263a66}
+  .q{font-size:17px;color:#e8ecf8;margin:0 0 10px}
+  .ans{color:#7dd3fc;margin:0 0 12px}
+  .muted{color:#9fb0d8;font-size:14px}
   footer{color:#7183ab;font-size:14px;margin-top:48px}
   footer a{color:#9fb0d8}
 </style>
@@ -74,6 +80,22 @@
     </details>
   </div>
 
+  <h2>Diagnostic · 诊断跳级</h2>
+  <div class="panel" id="diagPanel">
+    <p class="muted">Answer checkpoint questions from your path's micro-slices.
+    Know it → skipped for good. Don't → it enters your review queue.
+    答对跳过，答错进复习队列。Progress is stored in your browser only.</p>
+    <div id="diagBody"></div>
+  </div>
+
+  <h2>Review queue · 间隔复习</h2>
+  <div class="panel">
+    <p class="muted">Spaced review at 1 / 3 / 7 / 21 days. Mark a path node
+    “学完了” or miss a diagnostic question and it lands here.
+    1/3/7/21 天间隔复习，记得就拉长，忘了就重来。</p>
+    <div id="reviewBody"></div>
+  </div>
+
   <p>Full roadmap, schema, validator and contribution rules live in the
   <a href="https://github.com/ai4icer/siliconpath" style="color:#7dd3fc">GitHub repository</a>.
   Humans and AI agents contribute under one schema, with automated checking.</p>
@@ -82,6 +104,7 @@
 </main>
 <script src="data.js"></script>
 <script src="compiler.js"></script>
+<script src="review.js"></script>
 <script>
 (function () {
   var data = SILICONPATH_DATA;
@@ -114,12 +137,39 @@
   });
   targetSel.addEventListener('change', render);
 
+  function loadJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; }
+    catch (e) { return fallback; }
+  }
+  function saveJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  var knownMicro = loadJSON('siliconpath-known-micro', []);
+  var queue = loadJSON('siliconpath-review', {});
+  var byId = {};
+  data.nodes.concat(data.micro).forEach(function (x) { byId[x.id] = x; });
+  function titleOf(id) {
+    var x = byId[id];
+    return x ? (x.title_zh || x.title || id) : id;
+  }
+  function enqueue(id, remembered) {
+    queue[id] = nextReviewState(queue[id] || null, remembered, Date.now());
+    saveJSON('siliconpath-review', queue);
+    renderReview();
+  }
+
   function render() {
     var known = Array.prototype.slice
       .call(knownBox.querySelectorAll('input:checked'))
       .map(function (cb) { return cb.value; });
     try { localStorage.setItem('siliconpath-known', JSON.stringify(known)); } catch (e) {}
     var res = compilePath(data, targetSel.value, known);
+    res.micro = res.micro.filter(function (m) {
+      return knownMicro.indexOf(m.id) < 0;
+    });
+    res.microMinutes = res.micro.reduce(function (s, m) {
+      return s + m.minutes;
+    }, 0);
     document.getElementById('stats').innerHTML =
       'Your path: <b>' + res.path.length + '</b> concept nodes' +
       (res.skipped.length ? ' (skipped <b>' + res.skipped.length + '</b> known)' : '') +
@@ -132,12 +182,20 @@
       li.innerHTML = '<a href="https://github.com/ai4icer/siliconpath/blob/main/' +
         n.file + '">' + n.title_en + ' · ' + n.title_zh + '</a> ' +
         '<span class="stage">stage ' + n.stage + '</span>' +
-        (n.optional ? ' <span class="opt">optional (soft prereq)</span>' : '');
+        (n.optional ? ' <span class="opt">optional (soft prereq)</span>' : '') +
+        ' <button data-learned="' + n.id + '" style="padding:2px 10px;font-size:13px">' +
+        (queue[n.id] ? '复习中 ✓' : '学完了') + '</button>';
       ol.appendChild(li);
     });
     document.getElementById('microSummary').textContent =
       'Prerequisite micro-slices on this path (' + res.micro.length +
       ' slices, ' + res.microMinutes + ' min) — learn just-in-time, skip what you know';
+    ol.querySelectorAll('button[data-learned]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        enqueue(btn.getAttribute('data-learned'), true);
+        render();
+      });
+    });
     var ul = document.getElementById('microList');
     ul.innerHTML = '';
     res.micro.forEach(function (m) {
@@ -151,7 +209,101 @@
       ul.appendChild(li);
     });
   }
+  var diagPool = [], diagIdx = 0;
+  function startDiagnostic() {
+    var known = Array.prototype.slice
+      .call(knownBox.querySelectorAll('input:checked'))
+      .map(function (cb) { return cb.value; });
+    var res = compilePath(data, targetSel.value, known);
+    diagPool = res.micro.filter(function (m) {
+      return m.checkpoint && m.checkpoint.a &&
+        knownMicro.indexOf(m.id) < 0 && !queue[m.id];
+    });
+    for (var i = diagPool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = diagPool[i]; diagPool[i] = diagPool[j]; diagPool[j] = t;
+    }
+    diagPool = diagPool.slice(0, 10);
+    diagIdx = 0;
+    renderDiag();
+  }
+  function renderDiag() {
+    var box = document.getElementById('diagBody');
+    if (!diagPool.length) {
+      box.innerHTML = '<button id="diagStart">Start diagnostic · 开始诊断 (up to 10 questions)</button>';
+      document.getElementById('diagStart').addEventListener('click', startDiagnostic);
+      return;
+    }
+    if (diagIdx >= diagPool.length) {
+      box.innerHTML = '<p class="q">Diagnostic done · 诊断完成。</p>' +
+        '<button id="diagAgain">Run again · 再来一轮</button>';
+      diagPool = [];
+      document.getElementById('diagAgain').addEventListener('click', startDiagnostic);
+      return;
+    }
+    var m = diagPool[diagIdx];
+    box.innerHTML = '<p class="muted">' + (diagIdx + 1) + '/' + diagPool.length +
+      ' · ' + m.title + '</p><p class="q">' + m.checkpoint.q + '</p>' +
+      '<div id="diagAns"></div><button id="diagReveal">Show answer · 看答案</button>';
+    document.getElementById('diagReveal').addEventListener('click', function () {
+      document.getElementById('diagAns').innerHTML =
+        '<p class="ans">' + m.checkpoint.a + '</p>' +
+        '<button id="diagKnow">I knew it · 会了，跳过</button>' +
+        '<button id="diagMiss">Not yet · 不会，进复习队列</button>';
+      document.getElementById('diagKnow').addEventListener('click', function () {
+        knownMicro.push(m.id);
+        saveJSON('siliconpath-known-micro', knownMicro);
+        diagIdx++; render(); renderDiag();
+      });
+      document.getElementById('diagMiss').addEventListener('click', function () {
+        enqueue(m.id, false);
+        diagIdx++; renderDiag();
+      });
+    });
+  }
+
+  function renderReview() {
+    var box = document.getElementById('reviewBody');
+    var due = dueReviewItems(queue, Date.now());
+    var total = Object.keys(queue).length;
+    if (!total) {
+      box.innerHTML = '<p class="muted">Queue is empty · 队列为空。</p>';
+      return;
+    }
+    if (!due.length) {
+      var next = Math.min.apply(null, Object.keys(queue).map(function (id) {
+        return queue[id].due;
+      }));
+      box.innerHTML = '<p class="muted">' + total + ' item(s) scheduled · ' +
+        total + ' 项已排期，下次复习 ' +
+        new Date(next).toLocaleDateString() + '。</p>';
+      return;
+    }
+    var id = due[0];
+    var item = byId[id];
+    var cp = item && item.checkpoint;
+    box.innerHTML = '<p class="muted">Due now: ' + due.length + ' · 到期 ' +
+      due.length + ' 项 — ' + titleOf(id) + '</p>' +
+      (cp ? '<p class="q">' + cp.q + '</p>' : '') +
+      '<div id="revAns"></div><button id="revReveal">Show answer · 看答案</button>';
+    document.getElementById('revReveal').addEventListener('click', function () {
+      document.getElementById('revAns').innerHTML =
+        (cp && cp.a ? '<p class="ans">' + cp.a + '</p>'
+          : '<p class="ans">Open the node and check yourself · 打开节点自查</p>') +
+        '<button id="revYes">Remembered · 记得</button>' +
+        '<button id="revNo">Forgot · 忘了</button>';
+      document.getElementById('revYes').addEventListener('click', function () {
+        enqueue(id, true);
+      });
+      document.getElementById('revNo').addEventListener('click', function () {
+        enqueue(id, false);
+      });
+    });
+  }
+
   render();
+  renderDiag();
+  renderReview();
 })();
 </script>
 </body>
