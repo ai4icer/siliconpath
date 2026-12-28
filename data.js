@@ -553,7 +553,7 @@ const SILICONPATH_DATA = {
     "q": "16 bit, V_ref = 1 V: delta and rms quantization noise?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -2435,7 +2435,7 @@ const SILICONPATH_DATA = {
  "meta_stats": {
   "concept_count": 36,
   "micro_count": 52,
-  "full_lesson_count": 18,
+  "full_lesson_count": 19,
   "zh_micro_count": 52,
   "pll_pdf_pages": 28
  }

@@ -68,6 +68,7 @@
       const target = a.getAttribute("data-nav");
       const active = (route === "home" && target === "home")
         || (route === "graph" && target === "graph")
+        || (route === "animations" && target === "animations")
         || (route.startsWith("lesson") && target === "lesson")
         || (route === "planner" && target === "planner");
       a.classList.toggle("active", active);
@@ -82,6 +83,9 @@
       zh_micro_count: Object.keys(lessons.zhMicro).length,
       pll_pdf_pages: 28,
     };
+    const pllFullCount = data.nodes.filter(n => n.domain === "pll" && n.has_full_lesson).length;
+    const adcFullCount = data.nodes.filter(n => n.domain === "adc" && n.has_full_lesson).length;
+    const animCount = window.SiliconAnimations ? window.SiliconAnimations.list().length : 0;
     appEl.innerHTML = `<section class="hero">
       <div class="kicker">开源 · 机器校验 · 互动教科书 + 概念图谱</div>
       <h1>把芯片设计学成一张图，<br>而不是一堆论文</h1>
@@ -121,12 +125,14 @@
       </div>
 
       <div class="honest-strip">
-        <span><b>当前进度（${stats.full_lesson_count >= 18 && stats.zh_micro_count >= 52 ? "M1 完成" : "M1 骨架"}）：</b>${stats.full_lesson_count} 节 PLL 中文互动详课 + ${stats.zh_micro_count} 片精修中文微切片 + 18 个 ADC 站内节点卡</span>
+        <span><b>当前进度（${animCount >= 3 && adcFullCount >= 1 ? "M2 完成" : (stats.full_lesson_count >= 18 ? "M1 完成" : "M1 骨架")}）：</b>${pllFullCount} 节 PLL + ${adcFullCount} 节 ADC 中文互动详课 · ${stats.zh_micro_count} 片中文微切片 · ${animCount} 个实时物理动画</span>
         <span>·</span>
         <span>诚实标注：草稿未经人工终审</span>
       </div>
 
       <div class="quick-links">
+        <a href="#animations">打开动画实验室（${animCount} 个实时物理仿真）</a>
+        <span>·</span>
         <a href="#graph?domain=all">打开双领域全景图谱（36 节点）</a>
         <span>·</span>
         <a href="#planner">路径编译器 &amp; 诊断跳级 &amp; 间隔复习</a>
@@ -371,13 +377,77 @@
     renderReview();
   }
 
+  function renderAnimations() {
+    const items = [
+      {
+        id: "pll-lock",
+        title: "1. PLL 频率跳变锁定过程",
+        description: "拖动环路带宽 f_c、阻尼因子 ζ 与目标频跳 Δf_out，实时观察控制电压 ΔV_ctrl、PFD 相位误差 φ_e 与锁相表盘如何收敛。",
+        links: [
+          { href: "#lesson/pll.what-is-a-pll", label: "第 1 课：什么是锁相环" },
+          { href: "#lesson/pll.loop-dynamics-stability", label: "环路动力学与稳定性" },
+        ],
+      },
+      {
+        id: "phase-noise-bw",
+        title: "2. 相位噪声带宽分工与实时积分抖动",
+        description: "拖动环路带宽 f_BW，切换“二型二阶环路 / 例 3.2 砖墙近似”，实时计算 10 kHz–20 MHz 积分抖动（fs）与示波器边沿余辉。",
+        links: [
+          { href: "#lesson/pll.phase-noise-and-jitter", label: "相位噪声与抖动" },
+          { href: "#lesson/pll.loop-bandwidth-tradeoff", label: "环路带宽权衡（例 3.2）" },
+        ],
+      },
+      {
+        id: "sampling-quantization",
+        title: "3. 采样混叠折叠与量化阶梯仿真",
+        description: "拖动输入频率 f_in、采样率 f_s 与量化位数 N，直观观察混叠倒转波形、±0.5 LSB 量化误差带与 256 点 DFT 量化噪底。",
+        links: [
+          { href: "#lesson/adc.sampling-quantization", label: "ADC 详课：采样与量化" },
+          { href: "#graph?domain=adc", label: "查看 ADC 概念图谱" },
+        ],
+      },
+    ];
+
+    appEl.innerHTML = `
+      <div class="view-header">
+        <div>
+          <h1>动画实验室</h1>
+          <p>3 个纯 Canvas 实时物理仿真（零视频文件、零外部库），所有公式与教材 M0 精修口径及互动课严格同源。</p>
+        </div>
+        <span class="badge badge-full" style="font-size:13px">M2 · 3 个交互仿真</span>
+      </div>
+      <div class="anim-lab-list">
+        ${items.map(it => `
+          <section class="anim-lab-section">
+            <div class="anim-host" id="lab-${M.esc(it.id)}"></div>
+            <div class="anim-lab-links">
+              <span class="muted" style="font-size:13px">对应互动课：</span>
+              ${it.links.map(l => `<a class="chip-link" href="${M.esc(l.href)}">${M.esc(l.label)} →</a>`).join("")}
+            </div>
+          </section>
+        `).join("")}
+      </div>`;
+
+    if (window.SiliconAnimations) {
+      items.forEach(it => {
+        window.SiliconAnimations.mount(document.getElementById("lab-" + it.id), it.id, {
+          title: it.title,
+          description: it.description,
+        });
+      });
+    }
+  }
+
   function route() {
     window.SiliconLesson.closeMicroDrawer();
+    if (window.SiliconAnimations) window.SiliconAnimations.cleanup();
     const { path, params } = parseHash();
     updateNav(path);
     window.scrollTo(0, 0);
     if (path === "graph") {
       renderGraph(params);
+    } else if (path === "animations") {
+      renderAnimations();
     } else if (path.startsWith("lesson/")) {
       const nodeId = path.slice("lesson/".length);
       window.SiliconLesson.render(appEl, nodeId, ctx, params.get("micro"));

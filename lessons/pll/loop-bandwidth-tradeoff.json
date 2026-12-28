@@ -48,8 +48,8 @@
       "anim_slot": {
         "id": "phase-noise-bw",
         "milestone": "M2",
-        "title": "交互示意动画预留位：拖动 f_BW 寻找最小抖动谷底",
-        "description": "M2 将上线实时拖动 f_BW 的交互图：同步显示参考低通、VCO 高通合成曲谱以及 10 kHz–20 MHz 积分抖动（fs）的实时数值。"
+        "title": "交互物理仿真：拖动 f_BW 寻找最小抖动谷底",
+        "description": "实时拖动环路带宽 f_BW，切换“二型二阶环路 / 例 3.2 砖墙近似”，同步查看合成曲谱与 10 kHz–20 MHz 积分抖动（fs）U 形曲线。"
       },
       "worked_example": {
         "title": "例题 3.2 · 寻找 2.4 GHz PLL 最优带宽（10 kHz–20 MHz 积分）",

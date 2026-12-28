@@ -49,8 +49,8 @@
       "anim_slot": {
         "id": "phase-noise-bw",
         "milestone": "M2",
-        "title": "交互示意动画预留位：相位噪声带宽分工与实时积分抖动",
-        "description": "M2 将上线实时拖动环路带宽 f_BW 的 SVG/Canvas 图：观察参考低通、VCO 高通合成总相噪曲线，以及积分抖动（fs）随 f_BW 呈现“先降后升”的 U 形谷底。"
+        "title": "交互物理仿真：相位噪声带宽分工与实时积分抖动",
+        "description": "拖动环路带宽 f_BW，实时观察参考低通、VCO 高通合成总相噪曲线，以及 10 kHz–20 MHz 积分抖动（fs）呈现的 U 形谷底与示波器边沿余辉。"
       },
       "worked_example": {
         "title": "例题 · 5 GHz 收发机 EVM 反推抖动上限",

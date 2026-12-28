@@ -110,8 +110,8 @@
       "anim_slot": {
         "id": "pll-lock",
         "milestone": "M2",
-        "title": "交互示意动画预留位：PLL 锁定动态与带宽分工",
-        "description": "将在 M2 上线纯 Canvas/SVG 实时物理仿真：拖动环路带宽、阻尼系数与频率跳变步长，实时观察相位误差与 V_ctrl 收敛曲线，并联动拖动 f_BW 看总相位噪声合成与积分抖动（fs）。"
+        "title": "交互物理仿真：PLL 频率跳变锁定过程",
+        "description": "拖动环路带宽 f_c、阻尼因子 ζ 与目标频跳 Δf_out，实时观察控制电压、PFD 相位误差与锁相表盘如何收敛锁定。"
       },
       "worked_example": {
         "title": "例题 1.2 · 2.4 GHz 时钟的 1 ps 抖动有多严重？",

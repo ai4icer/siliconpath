@@ -259,9 +259,11 @@
         ).join("") + `</div>`;
       }
       if (sec.anim_slot) {
-        sectionsHtml += `<div class="anim-slot" id="anim-${M.esc(sec.anim_slot.id)}">
-          <div class="anim-badge">${M.esc(sec.anim_slot.milestone)} 预留</div>
-          <div><h3>${M.esc(sec.anim_slot.title)}</h3><p>${M.esc(sec.anim_slot.description)}</p></div>
+        sectionsHtml += `<div class="anim-host" id="anim-${M.esc(sec.anim_slot.id)}" data-anim-id="${M.esc(sec.anim_slot.id)}" data-anim-title="${M.esc(sec.anim_slot.title)}" data-anim-desc="${M.esc(sec.anim_slot.description)}">
+          <div class="anim-slot">
+            <div class="anim-badge">${M.esc(sec.anim_slot.milestone)} 动画</div>
+            <div><h3>${M.esc(sec.anim_slot.title)}</h3><p>${M.esc(sec.anim_slot.description)}</p></div>
+          </div>
         </div>`;
       }
       if (sec.callout) {
@@ -373,6 +375,15 @@
       btn.addEventListener("click", () => openMicroDrawer(btn.getAttribute("data-micro"), ctx));
     });
 
+    if (window.SiliconAnimations) {
+      container.querySelectorAll("[data-anim-id]").forEach(el => {
+        window.SiliconAnimations.mount(el, el.getAttribute("data-anim-id"), {
+          title: el.getAttribute("data-anim-title"),
+          description: el.getAttribute("data-anim-desc"),
+        });
+      });
+    }
+
     container.querySelector("#lesson-grade-btn").addEventListener("click", () => {
       let score = 0;
       lesson.quiz.forEach((q, qi) => {
@@ -457,7 +468,7 @@
     const cpHtml = cp
       ? `<section class="lesson-section"><h2>自检问题 Checkpoint</h2>
           <p class="quiz-prompt">${renderRichText(cp.q)}</p>
-          <p class="muted" style="font-size:13.5px">本节点完整中文互动详课将于 M1 全量灌入阶段补齐；当前可先将本节点加入 1/3/7/21 天间隔复习队列。</p>
+          <p class="muted" style="font-size:13.5px">该节点中文互动详课按路线图持续扩充中；当前可先将本节点加入 1/3/7/21 天间隔复习队列。</p>
           <button class="btn btn-accent btn-sm" id="card-add-review">加入间隔复习队列</button>
           <span id="card-rev-msg" class="muted" style="margin-left:8px;font-size:13px"></span>
         </section>`
@@ -478,7 +489,7 @@
         <h1>${M.esc(nodeMeta.title_zh)}</h1>
         <p class="lesson-en">${M.esc(nodeMeta.title_en)}</p>
         <div class="callout" style="margin:0"><b class="ctitle">站内直读（无需跳 GitHub）</b>
-          <p style="margin:0;font-size:13.5px">完整 Razavi 风格中文互动详课、SVG 配图与即时判分题将随 M1 内容批次上线；你也可以直接翻阅 <a href="book/siliconpath-pll-book.pdf" target="_blank" rel="noopener">PLL 卷 PDF 草稿</a> 对应章节。</p>
+          <p style="margin:0;font-size:13.5px">该节点中文互动详课按路线图持续扩充中；你也可以直接翻阅 <a href="book/siliconpath-pll-book.pdf" target="_blank" rel="noopener">PLL 卷 PDF 草稿</a> 对应章节，或先去 <a href="#animations">动画实验室</a> 体验实时物理仿真。</p>
         </div>
         ${prereqs ? `<div style="margin-top:12px;font-size:13px;color:var(--muted)">前置节点：</div><div class="prereq-chips">${prereqs}</div>` : ""}
       </div>
@@ -491,6 +502,15 @@
     container.querySelectorAll("[data-micro]").forEach(btn => {
       btn.addEventListener("click", () => openMicroDrawer(btn.getAttribute("data-micro"), ctx));
     });
+
+    if (window.SiliconAnimations) {
+      container.querySelectorAll("[data-anim-id]").forEach(el => {
+        window.SiliconAnimations.mount(el, el.getAttribute("data-anim-id"), {
+          title: el.getAttribute("data-anim-title"),
+          description: el.getAttribute("data-anim-desc"),
+        });
+      });
+    }
     const revBtn = container.querySelector("#card-add-review");
     if (revBtn) {
       revBtn.addEventListener("click", () => {
