@@ -1,5 +1,7 @@
 # SiliconPath
 
+[![validate](https://github.com/ai4icer/siliconpath/actions/workflows/validate.yml/badge.svg)](https://github.com/ai4icer/siliconpath/actions/workflows/validate.yml)
+
 **Learn chip & hardware design as a graph, not a pile of papers.**
 **把芯片与硬件设计学成一张图，而不是一堆论文。**
 
