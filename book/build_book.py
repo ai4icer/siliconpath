@@ -6,12 +6,13 @@ def math(s):
     s = s.replace(r'\frac{1}{2\pi\sqrt{LC}}', '1/(2 pi sqrt(L C))')
     s = re.sub(r'\\text\{\s*([^{}]*)\}', r'"\1"', s)
     s = s.replace(r'\mathrm{d}', 'd')
+    s = s.replace('LC','L C')
     s = re.sub(r'\\frac\{([^{}]+)\}\{([^{}]+)\}', r'(\1)/(\2)', s)
     s = re.sub(r'\\sqrt\{([^{}]+)\}', r'sqrt(\1)', s)
     for a,b in [(r'\times',' times '),(r'\approx',' approx '),(r'\pm',' plus.minus '),
                 (r'\Delta',' Delta '),(r'\phi',' phi '),(r'\int',' integral '),
                 (r'\log',' log '),(r'\cdot',' dot '),(r'\pi',' pi '),(r'\%','%'),
-                (r'\,',' '),(r'\sim','tilde'),(r'^\circ',' degree '),(r'\div',' div '),('dt','d t')]:
+                (r'\,',' '),(r'\mathcal{L}','L'),(r'\sigma','sigma'),(r'\mu','mu'),(r'\quad',' '),(r'\implies','=>'),(r'\big',''),(r'\le','<='),(r'\ge','>='),(r'\propto','prop'),(r'\sim','tilde'),(r'^\circ',' degree '),(r'\div',' div '),('dt','d t')]:
         s = s.replace(a,b)
     s = re.sub(r'_\{([^{}]+)\}', r'_(\1)', s)
     s = re.sub(r'\^\{([^{}]+)\}', r'^(\1)', s)
@@ -20,6 +21,7 @@ def math(s):
 
 out = []
 for line in md.splitlines():
+    line = line.lstrip('> ') if line.startswith('>') else line
     line = line.rstrip()
     if line.startswith('@FIG'):
         n = line[4]
