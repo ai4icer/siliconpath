@@ -21,9 +21,10 @@ expert by mastery, not by semesters served.
 
 ## Status
 
-Live scaffold. First domain: **PLL** (phase-locked loops) — 18 nodes
-planned ([roadmap](docs/ROADMAP.md)), 3 live, backed by a 1,295-entry
-survey database and a runnable ADPLL model.
+Live. First domain: **PLL** (phase-locked loops) — all 18 nodes
+written as draft ([roadmap](docs/ROADMAP.md)), backed by a 1,295-entry
+survey database and a runnable ADPLL model. Next: human review pass
+draft → reviewed, then the JIT micro-node layer.
 Site: https://ai4icer.github.io/siliconpath/
 
 ## Layout
