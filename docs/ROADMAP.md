@@ -44,6 +44,6 @@ before widening — schema first, breadth second.
 - [ ] Spaced-review queue (1/3/7/21 days) + interleaved checkpoints
 - [ ] AI tutor protocol (Socratic / Feynman / grader, anti-copy rules)
 - [ ] L3 numeric checks (runnable claim assertions)
-- [ ] Path compiler on the site (pick target + known nodes → path)
+- [x] Path compiler on the site (pick target + known nodes → path + micro-slices)
 - [ ] Bilingual node bodies (EN + 中文)
 - [ ] Experience cards
