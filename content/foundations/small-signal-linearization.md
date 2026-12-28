@@ -25,7 +25,7 @@ ai_assisted:
 
 ## Intuition
 
-Zoom into any curved hill and a short stretch looks like a straight ramp. Linearization replaces a device curve with its tangent at the bias point.
+Zoom into any curved slope and a short stretch looks like a straight ramp. Linearization replaces a device curve with its tangent at the bias point.
 
 ## Model
 
