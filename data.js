@@ -323,7 +323,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.fourier-spectrum-tones",
-   "file": null,
+   "file": "content/foundations/fourier-spectrum-tones.md",
    "title": "傅里叶频谱与调频边带 / Fourier Spectrum and Modulation Tones",
    "minutes": 5,
    "serves": [
@@ -345,7 +345,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.transfer-function-blocks",
-   "file": null,
+   "file": "content/foundations/transfer-function-blocks.md",
    "title": "框图代数与闭环传递函数 / Block Diagram Algebra",
    "minutes": 5,
    "serves": [
@@ -356,7 +356,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.negative-feedback-loop",
-   "file": null,
+   "file": "content/foundations/negative-feedback-loop.md",
    "title": "负反馈环路与开环增益 / Negative Feedback and Loop Gain",
    "minutes": 5,
    "serves": [
@@ -400,7 +400,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.sampling-aliasing-fold",
-   "file": null,
+   "file": "content/foundations/sampling-aliasing-fold.md",
    "title": "采样定理与混叠折叠 / Sampling and Aliasing",
    "minutes": 5,
    "serves": [
@@ -411,7 +411,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.quantization-noise-floor",
-   "file": null,
+   "file": "content/foundations/quantization-noise-floor.md",
    "title": "均匀量化误差与噪声基底 / Uniform Quantization Noise",
    "minutes": 5,
    "serves": [
@@ -497,7 +497,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.capacitor-impedance-pole",
-   "file": null,
+   "file": "content/foundations/capacitor-impedance-pole.md",
    "title": "电容阻抗与单极点 / Capacitor Impedance and Pole",
    "minutes": 4,
    "serves": [
@@ -597,7 +597,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.thermal-noise-ktc",
-   "file": null,
+   "file": "content/foundations/thermal-noise-ktc.md",
    "title": "热噪声与 kT/C 采样噪声 / Thermal Noise and kT/C",
    "minutes": 5,
    "serves": [
@@ -657,7 +657,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.charge-current-voltage-energy",
-   "file": null,
+   "file": "content/foundations/charge-current-voltage-energy.md",
    "title": "电荷·电流·电压·能量 / Charge, Current, Voltage, Energy",
    "minutes": 4,
    "serves": [
@@ -687,7 +687,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.flip-flops",
-   "file": null,
+   "file": "content/foundations/flip-flops.md",
    "title": "触发器 / Flip-Flops",
    "minutes": 5,
    "serves": [
@@ -697,7 +697,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.counter-divider",
-   "file": null,
+   "file": "content/foundations/counter-divider.md",
    "title": "计数器与分频器 / Counters and Dividers",
    "minutes": 6,
    "serves": [
