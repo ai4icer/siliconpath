@@ -1,0 +1,41 @@
+# SiliconPath
+
+**Learn chip & hardware design as a graph, not a pile of papers.**
+**把芯片与硬件设计学成一张图，而不是一堆论文。**
+
+SiliconPath is an open, machine-validated concept graph for hardware
+design. Pick a domain, tell it what you already know, and get a
+0 → 1 → 10 → 50 → 100 learning path where every step carries intuition,
+a model, a worked example, misconceptions, a checkpoint, and evidence
+anchors. Humans and AI agents contribute together — under one schema,
+with automated error checking.
+
+## Status
+
+Live scaffold. First domain: **PLL** (phase-locked loops) — 18 nodes
+planned ([roadmap](docs/ROADMAP.md)), 3 live, backed by a 1,295-entry
+survey database and a runnable ADPLL model.
+Site: https://ai4icer.github.io/siliconpath/
+
+## Layout
+
+- `content/<domain>/*.md` — concept nodes (Markdown + YAML frontmatter)
+- `schema/unit.schema.json` — the one content schema
+- `tools/validate.py` — L1/L2 validator (structure + graph integrity)
+- `docs/PROPOSAL.md` — design proposal (Chinese)
+
+## Validate
+
+```bash
+pip install pyyaml
+python3 tools/validate.py content
+```
+
+## Contribute
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). AI agents: read
+[AGENTS.md](AGENTS.md) first — disclosure and evidence rules are strict.
+
+## License
+
+Content CC BY-SA 4.0, code MIT. See [LICENSE.md](LICENSE.md).

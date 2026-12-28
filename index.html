@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiliconPath — Learn chip design as a graph</title>
+<meta name="description" content="SiliconPath: an open, machine-validated concept graph for chip & hardware design. PLL first, 0 to 100. 芯片设计学习路径，概念图谱，PLL 首发。">
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#0b1020;color:#e8ecf8}
+  main{max-width:880px;margin:0 auto;padding:48px 20px 64px}
+  h1{font-size:52px;margin:0 0 8px;letter-spacing:-1px}
+  .tag{font-size:20px;color:#9fb0d8;margin:0 0 32px}
+  .nums{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 40px}
+  .num{background:#141b33;border:1px solid #26325a;border-radius:14px;padding:16px 20px;min-width:140px}
+  .num b{font-size:34px;display:block;color:#7dd3fc}
+  .num span{color:#9fb0d8;font-size:14px}
+  h2{font-size:24px;margin:36px 0 12px}
+  .node{background:#141b33;border:1px solid #26325a;border-radius:14px;padding:16px 20px;margin:0 0 12px}
+  .node a{color:#7dd3fc;text-decoration:none;font-size:18px;font-weight:600}
+  .stage{display:inline-block;background:#1e2a4a;color:#a5c4ff;border-radius:999px;padding:2px 10px;font-size:13px;margin-left:8px}
+  .node p{color:#c3cdea;margin:8px 0 0}
+  .stages{display:flex;gap:8px;flex-wrap:wrap}
+  .stages div{flex:1;min-width:140px;background:#141b33;border:1px solid #26325a;border-radius:14px;padding:14px}
+  .stages b{color:#7dd3fc;font-size:22px;display:block}
+  .stages span{color:#9fb0d8;font-size:14px}
+  footer{color:#7183ab;font-size:14px;margin-top:48px}
+  footer a{color:#9fb0d8}
+</style>
+</head>
+<body>
+<main>
+  <h1>SiliconPath</h1>
+  <p class="tag">Learn chip &amp; hardware design as a graph, not a pile of papers.<br>
+  把芯片设计学成一张图，而不是一堆论文。</p>
+  <div class="nums">
+    <div class="num"><b>18</b><span>PLL nodes planned</span></div>
+    <div class="num"><b>3</b><span>nodes live (draft)</span></div>
+    <div class="num"><b>1,295</b><span>survey entries as evidence</span></div>
+    <div class="num"><b>5</b><span>validation layers</span></div>
+  </div>
+  <h2>0 → 100 stages</h2>
+  <div class="stages">
+    <div><b>0</b><span>Orientation — the map</span></div>
+    <div><b>1</b><span>Mental model — say it plainly</span></div>
+    <div><b>10</b><span>Mechanism — compute it</span></div>
+    <div><b>50</b><span>Tradeoffs — design with it</span></div>
+    <div><b>100</b><span>Frontier — push it</span></div>
+  </div>
+  <h2>Domain 1: PLL — live nodes</h2>
+  <div class="node"><a href="https://github.com/ai4icer/siliconpath/blob/main/content/pll/what-is-a-pll.md">What a PLL Does · PLL 到底在做什么</a><span class="stage">stage 1</span>
+    <p>Feedback that makes an oscillator's phase follow a reference.</p></div>
+  <div class="node"><a href="https://github.com/ai4icer/siliconpath/blob/main/content/pll/phase-noise-and-jitter.md">Phase Noise and Jitter · 相位噪声与抖动</a><span class="stage">stage 10</span>
+    <p>L(f) to RMS jitter, with the integration band stated — always.</p></div>
+  <div class="node"><a href="https://github.com/ai4icer/siliconpath/blob/main/content/pll/loop-bandwidth-tradeoff.md">The Loop-Bandwidth Tradeoff · 环路带宽的权衡</a><span class="stage">stage 50</span>
+    <p>Which noise you live with at each offset is a design choice.</p></div>
+  <p>Full 18-node roadmap, schema, validator and contribution rules live in the
+  <a href="https://github.com/ai4icer/siliconpath" style="color:#7dd3fc">GitHub repository</a>.
+  Humans and AI agents contribute under one schema, with automated checking.</p>
+  <footer>Content CC BY-SA 4.0 · Code MIT · Built in the open by
+  <a href="https://github.com/ai4icer">ai4icer</a></footer>
+</main>
+</body>
+</html>
