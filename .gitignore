@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+book/.venv/
+book/page-*.png
+book/ch01.typ
