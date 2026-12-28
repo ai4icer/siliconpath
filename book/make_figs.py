@@ -78,3 +78,97 @@ ax.legend(fontsize=8,frameon=False,loc='lower left'); ax.grid(alpha=0.25,which='
 for s in ['top','right']: ax.spines[s].set_visible(False)
 fig.tight_layout(); fig.savefig('figs/fig4-noise.svg'); plt.close(fig)
 print('figs done')
+
+# Fig5 PFD+CP timing
+fig,axes=plt.subplots(3,1,figsize=(6.2,3.0),sharex=True)
+t=np.linspace(0,3,900)
+def sq(ph): return ((t+ph)%1<0.5).astype(float)
+axes[0].plot(t,sq(0),color=INK,lw=1.6); axes[0].set_ylabel('参考',fontsize=9)
+axes[1].plot(t,sq(0.18),color=MUT,lw=1.6); axes[1].set_ylabel('反馈(滞后)',fontsize=9)
+up=np.zeros_like(t)
+for k in range(3): up[(t>=k)&(t<k+0.18)]=1
+axes[2].plot(t,up,color=ACC,lw=1.8); axes[2].set_ylabel('UP 脉冲',fontsize=9)
+axes[2].set_xlabel('时间（参考周期）')
+for ax in axes:
+    ax.set_ylim(-0.15,1.25); ax.set_yticks([])
+    for s in ['top','right','left']: ax.spines[s].set_visible(False)
+axes[0].set_title('PFD：相位差变成脉冲宽度',fontsize=11)
+fig.tight_layout(); fig.savefig('figs/fig5-pfd.svg'); plt.close(fig)
+
+# Fig6 Bode with zero
+fig,(a1,a2)=plt.subplots(2,1,figsize=(6.2,3.4),sharex=True)
+w=np.logspace(4,7.5,400); wz=2*np.pi*8e4
+H=(1+1j*w/wz)/(1j*w)**2; H=H/np.abs(H[np.argmin(abs(w-2*np.pi*3e5))])
+a1.semilogx(w/2/np.pi,20*np.log10(np.abs(H)),color=ACC,lw=2)
+a1.axhline(0,color=MUT,lw=0.8); a1.set_ylabel('增益 dB'); a1.grid(alpha=0.25,which='both')
+a2.semilogx(w/2/np.pi,np.angle(H,deg=True),color=INK,lw=2)
+a2.axhline(-180,color=MUT,lw=0.8,ls='--'); a2.set_ylabel('相位 °')
+a2.set_xlabel('频率 Hz'); a2.grid(alpha=0.25,which='both')
+a1.set_title('串联零点把相位从 -180° 拉回来',fontsize=11)
+for ax in (a1,a2):
+    for s in ['top','right']: ax.spines[s].set_visible(False)
+fig.tight_layout(); fig.savefig('figs/fig6-bode.svg'); plt.close(fig)
+
+# Fig7 ripple with/without C2
+fig,ax=plt.subplots(figsize=(6.2,2.6))
+tt=np.linspace(0,2,800); pulse=((tt%1)<0.06).astype(float)
+ax.plot(tt,pulse*0.8,color=ACC,lw=1.8,label='无 C2：电阻跳变纹波')
+smooth=np.convolve(pulse,np.ones(60)/60,mode='same')*2.2
+ax.plot(tt,smooth,color=INK,lw=1.8,label='加 C2 后平滑')
+ax.set_xlabel('时间（参考周期）'); ax.set_ylabel('Vctrl 纹波（示意）')
+ax.set_title('并联小电容抑制控制电压纹波',fontsize=11)
+ax.legend(fontsize=8,frameon=False)
+for s in ['top','right']: ax.spines[s].set_visible(False)
+fig.tight_layout(); fig.savefig('figs/fig7-ripple.svg'); plt.close(fig)
+print('figs5-7 done')
+
+# Fig8 Leeson regions
+fig,ax=plt.subplots(figsize=(6.2,2.8))
+f=np.logspace(3,7,400)
+L=-60-30*np.log10(f/1e3); L=np.where(f>3e5,-60-30*np.log10(3e2)-20*np.log10(f/3e5),L)
+L=np.maximum(L,-155)
+ax.semilogx(f,L,color=ACC,lw=2.2)
+ax.text(2e3,-85,'1/f³ 区\n闪烁上变频',fontsize=9)
+ax.text(2e5,-105,'1/f² 区',fontsize=9)
+ax.text(5e6,-140,'噪声底',fontsize=9)
+ax.set_xlabel('频偏 Hz'); ax.set_ylabel('相位噪声 dBc/Hz')
+ax.set_title('振荡器相位噪声的三个区域（示意）',fontsize=11)
+ax.grid(alpha=0.25,which='both')
+for s in ['top','right']: ax.spines[s].set_visible(False)
+fig.tight_layout(); fig.savefig('figs/fig8-leeson.svg'); plt.close(fig)
+
+# Fig9 fractional-N averaging
+fig,ax=plt.subplots(figsize=(6.2,2.6))
+seq=[60,60,60,60,61]*4
+ax.step(range(len(seq)),seq,where='mid',color=ACC,lw=2)
+ax.axhline(60.2,color=INK,ls='--',lw=1.2)
+ax.text(19,60.23,'平均 60.2',ha='right',fontsize=9)
+ax.set_ylim(59.7,61.4); ax.set_yticks([60,61])
+ax.set_xlabel('参考周期'); ax.set_ylabel('瞬时分频比')
+ax.set_title('小数分频：60 与 61 交替，平均出小数',fontsize=11)
+for s in ['top','right']: ax.spines[s].set_visible(False)
+fig.tight_layout(); fig.savefig('figs/fig9-fracn.svg'); plt.close(fig)
+
+# Fig10 DCO cap array
+fig,ax=plt.subplots(figsize=(6.2,2.6))
+codes=np.arange(0,64); freq=2.4e3-2.5*codes+np.random.default_rng(1).normal(0,0.35,64)
+ax.plot(codes,freq,'o-',ms=3,color=ACC,lw=1.4)
+ax.set_xlabel('电容阵列控制字'); ax.set_ylabel('频率 MHz')
+ax.set_title('DCO：控制字阶梯调频（示意）',fontsize=11)
+ax.grid(alpha=0.25)
+for s in ['top','right']: ax.spines[s].set_visible(False)
+fig.tight_layout(); fig.savefig('figs/fig10-dco.svg'); plt.close(fig)
+
+# Fig11 injection locking range
+fig,ax=plt.subplots(figsize=(6.2,2.6))
+df=np.linspace(-60,60,400); lock=25
+phase=np.where(np.abs(df)<lock,np.arcsin(df/lock)*180/np.pi,np.nan)
+ax.plot(df,phase,color=ACC,lw=2.2)
+ax.axvspan(-lock,lock,color='#e7e5e4')
+ax.text(0,55,'锁定区',ha='center',fontsize=9)
+ax.set_xlabel('注入频率偏移 MHz'); ax.set_ylabel('稳态相位差 °')
+ax.set_title('注入锁定范围（Adler 直觉，示意）',fontsize=11)
+ax.grid(alpha=0.25)
+for s in ['top','right']: ax.spines[s].set_visible(False)
+fig.tight_layout(); fig.savefig('figs/fig11-injection.svg'); plt.close(fig)
+print('figs8-11 done')
