@@ -3,3 +3,4 @@ __pycache__/
 book/.venv/
 book/page-*.png
 book/ch01.typ
+book/draft.sh
