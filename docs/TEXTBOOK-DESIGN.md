@@ -114,5 +114,5 @@ Risks: two-layer maintenance (freeze topology), bilingual scope
 split figures), copyright (zero external screenshots; redraw all
 curves from open models).
 
-Analysis by Gemini-class model via Magpie research group
+Analysis by Gemini-class model via advanced-model analysis
 (2026-12-28, two rounds), grounded in the repositories above.
