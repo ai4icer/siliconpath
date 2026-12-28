@@ -366,7 +366,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.phasor-rotation",
-   "file": null,
+   "file": "content/foundations/phasor-rotation.md",
    "title": "复相量与旋转算子 / Complex Phasors and Rotation",
    "minutes": 4,
    "serves": [
@@ -374,7 +374,10 @@ const SILICONPATH_DATA = {
     "pll.injection-locking",
     "pll.modeling-verification"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "z = 10*exp(j*1.1) times exp(j*0.4): magnitude and angle?",
+    "a": "10, 1.5 rad."
+   }
   },
   {
    "id": "foundations.db-voltage-power",
@@ -483,7 +486,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.noise-psd-filtering",
-   "file": null,
+   "file": "content/foundations/noise-psd-filtering.md",
    "title": "噪声功率谱通过线性系统 / Linear Filtering of Noise PSD",
    "minutes": 5,
    "serves": [
@@ -491,7 +494,10 @@ const SILICONPATH_DATA = {
     "pll.loop-bandwidth-tradeoff",
     "pll.phase-noise-and-jitter"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "S_x = 8e-10 V^2/Hz, |H| = 2. S_y?",
+    "a": "3.2e-9 V^2/Hz."
+   }
   },
   {
    "id": "foundations.variance-psd-integral",
@@ -540,7 +546,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.noise-shaping-intuition",
-   "file": null,
+   "file": "content/foundations/noise-shaping-intuition.md",
    "title": "一阶噪声整形直觉 / First-Order Noise Shaping",
    "minutes": 6,
    "serves": [
@@ -548,11 +554,14 @@ const SILICONPATH_DATA = {
     "pll.digital-loop-filter",
     "pll.adpll-architecture"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "|NTF|^2 at f = 0.5?",
+    "a": "4."
+   }
   },
   {
    "id": "foundations.z-transform-delay-intuition",
-   "file": null,
+   "file": "content/foundations/z-transform-delay-intuition.md",
    "title": "Z 变换延迟与单位圆 / Z-Transform Delay Intuition",
    "minutes": 5,
    "serves": [
@@ -560,11 +569,14 @@ const SILICONPATH_DATA = {
     "pll.adpll-architecture",
     "pll.tdc-fundamentals"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "H(z) = 1 + z^-1 at z = 4?",
+    "a": "1.25."
+   }
   },
   {
    "id": "foundations.small-signal-linearization",
-   "file": null,
+   "file": "content/foundations/small-signal-linearization.md",
    "title": "小信号线性化 / Small-Signal Taylor Linearization",
    "minutes": 5,
    "serves": [
@@ -572,11 +584,14 @@ const SILICONPATH_DATA = {
     "pll.dco-design",
     "pll.tdc-fundamentals"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "f(x) = x^3 + 2x at X_0 = 2: slope?",
+    "a": "14."
+   }
   },
   {
    "id": "foundations.phase-detector-characteristic",
-   "file": null,
+   "file": "content/foundations/phase-detector-characteristic.md",
    "title": "鉴相特性与线性区 / Phase Detector Characteristic",
    "minutes": 4,
    "serves": [
@@ -584,11 +599,14 @@ const SILICONPATH_DATA = {
     "pll.what-is-a-pll",
     "pll.injection-locking"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "K_pd = 0.5 V/rad, delta_phi = -0.3 rad. V_out?",
+    "a": "-0.15 V."
+   }
   },
   {
    "id": "foundations.stochastic-averaging-spur",
-   "file": null,
+   "file": "content/foundations/stochastic-averaging-spur.md",
    "title": "周期调制与离散杂散 / Periodic Averaging and Spurs",
    "minutes": 4,
    "serves": [
@@ -596,18 +614,24 @@ const SILICONPATH_DATA = {
     "pll.fractional-n-sigma-delta",
     "pll.background-calibration"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "Ripple period T = 0.05 us: fundamental frequency?",
+    "a": "20 MHz."
+   }
   },
   {
    "id": "foundations.kcl-kvl-node-loop",
-   "file": null,
+   "file": "content/foundations/kcl-kvl-node-loop.md",
    "title": "基尔霍夫定律与节点方程 / KCL and KVL",
    "minutes": 4,
    "serves": [
     "pll.cp-pll-architecture",
     "pll.loop-dynamics-stability"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "Node tied via 1 kohm to 2.0 V and via 1 kohm to 0 V, no other current. Node voltage?",
+    "a": "1.0 V."
+   }
   },
   {
    "id": "foundations.rc-transient-response",
@@ -639,25 +663,31 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.thevenin-equivalent",
-   "file": null,
+   "file": "content/foundations/thevenin-equivalent.md",
    "title": "戴维南等效 / Thevenin Equivalent",
    "minutes": 4,
    "serves": [
     "pll.cp-pll-architecture",
     "pll.reference-spurs"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "V_th = 3.0 V, R_th = 300 ohm, R_L = 300 ohm. V_L?",
+    "a": "1.5 V."
+   }
   },
   {
    "id": "foundations.ideal-opamp-integrator",
-   "file": null,
+   "file": "content/foundations/ideal-opamp-integrator.md",
    "title": "理想运放积分器 / Ideal Op-Amp Integrator",
    "minutes": 5,
    "serves": [
     "pll.cp-pll-architecture",
     "pll.digital-loop-filter"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "V_in = 1 V, R = 5 kohm, C = 1 uF, V_out(0)=0. V_out after 0.02 s?",
+    "a": "-4.0 V."
+   }
   },
   {
    "id": "foundations.mos-small-signal-gm-ro",
