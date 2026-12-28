@@ -1,0 +1,108 @@
+{
+  "id": "analog.ldo-regulator",
+  "domain": "analog",
+  "stage": 50,
+  "title_zh": "低压差线性稳压器与 PSRR",
+  "title_en": "Low-Dropout Regulators and PSRR",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.supply-noise-coupling",
+    "foundations.negative-feedback-loop",
+    "foundations.bode-magnitude-phase",
+    "foundations.capacitor-impedance-pole"
+  ],
+  "symbols": [
+    { "symbol": "V_DO", "meaning": "最小压差 Dropout Voltage", "unit": "V" },
+    { "symbol": "PSRR", "meaning": "电源抑制比", "unit": "dB" },
+    { "symbol": "C_L", "meaning": "输出去耦电容", "unit": "F" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 开关电源省电却太吵，LDO 如何当 PLL 的“静音保镖”？",
+      "body": [
+        "Buck 开关电源效率高，但几十毫伏的开关纹波直接灌给 VCO 就会变成刺耳的杂散边带。**低压差线性稳压器（LDO）**像一只受负反馈高速调节的可变电阻：误差放大器盯紧 $V_{\\text{OUT}}$ 与带隙基准 $V_{\\text{ref}}$ 的差值，实时调节 PMOS 功率管栅压，把电源纹波和负载电流突变都悄悄吞掉。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 效率天花板、负载极点漂移与 PSRR",
+      "body": [
+        "- 稳压输出：$V_{\\text{OUT}} = V_{\\text{ref}}(1 + R_1 / R_2)$；效率上限 $\\eta = \\frac{V_{\\text{OUT}} I_{\\text{load}}}{V_{\\text{IN}}(I_{\\text{load}} + I_Q)} \\approx \\frac{V_{\\text{OUT}}}{V_{\\text{IN}}}$（差额全部变成热量！）。",
+        "- 最小压差：$V_{\\text{DO}} \\approx I_{\\text{load}} R_{\\text{on,pass}}$。",
+        "- **稳定性噩梦**：输出极点 $f_{p,\\text{out}} = \\frac{1}{2\\pi (r_{o,\\text{pass}} \\parallel R_L) C_L}$ 随负载电流从空载到满载狂飙几个数量级！传统外部电容 LDO 靠电容 ESR 零点稳定，若误换超低 ESR 陶瓷电容反而会**起振**！",
+        "- **PSRR**：低频靠环路增益抑制（60–80 dB），逼近 UGBW 后跌落，超高频（数十 MHz 以上）再靠被动去耦电容 $C_L$ 旁路回升。"
+      ],
+      "worked_example": {
+        "title": "例题 · 给 PLL 供电的 1.2 V → 1.0 V LDO 预算",
+        "problem": "$V_{\\text{IN}} = 1.2\\text{ V}, V_{\\text{OUT}} = 1.0\\text{ V}, I_{\\text{load}} = 10\\text{ mA}, I_Q = 100\\ \\mu\\text{A}, V_{\\text{ref}} = 0.60\\text{ V}$。求反馈电阻比 $R_1/R_2$、功率效率、以及 $V_{\\text{DO}} \\le 150\\text{ mV}$ 所需的功率管导通电阻上限。",
+        "solution": "$R_1/R_2 = 1.0/0.60 - 1 = \\mathbf{0.667}$；效率 $\\eta = (1.0 \\times 10)/(1.2 \\times 10.1) = \\mathbf{82.5\\%}$（发热 $2.12\\text{ mW}$）；$R_{\\text{on,pass}} \\le 0.15\\text{ V} / 10\\text{ mA} = \\mathbf{15\\ \\Omega}$。",
+        "remark": "为了把 $R_{\\text{on}}$ 做到 $15\\ \\Omega$，PMOS 功率管必须画得很宽，其巨大的栅电容 $C_{\\text{gg}}$ 往往成为误差放大器输出端棘手的次极点。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：LDO 的两个常见翻车点",
+      "items": [
+        {
+          "bait": "“把外部钽电容换成更贵、ESR 接近 0 的陶瓷电容，LDO 一定更稳！”",
+          "truth": "错！依赖 ESR 零点补偿的 LDO 一旦没了这个左半平面零点，相位裕度可能骤降并直接自激振荡。"
+        },
+        {
+          "bait": "“数据手册写着 DC PSRR = 70 dB，那 20 MHz 的开关纹波也会被衰减 70 dB！”",
+          "truth": "错！超过 LDO 环路带宽后误差放大器跟不上纹波节奏，PSRR 会急剧下滑，必须查全频段 PSRR 曲线并做好去耦。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "LDO 将 $1.2\\text{ V}$ 稳压到 $1.0\\text{ V}$，负载电流 $10\\text{ mA}$，静态电流 $I_Q = 100\\ \\mu\\text{A}$，它的功率效率是多少 %？（允许误差 ±0.5）",
+      "answer": 82.5,
+      "tolerance": 0.5,
+      "unit": "%",
+      "explanation": "$\\eta = (1.0 \\times 10)/(1.2 \\times 10.1) = 82.5\\%$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "若要求在 $I_{\\text{load}} = 10\\text{ mA}$ 时压差 $V_{\\text{DO}} \\le 150\\text{ mV}$，功率管最大导通电阻 $R_{\\text{on}}$ 不能超过多少 Ω？",
+      "answer": 15,
+      "tolerance": 0.2,
+      "unit": "Ω",
+      "explanation": "$R_{\\text{on}} \\le 0.15\\text{ V} / 0.01\\text{ A} = 15\\ \\Omega$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "对于依赖外部输出电容 ESR 零点进行补偿的传统 LDO，空载 vs 满载哪一端更容易不稳定？为何换用超低 ESR 陶瓷电容会恶化？",
+      "options": [
+        "零 ESR 会移除起稳定作用的左半平面零点，且轻载时输出极点大幅下移",
+        "电容越大电阻越大",
+        "超低 ESR 会把输出电压拉到 0",
+        "两者没有关系"
+      ],
+      "answer": 0,
+      "explanation": "ESR 零点为环路提供正相位超前；同时负载变轻时 $r_{o,\\text{pass}}$ 变大导致输出极点位置剧烈漂移。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在什么频段内，LDO 的主动负反馈环路最能提供高达 60–80 dB 的 PSRR？",
+      "options": [
+        "远高于 UGBW 的 GHz 频段",
+        "远低于环路带宽 UGBW 的直流与低频段",
+        "只在谐振频点",
+        "全频段恒定不变"
+      ],
+      "answer": 1,
+      "explanation": "只有在误差放大器环路增益仍远大于 1 的低频段，主动环路才能强力压制电源纹波。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["analog.layout-matching-pvt"]
+}

@@ -1,0 +1,117 @@
+{
+  "id": "analog.landscape",
+  "domain": "analog",
+  "stage": 0,
+  "title_zh": "模拟集成电路全景与设计方法",
+  "title_en": "Analog IC Landscape and Design Methodology",
+  "reading_minutes": 8,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 开篇：从微弱信号到六角形权衡",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 3
+  },
+  "micro_ids": [
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.db-voltage-power"
+  ],
+  "symbols": [
+    { "symbol": "V_DD", "meaning": "电源电压", "unit": "V" },
+    { "symbol": "g_m/I_D", "meaning": "跨导效率", "unit": "V^-1" },
+    { "symbol": "f_T", "meaning": "本征特征频率", "unit": "Hz" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 真实世界的微弱信号，凭什么离不开模拟电路？",
+      "body": [
+        "一颗 MEMS 麦克风在安静房间里的输出只有约 $1\\text{ mV}$，无线天线接到的远端射频电压甚至只有几十微伏；可 ADC 满摆幅却是 $1\\text{ V}$。如果直接量化，微弱信号连半格刻度都掀不动，立刻淹没在底噪里。",
+        "模拟集成电路的核心使命，就是在**增益、带宽、噪声、线性度、摆幅裕量与静态功耗**六大指标之间做出最合理的物理折中，让微弱连续信号被干净地放大、偏置和传递。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 模拟基础模块的知识阶梯",
+      "body": [
+        "不需要背诵上百张孤立电路图！几乎所有 PLL、ADC 与射频前端，都是由同一套核心积木逐层搭建而成：",
+        "- **器件层**：MOS 工作区与饱和条件 → 小信号 $g_m, r_o$ → 现代 $g_m/I_D$ 查找表。",
+        "- **单元电路层**：共源（CS）/ 共栅（CG）/ 源随（SF）/ Cascode → 电流镜 → 差分对 → 噪声分析。",
+        "- **模块层**：负反馈与米勒补偿 → 跨导运放（OTA）与两级运放 → 带隙基准（BGR）→ 低压差稳压器（LDO）。",
+        "- **签核闭环**：共质心版图匹配 → DRC/LVS/PEX 寄生提取 → 45 角 PVT 与 Monte Carlo 良率。"
+      ],
+      "worked_example": {
+        "title": "例题 · 1.2 V 参考工艺下的单管量级锚点",
+        "problem": "约定教学长沟道参考工艺：$V_{\\text{DD}} = 1.2\\text{ V}, V_{\\text{th}} = 0.40\\text{ V}, \\mu_n C_{\\text{ox}} = 200\\ \\mu\\text{A/V}^2, \\lambda = 0.10\\ \\text{V}^{-1}$（$L = 0.25\\ \\mu\\text{m}, T = 300\\text{ K}$）。某 NMOS 偏置在 $I_D = 200\\ \\mu\\text{A}, V_{\\text{ov}} = 0.20\\text{ V}$，求其功耗与本征增益。",
+        "solution": "静态功耗 $P = V_{\\text{DD}} I_D = 1.2 \\times 200\\ \\mu\\text{A} = 240\\ \\mu\\text{W}$；$g_m = 2 I_D / V_{\\text{ov}} = 2.00\\text{ mS}$，$r_o = 1 / (\\lambda I_D) = 50.0\\text{ k}\\Omega$，故本征增益 $g_m r_o = 100$（$40.0\\text{ dB}$）。",
+        "remark": "记住这组数字：它相当于模拟设计里的“1 米尺子”。后面我们看的所有放大器、电流镜和噪声预算，都站在这一量级锚点上横向对比。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：初学模拟最常见的两个错觉",
+      "items": [
+        {
+          "bait": "“教材里的平方律公式在 5 nm 芯片上也完全精确，背下来直接算就行！”",
+          "truth": "错！平方律只是培养物理直觉与比例趋势的教学模型。先进工艺存在速度饱和与短沟道效应，工业界实际定尺采用 PDK 仿真提取的 $g_m/I_D$ 查找表与 PVT 签核。"
+        },
+        {
+          "bait": "“电源电压降到 1.2 V 甚至 0.8 V 只是省电，不影响电路结构！”",
+          "truth": "错！阈值电压 $V_{\\text{th}}$ 不会按同比例缩小，导致留给堆叠晶体管饱和的电压裕量剧烈收窄，迫使设计师从套筒 Cascode 转向折叠式或两级/反相器架构。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "以下哪组指标构成了模拟集成电路经典的六角形相互约束？",
+      "options": [
+        "引脚数、封装厚度、颜色、价格、面积、交期",
+        "增益、带宽/速度、噪声、线性度、摆幅裕量、功耗",
+        "时钟频率、缓存大小、总线宽度、指令集、工艺节点、良率",
+        "仅增益与功耗两项"
+      ],
+      "answer": 1,
+      "explanation": "模拟设计的核心难点在于这六项物理指标彼此强耦合，改进一项往往需要牺牲其他一项或多项。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "在 $V_{\\text{DD}} = 1.2\\text{ V}$ 下，一支路直流偏置电流为 $I_D = 200\\ \\mu\\text{A}$，它的静态功耗是多少 $\\mu\\text{W}$？",
+      "answer": 240,
+      "tolerance": 1,
+      "unit": "μW",
+      "explanation": "$P = V_{\\text{DD}} I_D = 1.2\\text{ V} \\times 200\\ \\mu\\text{A} = 240\\ \\mu\\text{W}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "为什么在先进低压工艺（如 0.8–1.2 V）中，垂直堆叠多层饱和晶体管越来越困难？",
+      "options": [
+        "因为硅晶圆变薄了",
+        "因为阈值电压 $V_{\\text{th}}$ 与过驱动电压无法随 $V_{\\text{DD}}$ 同比例缩减，剩余信号摆幅裕量变小",
+        "因为电流镜失效",
+        "因为电阻变大"
+      ],
+      "answer": 1,
+      "explanation": "每多叠一层管子都要吃掉至少一个 $V_{\\text{ov}}$（甚至 $V_{\\text{th}}$），在低压电源里很快就没有可用输出摆幅了。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在现代纳米级 CMOS 工艺中，教材里的长沟道平方律公式主要起什么作用？",
+      "options": [
+        "直接替代 SPICE 仿真流片",
+        "提供方向性直觉与缩放规律，真实定尺则依赖 PDK 提取的 $g_m/I_D$ 查找表",
+        "只用来计算芯片封装热阻",
+        "完全毫无意义"
+      ],
+      "answer": 1,
+      "explanation": "平方律清晰揭示了趋势与折中，但精确尺寸必须依赖基于仿真的 $g_m/I_D$ 查找表与全角 PVT 签核。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["analog.mos-physics-biasing"]
+}

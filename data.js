@@ -708,6 +708,515 @@ const SILICONPATH_DATA = {
    "book_anchor": null
   },
   {
+   "id": "analog.bandgap-reference",
+   "domain": "analog",
+   "stage": 50,
+   "title_en": "Bandgap Voltage References",
+   "title_zh": "带隙基准源与温度补偿",
+   "status": "draft",
+   "file": "content/analog/bandgap-reference.md",
+   "prereqs": [
+    {
+     "id": "analog.current-mirrors",
+     "type": "hard"
+    },
+    {
+     "id": "analog.ota-and-opamp",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "V_BE",
+     "meaning": "Base-emitter forward voltage (CTAT)",
+     "unit": "V"
+    },
+    {
+     "symbol": "V_T",
+     "meaning": "Thermal voltage k*T/q",
+     "unit": "V"
+    },
+    {
+     "symbol": "V_ref",
+     "meaning": "Temperature-compensated reference voltage",
+     "unit": "V"
+    }
+   ],
+   "checkpoint": {
+    "q": "In a bandgap reference with `M = 8` (`ln 8 = 2.0794`), if the error amplifier has `2 mV` of input offset voltage `V_os`, roughly how much error does it inject into `V_ref` when `R_2 / R_1 = 8.93`?",
+    "a": "`V_os` adds directly to `Delta-V_BE`, so it is amplified by `R_2/R_1` or `1 + R_2/R_1` ≈ `18–20 mV` at `V_ref`!"
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "analog.current-mirrors",
+   "domain": "analog",
+   "stage": 10,
+   "title_en": "Current Mirrors and Biasing Networks",
+   "title_zh": "电流镜与偏置网络",
+   "status": "draft",
+   "file": "content/analog/current-mirrors.md",
+   "prereqs": [
+    {
+     "id": "analog.mos-physics-biasing",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "I_REF",
+     "meaning": "Reference input current",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_OUT",
+     "meaning": "Mirrored output current",
+     "unit": "A"
+    },
+    {
+     "symbol": "A_VT",
+     "meaning": "Pelgrom threshold mismatch coefficient",
+     "unit": "V*um"
+    }
+   ],
+   "checkpoint": {
+    "q": "In a basic `1:1` current mirror where `V_DS1 = 0.60 V` and `V_DS2 = 1.00 V`, name one circuit fix that cuts the `3.77%` systematic error by roughly `100x`, and one sizing fix that cuts random Pelgrom mismatch in half.",
+    "a": "Add a cascode shield transistor to hold `V_DS2 ≈ V_DS1` and raise `R_out` to `~g_m*r_o^2`; quadruple the gate area `W*L` to halve `sigma(V_th)`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 §1.5 电流镜与偏置网络",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 7
+   }
+  },
+  {
+   "id": "analog.differential-pairs",
+   "domain": "analog",
+   "stage": 10,
+   "title_en": "Differential Pairs and Common-Mode Rejection",
+   "title_zh": "差分对与共模抑制",
+   "status": "draft",
+   "file": "content/analog/differential-pairs.md",
+   "prereqs": [
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "hard"
+    },
+    {
+     "id": "analog.current-mirrors",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "A_dm",
+     "meaning": "Differential-mode voltage gain",
+     "unit": "V/V"
+    },
+    {
+     "symbol": "A_cm",
+     "meaning": "Common-mode voltage gain",
+     "unit": "V/V"
+    },
+    {
+     "symbol": "CMRR",
+     "meaning": "Common-mode rejection ratio",
+     "unit": "dB"
+    }
+   ],
+   "checkpoint": {
+    "q": "In a symmetric differential pair, if you replace a simple tail current mirror (`R_SS = 50 kOhm`) with a cascode tail source (`R_SS = 5.1 MOhm`), by how many dB does the ideal common-mode rejection improve (neglecting device mismatch)?",
+    "a": "`20*log10(5.1M / 50k) ≈ 40.2 dB` — though in real silicon, device mismatch caps achievable CMRR far earlier."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "analog.feedback-stability",
+   "domain": "analog",
+   "stage": 50,
+   "title_en": "Negative Feedback, Compensation, and Stability",
+   "title_zh": "负反馈、频率补偿与稳定性",
+   "status": "draft",
+   "file": "content/analog/feedback-stability.md",
+   "prereqs": [
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "T(s)",
+     "meaning": "Loop gain transfer function",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "PM",
+     "meaning": "Phase margin at unity-gain crossover",
+     "unit": "deg"
+    },
+    {
+     "symbol": "C_c",
+     "meaning": "Miller compensation capacitor",
+     "unit": "F"
+    }
+   ],
+   "checkpoint": {
+    "q": "In a Miller-compensated two-stage op-amp with `C_c = 2 pF`, `C_L = 10 pF`, and `g_m2 = 11.0 mS`, what value of series nulling resistor `R_z` cancels the right-half-plane zero to infinity?",
+    "a": "`R_z = 1 / g_m2 = 1 / 11 mS = 90.9 Ohm`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "analog.gmid-methodology",
+   "domain": "analog",
+   "stage": 100,
+   "title_en": "The gm/Id Design Methodology",
+   "title_zh": "gm/Id 设计方法学与器件定尺",
+   "status": "draft",
+   "file": "content/analog/gmid-methodology.md",
+   "prereqs": [
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "hard"
+    },
+    {
+     "id": "analog.ota-and-opamp",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "g_m/I_D",
+     "meaning": "Transconductance efficiency",
+     "unit": "V^-1"
+    },
+    {
+     "symbol": "I_D/W",
+     "meaning": "Current density (inversion level proxy)",
+     "unit": "A/m"
+    },
+    {
+     "symbol": "f_T",
+     "meaning": "Intrinsic transit frequency",
+     "unit": "Hz"
+    }
+   ],
+   "checkpoint": {
+    "q": "An amplifier stage requires `g_m = 2.00 mS`. If you shift its operating point from `g_m/I_D = 10 V^-1` to `g_m/I_D = 18 V^-1`, how much bias current `I_D` is needed, and what two device properties get worse as the tradeoff?",
+    "a": "`I_D = 111.1 uA` (`44.4%` lower); gate width `W`/capacitance `C_gg` increases and transit frequency `f_T` decreases."
+   },
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 §1.6 gm/ID 方法学与噪声效率",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 8
+   }
+  },
+  {
+   "id": "analog.landscape",
+   "domain": "analog",
+   "stage": 0,
+   "title_en": "Analog IC Landscape and Design Methodology",
+   "title_zh": "模拟集成电路全景与设计方法",
+   "status": "draft",
+   "file": "content/analog/landscape.md",
+   "prereqs": [],
+   "symbols": [
+    {
+     "symbol": "V_DD",
+     "meaning": "Supply voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "g_m/I_D",
+     "meaning": "Transconductance efficiency",
+     "unit": "V^-1"
+    },
+    {
+     "symbol": "f_T",
+     "meaning": "Intrinsic transit frequency",
+     "unit": "Hz"
+    }
+   ],
+   "checkpoint": {
+    "q": "Name the six coupled metrics that form the core analog IC tradeoff hexagon, and explain why a `1.2 V` supply makes voltage headroom tighter than in legacy `3.3 V` nodes.",
+    "a": "Gain, bandwidth/speed, noise, linearity, voltage swing/headroom, and power; threshold voltage `V_th` does not scale down as fast as `V_DD`, leaving a smaller `V_DD - V_th` window for stacked saturation devices."
+   },
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 开篇：从微弱信号到六角形权衡",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 3
+   }
+  },
+  {
+   "id": "analog.layout-matching-pvt",
+   "domain": "analog",
+   "stage": 100,
+   "title_en": "Analog Layout Matching, Parasitics, and PVT Sign-Off",
+   "title_zh": "模拟版图匹配、寄生与 PVT 签核",
+   "status": "draft",
+   "file": "content/analog/layout-matching-pvt.md",
+   "prereqs": [
+    {
+     "id": "analog.differential-pairs",
+     "type": "hard"
+    },
+    {
+     "id": "analog.ota-and-opamp",
+     "type": "hard"
+    },
+    {
+     "id": "analog.gmid-methodology",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "C_pk",
+     "meaning": "Process capability index (yield metric)",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "sigma_Vth",
+     "meaning": "Threshold voltage mismatch std dev",
+     "unit": "V"
+    },
+    {
+     "symbol": "PVT",
+     "meaning": "Process, Voltage, Temperature corner matrix",
+     "unit": "dimensionless"
+    }
+   ],
+   "checkpoint": {
+    "q": "If a matched differential pair has `sigma(V_os) = 3.20 mV` and a product requires `C_pk >= 1.33` against a `±10 mV` offset limit, does the current sizing pass — and roughly how much must the gate area `W*L` grow to pass?",
+    "a": "No, `C_pk = 1.04 < 1.33`; area must grow by roughly `1.63x`, or add offset trim/chopping."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "analog.ldo-regulator",
+   "domain": "analog",
+   "stage": 50,
+   "title_en": "Low-Dropout Regulators and PSRR",
+   "title_zh": "低压差线性稳压器与 PSRR",
+   "status": "draft",
+   "file": "content/analog/ldo-regulator.md",
+   "prereqs": [
+    {
+     "id": "analog.ota-and-opamp",
+     "type": "hard"
+    },
+    {
+     "id": "analog.bandgap-reference",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "V_DO",
+     "meaning": "Dropout voltage (V_IN - V_OUT minimum)",
+     "unit": "V"
+    },
+    {
+     "symbol": "PSRR",
+     "meaning": "Power-supply rejection ratio",
+     "unit": "dB"
+    },
+    {
+     "symbol": "C_L",
+     "meaning": "Output decoupling capacitor",
+     "unit": "F"
+    }
+   ],
+   "checkpoint": {
+    "q": "An LDO regulates `V_IN = 1.2 V` down to `V_OUT = 1.0 V` at `I_load = 10 mA` with `I_Q = 100 uA`. What is its power efficiency, and why does switching from a `1 uF` electrolytic cap (moderate ESR) to a `1 uF` ultra-low-ESR ceramic cap risk oscillation?",
+    "a": "`82.5%` efficiency; removing ESR eliminates the stabilizing left-half-plane zero that used to boost phase margin around crossover."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "analog.mos-physics-biasing",
+   "domain": "analog",
+   "stage": 1,
+   "title_en": "MOS Device Physics and Operating Regions",
+   "title_zh": "MOS 器件物理与工作区直觉",
+   "status": "draft",
+   "file": "content/analog/mos-physics-biasing.md",
+   "prereqs": [
+    {
+     "id": "analog.landscape",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "V_ov",
+     "meaning": "Overdrive voltage (V_GS - V_th)",
+     "unit": "V"
+    },
+    {
+     "symbol": "g_m",
+     "meaning": "Gate transconductance",
+     "unit": "S"
+    },
+    {
+     "symbol": "r_o",
+     "meaning": "Small-signal output resistance",
+     "unit": "Ohm"
+    },
+    {
+     "symbol": "I_D",
+     "meaning": "Drain bias current",
+     "unit": "A"
+    }
+   ],
+   "checkpoint": {
+    "q": "In the teaching model above, if you double `I_D` while keeping `W/L` fixed, how do `V_ov`, `g_m`, and `r_o` scale?",
+    "a": "`V_ov` increases by `sqrt(2)`, `g_m` increases by `sqrt(2)`, and `r_o` drops by `1/2`, so intrinsic gain `g_m*r_o` shrinks by `1/sqrt(2)`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 §1.1 MOS 器件物理与工作区",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 3
+   }
+  },
+  {
+   "id": "analog.noise-in-analog",
+   "domain": "analog",
+   "stage": 10,
+   "title_en": "Noise Analysis and Input-Referred Noise",
+   "title_zh": "模拟电路噪声分析与输入折算",
+   "status": "draft",
+   "file": "content/analog/noise-in-analog.md",
+   "prereqs": [
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "v_n,in",
+     "meaning": "Input-referred noise voltage spectral density",
+     "unit": "V/sqrt(Hz)"
+    },
+    {
+     "symbol": "gamma",
+     "meaning": "MOS thermal noise excess factor",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "f_c",
+     "meaning": "Flicker noise corner frequency",
+     "unit": "Hz"
+    }
+   ],
+   "checkpoint": {
+    "q": "In a CS amplifier with active current-source load, keeping `g_m1` fixed, how should you adjust the **load transistor's** `V_ov2` (`g_m2/I_D`) to lower total input-referred thermal noise?",
+    "a": "Increase `V_ov2` — lowering `g_m2` for the same bias current `I_D` — because the load contributes `g_m2 / g_m1^2` to `S_v,in`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "analog.ota-and-opamp",
+   "domain": "analog",
+   "stage": 50,
+   "title_en": "Operational Transconductance Amplifiers and Two-Stage Op-Amps",
+   "title_zh": "跨导运放与两级米勒运放",
+   "status": "draft",
+   "file": "content/analog/ota-and-opamp.md",
+   "prereqs": [
+    {
+     "id": "analog.differential-pairs",
+     "type": "hard"
+    },
+    {
+     "id": "analog.feedback-stability",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "UGBW",
+     "meaning": "Unity-gain bandwidth",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "SR",
+     "meaning": "Slew rate",
+     "unit": "V/s"
+    },
+    {
+     "symbol": "G_m",
+     "meaning": "Overall transconductance",
+     "unit": "S"
+    }
+   ],
+   "checkpoint": {
+    "q": "In our Miller op-amp (`I_SS1 = 100 uA`, `C_c = 2.0 pF`, `C_L = 10.0 pF`), what is the theoretical slew rate `SR`, and what minimum output-stage current `I_D6` avoids internal slew limiting?",
+    "a": "`SR = 50 V/us`; `I_D6 >= 50 V/us * 12 pF = 600 uA`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "analog.single-stage-amplifiers",
+   "domain": "analog",
+   "stage": 10,
+   "title_en": "Single-Stage Amplifiers: CS, CG, and Source Follower",
+   "title_zh": "单级放大器：共源、共栅与源随器",
+   "status": "draft",
+   "file": "content/analog/single-stage-amplifiers.md",
+   "prereqs": [
+    {
+     "id": "analog.mos-physics-biasing",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "A_v",
+     "meaning": "Small-signal voltage gain",
+     "unit": "V/V"
+    },
+    {
+     "symbol": "R_out",
+     "meaning": "Output resistance",
+     "unit": "Ohm"
+    },
+    {
+     "symbol": "R_S",
+     "meaning": "Source degeneration resistor",
+     "unit": "Ohm"
+    }
+   ],
+   "checkpoint": {
+    "q": "Why does adding a `500 Ohm` source degeneration resistor reduce `G_m` of our `g_m = 2.00 mS` transistor by exactly half while roughly doubling its output resistance?",
+    "a": "`1 + g_m*R_S = 1 + 1.0 = 2`, so local series-series negative feedback cuts `G_m` by `2x` and boosts `R_out` from `50 kOhm` to `100.5 kOhm`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 §1.2–1.4 单级放大器全家福",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 4
+   }
+  },
+  {
    "id": "pll.adpll-architecture",
    "domain": "pll",
    "stage": 50,
@@ -1527,7 +2036,9 @@ const SILICONPATH_DATA = {
     "pll.phase-noise-and-jitter",
     "pll.vco-phase-noise",
     "pll.reference-spurs",
-    "adc.snr-enob-metrics"
+    "adc.snr-enob-metrics",
+    "analog.single-stage-amplifiers",
+    "analog.noise-in-analog"
    ],
    "checkpoint": {
     "q": "Power drops 40 mW to 10 mW in a 50 ohm system. Change in dB?",
@@ -1583,7 +2094,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.cp-pll-architecture",
-    "pll.digital-loop-filter"
+    "pll.digital-loop-filter",
+    "analog.feedback-stability",
+    "analog.ota-and-opamp"
    ],
    "checkpoint": {
     "q": "H(s) = 6/(s+3), unit step. Steady-state y?",
@@ -1601,7 +2114,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.cp-pll-architecture",
-    "pll.loop-bandwidth-tradeoff"
+    "pll.loop-bandwidth-tradeoff",
+    "analog.feedback-stability"
    ],
    "checkpoint": {
     "q": "G = 8, H = 0.25, negative feedback. T?",
@@ -1620,7 +2134,9 @@ const SILICONPATH_DATA = {
     "pll.loop-dynamics-stability",
     "pll.what-is-a-pll",
     "pll.loop-bandwidth-tradeoff",
-    "adc.sigma-delta-architecture"
+    "adc.sigma-delta-architecture",
+    "analog.feedback-stability",
+    "analog.ldo-regulator"
    ],
    "checkpoint": {
     "q": "A = 19, beta = 1. Y/X?",
@@ -1638,7 +2154,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.cp-pll-architecture",
-    "pll.loop-bandwidth-tradeoff"
+    "pll.loop-bandwidth-tradeoff",
+    "analog.feedback-stability",
+    "analog.ldo-regulator"
    ],
    "checkpoint": {
     "q": "Single pole corner 2 Mrad/s, crossover 20 Mrad/s. Phase margin?",
@@ -1657,7 +2175,8 @@ const SILICONPATH_DATA = {
     "pll.vco-phase-noise",
     "pll.loop-bandwidth-tradeoff",
     "pll.phase-noise-and-jitter",
-    "adc.sigma-delta-architecture"
+    "adc.sigma-delta-architecture",
+    "analog.noise-in-analog"
    ],
    "checkpoint": {
     "q": "S_x = 8e-10 V^2/Hz, |H| = 2. S_y?",
@@ -1774,7 +2293,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.dco-design",
-    "pll.tdc-fundamentals"
+    "pll.tdc-fundamentals",
+    "analog.mos-physics-biasing",
+    "analog.single-stage-amplifiers"
    ],
    "checkpoint": {
     "q": "f(x) = x^3 + 2x at X_0 = 2: slope?",
@@ -1828,7 +2349,9 @@ const SILICONPATH_DATA = {
    "minutes": 4,
    "serves": [
     "pll.cp-pll-architecture",
-    "pll.loop-dynamics-stability"
+    "pll.loop-dynamics-stability",
+    "analog.single-stage-amplifiers",
+    "analog.current-mirrors"
    ],
    "checkpoint": {
     "q": "Node tied via 1 kohm to 2.0 V and via 1 kohm to 0 V, no other current. Node voltage?",
@@ -1845,7 +2368,8 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.loop-dynamics-stability",
-    "pll.cp-pll-architecture"
+    "pll.cp-pll-architecture",
+    "analog.feedback-stability"
    ],
    "checkpoint": {
     "q": "R = 4 kohm, C = 25 pF. Tau, and time to 0.5% error?",
@@ -1863,7 +2387,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.loop-bandwidth-tradeoff",
-    "adc.sample-and-hold"
+    "adc.sample-and-hold",
+    "analog.feedback-stability",
+    "analog.ldo-regulator"
    ],
    "checkpoint": {
     "q": "R = 1 kohm, C = 1 pF. omega_p?",
@@ -1880,7 +2406,8 @@ const SILICONPATH_DATA = {
    "minutes": 4,
    "serves": [
     "pll.cp-pll-architecture",
-    "pll.reference-spurs"
+    "pll.reference-spurs",
+    "analog.single-stage-amplifiers"
    ],
    "checkpoint": {
     "q": "V_th = 3.0 V, R_th = 300 ohm, R_L = 300 ohm. V_L?",
@@ -1897,7 +2424,8 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.cp-pll-architecture",
-    "pll.digital-loop-filter"
+    "pll.digital-loop-filter",
+    "analog.ota-and-opamp"
    ],
    "checkpoint": {
     "q": "V_in = 1 V, R = 5 kohm, C = 1 uF, V_out(0)=0. V_out after 0.02 s?",
@@ -1916,7 +2444,10 @@ const SILICONPATH_DATA = {
     "pll.vco-phase-noise",
     "pll.dco-design",
     "adc.comparator-design",
-    "adc.pipeline-architecture"
+    "adc.pipeline-architecture",
+    "analog.mos-physics-biasing",
+    "analog.single-stage-amplifiers",
+    "analog.gmid-methodology"
    ],
    "checkpoint": {
     "q": "I_D = 200 uA, V_OV = 0.25 V, lambda = 0.1 /V. g_m and r_o?",
@@ -1934,7 +2465,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.reference-spurs",
-    "adc.dac-and-reference"
+    "adc.dac-and-reference",
+    "analog.current-mirrors",
+    "analog.layout-matching-pvt"
    ],
    "checkpoint": {
     "q": "m=1, I_ref=200 uA, V_OV=0.4 V, lambda=0.02 /V, V_DS1=0.7 V, V_DS2=1.2 V, delta_V_TH=-4 mV. Percent change in I_out?",
@@ -1952,7 +2485,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.divider-and-pfd",
     "pll.tdc-fundamentals",
-    "adc.comparator-design"
+    "adc.comparator-design",
+    "analog.differential-pairs",
+    "analog.ota-and-opamp"
    ],
    "checkpoint": {
     "q": "g_m = 2 mS, R_L = 5 kohm. A_d?",
@@ -1970,7 +2505,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.dco-design",
-    "adc.pipeline-architecture"
+    "adc.pipeline-architecture",
+    "analog.single-stage-amplifiers",
+    "analog.current-mirrors"
    ],
    "checkpoint": {
     "q": "r_o = 20 kohm, g_m = 5 mS. R_out?",
@@ -2045,7 +2582,8 @@ const SILICONPATH_DATA = {
     "pll.phase-noise-and-jitter",
     "pll.vco-phase-noise",
     "adc.sample-and-hold",
-    "adc.low-power-iot"
+    "adc.low-power-iot",
+    "analog.noise-in-analog"
    ],
    "checkpoint": {
     "q": "k*T = 4e-21 J, C = 10 pF. v_n^2?",
@@ -2063,7 +2601,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.vco-phase-noise",
     "pll.phase-noise-and-jitter",
-    "adc.low-power-iot"
+    "adc.low-power-iot",
+    "analog.noise-in-analog"
    ],
    "checkpoint": {
     "q": "Flicker 600 nV^2/Hz at 1 Hz, white 30 nV^2/Hz. f_c?",
@@ -2165,7 +2704,8 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
-    "pll.dco-design"
+    "pll.dco-design",
+    "analog.bandgap-reference"
    ],
    "checkpoint": {
     "q": "Same diode at V_D = 0.66 V: I_D roughly?",
@@ -2182,7 +2722,9 @@ const SILICONPATH_DATA = {
    "minutes": 6,
    "serves": [
     "pll.dco-design",
-    "pll.vco-phase-noise"
+    "pll.vco-phase-noise",
+    "analog.mos-physics-biasing",
+    "analog.gmid-methodology"
    ],
    "checkpoint": {
     "q": "V_GS = 0.3 V, V_TH = 0.4 V: on or off?",
@@ -2348,7 +2890,8 @@ const SILICONPATH_DATA = {
     "pll.reference-spurs",
     "pll.frontier-clocking",
     "adc.dac-and-reference",
-    "adc.high-speed-gsps"
+    "adc.high-speed-gsps",
+    "analog.ldo-regulator"
    ],
    "checkpoint": {
     "q": "I_sw = 10 mA, Z_p = 3 ohm, alpha = 0.5. Coupled noise?",
@@ -2367,7 +2910,8 @@ const SILICONPATH_DATA = {
     "pll.background-calibration",
     "pll.dco-design",
     "adc.calibration-dnl-inl",
-    "adc.frontier-converters"
+    "adc.frontier-converters",
+    "analog.layout-matching-pvt"
    ],
    "checkpoint": {
     "q": "80 ps delay, PVT adds 15%: new delay?",
@@ -2386,7 +2930,9 @@ const SILICONPATH_DATA = {
     "pll.cp-pll-architecture",
     "pll.dco-design",
     "adc.calibration-dnl-inl",
-    "adc.dac-and-reference"
+    "adc.dac-and-reference",
+    "analog.current-mirrors",
+    "analog.layout-matching-pvt"
    ],
    "checkpoint": {
     "q": "I_D = 100 uA, mismatch 3%: current difference?",
@@ -2404,7 +2950,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.vco-phase-noise",
     "pll.background-calibration",
-    "adc.dac-and-reference"
+    "adc.dac-and-reference",
+    "analog.bandgap-reference"
    ],
    "checkpoint": {
     "q": "2000 ohm, TC = -500 ppm/K, dT = +30 K: new R?",
@@ -2423,7 +2970,8 @@ const SILICONPATH_DATA = {
     "pll.dco-design",
     "pll.vco-phase-noise",
     "pll.modeling-verification",
-    "adc.high-speed-gsps"
+    "adc.high-speed-gsps",
+    "analog.layout-matching-pvt"
    ],
    "checkpoint": {
     "q": "R_w = 25 ohm, C_p = 400 fF. tau?",
@@ -2433,11 +2981,13 @@ const SILICONPATH_DATA = {
   }
  ],
  "meta_stats": {
-  "concept_count": 36,
+  "concept_count": 48,
   "micro_count": 52,
-  "full_lesson_count": 19,
+  "full_lesson_count": 31,
   "zh_micro_count": 52,
-  "pll_pdf_pages": 28
+  "pll_pdf_pages": 28,
+  "vol1_pdf_pages": 9,
+  "total_pdf_pages": 37
  }
 };
 if (typeof module !== 'undefined') module.exports = SILICONPATH_DATA;

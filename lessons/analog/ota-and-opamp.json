@@ -1,0 +1,102 @@
+{
+  "id": "analog.ota-and-opamp",
+  "domain": "analog",
+  "stage": 50,
+  "title_zh": "跨导运放与两级米勒运放",
+  "title_en": "Operational Transconductance Amplifiers and Two-Stage Op-Amps",
+  "reading_minutes": 12,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.differential-pair-gain",
+    "foundations.ideal-opamp-integrator",
+    "foundations.laplace-poles-zeros"
+  ],
+  "symbols": [
+    { "symbol": "UGBW", "meaning": "单位增益带宽", "unit": "Hz" },
+    { "symbol": "SR", "meaning": "压摆率", "unit": "V/s" },
+    { "symbol": "G_m", "meaning": "总体跨导", "unit": "S" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. OTA 和 Op-Amp 到底差在哪儿？",
+      "body": [
+        "**OTA（跨导运算放大器）**输出阻抗极高，本质是压控电流源（$i_{\\text{out}} = G_m v_{\\text{in}}$），专门用来驱动片上电容负载（如开关电容滤波器、PLL 电荷泵周边）；典型 **Op-Amp（两级米勒运放）** 在高增益差分输入级后再接一级大摆幅共源输出级（甚至 AB 类缓冲），同时拿下 $>70\\text{ dB}$ 直流增益和接近轨到轨的输出摆幅！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 单级 vs 两级核心公式与压摆率（Slew Rate）",
+      "body": [
+        "- **5 管 OTA**：$A_0 = g_{m1}(r_{on} \\parallel r_{op})$（30–40 dB），$\\text{UGBW} = g_{m1}/(2\\pi C_L)$，$\\text{SR} = I_{\\text{SS}}/C_L$。",
+        "- **折叠式 Cascode OTA**：增益跃升到 60–75 dB，输入共模可贴近单侧电源轨，依然只有一个高阻主极点（天然由 $C_L$ 补偿）。",
+        "- **两级米勒运放**：$A_0 = A_{v1}\\cdot A_{v2} > 70\\text{ dB}$，$\\text{UGBW} \\approx g_{m1}/(2\\pi C_c)$，$\\text{SR} \\approx I_{\\text{SS1}}/C_c$；为防第二级自身进入压摆限流，**必须保证 $I_{D6} \\ge \\text{SR}(C_c + C_L)$**！"
+      ],
+      "worked_example": {
+        "title": "例题 · 两级米勒运放的压摆率与第二级电流代价",
+        "problem": "两级米勒运放第一级尾电流 $I_{\\text{SS1}} = 100\\ \\mu\\text{A}$，补偿电容 $C_c = 2.0\\text{ pF}$，负载电容 $C_L = 10.0\\text{ pF}$。求理论压摆率 $\\text{SR}$ 以及不发生内部限流所需的最小第二级电流 $I_{D6}$。",
+        "solution": "$\\text{SR} = \\frac{I_{\\text{SS1}}}{C_c} = \\frac{100\\ \\mu\\text{A}}{2.0\\text{ pF}} = \\mathbf{50\\text{ V/}\\mu\\text{s}}$；第二级在满压摆时必须同时充放电 $C_c + C_L = 12.0\\text{ pF}$，故 $I_{D6} \\ge 50\\text{ V/}\\mu\\text{s} \\times 12.0\\text{ pF} = \\mathbf{600\\ \\mu\\text{A}}$！",
+        "remark": "看这笔功耗账：第一级只花了 100 μA，第二级却要烧掉 **600 μA（6 倍！）** 才不会拖慢建立且把次极点推远——这就是工业界在高速 ADC 里偏爱折叠 Cascode 或 AB 类输出级的原因。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：盲目追求两级运放",
+      "items": [
+        {
+          "bait": "“两级运放增益高、摆幅大，带宽功耗比（FoM）肯定比单级 OTA 高！”",
+          "truth": "恰恰相反！米勒补偿为了把次极点推离 UGBW，第二级常需燃烧数倍于第一级的静态电流，在纯容性负载下带宽效率往往不如单级折叠 Cascode。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "两级米勒运放第一级尾电流 $I_{\\text{SS1}} = 100\\ \\mu\\text{A}$、$C_c = 2.0\\text{ pF}$，其理论压摆率 SR 是多少 V/μs？",
+      "answer": 50,
+      "tolerance": 1,
+      "unit": "V/μs",
+      "explanation": "$\\text{SR} = I_{\\text{SS1}} / C_c = 100\\ \\mu\\text{A} / 2.0\\text{ pF} = 50\\text{ V/}\\mu\\text{s}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "承接上题，若负载电容 $C_L = 10.0\\text{ pF}$，为避免第二级在满压摆时限流，最小输出级偏置电流 $I_{D6}$ 至少需要多少 μA？",
+      "answer": 600,
+      "tolerance": 10,
+      "unit": "μA",
+      "explanation": "$I_{D6} \\ge \\text{SR} \\cdot (C_c + C_L) = 50 \\times (2 + 10) = 600\\ \\mu\\text{A}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "以下哪一类单级 OTA 既能提供 60–75 dB 高增益，又支持输入共模电压贴近其中一条电源轨？",
+      "options": [
+        "纯电阻负载共源",
+        "折叠式 Cascode OTA（Folded-Cascode）",
+        "源极跟随器",
+        "无源 RC 网络"
+      ],
+      "answer": 1,
+      "explanation": "折叠式结构把输入对与 Cascode 支路拆开并列，极大解放了输入共模范围和 1.2 V 裕量。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "对于纯电容负载的 5 管 OTA，如果将负载电容 $C_L$ 增大一倍，它的 UGBW 和压摆率 SR 会怎么变？",
+      "options": [
+        "同时翻倍",
+        "同时减半",
+        "UGBW 不变，SR 减半",
+        "两者都不变"
+      ],
+      "answer": 1,
+      "explanation": "$\\text{UGBW} = g_{m1}/(2\\pi C_L)$ 且 $\\text{SR} = I_{\\text{SS}}/C_L$，两者均反比于 $C_L$。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["analog.bandgap-reference", "analog.ldo-regulator", "analog.layout-matching-pvt"]
+}

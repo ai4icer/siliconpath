@@ -34,7 +34,7 @@
   #v(5.5cm)
   #text(size: 12pt, fill: rgb("#c2410c"), weight: "bold")[SILICONPATH TEXTBOOK · VOLUME II]
   #v(0.5cm)
-  #text(size: 32pt, weight: "bold")[锁相环：从晶振到前沿]
+  #text(size: 26pt, weight: "bold")[锁相环：从晶振到前沿]
   #v(0.6cm)
   #text(size: 13.5pt, fill: rgb("#78716c"))[SiliconPath 教材 · PLL 卷（草稿，M0 精修版，未经人工终审）]
   #v(1.2cm)

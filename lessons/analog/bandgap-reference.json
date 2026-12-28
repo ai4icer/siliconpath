@@ -1,0 +1,105 @@
+{
+  "id": "analog.bandgap-reference",
+  "domain": "analog",
+  "stage": 50,
+  "title_zh": "带隙基准源与温度补偿",
+  "title_en": "Bandgap Voltage References",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.pn-junction",
+    "foundations.temperature-coefficient",
+    "foundations.current-mirror-matching"
+  ],
+  "symbols": [
+    { "symbol": "V_BE", "meaning": "基极-发射极正偏压降（CTAT）", "unit": "V" },
+    { "symbol": "V_T", "meaning": "热电压 kT/q", "unit": "V" },
+    { "symbol": "V_ref", "meaning": "零温漂基准电压", "unit": "V" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 芯片温度从 −40 °C 飙到 +125 °C，怎么造一把不变的“电压尺子”？",
+      "body": [
+        "电阻会温漂，MOS 阈值电压会下降，电池电量更在不停掉压。**带隙基准（Bandgap Reference）**的绝招是“以毒攻毒”：把一个随温度**下降**的电压（CTAT：双极型管 $V_{\\text{BE}}$，约 $-1.6\\text{ mV/K}$）和一个随温度**上升**的电压（PTAT：$K\\cdot \\Delta V_{\\text{BE}} = K V_T \\ln M$）按精准比例相加，一阶温度系数完美抵消在硅带隙能量对应的 $\\sim 1.16\\text{–}1.20\\text{ V}$ 附近！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 一阶零温漂公式与启动电路红线",
+      "body": [
+        "取面积比为 $1 : M$ 的两只匹配寄生 PNP 管，等电流驱动产生 $\\Delta V_{\\text{BE}} = V_T \\ln M$（$300\\text{ K}$ 下 $V_T = 25.85\\text{ mV}$，温漂 $+0.0862\\text{ mV/K}$）。经运放强加到电阻 $R_1$ 上形成 $I_{\\text{PTAT}} = V_T \\ln M / R_1$，输出基准为：$$V_{\\text{ref}} = V_{\\text{BE}} + \\frac{R_2}{R_1} V_T \\ln M$$",
+        "**设计红线**：每个自偏置带隙环路都存在“全零电流”的死简并态！**必须设计专用启动电路（Startup Circuit）**，并在慢/冷角下从 $0\\text{ V}$ 上电瞬态验证确实能跳出零态。"
+      ],
+      "worked_example": {
+        "title": "例题 · 算出一阶零温漂电阻比与基准电压",
+        "problem": "$T = 300\\text{ K}$，$V_{\\text{BE}} = 0.68\\text{ V}$，$\\partial V_{\\text{BE}}/\\partial T = -1.60\\text{ mV/K}$，发射极面积比 $M = 8$（$\\ln 8 = 2.0794$）。求抵消一阶温漂所需的 $R_2 / R_1$ 与输出 $V_{\\text{ref}}$。",
+        "solution": "$\\frac{R_2}{R_1} = \\frac{1.60\\text{ mV/K}}{0.0862\\text{ mV/K} \\times 2.0794} = \\mathbf{8.93}$；输出基准电压 $V_{\\text{ref}} = 0.68 + 8.93 \\times 0.02585 \\times 2.0794 = \\mathbf{1.160\\text{ V}}$。",
+        "remark": "注意若采用 $0.9\\text{ V}$ 超低压供电，常规 $1.16\\text{ V}$ 输出放不下，需改用 Banba 电流模架构（把 $I_{\\text{CTAT}} + I_{\\text{PTAT}}$ 求和流过一只缩放电阻，输出如 $0.60\\text{ V}$）。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：带隙基准上电翻车",
+      "items": [
+        {
+          "bait": "“仿真 DCOP 显示 $V_{\\text{ref}} = 1.16\\text{ V}$ 纹丝不动，说明启动没问题！”",
+          "truth": "错！DC 求解器可能直接落入非零解，而真实芯片上电瞬间却死死锁在 $0\\text{ V}$ 简并点。必须加启动电路并跑慢/冷角瞬态上电斜坡验证！"
+        },
+        {
+          "bait": "“误差运放有 2 mV 失调无所谓，基准电压也就偏 2 mV！”",
+          "truth": "错！$V_{\\text{os}}$ 直接叠在微小的 $\\Delta V_{\\text{BE}}$ 上，会被放大约 $1 + R_2/R_1 \\approx 10$ 倍，造成 **18–20 mV** 的巨大基准偏差！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "在 $M = 8$（$\\ln 8 = 2.0794$）、$V_T$ 温漂 $+0.0862\\text{ mV/K}$、$V_{\\text{BE}}$ 温漂 $-1.60\\text{ mV/K}$ 下，实现一阶零温漂所需的电阻比 $R_2 / R_1$ 约为多少？（允许误差 ±0.2）",
+      "answer": 8.93,
+      "tolerance": 0.2,
+      "unit": "无量纲",
+      "explanation": "$R_2/R_1 = 1.60 / (0.0862 \\times 2.0794) \\approx 8.93$。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "为什么所有自偏置带隙基准回路都必须显式加入启动电路（Startup Circuit）？",
+      "options": [
+        "为了把输出电压抬高到 5 V",
+        "因为自偏置环路存在全零电流简并态，没有启动电路芯片上电可能永久卡死在 0 V",
+        "为了消除热噪声",
+        "为了减小面积"
+      ],
+      "answer": 1,
+      "explanation": "启动电路在上电时注入初始电流打破零态平衡，进入正常工作点后自动关断不影响温漂。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "当 $R_2 / R_1 = 8.93$ 时，若误差运放输入失调电压 $V_{\\text{os}} = 2\\text{ mV}$，近似会给 $V_{\\text{ref}}$ 带来约多少 mV 的绝对误差（按 $1 + R_2/R_1$ 放大估算）？（允许误差 ±1.5）",
+      "answer": 19.9,
+      "tolerance": 1.5,
+      "unit": "mV",
+      "explanation": "$V_{\\text{os}}$ 被放大 $(1 + R_2/R_1) \\approx 9.93$ 倍，约 $19.9\\text{ mV}$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "当芯片电源电压低于 1.0 V（例如 0.9 V）时，怎样实现温度补偿基准？",
+      "options": [
+        "仍然输出 1.2 V",
+        "采用电流模（Banba）结构，将 $I_{\\text{CTAT}} + I_{\\text{PTAT}}$ 求和流过缩放电阻得到如 0.6 V 的亚 1V 基准",
+        "去掉 $V_{\\text{BE}}$",
+        "串联 3 个二极管"
+      ],
+      "answer": 1,
+      "explanation": "电流相加后通过任意缩放电阻输出，轻松把基准电平降到 0.5–0.7 V 以适配低压电源。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["analog.ldo-regulator"]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "analog.current-mirrors",
+  "domain": "analog",
+  "stage": 10,
+  "title_zh": "电流镜与偏置网络",
+  "title_en": "Current Mirrors and Biasing Networks",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 §1.5 电流镜与偏置网络",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 7
+  },
+  "micro_ids": [
+    "foundations.current-mirror-matching",
+    "foundations.cascode-output-resistance",
+    "foundations.device-mismatch",
+    "foundations.kcl-kvl-node-loop"
+  ],
+  "symbols": [
+    { "symbol": "I_REF", "meaning": "参考基准电流", "unit": "A" },
+    { "symbol": "I_OUT", "meaning": "镜像输出电流", "unit": "A" },
+    { "symbol": "A_VT", "meaning": "Pelgrom 阈值失配系数", "unit": "V*um" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 集中造一份基准电流，精确复印给全芯片",
+      "body": [
+        "让一份黄金电流 $I_{\\text{REF}}$ 流进漏栅短接的二极管连接管 $M_1$，它会自动生成合适的 $V_{\\text{GS}}$；把该栅压总线共享给 $M_2, M_3, \\dots$，即可按宽长比比例复印电流。",
+        "实际误差有两大来源：**沟长调制（CLM）系统误差** $\\frac{1+\\lambda V_{\\text{DS2}}}{1+\\lambda V_{\\text{DS1}}}$ 与 **Pelgrom 随机失配** $\\sigma(V_{\\text{th}}) = A_{VT}/\\sqrt{W L}$。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_5-current-mirror.svg",
+          "caption": "图 1 · 基本电流镜 vs 宽摆幅共源共栅电流镜精度与顺从电压对比"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. Cascode 屏蔽与 Pelgrom 面积缩放",
+      "body": [
+        "宽摆幅（Sooch）Cascode 把屏蔽管栅压定在 $V_b \\approx V_{\\text{th}} + 2 V_{\\text{ov}}$，输出顺从电压只需 $2 V_{\\text{ov}}$，却能把 $R_{\\text{out}}$ 拉高到 $g_m r_o^2$。随机电流失配满足：$$\\sigma\\!\\left(\\frac{\\Delta I}{I}\\right) \\approx \\frac{g_m}{I_D}\\sigma(V_{\\text{th}})$$",
+        "这给出了一条反直觉却价值千金的设计口诀：**电流镜偏爱小 $g_m/I_D$（大 $V_{\\text{ov}}$）和长沟道 $L$**！"
+      ],
+      "worked_example": {
+        "title": "例题 1.5 · 算清基本镜 vs Cascode 与随机失配账",
+        "problem": "$1:1$ 电流镜，$W = 12.5\\ \\mu\\text{m}, L = 0.25\\ \\mu\\text{m}, I_{\\text{REF}} = 200\\ \\mu\\text{A}, V_{\\text{ov}} = 0.20\\text{ V}, \\lambda = 0.10\\ \\text{V}^{-1}, A_{VT} = 4\\text{ mV}\\cdot\\mu\\text{m}$。当 $V_{\\text{DS1}}=0.60\\text{ V}, V_{\\text{DS2}}=1.00\\text{ V}$ 时求两种 CLM 误差与随机失配。",
+        "solution": "基本镜 CLM 误差：$(1.10/1.06) - 1 = \\mathbf{+3.77\\%}$；Cascode 镜（$R_{\\text{out}} = 5.10\\text{ M}\\Omega$）误差仅 $0.40/(5.10\\text{M}\\times 200\\mu) = \\mathbf{+0.039\\%}$（压低近百倍！）。随机失配：$\\sigma(V_{\\text{th}}) = 4/\\sqrt{3.125} = \\mathbf{2.26\\text{ mV}}$，$\\sigma(\\Delta I/I) = 10 \\times 2.26\\text{ mV} = \\mathbf{2.26\\%}$。",
+        "remark": "想要把失配 $2.26\\%$ 压到 $1.13\\%$，保持 $W/L$ 不变需把 $W, L$ 各自翻倍——即面积扩大 **$4$ 倍**！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：电流镜版图大忌",
+      "items": [
+        {
+          "bait": "“做 1:8 电流镜，把 $M_2$ 的宽度直接拉成 $M_1$ 的 8 倍最省事！”",
+          "truth": "错！非单元缩放会破坏刻蚀边缘效应、STI 应力与掺杂梯度对称性。正确做法是摆放 **8 个完全相同的单元管**并联，采用插指/共质心并加外围哑管。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "若 $\\lambda = 0.10\\ \\text{V}^{-1}$，基本 $1:1$ 电流镜中 $V_{\\text{DS1}} = 0.60\\text{ V}$、$V_{\\text{DS2}} = 1.00\\text{ V}$，由沟长调制引起的相对误差约是多少 %？（允许误差 ±0.15）",
+      "answer": 3.77,
+      "tolerance": 0.15,
+      "unit": "%",
+      "explanation": "$(1 + 0.1\\times 1.0)/(1 + 0.1\\times 0.6) - 1 = 1.10/1.06 - 1 = 3.77\\%$。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "为了降低电流镜的随机电流失配 $\\sigma(\\Delta I / I)$，以下哪项调节方向是正确的？",
+      "options": [
+        "把 $V_{\\text{ov}}$ 做小、推入深弱反型",
+        "把栅极面积 $W\\cdot L$ 缩小",
+        "适当增大 $V_{\\text{ov}}$（减小 $g_m/I_D$）并增大栅面积 $W\\cdot L$",
+        "去掉 Cascode 管"
+      ],
+      "answer": 2,
+      "explanation": "$\\sigma(\\Delta I/I) \\approx (g_m/I_D)\\cdot A_{VT}/\\sqrt{WL}$，增大 $V_{\\text{ov}}$ 和增大面积 $WL$ 均直接压低失配。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "根据 Pelgrom 定律，为了把阈值电压失配标准差 $\\sigma(V_{\\text{th}})$ 缩小到原来的一半，栅极总面积 $W\\cdot L$ 必须扩大到原来的几倍？",
+      "answer": 4,
+      "tolerance": 0.05,
+      "unit": "倍",
+      "explanation": "$\\sigma(V_{\\text{th}}) \\propto 1/\\sqrt{WL}$，因此失配减半需要 $WL$ 扩大 $2^2 = 4$ 倍。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "宽摆幅（Sooch）Cascode 电流镜相比普通 Cascode 电流镜的最大优点是什么？",
+      "options": [
+        "不需要任何偏置电压",
+        "将最低输出顺从电压从 $V_{\\text{th}} + 2V_{\\text{ov}}$ 降低到约 $2V_{\\text{ov}}$",
+        "完全消除热噪声",
+        "面积减小 10 倍"
+      ],
+      "answer": 1,
+      "explanation": "合理设置屏蔽管偏置压低了底层管 $V_{\\text{DS1}} \\approx V_{\\text{ov}}$，省下了一个宝贵的 $V_{\\text{th}}$。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["analog.differential-pairs", "analog.bandgap-reference"]
+}

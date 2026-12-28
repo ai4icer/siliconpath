@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="680" height="260" style="font-family:Noto Sans CJK SC, Noto Sans, sans-serif;background:#ffffff;">
+<title>基本电流镜与宽摆幅共源共栅电流镜对比</title>
+<defs><marker id="arr-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/></marker><marker id="arr-acc" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c2410c"/></marker><marker id="arr-mut" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#78716c"/></marker></defs>
+<text x="340.00" y="22.00" font-size="12" fill="#1c1917" text-anchor="middle" font-weight="bold">电流镜精度：基本结构（CLM 误差 3.77%）vs 宽摆幅 Cascode（0.039%）</text>
+<text x="146.00" y="46.00" font-size="10.2" fill="#78716c" text-anchor="middle" font-weight="bold">基本电流镜（共用 VGS）</text>
+<line x1="92" y1="62" x2="92" y2="118" stroke="#0b6bcb" stroke-width="1.6" marker-end="url(#arr-ink)"/>
+<text x="92.00" y="56.00" font-size="8.8" fill="#0b6bcb" text-anchor="middle" font-weight="bold">IREF = 200 μA</text>
+<line x1="126" y1="152" x2="111" y2="152" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="111" y1="137" x2="111" y2="167" stroke="#1c1917" stroke-width="1.9"/>
+<line x1="106" y1="137" x2="106" y2="167" stroke="#1c1917" stroke-width="2.1"/>
+<line x1="106" y1="141" x2="92" y2="141" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="92" y1="141" x2="92" y2="126" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="106" y1="163" x2="92" y2="163" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="92" y1="163" x2="92" y2="178" stroke="#1c1917" stroke-width="1.5"/>
+<polygon points="94,163 99,160 99,166" fill="#1c1917"/>
+<text x="86.00" y="156.00" font-size="9.8" fill="#1c1917" text-anchor="end" font-weight="bold">M1</text>
+<line x1="92" y1="126" x2="92" y2="118" stroke="#1c1917" stroke-width="1.4"/>
+<line x1="92" y1="120" x2="126" y2="120" stroke="#1c1917" stroke-width="1.4"/>
+<line x1="126" y1="120" x2="126" y2="152" stroke="#1c1917" stroke-width="1.4"/>
+<line x1="164" y1="152" x2="179" y2="152" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="179" y1="137" x2="179" y2="167" stroke="#1c1917" stroke-width="1.9"/>
+<line x1="184" y1="137" x2="184" y2="167" stroke="#1c1917" stroke-width="2.1"/>
+<line x1="184" y1="141" x2="198" y2="141" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="198" y1="141" x2="198" y2="126" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="184" y1="163" x2="198" y2="163" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="198" y1="163" x2="198" y2="178" stroke="#1c1917" stroke-width="1.5"/>
+<polygon points="196,163 191,160 191,166" fill="#1c1917"/>
+<text x="204.00" y="156.00" font-size="9.8" fill="#1c1917" text-anchor="start" font-weight="bold">M2</text>
+<line x1="126" y1="152" x2="164" y2="152" stroke="#1c1917" stroke-width="1.5"/>
+<circle cx="126" cy="152" r="2.6" fill="#1c1917"/>
+<line x1="92" y1="178" x2="92" y2="196" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="198" y1="178" x2="198" y2="196" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="92" y1="196" x2="198" y2="196" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="145" y1="196" x2="145" y2="206" stroke="#1c1917" stroke-width="1.4"/>
+<line x1="134" y1="206" x2="156" y2="206" stroke="#1c1917" stroke-width="1.6"/>
+<line x1="138" y1="210" x2="152" y2="210" stroke="#1c1917" stroke-width="1.4"/>
+<line x1="142" y1="214" x2="148" y2="214" stroke="#1c1917" stroke-width="1.2"/>
+<line x1="198" y1="126" x2="198" y2="74" stroke="#c2410c" stroke-width="1.6"/>
+<text x="198.00" y="68.00" font-size="9.2" fill="#c2410c" text-anchor="middle" font-weight="bold">IOUT</text>
+<text x="146.00" y="234.00" font-size="8.6" fill="#78716c" text-anchor="middle" font-weight="normal">VDS1=0.6 V, VDS2=1.0 V</text>
+<text x="146.00" y="249.00" font-size="8.6" fill="#c2410c" text-anchor="middle" font-weight="bold">斜率 ≈ 1/ro = 20 μS → 误差 +3.77%</text>
+<line x1="256" y1="42" x2="256" y2="248" stroke="#e7e5e4" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="477.00" y="46.00" font-size="10.2" fill="#78716c" text-anchor="middle" font-weight="normal">输出电流 IOUT 随输出端电压 VOUT 变化（例 1.5）</text>
+<line x1="367.0" y1="60" x2="367.0" y2="212" stroke="#e7e5e4" stroke-width="0.9"/>
+<text x="367.00" y="227.00" font-size="8.8" fill="#78716c" text-anchor="middle" font-weight="normal">0.2</text>
+<line x1="422.0" y1="60" x2="422.0" y2="212" stroke="#e7e5e4" stroke-width="0.9"/>
+<text x="422.00" y="227.00" font-size="8.8" fill="#78716c" text-anchor="middle" font-weight="normal">0.4</text>
+<line x1="477.0" y1="60" x2="477.0" y2="212" stroke="#e7e5e4" stroke-width="0.9"/>
+<text x="477.00" y="227.00" font-size="8.8" fill="#78716c" text-anchor="middle" font-weight="normal">0.6</text>
+<line x1="532.0" y1="60" x2="532.0" y2="212" stroke="#e7e5e4" stroke-width="0.9"/>
+<text x="532.00" y="227.00" font-size="8.8" fill="#78716c" text-anchor="middle" font-weight="normal">0.8</text>
+<line x1="587.0" y1="60" x2="587.0" y2="212" stroke="#e7e5e4" stroke-width="0.9"/>
+<text x="587.00" y="227.00" font-size="8.8" fill="#78716c" text-anchor="middle" font-weight="normal">1.0</text>
+<line x1="642.0" y1="60" x2="642.0" y2="212" stroke="#e7e5e4" stroke-width="0.9"/>
+<text x="642.00" y="227.00" font-size="8.8" fill="#78716c" text-anchor="middle" font-weight="normal">1.2</text>
+<line x1="312" y1="181.6" x2="642" y2="181.6" stroke="#e7e5e4" stroke-width="0.9"/>
+<text x="306.00" y="184.60" font-size="8.8" fill="#78716c" text-anchor="end" font-weight="normal">50</text>
+<line x1="312" y1="151.2" x2="642" y2="151.2" stroke="#e7e5e4" stroke-width="0.9"/>
+<text x="306.00" y="154.20" font-size="8.8" fill="#78716c" text-anchor="end" font-weight="normal">100</text>
+<line x1="312" y1="120.8" x2="642" y2="120.8" stroke="#e7e5e4" stroke-width="0.9"/>
+<text x="306.00" y="123.80" font-size="8.8" fill="#78716c" text-anchor="end" font-weight="normal">150</text>
+<line x1="312" y1="90.4" x2="642" y2="90.4" stroke="#e7e5e4" stroke-width="0.9"/>
+<text x="306.00" y="93.40" font-size="8.8" fill="#78716c" text-anchor="end" font-weight="normal">200</text>
+<line x1="312" y1="60.0" x2="642" y2="60.0" stroke="#e7e5e4" stroke-width="0.9"/>
+<text x="306.00" y="63.00" font-size="8.8" fill="#78716c" text-anchor="end" font-weight="normal">250</text>
+<line x1="312" y1="212" x2="652" y2="212" stroke="#1c1917" stroke-width="1.2" marker-end="url(#arr-ink)"/>
+<line x1="312" y1="212" x2="312" y2="50" stroke="#1c1917" stroke-width="1.2" marker-end="url(#arr-ink)"/>
+<text x="477.00" y="244.00" font-size="10" fill="#1c1917" text-anchor="middle" font-weight="normal">输出电压 VOUT (V)</text>
+<text x="274.00" y="136.00" font-size="9.5" fill="#1c1917" text-anchor="middle" font-weight="normal">μA</text>
+<polyline points="312.00,212.00 314.08,203.00 316.15,194.34 318.23,186.03 320.30,178.06 322.38,170.44 324.45,163.17 326.53,156.24 328.60,149.66 330.68,143.43 332.75,137.54 334.83,132.00 336.91,126.81 338.98,121.96 341.06,117.46 343.13,113.30 345.21,109.49 347.28,106.03 349.36,102.91 351.43,100.14 353.51,97.72 355.58,95.64 357.66,93.91 359.74,92.52 361.81,91.48 363.89,90.79 365.96,90.44 368.04,94.95 370.11,94.86 372.19,94.77 374.26,94.69 376.34,94.60 378.42,94.51 380.49,94.43 382.57,94.34 384.64,94.25 386.72,94.17 388.79,94.08 390.87,93.99 392.94,93.91 395.02,93.82 397.09,93.73 399.17,93.65 401.25,93.56 403.32,93.47 405.40,93.39 407.47,93.30 409.55,93.21 411.62,93.13 413.70,93.04 415.77,92.95 417.85,92.87 419.92,92.78 422.00,92.69 424.08,92.61 426.15,92.52 428.23,92.43 430.30,92.35 432.38,92.26 434.45,92.17 436.53,92.09 438.60,92.00 440.68,91.92 442.75,91.83 444.83,91.74 446.91,91.66 448.98,91.57 451.06,91.48 453.13,91.40 455.21,91.31 457.28,91.22 459.36,91.14 461.43,91.05 463.51,90.96 465.58,90.88 467.66,90.79 469.74,90.70 471.81,90.62 473.89,90.53 475.96,90.44 478.04,90.36 480.11,90.27 482.19,90.18 484.26,90.10 486.34,90.01 488.42,89.92 490.49,89.84 492.57,89.75 494.64,89.66 496.72,89.58 498.79,89.49 500.87,89.40 502.94,89.32 505.02,89.23 507.09,89.14 509.17,89.06 511.25,88.97 513.32,88.88 515.40,88.80 517.47,88.71 519.55,88.63 521.62,88.54 523.70,88.45 525.77,88.37 527.85,88.28 529.92,88.19 532.00,88.11 534.08,88.02 536.15,87.93 538.23,87.85 540.30,87.76 542.38,87.67 544.45,87.59 546.53,87.50 548.60,87.41 550.68,87.33 552.75,87.24 554.83,87.15 556.91,87.07 558.98,86.98 561.06,86.89 563.13,86.81 565.21,86.72 567.28,86.63 569.36,86.55 571.43,86.46 573.51,86.37 575.58,86.29 577.66,86.20 579.74,86.11 581.81,86.03 583.89,85.94 585.96,85.85 588.04,85.77 590.11,85.68 592.19,85.59 594.26,85.51 596.34,85.42 598.42,85.34 600.49,85.25 602.57,85.16 604.64,85.08 606.72,84.99 608.79,84.90 610.87,84.82 612.94,84.73 615.02,84.64 617.09,84.56 619.17,84.47 621.25,84.38 623.32,84.30 625.40,84.21 627.47,84.12 629.55,84.04 631.62,83.95 633.70,83.86 635.77,83.78 637.85,83.69 639.92,83.60 642.00,83.52" fill="none" stroke="#c2410c" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="312.00,212.00 314.08,207.45 316.15,203.00 318.23,198.62 320.30,194.34 322.38,190.14 324.45,186.03 326.53,182.00 328.60,178.06 330.68,174.21 332.75,170.44 334.83,166.76 336.91,163.17 338.98,159.66 341.06,156.24 343.13,152.91 345.21,149.66 347.28,146.50 349.36,143.43 351.43,140.44 353.51,137.54 355.58,134.73 357.66,132.00 359.74,129.36 361.81,126.81 363.89,124.34 365.96,121.96 368.04,119.66 370.11,117.46 372.19,115.33 374.26,113.30 376.34,111.35 378.42,109.49 380.49,107.72 382.57,106.03 384.64,104.43 386.72,102.91 388.79,101.48 390.87,100.14 392.94,98.88 395.02,97.72 397.09,96.63 399.17,95.64 401.25,94.73 403.32,93.91 405.40,93.17 407.47,92.52 409.55,91.96 411.62,91.48 413.70,91.09 415.77,90.79 417.85,90.57 419.92,90.44 422.00,90.42 424.08,90.42 426.15,90.42 428.23,90.42 430.30,90.42 432.38,90.42 434.45,90.42 436.53,90.42 438.60,90.42 440.68,90.42 442.75,90.41 444.83,90.41 446.91,90.41 448.98,90.41 451.06,90.41 453.13,90.41 455.21,90.41 457.28,90.41 459.36,90.41 461.43,90.41 463.51,90.41 465.58,90.40 467.66,90.40 469.74,90.40 471.81,90.40 473.89,90.40 475.96,90.40 478.04,90.40 480.11,90.40 482.19,90.40 484.26,90.40 486.34,90.40 488.42,90.40 490.49,90.39 492.57,90.39 494.64,90.39 496.72,90.39 498.79,90.39 500.87,90.39 502.94,90.39 505.02,90.39 507.09,90.39 509.17,90.39 511.25,90.39 513.32,90.38 515.40,90.38 517.47,90.38 519.55,90.38 521.62,90.38 523.70,90.38 525.77,90.38 527.85,90.38 529.92,90.38 532.00,90.38 534.08,90.38 536.15,90.37 538.23,90.37 540.30,90.37 542.38,90.37 544.45,90.37 546.53,90.37 548.60,90.37 550.68,90.37 552.75,90.37 554.83,90.37 556.91,90.37 558.98,90.36 561.06,90.36 563.13,90.36 565.21,90.36 567.28,90.36 569.36,90.36 571.43,90.36 573.51,90.36 575.58,90.36 577.66,90.36 579.74,90.36 581.81,90.35 583.89,90.35 585.96,90.35 588.04,90.35 590.11,90.35 592.19,90.35 594.26,90.35 596.34,90.35 598.42,90.35 600.49,90.35 602.57,90.35 604.64,90.34 606.72,90.34 608.79,90.34 610.87,90.34 612.94,90.34 615.02,90.34 617.09,90.34 619.17,90.34 621.25,90.34 623.32,90.34 625.40,90.34 627.47,90.33 629.55,90.33 631.62,90.33 633.70,90.33 635.77,90.33 637.85,90.33 639.92,90.33 642.00,90.33" fill="none" stroke="#0b6bcb" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="312" y1="90.4" x2="642" y2="90.4" stroke="#78716c" stroke-width="1.0" stroke-dasharray="4 3"/>
+<rect x="514.8" y="69.1" width="89.5" height="12.4" rx="2.5" fill="#ffffff" fill-opacity="0.90"/><text x="559.50" y="77.02" font-size="8.4" fill="#c2410c" text-anchor="middle" font-weight="bold">基本镜：爬升 +3.77%</text>
+<rect x="496.9" y="99.5" width="125.1" height="12.4" rx="2.5" fill="#ffffff" fill-opacity="0.90"/><text x="559.50" y="107.42" font-size="8.4" fill="#0b6bcb" text-anchor="middle" font-weight="bold">宽摆幅 Cascode：仅 +0.039%</text>
+<line x1="367.0" y1="212" x2="367.0" y2="90.4" stroke="#c2410c" stroke-width="0.9" stroke-dasharray="2 3"/>
+<line x1="422.0" y1="212" x2="422.0" y2="90.4" stroke="#0b6bcb" stroke-width="0.9" stroke-dasharray="2 3"/>
+<rect x="357.2" y="180.7" width="19.6" height="11.8" rx="2.5" fill="#ffffff" fill-opacity="0.90"/><text x="367.00" y="188.00" font-size="7.8" fill="#c2410c" text-anchor="middle" font-weight="normal">Vov</text>
+<rect x="410.0" y="162.7" width="24.1" height="11.8" rx="2.5" fill="#ffffff" fill-opacity="0.90"/><text x="422.00" y="170.00" font-size="7.8" fill="#0b6bcb" text-anchor="middle" font-weight="normal">2Vov</text>
+</svg>

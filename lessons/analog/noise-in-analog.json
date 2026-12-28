@@ -1,0 +1,105 @@
+{
+  "id": "analog.noise-in-analog",
+  "domain": "analog",
+  "stage": 10,
+  "title_zh": "模拟电路噪声分析与输入折算",
+  "title_en": "Noise Analysis and Input-Referred Noise",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.thermal-noise-ktc",
+    "foundations.flicker-noise-corner",
+    "foundations.noise-psd-filtering",
+    "foundations.db-voltage-power"
+  ],
+  "symbols": [
+    { "symbol": "v_n,in", "meaning": "输入折算噪声电压谱密度", "unit": "V/sqrt(Hz)" },
+    { "symbol": "gamma", "meaning": "MOS 热噪声过剩系数", "unit": "无量纲" },
+    { "symbol": "f_c", "meaning": "闪烁噪声转折频率", "unit": "Hz" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 为什么不能只看“输出噪声有多大”？",
+      "body": [
+        "一台放大 100 倍的优秀放大器，输出噪声看起来肯定比一台增益只有 1 倍的垃圾放大器更大！要想和微弱输入信号放在同一把尺子上公平比拼信噪比，必须把输出噪声除以增益平方再折算回输入端，得到**输入折算噪声 $v_{n,\\text{in}}$**。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 热噪声、1/f 噪声与有源负载噪声口诀",
+      "body": [
+        "室温 $T = 300\\text{ K}$（$k T \\approx 4.142\\times 10^{-21}\\text{ J}$）下单边功率谱密度：",
+        "- 电阻热噪声：$S_{v,R} = 4 k T R$；",
+        "- MOS 沟道热噪声：$S_{i,d} = 4 k T \\gamma g_m$（长沟道 $\\gamma \\approx 2/3$，短沟道常为 $1.0\\text{–}1.5$）；",
+        "- MOS $1/f$ 闪烁噪声：$S_{v,f} = \\frac{K}{C_{\\text{ox}} W L f}$（面积越大越安静）。",
+        "对带 PMOS 有源负载（$g_{m2}$）的共源放大器，折算至输入的总热噪声功率谱为：$$S_{v,\\text{in}} = 4 k T \\gamma \\left( \\frac{1}{g_{m1}} + \\frac{g_{m2}}{g_{m1}^2} \\right)$$结论直白到残酷：**输入管要大 $g_{m1}$，负载管要小 $g_{m2}$（大 $V_{\\text{ov2}}$）！**"
+      ],
+      "worked_example": {
+        "title": "例题 · 2 mS 输入管的噪声底有多安静？",
+        "problem": "在 $T = 300\\text{ K}, \\gamma = 2/3, g_{m1} = 2.00\\text{ mS}$ 下：(a) 忽略负载求 $v_{n,\\text{in}}$ 与 1 MHz 平坦带宽内的 RMS 噪声；(b) 若有源负载 $g_{m2} = g_{m1}$，输入噪声电压变为多少？",
+        "solution": "(a) $v_{n,\\text{in}} = \\sqrt{4 k T \\gamma / g_{m1}} = \\mathbf{2.35\\text{ nV}/\\sqrt{\\text{Hz}}}$，1 MHz 内 $v_{n,\\text{rms}} = 2.35\\text{ nV} \\times \\sqrt{10^6} = \\mathbf{2.35\\ \\mu\\text{V}_{\\text{rms}}}$（堪比 $333\\ \\Omega$ 电阻热噪声！）。(b) 噪声功率翻倍（+3 dB），电压乘 $\\sqrt{2}$ 升至 $\\mathbf{3.33\\text{ nV}/\\sqrt{\\text{Hz}}}$。",
+        "remark": "切记独立噪声源必须按**功率（平方）相加**再开方，绝不能直接把 nV 数值线性相加。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：Cascode 噪声的误解",
+      "items": [
+        {
+          "bait": "“Cascode 多叠了一根管子，输出热噪声肯定跟着翻倍！”",
+          "truth": "错！中低频下 Cascode 管源极看到的是下管极高的 $r_{o1}$，它自己的热噪声电流主要在内部打转，几乎漏不到输出端（高频存在寄生电容后才会抬头）。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "对于带 PMOS 有源负载的共源放大器，在固定 $g_{m1}$ 和偏置电流 $I_D$ 下，怎样调负载管才能压低输入折算热噪声？",
+      "options": [
+        "增大负载管 $g_{m2}$（减小 $V_{\\text{ov2}}$）",
+        "减小负载管 $g_{m2}$（增大 $V_{\\text{ov2}}$）",
+        "把负载管面积缩到最小",
+        "负载管对噪声完全无影响"
+      ],
+      "answer": 1,
+      "explanation": "负载贡献项为 $g_{m2}/g_{m1}^2$，在固定 $I_D$ 下增大 $V_{\\text{ov2}}$ 会降低 $g_{m2}$，从而减小噪声。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "两个相互独立的噪声源电压分别为 $3\\ \\mu\\text{V}_{\\text{rms}}$ 与 $4\\ \\mu\\text{V}_{\\text{rms}}$，叠加后的总 RMS 噪声是多少 $\\mu\\text{V}_{\\text{rms}}$？",
+      "answer": 5,
+      "tolerance": 0.05,
+      "unit": "μVrms",
+      "explanation": "独立噪声按功率相加：$\\sqrt{3^2 + 4^2} = 5\\ \\mu\\text{V}_{\\text{rms}}$。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "已知输入折算热噪声谱密度平坦为 $2.35\\text{ nV}/\\sqrt{\\text{Hz}}$，在 $1\\text{ MHz}$ 理想砖墙带宽内的总 RMS 噪声是多少 $\\mu\\text{V}_{\\text{rms}}$？（允许误差 ±0.1）",
+      "answer": 2.35,
+      "tolerance": 0.1,
+      "unit": "μVrms",
+      "explanation": "$2.35\\times 10^{-9} \\times \\sqrt{10^6} = 2.35\\ \\mu\\text{V}_{\\text{rms}}$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "为了把低频 $1/f$ 闪烁噪声压下去，最直接的器件尺寸手段是？",
+      "options": [
+        "缩小栅极面积 $W\\cdot L$",
+        "增大栅极面积 $W\\cdot L$（或配合斩波稳定技术）",
+        "提高电源电压",
+        "减少电源去耦电容"
+      ],
+      "answer": 1,
+      "explanation": "闪烁噪声谱密度反比于栅极面积 $W\\cdot L$，增大面积可直接降低 $1/f$ 噪声及转折频率。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["analog.ota-and-opamp"]
+}

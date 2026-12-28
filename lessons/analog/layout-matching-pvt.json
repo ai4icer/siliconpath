@@ -1,0 +1,112 @@
+{
+  "id": "analog.layout-matching-pvt",
+  "domain": "analog",
+  "stage": 100,
+  "title_zh": "模拟版图匹配、寄生与 PVT 签核",
+  "title_en": "Analog Layout Matching, Parasitics, and PVT Sign-Off",
+  "reading_minutes": 12,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.device-mismatch",
+    "foundations.pvt-variation",
+    "foundations.layout-parasitics-intuition",
+    "foundations.current-mirror-matching"
+  ],
+  "symbols": [
+    { "symbol": "C_pk", "meaning": "制程能力指数（良率指标）", "unit": "无量纲" },
+    { "symbol": "sigma_Vth", "meaning": "阈值电压失配标准差", "unit": "V" },
+    { "symbol": "PVT", "meaning": "工艺/电压/温度角矩阵", "unit": "无量纲" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. TT 27 °C 仿真很完美，为什么流片回来还是挂了一半？",
+      "body": [
+        "原理图生活在零电阻走线、绝对均匀温度的童话世界里；真实硅片则充满了掺杂梯度、刻蚀边缘应力、金属寄生电阻电容和 $-40^\\circ\\text{C} \\sim +125^\\circ\\text{C}$ 的温差。**模拟版图匹配与 PVT 签核**是把“实验室偶然跑通”变成“百万颗芯片量产合格”的最后一道铁门！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 四大签核支柱：匹配 · PVT · Monte Carlo · PEX 后仿",
+      "body": [
+        "1. **版图匹配**：偶数指拆分、一维插指（ABBA）或二维共质心（AB/BA）、**完全一致的栅极朝向（严禁混用 R0/R180）**、接轨外围哑管（Dummy）以及闭合 P+/N 阱保护环防闩锁与衬底噪声。",
+        "2. **PVT 角矩阵**：5 工艺角（`tt/ss/ff/sf/fs`）× 3 电源（`±10%`）× 3 温度（`-40/27/125 °C`）= 最高 **45 角**。绝不能拿单个 `tt` 通过去外推全角！",
+        "3. **Monte Carlo 良率**：快筛 `N=30`、签核 `N≥200`，关注 $C_{pk} \\ge 1.33$。",
+        "4. **DRC/LVS/PEX 闭环**：必须对**同一保存版本**的 GDS 跑过干净 DRC 与 LVS 后，再提取 `rcc`/`rc` DSPF 寄生网表并重放冻结的测试台，核对 `pre_vs_post` 偏差。"
+      ],
+      "worked_example": {
+        "title": "例题 · 差分对失调 C_pk 验算与面积扩增",
+        "problem": "差分输入对单管 $\\sigma(V_{\\text{th}}) = 2.26\\text{ mV}$，产品规范要求输入失调 $|V_{\\text{os}}| \\le 10\\text{ mV}$ 且 $C_{pk} \\ge 1.33$。当前设计是否达标？若不达标，面积需扩大几倍？",
+        "solution": "差分对失调标准差 $\\sigma(V_{\\text{os}}) = \\sqrt{2}\\times 2.26 = \\mathbf{3.20\\text{ mV}}$。当前 $C_{pk} = 10 / (3 \\times 3.20) = \\mathbf{1.04 < 1.33}$（**不达标**！）。为达 $C_{pk} \\ge 1.33$，需 $\\sigma(V_{\\text{os}}) \\le 10 / (3\\times 1.33) = 2.51\\text{ mV}$，故栅极面积 $W L$ 至少需扩大 $(3.20 / 2.51)^2 \\approx \\mathbf{1.63\\text{ 倍}}$！",
+        "remark": "若面积受限无法再扩大，就只能引入失调校准 DAC 或斩波稳定（Chopper）电路。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：版图与签核大忌",
+      "items": [
+        {
+          "bait": "“为了好连线，把差分对右半边水平镜像翻转 180°（R180）放过去！”",
+          "truth": "严禁！离子注入倾角与多晶硅应力会让 R0 与 R180 管子产生系统性失配，直接毁掉 CMRR 和失调。"
+        },
+        {
+          "bait": "“后仿 DSPF 只要跑完 tt / 27 °C 就够了，高温角应该差不多！”",
+          "truth": "错！高温下金属走线电阻大幅上涨，经常把 `tt` 看似富裕的相位裕度和裕量彻底吃光。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "画差分对或电流镜匹配阵列版图时，关于晶体管朝向哪条规则是必须严守的铁律？",
+      "options": [
+        "左右对称镜像（一半 R0、一半 R180）最对称",
+        "所有匹配单元必须保持完全一致的栅极朝向（严禁混用 R0/R180）",
+        "随机旋转 90° 更好",
+        "朝向完全不影响匹配"
+      ],
+      "answer": 1,
+      "explanation": "离子注入倾角与 STI/WPE 应力具有方向性，混用 R0 与 R180 会引入严重的系统性失配。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "差分对 $\\sigma(V_{\\text{os}}) = 3.20\\text{ mV}$，规格上限 $\\pm 10\\text{ mV}$，制程能力指数 $C_{pk} = 10 / (3\\sigma)$ 约为多少？（允许误差 ±0.04）",
+      "answer": 1.04,
+      "tolerance": 0.04,
+      "unit": "无量纲",
+      "explanation": "$C_{pk} = 10 / (3 \\times 3.20) = 1.04$，未达通常的 $1.33$ 签核线。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "执行后仿寄生提取（Calibre PEX / DSPF）之前，必须先满足哪个硬性前提？",
+      "options": [
+        "只需要原理图打开着",
+        "同一保存版本 GDS 必须已经通过干净的 DRC 与 LVS 验证",
+        "先随意改几根线再说",
+        "不需要跑 LVS"
+      ],
+      "answer": 1,
+      "explanation": "对未通过 LVS 的版图提取寄生毫无意义，且必须绑定完全一致的版本号以免拿旧版图验证新电路。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "标准 5 工艺角 × 3 电源电压 × 3 温度点的完整 PVT 签核矩阵共包含多少个 corner？",
+      "options": [
+        "3 个",
+        "9 个",
+        "15 个",
+        "45 个"
+      ],
+      "answer": 3,
+      "explanation": "$5 \\times 3 \\times 3 = 45$ 个 PVT 角（tt/ss/ff/sf/fs × VDD 标称/高/低 × 低温/常温/高温）。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": []
+}

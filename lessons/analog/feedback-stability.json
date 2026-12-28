@@ -1,0 +1,109 @@
+{
+  "id": "analog.feedback-stability",
+  "domain": "analog",
+  "stage": 50,
+  "title_zh": "负反馈、频率补偿与稳定性",
+  "title_en": "Negative Feedback, Compensation, and Stability",
+  "reading_minutes": 12,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.negative-feedback-loop",
+    "foundations.bode-magnitude-phase",
+    "foundations.laplace-poles-zeros",
+    "foundations.transfer-function-blocks",
+    "foundations.capacitor-impedance-pole",
+    "foundations.rc-transient-response"
+  ],
+  "symbols": [
+    { "symbol": "T(s)", "meaning": "开环环路增益", "unit": "无量纲" },
+    { "symbol": "PM", "meaning": "相位裕度", "unit": "deg" },
+    { "symbol": "C_c", "meaning": "米勒补偿电容", "unit": "F" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 开环放大器越野，负反馈怎么把它驯服成精密仪器？",
+      "body": [
+        "开环增益 $A$ 随温度和工艺乱飘 30%，根本没法直接做精密放大。套上一层精确无源反馈网络 $\\beta$ 后：$$A_{\\text{cl}}(s) = \\frac{A(s)}{1 + A(s)\\beta} \\approx \\frac{1}{\\beta} \\quad (|T| \\gg 1)$$只要环路增益 $|T(s)| = |A(s)\\beta|$ 足够大，闭环增益就牢牢锁死在精准的电容/电阻比值上。",
+        "但代价是**相位滞后**：如果在环路增益跌到 1（交越频率）时相移恰好到达 $-180^\\circ$，负反馈就变脸成正反馈——放大器瞬间起振变成振荡器！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 相位裕度与米勒频率补偿",
+      "body": [
+        "工程界用**相位裕度 $\\text{PM} = 180^\\circ + \\angle T(j\\omega_u)$** 衡量安全距离，精密建立系统通常要求 $\\text{PM} \\ge 60^\\circ$（阶跃超调约 8%–9%）。",
+        "两级运放靠**米勒补偿电容 $C_c$** 实现主极点与次极点“分家”：主极点拉低到 $f_{p1}$，次极点推高到 $f_{p2} \\approx g_{m2}/(2\\pi C_L)$，单位增益带宽 $\\text{UGBW} \\approx g_{m1}/(2\\pi C_c)$。讨厌的是 $C_c$ 会带来一个右半平面（RHP）零点 $f_z = +g_{m2}/(2\\pi C_c)$ 吞噬相位——串联一只**消零电阻 $R_z = 1/g_{m2}$** 即可把它推到无穷远（甚至推到左半平面反过来抬高 PM）！"
+      ],
+      "worked_example": {
+        "title": "例题 · 两级运放米勒补偿与消零电阻速算",
+        "problem": "两级运放 $g_{m1} = 1.0\\text{ mS}, C_c = 2.0\\text{ pF}, C_L = 10.0\\text{ pF}$，单位增益负反馈（$\\beta = 1$）。估算 $\\text{UGBW}$、为获 $\\text{PM} \\ge 60^\\circ$ 所需的最小 $g_{m2}$ 及消零电阻 $R_z$。",
+        "solution": "$\\text{UGBW} \\approx \\frac{1.0\\text{ mS}}{2\\pi \\times 2.0\\text{ pF}} = \\mathbf{79.6\\text{ MHz}}$；令 $f_{p2} \\ge 2.2\\,\\text{UGBW}$ 得 $g_{m2} \\ge 2.2 \\times 1.0\\text{ mS} \\times (10/2) = \\mathbf{11.0\\text{ mS}}$；消零电阻 $R_z = 1/g_{m2} = \\mathbf{90.9\\ \\Omega}$。",
+        "remark": "若不加 $R_z$，RHP 零点落在 $875\\text{ MHz}$，仅这一项就在 $79.6\\text{ MHz}$ 交越处白白啃掉约 $5.2^\\circ$ 相位裕度！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：稳定性检查的两个坑",
+      "items": [
+        {
+          "bait": "“PM 只要做到 45° 就绝对安全，没必要追求 60°！”",
+          "truth": "45° 虽然不起振，但阶跃响应会出现明显振铃（超调约 23%），会严重拖慢 ADC 采样驱动与 LDO 的建立时间。"
+        },
+        {
+          "bait": "“把运放接成闭环直接跑 AC 扫频看相频曲线就能读 PM！”",
+          "truth": "错！必须用 `iprobe`/Middlebrook STB 断开环路测**开环环路增益 $T(s)$**，否则读到的是闭环响应。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "两级米勒补偿运放中，$g_{m1} = 1.0\\text{ mS}$、$C_c = 2.0\\text{ pF}$，其近似单位增益带宽 UGBW 是多少 MHz？（允许误差 ±1.0）",
+      "answer": 79.6,
+      "tolerance": 1.0,
+      "unit": "MHz",
+      "explanation": "$\\text{UGBW} \\approx g_{m1}/(2\\pi C_c) = 10^{-3}/(2\\pi \\times 2\\times 10^{-12}) \\approx 79.6\\text{ MHz}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "若第二级跨导 $g_{m2} = 11.0\\text{ mS}$，要将米勒补偿电容引入的右半平面零点抵消至无穷远，串联消零电阻 $R_z$ 应取多少 Ω？（允许误差 ±1.5）",
+      "answer": 90.9,
+      "tolerance": 1.5,
+      "unit": "Ω",
+      "explanation": "$R_z = 1 / g_{m2} = 1 / 0.011 \\approx 90.9\\ \\Omega$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "为什么米勒电容 $C_c$ 产生的右半平面（RHP）零点会恶化运放稳定性？",
+      "options": [
+        "它让直流增益归零",
+        "它在抬高高频幅度的同时带来额外**负相位滞后**，吞噬交越频率处的相位裕度",
+        "它让电阻烧毁",
+        "它降低了输入阻抗"
+      ],
+      "answer": 1,
+      "explanation": "左半平面零点给正相位超前，而右半平面零点却在抬高增益的同时给负相移，最伤相位裕度。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "工程上评估精密放大器稳定性时，通常将全 PVT 角最差相位裕度 PM 目标设为多少？",
+      "options": [
+        "0°",
+        "15°",
+        "≥ 60°（兼顾无明显振铃与快速建立）",
+        "180° 以上"
+      ],
+      "answer": 2,
+      "explanation": "PM ≥ 60° 可把阶跃超调控制在 8%–9% 以下，留出充足的寄生与工艺波动余量。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["analog.ota-and-opamp"]
+}

@@ -83,9 +83,14 @@
       zh_micro_count: Object.keys(lessons.zhMicro).length,
       pll_pdf_pages: 28,
     };
+    const pllCount = data.nodes.filter(n => n.domain === "pll").length;
+    const adcCount = data.nodes.filter(n => n.domain === "adc").length;
+    const analogCount = data.nodes.filter(n => n.domain === "analog").length;
     const pllFullCount = data.nodes.filter(n => n.domain === "pll" && n.has_full_lesson).length;
     const adcFullCount = data.nodes.filter(n => n.domain === "adc" && n.has_full_lesson).length;
+    const analogFullCount = data.nodes.filter(n => n.domain === "analog" && n.has_full_lesson).length;
     const animCount = window.SiliconAnimations ? window.SiliconAnimations.list().length : 0;
+    const vol1Pages = stats.vol1_pdf_pages || 0;
     appEl.innerHTML = `<section class="hero">
       <div class="kicker">开源 · 机器校验 · 互动教科书 + 概念图谱</div>
       <h1>把芯片设计学成一张图，<br>而不是一堆论文</h1>
@@ -104,13 +109,13 @@
           <h2>我有目标，选领域</h2>
           <p>按芯片核心领域切入可缩放、可点击的概念图谱，查看每个节点是未学、学习中还是已掌握。</p>
           <div class="domain-pills">
-            <a class="domain-pill live" href="#graph?domain=pll">PLL（18 节点）</a>
-            <a class="domain-pill live" href="#graph?domain=adc">ADC（18 节点）</a>
-            <button type="button" class="domain-pill soon" data-soon="模拟基础模块（单级放大/电流镜/OTA/带隙/LDO）：规划于 M3 首批上线。">模拟基础</button>
+            <a class="domain-pill live" href="#graph?domain=pll">PLL（${pllCount} 节点）</a>
+            <a class="domain-pill live" href="#graph?domain=analog">模拟基础（${analogCount} 节点）</a>
+            <a class="domain-pill live" href="#graph?domain=adc">ADC（${adcCount} 节点）</a>
             <button type="button" class="domain-pill soon" data-soon="RF 前端（LNA/混频器/PA/收发机）：按路线图在核心模拟稳固后扩充。">RF</button>
             <button type="button" class="domain-pill soon" data-soon="数字与系统（时序/时钟网络/SerDes/签核）：规划于卷五。">数字</button>
           </div>
-          <div class="domain-note" id="home-domain-note">点击 PLL 或 ADC 直接打开对应图谱。</div>
+          <div class="domain-note" id="home-domain-note">点击 PLL、模拟基础或 ADC 直接打开对应图谱。</div>
         </div>
 
         <div class="entry-card">
@@ -125,19 +130,20 @@
       </div>
 
       <div class="honest-strip">
-        <span><b>当前进度（${animCount >= 3 && adcFullCount >= 1 ? "M2 完成" : (stats.full_lesson_count >= 18 ? "M1 完成" : "M1 骨架")}）：</b>${pllFullCount} 节 PLL + ${adcFullCount} 节 ADC 中文互动详课 · ${stats.zh_micro_count} 片中文微切片 · ${animCount} 个实时物理动画</span>
+        <span><b>当前进度（${analogFullCount >= 12 ? "M3 完成" : (animCount >= 3 && adcFullCount >= 1 ? "M2 完成" : "M1 完成")}）：</b>${pllFullCount} 节 PLL + ${analogFullCount} 节模拟基础 + ${adcFullCount} 节 ADC 详课 · ${stats.zh_micro_count} 片微切片 · ${animCount} 个动画</span>
         <span>·</span>
         <span>诚实标注：草稿未经人工终审</span>
       </div>
 
       <div class="quick-links">
-        <a href="#animations">打开动画实验室（${animCount} 个实时物理仿真）</a>
+        <a href="#graph?domain=all">三领域全景图谱（${data.nodes.length} 节点）</a>
         <span>·</span>
-        <a href="#graph?domain=all">打开双领域全景图谱（36 节点）</a>
+        <a href="#animations">动画实验室（${animCount} 个仿真）</a>
         <span>·</span>
-        <a href="#planner">路径编译器 &amp; 诊断跳级 &amp; 间隔复习</a>
+        <a href="#planner">路径与复习</a>
+        ${vol1Pages ? `<span>·</span><a href="book/siliconpath-vol1-analog.pdf" target="_blank" rel="noopener">卷一模拟基础 PDF（${vol1Pages} 页）</a>` : ""}
         <span>·</span>
-        <a href="book/siliconpath-pll-book.pdf" target="_blank" rel="noopener">下载 PLL 卷教材 PDF（${stats.pll_pdf_pages} 页草稿）</a>
+        <a href="book/siliconpath-pll-book.pdf" target="_blank" rel="noopener">卷二 PLL PDF（${stats.pll_pdf_pages} 页）</a>
       </div>
     </section>`;
 
@@ -203,9 +209,10 @@
       </div>
       <div class="graph-toolbar">
         <div class="filter-group">
-          <button class="tab-btn ${domain === "pll" ? "active" : ""}" data-dom="pll">PLL（18）</button>
-          <button class="tab-btn ${domain === "adc" ? "active" : ""}" data-dom="adc">ADC（18）</button>
-          <button class="tab-btn ${domain === "all" ? "active" : ""}" data-dom="all">双领域全景（36）</button>
+          <button class="tab-btn ${domain === "pll" ? "active" : ""}" data-dom="pll">PLL（${data.nodes.filter(n => n.domain === "pll").length}）</button>
+          <button class="tab-btn ${domain === "analog" ? "active" : ""}" data-dom="analog">模拟基础（${data.nodes.filter(n => n.domain === "analog").length}）</button>
+          <button class="tab-btn ${domain === "adc" ? "active" : ""}" data-dom="adc">ADC（${data.nodes.filter(n => n.domain === "adc").length}）</button>
+          <button class="tab-btn ${domain === "all" ? "active" : ""}" data-dom="all">三领域全景（${data.nodes.length}）</button>
         </div>
         <div class="zoom-group">
           <button class="zoom-btn" id="g-out">−</button>

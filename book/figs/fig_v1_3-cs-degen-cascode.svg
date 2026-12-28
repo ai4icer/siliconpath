@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="680" height="260" style="font-family:Noto Sans CJK SC, Noto Sans, sans-serif;background:#ffffff;">
+<title>源极退化与共源共栅结构及电压裕量</title>
+<defs><marker id="arr-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/></marker><marker id="arr-acc" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c2410c"/></marker><marker id="arr-mut" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#78716c"/></marker></defs>
+<text x="340.00" y="22.00" font-size="12.5" fill="#1c1917" text-anchor="middle" font-weight="bold">提升线性度与增益的两板斧：源极退化 vs 共源共栅（Cascode）</text>
+<text x="146.00" y="46.00" font-size="10.5" fill="#78716c" text-anchor="middle" font-weight="bold">(a) 源极退化共源放大器</text>
+<line x1="118" y1="60" x2="174" y2="60" stroke="#1c1917" stroke-width="1.5"/>
+<text x="146.00" y="55.00" font-size="9" fill="#c2410c" text-anchor="middle" font-weight="bold">VDD</text>
+<line x1="146" y1="60" x2="146" y2="66.0" stroke="#1c1917" stroke-width="1.5"/>
+<rect x="139" y="66.0" width="14" height="32" fill="#fff" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="146" y1="98.0" x2="146" y2="104" stroke="#1c1917" stroke-width="1.5"/>
+<text x="158.00" y="86.00" font-size="9.6" fill="#1c1917" text-anchor="start" font-weight="bold">RD</text>
+<line x1="112" y1="130" x2="127" y2="130" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="127" y1="115" x2="127" y2="145" stroke="#1c1917" stroke-width="1.9"/>
+<line x1="132" y1="115" x2="132" y2="145" stroke="#1c1917" stroke-width="2.1"/>
+<line x1="132" y1="119" x2="146" y2="119" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="146" y1="119" x2="146" y2="104" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="132" y1="141" x2="146" y2="141" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="146" y1="141" x2="146" y2="156" stroke="#1c1917" stroke-width="1.5"/>
+<polygon points="144,141 139,138 139,144" fill="#1c1917"/>
+<text x="152.00" y="134.00" font-size="9.8" fill="#1c1917" text-anchor="start" font-weight="bold">M1</text>
+<line x1="146" y1="156" x2="146" y2="163.0" stroke="#1c1917" stroke-width="1.5"/>
+<rect x="139" y="163.0" width="14" height="32" fill="#fff" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="146" y1="195.0" x2="146" y2="202" stroke="#1c1917" stroke-width="1.5"/>
+<text x="158.00" y="183.00" font-size="9.6" fill="#1c1917" text-anchor="start" font-weight="bold">RS = 500 Ω</text>
+<line x1="146" y1="202" x2="146" y2="212" stroke="#1c1917" stroke-width="1.4"/>
+<line x1="135" y1="212" x2="157" y2="212" stroke="#1c1917" stroke-width="1.6"/>
+<line x1="139" y1="216" x2="153" y2="216" stroke="#1c1917" stroke-width="1.4"/>
+<line x1="143" y1="220" x2="149" y2="220" stroke="#1c1917" stroke-width="1.2"/>
+<line x1="146" y1="104" x2="192" y2="104" stroke="#1c1917" stroke-width="1.4"/>
+<text x="197.00" y="108.00" font-size="9.2" fill="#c2410c" text-anchor="start" font-weight="bold">vout</text>
+<text x="106.00" y="134.00" font-size="9.2" fill="#0b6bcb" text-anchor="end" font-weight="bold">vin</text>
+<text x="146.00" y="234.00" font-size="9.0" fill="#0b6bcb" text-anchor="middle" font-weight="normal">Gm = gm / (1 + gmRS) = 1.0 mS</text>
+<text x="146.00" y="249.00" font-size="9.0" fill="#1c1917" text-anchor="middle" font-weight="normal">Rout ≈ ro + (1 + gmro)RS = 100.5 kΩ</text>
+<line x1="286" y1="42" x2="286" y2="248" stroke="#e7e5e4" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="398.00" y="46.00" font-size="10.5" fill="#78716c" text-anchor="middle" font-weight="bold">(b) 共源共栅（Cascode）</text>
+<line x1="370" y1="60" x2="426" y2="60" stroke="#1c1917" stroke-width="1.5"/>
+<text x="398.00" y="55.00" font-size="9" fill="#c2410c" text-anchor="middle" font-weight="bold">VDD = 1.2 V</text>
+<line x1="398" y1="60" x2="398" y2="86" stroke="#1c1917" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text x="406.00" y="76.00" font-size="8.3" fill="#78716c" text-anchor="start" font-weight="normal">PMOS Cascode 负载</text>
+<line x1="364" y1="118" x2="379" y2="118" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="379" y1="103" x2="379" y2="133" stroke="#1c1917" stroke-width="1.9"/>
+<line x1="384" y1="103" x2="384" y2="133" stroke="#1c1917" stroke-width="2.1"/>
+<line x1="384" y1="107" x2="398" y2="107" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="398" y1="107" x2="398" y2="92" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="384" y1="129" x2="398" y2="129" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="398" y1="129" x2="398" y2="144" stroke="#1c1917" stroke-width="1.5"/>
+<polygon points="396,129 391,126 391,132" fill="#1c1917"/>
+<text x="404.00" y="122.00" font-size="9.8" fill="#1c1917" text-anchor="start" font-weight="bold">M2 (CG)</text>
+<text x="358.00" y="122.00" font-size="9.2" fill="#c2410c" text-anchor="end" font-weight="bold">Vb</text>
+<line x1="398" y1="144" x2="398" y2="152" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="364" y1="178" x2="379" y2="178" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="379" y1="163" x2="379" y2="193" stroke="#1c1917" stroke-width="1.9"/>
+<line x1="384" y1="163" x2="384" y2="193" stroke="#1c1917" stroke-width="2.1"/>
+<line x1="384" y1="167" x2="398" y2="167" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="398" y1="167" x2="398" y2="152" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="384" y1="189" x2="398" y2="189" stroke="#1c1917" stroke-width="1.5"/>
+<line x1="398" y1="189" x2="398" y2="204" stroke="#1c1917" stroke-width="1.5"/>
+<polygon points="396,189 391,186 391,192" fill="#1c1917"/>
+<text x="404.00" y="182.00" font-size="9.8" fill="#1c1917" text-anchor="start" font-weight="bold">M1 (CS)</text>
+<text x="358.00" y="182.00" font-size="9.2" fill="#0b6bcb" text-anchor="end" font-weight="bold">vin</text>
+<line x1="398" y1="204" x2="398" y2="214" stroke="#1c1917" stroke-width="1.4"/>
+<line x1="387" y1="214" x2="409" y2="214" stroke="#1c1917" stroke-width="1.6"/>
+<line x1="391" y1="218" x2="405" y2="218" stroke="#1c1917" stroke-width="1.4"/>
+<line x1="395" y1="222" x2="401" y2="222" stroke="#1c1917" stroke-width="1.2"/>
+<line x1="398" y1="88" x2="444" y2="88" stroke="#1c1917" stroke-width="1.4"/>
+<text x="449.00" y="92.00" font-size="9.2" fill="#c2410c" text-anchor="start" font-weight="bold">vout</text>
+<text x="398.00" y="234.00" font-size="9.0" fill="#c2410c" text-anchor="middle" font-weight="bold">Rout ≈ gm2 ro2 ro1 = 5.10 MΩ</text>
+<text x="398.00" y="249.00" font-size="8.8" fill="#1c1917" text-anchor="middle" font-weight="normal">配匹配 PMOS 负载 → |Av| = 74.2 dB</text>
+<line x1="518" y1="42" x2="518" y2="248" stroke="#e7e5e4" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="598.00" y="46.00" font-size="10.2" fill="#78716c" text-anchor="middle" font-weight="bold">(c) 1.2 V 裕量分配</text>
+<text x="565.00" y="62.00" font-size="8.8" fill="#1c1917" text-anchor="middle" font-weight="normal">单管</text>
+<text x="631.00" y="62.00" font-size="8.8" fill="#1c1917" text-anchor="middle" font-weight="normal">Cascode</text>
+<rect x="548" y="68" width="34" height="25.0" fill="#cbd5e1" stroke="#1c1917" stroke-width="0.9"/>
+<rect x="548" y="93.0" width="34" height="100.0" fill="#fff7ed" stroke="#c2410c" stroke-width="1.1"/>
+<rect x="548" y="193.0" width="34" height="25.0" fill="#cbd5e1" stroke="#1c1917" stroke-width="0.9"/>
+<text x="565.00" y="145.50" font-size="8.8" fill="#c2410c" text-anchor="middle" font-weight="bold">0.8V</text>
+<text x="565.00" y="85.50" font-size="7.2" fill="#1c1917" text-anchor="middle" font-weight="normal">Vov</text>
+<text x="565.00" y="210.50" font-size="7.2" fill="#1c1917" text-anchor="middle" font-weight="normal">Vov</text>
+<rect x="614" y="68" width="34" height="50.0" fill="#cbd5e1" stroke="#1c1917" stroke-width="0.9"/>
+<rect x="614" y="118.0" width="34" height="50.0" fill="#eaf3fd" stroke="#0b6bcb" stroke-width="1.1"/>
+<rect x="614" y="168.0" width="34" height="50.0" fill="#cbd5e1" stroke="#1c1917" stroke-width="0.9"/>
+<text x="631.00" y="145.50" font-size="8.8" fill="#0b6bcb" text-anchor="middle" font-weight="bold">0.4V</text>
+<text x="631.00" y="98.00" font-size="7.4" fill="#1c1917" text-anchor="middle" font-weight="normal">2Vov</text>
+<text x="631.00" y="198.00" font-size="7.4" fill="#1c1917" text-anchor="middle" font-weight="normal">2Vov</text>
+<text x="598.00" y="236.00" font-size="8.5" fill="#78716c" text-anchor="middle" font-weight="normal">每管留 0.2 V Vov</text>
+<text x="598.00" y="249.00" font-size="8.5" fill="#c2410c" text-anchor="middle" font-weight="bold">增益↑，但摆幅减半</text>
+</svg>

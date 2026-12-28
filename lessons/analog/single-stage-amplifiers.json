@@ -1,0 +1,138 @@
+{
+  "id": "analog.single-stage-amplifiers",
+  "domain": "analog",
+  "stage": 10,
+  "title_zh": "单级放大器：共源、共栅与源随器",
+  "title_en": "Single-Stage Amplifiers: CS, CG, and Source Follower",
+  "reading_minutes": 14,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 §1.2–1.4 单级放大器全家福",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 4
+  },
+  "micro_ids": [
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.cascode-output-resistance",
+    "foundations.kcl-kvl-node-loop",
+    "foundations.thevenin-equivalent",
+    "foundations.db-voltage-power"
+  ],
+  "symbols": [
+    { "symbol": "A_v", "meaning": "小信号电压增益", "unit": "V/V" },
+    { "symbol": "R_out", "meaning": "输出电阻", "unit": "Ohm" },
+    { "symbol": "R_S", "meaning": "源极退化电阻", "unit": "Ohm" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 电阻负载 vs 有源负载：为什么片上不用大电阻？",
+      "body": [
+        "共源（CS）放大器是最常用的反相电压增益级：$A_v = -g_m (R_D \\parallel r_o)$。可是若想让电阻 $R_D = 50\\text{ k}\\Omega$ 追上 $r_o$，在 $200\\ \\mu\\text{A}$ 下需要 $10\\text{ V}$ 直流压降——在 $1.2\\text{ V}$ 电源里根本不可能！",
+        "改用 PMOS **有源电流源负载**，直流只需 $0.2\\text{ V}$ 过驱动，交流却呈现 $r_{o,p} = 50\\text{ k}\\Omega$ 高阻抗，增益瞬间从 $15.1\\text{ dB}$ 飙升到 $34.0\\text{ dB}$！"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_2-cs-loadline.svg",
+          "caption": "图 1 · 共源放大器电路与电阻 / 有源负载线对比（静态点 Q = 0.6 V, 0.2 mA）"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 源极退化与 Cascode：线性度与超高增益",
+      "body": [
+        "在源极串联电阻 $R_S$ 形成局部负反馈：$G_m = \\frac{g_m}{1 + g_m R_S}$，$R_{\\text{out}} = r_o + R_S + g_m r_o R_S$，牺牲一点增益换回高线性度。",
+        "如果把 $R_S$ 换成另一根 NMOS 管并叠上栅接恒压的 CG 盾牌管，就得到 **Cascode**：输出电阻飙升到 $R_{\\text{out}} \\approx g_{m2} r_{o2} r_{o1} = 5.10\\text{ M}\\Omega$！代价是上下双层 Cascode 吃掉 $4 V_{\\text{ov}} = 0.8\\text{ V}$，1.2 V 电源只剩 $0.4\\text{ V}$ 摆幅。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_3-cs-degen-cascode.svg",
+          "caption": "图 2 · 源极退化与套筒式 Cascode 结构及 1.2 V 电压裕量分配"
+        }
+      ],
+      "worked_example": {
+        "title": "例题 1.3 & 1.4 · Cascode 增益与源随器体效应",
+        "problem": "同参数参考管（$g_m = 2.00\\text{ mS}, r_o = 50.0\\text{ k}\\Omega$）：(a) 求套筒 Cascode 配匹配 PMOS 负载的增益；(b) 若改搭 NMOS 源极跟随器（体效应比 $\\chi = 0.20$），求空载增益与输出电阻。",
+        "solution": "(a) $R_{\\text{out,cas}} = 50\\text{k} + 50\\text{k} + 2\\text{m}\\times(50\\text{k})^2 = 5.10\\text{ M}\\Omega$，并联后 $2.55\\text{ M}\\Omega$，$|A_v| = 2\\text{m} \\times 2.55\\text{M} = \\mathbf{5100}$（$\\mathbf{74.2\\text{ dB}}$）。(b) 空载 $A_{v,\\text{nl}} = 1/(1+0.20) = \\mathbf{0.833}$，$R_{\\text{out,sf}} = 1/(2.40\\text{m} + 0.02\\text{m}) = \\mathbf{413.2\\ \\Omega}$。",
+        "remark": "记住一个工程反直觉：即使空载，共享 P 衬底里的 NMOS 源随器也到不了增益 $1.00$，因为它自带体效应电阻分压！"
+      }
+    },
+    {
+      "kind": "section",
+      "heading": "3. 三大拓扑速查：固定哪一端决定一切",
+      "body": [
+        "把源、栅、漏轮流作为交流地，就得到 CS（高阻输入/反相电压放大）、CG（低阻 $1/g_m$ 输入/电流缓冲/抗密勒效应）和 SF（低阻 $1/g_m$ 输出/电压缓冲）。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_4-three-topologies.svg",
+          "caption": "图 3 · 单级放大三兄弟：共源（CS）、共栅（CG）、源极跟随器（SF）"
+        }
+      ]
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "4. 钓鱼时刻：单级放大两大坑",
+      "items": [
+        {
+          "bait": "“想提高共源增益，把负载电阻 $R_D$ 改成 50 kΩ 就好啦！”",
+          "truth": "在 200 μA 下这需要 10 V 压降，1.2 V 电源会把管子彻底挤出饱和区。正确做法是用有源电流源负载。"
+        },
+        {
+          "bait": "“套筒式 Cascode 增益 74 dB 这么香，任何低压芯片都应该优先用它！”",
+          "truth": "错！1.2 V 下只剩 0.4 V 输出摆幅，0.8 V 工艺里甚至无法同时让四层管子饱和，必须换折叠式或两级结构。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "参考 NMOS（$g_m = 2.00\\text{ mS}, r_o = 50.0\\text{ k}\\Omega$）配输出电阻同样为 $50.0\\text{ k}\\Omega$ 的 PMOS 有源负载，共源小信号电压增益绝对值 $|A_v|$ 是多少？（允许误差 ±1）",
+      "answer": 50,
+      "tolerance": 1,
+      "unit": "V/V",
+      "explanation": "$|A_v| = g_m (r_{on} \\parallel r_{op}) = 2.00\\text{ mS} \\times 25.0\\text{ k}\\Omega = 50.0\\text{ V/V}$（34.0 dB）。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "在 $g_m = 2.00\\text{ mS}, r_o = 50.0\\text{ k}\\Omega$ 的 NMOS 源极串联 $R_S = 500\\ \\Omega$ 退化电阻，等效跨导 $G_m$ 是多少 mS？（允许误差 ±0.05）",
+      "answer": 1.0,
+      "tolerance": 0.05,
+      "unit": "mS",
+      "explanation": "$G_m = g_m / (1 + g_m R_S) = 2.00 / (1 + 1.00) = 1.00\\text{ mS}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "以下哪一种单级放大拓扑同时具备“高直流输入阻抗”和“低输出阻抗（约 $1/g_m$）”，最适合做电压缓冲器？",
+      "options": [
+        "共源放大器（CS）",
+        "共栅放大器（CG）",
+        "源极跟随器（SF / 共漏 CD）",
+        "套筒式 Cascode"
+      ],
+      "answer": 2,
+      "explanation": "源极跟随器栅极输入阻抗无穷大，源极输出阻抗仅约 $1/(g_m(1+\\chi))$，天然用于驱动大电容或电阻负载。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "与单管有源负载共源相比，套筒式 Cascode 放大器的核心代价是什么？",
+      "options": [
+        "输入阻抗变成 0",
+        "增益下降一半",
+        "垂直叠管消耗更多 $V_{\\text{ov}}$，显著压缩最大输出摆幅",
+        "无法用直流电源供电"
+      ],
+      "answer": 2,
+      "explanation": "两对 Cascode 管吃掉 $4 V_{\\text{ov}}$ 电压裕量，大幅压缩了输出电压动态范围。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["analog.differential-pairs", "analog.noise-in-analog", "analog.feedback-stability", "analog.gmid-methodology"]
+}

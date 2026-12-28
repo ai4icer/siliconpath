@@ -1,0 +1,116 @@
+{
+  "id": "analog.mos-physics-biasing",
+  "domain": "analog",
+  "stage": 1,
+  "title_zh": "MOS 器件物理与工作区直觉",
+  "title_en": "MOS Device Physics and Operating Regions",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 §1.1 MOS 器件物理与工作区",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 3
+  },
+  "micro_ids": [
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.mos-threshold-capacitance",
+    "foundations.small-signal-linearization"
+  ],
+  "symbols": [
+    { "symbol": "V_ov", "meaning": "过驱动电压 V_GS - V_th", "unit": "V" },
+    { "symbol": "g_m", "meaning": "栅极小信号跨导", "unit": "S" },
+    { "symbol": "r_o", "meaning": "小信号输出电阻", "unit": "Ohm" },
+    { "symbol": "I_D", "meaning": "漏极直流偏置电流", "unit": "A" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 把 MOSFET 看成一只压控水阀",
+      "body": [
+        "栅源电压 $V_{\\text{GS}}$ 决定水阀开多大，漏源电压 $V_{\\text{DS}}$ 决定两侧水压差。记过驱动电压 $V_{\\text{ov}} = V_{\\text{GS}} - V_{\\text{th}}$：",
+        "- **截止区（$V_{\\text{GS}} < V_{\\text{th}}$）**：理想模型近似 $I_D = 0$，实际仍有指数级亚阈值弱反型电流（室温约 $60\\text{–}90\\text{ mV/dec}$）。",
+        "- **线性区（$V_{\\text{DS}} < V_{\\text{ov}}$）**：像压控电阻，电流受 $V_{\\text{DS}}$ 强牵制，适合做模拟开关。",
+        "- **饱和区（$V_{\\text{DS}} \\ge V_{\\text{ov}}$）**：漏端夹断，近似恒流源！计入沟长调制后 $I_D = \\frac{1}{2}\\mu_n C_{\\text{ox}}(W/L)V_{\\text{ov}}^2(1 + \\lambda V_{\\text{DS}})$。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_1-mos-iv.svg",
+          "caption": "图 1 · NMOS 输出特性曲线（教学长沟道模型）：抛物线 V_DS = V_ov 分隔线性区与饱和区"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 小信号参数与单管增益天花板",
+      "body": [
+        "在直流工作点附近做泰勒一阶展开，得到跨导 $g_m = 2 I_D / V_{\\text{ov}} = \\sqrt{2\\mu_n C_{\\text{ox}}(W/L)I_D}$ 与输出电阻 $r_o \\approx 1 / (\\lambda I_D)$。两者相乘即**本征增益**：$$g_m r_o \\approx \\frac{2}{\\lambda V_{\\text{ov}}}$$",
+        "工程红线：检查饱和区务必保留 $V_{\\text{DS}} - V_{\\text{dsat}} \\ge 50\\text{–}80\\text{ mV}$ 的 PVT 裕量，绝不能贴着抛物线边界设计。"
+      ],
+      "worked_example": {
+        "title": "例题 1.1(a) · 反解尺寸与本征增益",
+        "problem": "教学工艺（$\\mu_n C_{\\text{ox}} = 200\\ \\mu\\text{A/V}^2, V_{\\text{th}} = 0.40\\text{ V}, \\lambda = 0.10\\ \\text{V}^{-1}$，$L = 0.25\\ \\mu\\text{m}$）下，偏置 $I_D = 200\\ \\mu\\text{A}, V_{\\text{ov}} = 0.20\\text{ V}$。求 $W/L, g_m, r_o$ 与 $g_m r_o$。",
+        "solution": "$W/L = 2 I_D / (\\mu_n C_{\\text{ox}} V_{\\text{ov}}^2) = 400 / (200 \\times 0.04) = \\mathbf{50}$（$W = 12.5\\ \\mu\\text{m}$）；$g_m = 2\\times 200/0.20 = \\mathbf{2.00\\text{ mS}}$；$r_o = 1/(0.10 \\times 200\\ \\mu\\text{A}) = \\mathbf{50.0\\text{ k}\\Omega}$；$g_m r_o = \\mathbf{100}$（$40.0\\text{ dB}$）。",
+        "remark": "若保持 $W/L$ 不变把 $I_D$ 翻倍，$g_m$ 只涨 $\\sqrt{2}$ 倍而 $r_o$ 缩水一半，单管本征增益反而下降到 $70.7$！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：判断饱和区的经典错误",
+      "items": [
+        {
+          "bait": "“漏极电压 $V_{\\text{DS}}$ 必须高于栅极电压 $V_{\\text{GS}}$ 才算进入饱和区！”",
+          "truth": "错！正确条件是 $V_{\\text{DS}} \\ge V_{\\text{GS}} - V_{\\text{th}} = V_{\\text{ov}}$。多要求那一个 $V_{\\text{th}}$（0.4 V），在 1.2 V 电源里会白白浪费三分之一摆幅！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "长沟道 NMOS 管在 $V_{\\text{th}} = 0.40\\text{ V}, V_{\\text{GS}} = 0.60\\text{ V}$ 下，当 $V_{\\text{DS}} = 0.35\\text{ V}$ 时处于哪个工作区？",
+      "options": [
+        "截止区",
+        "线性区（三极管区）",
+        "饱和区（且有 150 mV 过驱动裕量）",
+        "击穿区"
+      ],
+      "answer": 2,
+      "explanation": "$V_{\\text{ov}} = 0.60 - 0.40 = 0.20\\text{ V}$，而 $V_{\\text{DS}} = 0.35\\text{ V} > 0.20\\text{ V}$，稳稳饱和且留有 $150\\text{ mV}$ 裕量。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "已知 $I_D = 200\\ \\mu\\text{A}$、过驱动电压 $V_{\\text{ov}} = 0.20\\text{ V}$，在教学长沟道模型下跨导 $g_m$ 等于多少 mS？",
+      "answer": 2.0,
+      "tolerance": 0.05,
+      "unit": "mS",
+      "explanation": "$g_m = 2 I_D / V_{\\text{ov}} = 400\\ \\mu\\text{A} / 0.20\\text{ V} = 2.00\\text{ mS}$。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "若 $\\lambda = 0.10\\ \\text{V}^{-1}$、$I_D = 200\\ \\mu\\text{A}$，小信号输出电阻 $r_o$ 约为多少 kΩ？",
+      "answer": 50,
+      "tolerance": 0.5,
+      "unit": "kΩ",
+      "explanation": "$r_o \\approx 1 / (\\lambda I_D) = 1 / (0.10 \\times 2\\times 10^{-4}) = 50.0\\text{ k}\\Omega$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "保持宽长比 $W/L$ 不变，将饱和区偏置电流 $I_D$ 翻倍，本征增益 $g_m r_o$ 会如何变化？",
+      "options": [
+        "翻倍（+6 dB）",
+        "不变",
+        "缩小到原来的 $1/\\sqrt{2}$（约 −3 dB）",
+        "降到 0"
+      ],
+      "answer": 2,
+      "explanation": "$g_m \\propto \\sqrt{I_D}$ 而 $r_o \\propto 1/I_D$，相乘得到 $g_m r_o \\propto 1/\\sqrt{I_D}$。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["analog.single-stage-amplifiers", "analog.current-mirrors"]
+}

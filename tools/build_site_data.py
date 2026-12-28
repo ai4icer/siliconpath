@@ -51,9 +51,15 @@ def checkpoint(text):
 def read_pdf_pages():
     state = ROOT / "book" / "STATE.md"
     if not state.exists():
-        return 28
-    m = re.search(r"总页数[：:]\s*(\d+)", state.read_text(encoding="utf-8"))
-    return int(m.group(1)) if m else 28
+        return {"pll": 28, "vol1": 0, "total": 28}
+    txt = state.read_text(encoding="utf-8")
+    m_pll = re.search(r"卷二\s*PLL\s*(\d+)\s*页", txt)
+    m_vol1 = re.search(r"卷一\s*模拟基础\s*(\d+)\s*页", txt)
+    m_tot = re.search(r"总页数[：:]\s*(\d+)", txt)
+    pll = int(m_pll.group(1)) if m_pll else 28
+    vol1 = int(m_vol1.group(1)) if m_vol1 else 0
+    total = int(m_tot.group(1)) if m_tot else (pll + vol1)
+    return {"pll": pll, "vol1": vol1, "total": total}
 
 
 def load_full_lessons():
@@ -173,6 +179,7 @@ def main():
     nodes, node_cards = load_nodes(full_lessons)
     micro, micro_cards = load_micro(zh_micro)
 
+    pdf_pages = read_pdf_pages()
     data = {
         "nodes": nodes,
         "micro": micro,
@@ -181,7 +188,9 @@ def main():
             "micro_count": len(micro),
             "full_lesson_count": len(full_lessons),
             "zh_micro_count": len(zh_micro),
-            "pll_pdf_pages": read_pdf_pages(),
+            "pll_pdf_pages": pdf_pages["pll"],
+            "vol1_pdf_pages": pdf_pages["vol1"],
+            "total_pdf_pages": pdf_pages["total"],
         },
     }
     out = ROOT / "data.js"
@@ -213,7 +222,8 @@ def main():
         f"wrote {out.name}: {len(nodes)} nodes, {len(micro)} micro-nodes; "
         f"wrote site/{lout.name}: {len(full_lessons)} full lesson(s), "
         f"{len(zh_micro)} zh micro-slice(s), {len(node_cards)} node cards, "
-        f"{len(micro_cards)} micro cards, pdf_pages={data['meta_stats']['pll_pdf_pages']}"
+        f"{len(micro_cards)} micro cards, pll_pdf_pages={pdf_pages['pll']}, "
+        f"vol1_pdf_pages={pdf_pages['vol1']}, total_pdf_pages={pdf_pages['total']}"
     )
 
 

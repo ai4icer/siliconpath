@@ -159,6 +159,1531 @@ const SILICONPATH_LESSONS = {
     "adc.sar-architecture"
    ]
   },
+  "analog.bandgap-reference": {
+   "id": "analog.bandgap-reference",
+   "domain": "analog",
+   "stage": 50,
+   "title_zh": "带隙基准源与温度补偿",
+   "title_en": "Bandgap Voltage References",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.pn-junction",
+    "foundations.temperature-coefficient",
+    "foundations.current-mirror-matching"
+   ],
+   "symbols": [
+    {
+     "symbol": "V_BE",
+     "meaning": "基极-发射极正偏压降（CTAT）",
+     "unit": "V"
+    },
+    {
+     "symbol": "V_T",
+     "meaning": "热电压 kT/q",
+     "unit": "V"
+    },
+    {
+     "symbol": "V_ref",
+     "meaning": "零温漂基准电压",
+     "unit": "V"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 芯片温度从 −40 °C 飙到 +125 °C，怎么造一把不变的“电压尺子”？",
+     "body": [
+      "电阻会温漂，MOS 阈值电压会下降，电池电量更在不停掉压。**带隙基准（Bandgap Reference）**的绝招是“以毒攻毒”：把一个随温度**下降**的电压（CTAT：双极型管 $V_{\\text{BE}}$，约 $-1.6\\text{ mV/K}$）和一个随温度**上升**的电压（PTAT：$K\\cdot \\Delta V_{\\text{BE}} = K V_T \\ln M$）按精准比例相加，一阶温度系数完美抵消在硅带隙能量对应的 $\\sim 1.16\\text{–}1.20\\text{ V}$ 附近！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 一阶零温漂公式与启动电路红线",
+     "body": [
+      "取面积比为 $1 : M$ 的两只匹配寄生 PNP 管，等电流驱动产生 $\\Delta V_{\\text{BE}} = V_T \\ln M$（$300\\text{ K}$ 下 $V_T = 25.85\\text{ mV}$，温漂 $+0.0862\\text{ mV/K}$）。经运放强加到电阻 $R_1$ 上形成 $I_{\\text{PTAT}} = V_T \\ln M / R_1$，输出基准为：$$V_{\\text{ref}} = V_{\\text{BE}} + \\frac{R_2}{R_1} V_T \\ln M$$",
+      "**设计红线**：每个自偏置带隙环路都存在“全零电流”的死简并态！**必须设计专用启动电路（Startup Circuit）**，并在慢/冷角下从 $0\\text{ V}$ 上电瞬态验证确实能跳出零态。"
+     ],
+     "worked_example": {
+      "title": "例题 · 算出一阶零温漂电阻比与基准电压",
+      "problem": "$T = 300\\text{ K}$，$V_{\\text{BE}} = 0.68\\text{ V}$，$\\partial V_{\\text{BE}}/\\partial T = -1.60\\text{ mV/K}$，发射极面积比 $M = 8$（$\\ln 8 = 2.0794$）。求抵消一阶温漂所需的 $R_2 / R_1$ 与输出 $V_{\\text{ref}}$。",
+      "solution": "$\\frac{R_2}{R_1} = \\frac{1.60\\text{ mV/K}}{0.0862\\text{ mV/K} \\times 2.0794} = \\mathbf{8.93}$；输出基准电压 $V_{\\text{ref}} = 0.68 + 8.93 \\times 0.02585 \\times 2.0794 = \\mathbf{1.160\\text{ V}}$。",
+      "remark": "注意若采用 $0.9\\text{ V}$ 超低压供电，常规 $1.16\\text{ V}$ 输出放不下，需改用 Banba 电流模架构（把 $I_{\\text{CTAT}} + I_{\\text{PTAT}}$ 求和流过一只缩放电阻，输出如 $0.60\\text{ V}$）。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：带隙基准上电翻车",
+     "items": [
+      {
+       "bait": "“仿真 DCOP 显示 $V_{\\text{ref}} = 1.16\\text{ V}$ 纹丝不动，说明启动没问题！”",
+       "truth": "错！DC 求解器可能直接落入非零解，而真实芯片上电瞬间却死死锁在 $0\\text{ V}$ 简并点。必须加启动电路并跑慢/冷角瞬态上电斜坡验证！"
+      },
+      {
+       "bait": "“误差运放有 2 mV 失调无所谓，基准电压也就偏 2 mV！”",
+       "truth": "错！$V_{\\text{os}}$ 直接叠在微小的 $\\Delta V_{\\text{BE}}$ 上，会被放大约 $1 + R_2/R_1 \\approx 10$ 倍，造成 **18–20 mV** 的巨大基准偏差！"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "在 $M = 8$（$\\ln 8 = 2.0794$）、$V_T$ 温漂 $+0.0862\\text{ mV/K}$、$V_{\\text{BE}}$ 温漂 $-1.60\\text{ mV/K}$ 下，实现一阶零温漂所需的电阻比 $R_2 / R_1$ 约为多少？（允许误差 ±0.2）",
+     "answer": 8.93,
+     "tolerance": 0.2,
+     "unit": "无量纲",
+     "explanation": "$R_2/R_1 = 1.60 / (0.0862 \\times 2.0794) \\approx 8.93$。"
+    },
+    {
+     "id": "q2",
+     "type": "mcq",
+     "prompt": "为什么所有自偏置带隙基准回路都必须显式加入启动电路（Startup Circuit）？",
+     "options": [
+      "为了把输出电压抬高到 5 V",
+      "因为自偏置环路存在全零电流简并态，没有启动电路芯片上电可能永久卡死在 0 V",
+      "为了消除热噪声",
+      "为了减小面积"
+     ],
+     "answer": 1,
+     "explanation": "启动电路在上电时注入初始电流打破零态平衡，进入正常工作点后自动关断不影响温漂。"
+    },
+    {
+     "id": "q3",
+     "type": "numeric",
+     "prompt": "当 $R_2 / R_1 = 8.93$ 时，若误差运放输入失调电压 $V_{\\text{os}} = 2\\text{ mV}$，近似会给 $V_{\\text{ref}}$ 带来约多少 mV 的绝对误差（按 $1 + R_2/R_1$ 放大估算）？（允许误差 ±1.5）",
+     "answer": 19.9,
+     "tolerance": 1.5,
+     "unit": "mV",
+     "explanation": "$V_{\\text{os}}$ 被放大 $(1 + R_2/R_1) \\approx 9.93$ 倍，约 $19.9\\text{ mV}$。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "当芯片电源电压低于 1.0 V（例如 0.9 V）时，怎样实现温度补偿基准？",
+     "options": [
+      "仍然输出 1.2 V",
+      "采用电流模（Banba）结构，将 $I_{\\text{CTAT}} + I_{\\text{PTAT}}$ 求和流过缩放电阻得到如 0.6 V 的亚 1V 基准",
+      "去掉 $V_{\\text{BE}}$",
+      "串联 3 个二极管"
+     ],
+     "answer": 1,
+     "explanation": "电流相加后通过任意缩放电阻输出，轻松把基准电平降到 0.5–0.7 V 以适配低压电源。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "analog.ldo-regulator"
+   ]
+  },
+  "analog.current-mirrors": {
+   "id": "analog.current-mirrors",
+   "domain": "analog",
+   "stage": 10,
+   "title_zh": "电流镜与偏置网络",
+   "title_en": "Current Mirrors and Biasing Networks",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 §1.5 电流镜与偏置网络",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 7
+   },
+   "micro_ids": [
+    "foundations.current-mirror-matching",
+    "foundations.cascode-output-resistance",
+    "foundations.device-mismatch",
+    "foundations.kcl-kvl-node-loop"
+   ],
+   "symbols": [
+    {
+     "symbol": "I_REF",
+     "meaning": "参考基准电流",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_OUT",
+     "meaning": "镜像输出电流",
+     "unit": "A"
+    },
+    {
+     "symbol": "A_VT",
+     "meaning": "Pelgrom 阈值失配系数",
+     "unit": "V*um"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 集中造一份基准电流，精确复印给全芯片",
+     "body": [
+      "让一份黄金电流 $I_{\\text{REF}}$ 流进漏栅短接的二极管连接管 $M_1$，它会自动生成合适的 $V_{\\text{GS}}$；把该栅压总线共享给 $M_2, M_3, \\dots$，即可按宽长比比例复印电流。",
+      "实际误差有两大来源：**沟长调制（CLM）系统误差** $\\frac{1+\\lambda V_{\\text{DS2}}}{1+\\lambda V_{\\text{DS1}}}$ 与 **Pelgrom 随机失配** $\\sigma(V_{\\text{th}}) = A_{VT}/\\sqrt{W L}$。"
+     ],
+     "figures": [
+      {
+       "src": "book/figs/fig_v1_5-current-mirror.svg",
+       "caption": "图 1 · 基本电流镜 vs 宽摆幅共源共栅电流镜精度与顺从电压对比"
+      }
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. Cascode 屏蔽与 Pelgrom 面积缩放",
+     "body": [
+      "宽摆幅（Sooch）Cascode 把屏蔽管栅压定在 $V_b \\approx V_{\\text{th}} + 2 V_{\\text{ov}}$，输出顺从电压只需 $2 V_{\\text{ov}}$，却能把 $R_{\\text{out}}$ 拉高到 $g_m r_o^2$。随机电流失配满足：$$\\sigma\\!\\left(\\frac{\\Delta I}{I}\\right) \\approx \\frac{g_m}{I_D}\\sigma(V_{\\text{th}})$$",
+      "这给出了一条反直觉却价值千金的设计口诀：**电流镜偏爱小 $g_m/I_D$（大 $V_{\\text{ov}}$）和长沟道 $L$**！"
+     ],
+     "worked_example": {
+      "title": "例题 1.5 · 算清基本镜 vs Cascode 与随机失配账",
+      "problem": "$1:1$ 电流镜，$W = 12.5\\ \\mu\\text{m}, L = 0.25\\ \\mu\\text{m}, I_{\\text{REF}} = 200\\ \\mu\\text{A}, V_{\\text{ov}} = 0.20\\text{ V}, \\lambda = 0.10\\ \\text{V}^{-1}, A_{VT} = 4\\text{ mV}\\cdot\\mu\\text{m}$。当 $V_{\\text{DS1}}=0.60\\text{ V}, V_{\\text{DS2}}=1.00\\text{ V}$ 时求两种 CLM 误差与随机失配。",
+      "solution": "基本镜 CLM 误差：$(1.10/1.06) - 1 = \\mathbf{+3.77\\%}$；Cascode 镜（$R_{\\text{out}} = 5.10\\text{ M}\\Omega$）误差仅 $0.40/(5.10\\text{M}\\times 200\\mu) = \\mathbf{+0.039\\%}$（压低近百倍！）。随机失配：$\\sigma(V_{\\text{th}}) = 4/\\sqrt{3.125} = \\mathbf{2.26\\text{ mV}}$，$\\sigma(\\Delta I/I) = 10 \\times 2.26\\text{ mV} = \\mathbf{2.26\\%}$。",
+      "remark": "想要把失配 $2.26\\%$ 压到 $1.13\\%$，保持 $W/L$ 不变需把 $W, L$ 各自翻倍——即面积扩大 **$4$ 倍**！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：电流镜版图大忌",
+     "items": [
+      {
+       "bait": "“做 1:8 电流镜，把 $M_2$ 的宽度直接拉成 $M_1$ 的 8 倍最省事！”",
+       "truth": "错！非单元缩放会破坏刻蚀边缘效应、STI 应力与掺杂梯度对称性。正确做法是摆放 **8 个完全相同的单元管**并联，采用插指/共质心并加外围哑管。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "若 $\\lambda = 0.10\\ \\text{V}^{-1}$，基本 $1:1$ 电流镜中 $V_{\\text{DS1}} = 0.60\\text{ V}$、$V_{\\text{DS2}} = 1.00\\text{ V}$，由沟长调制引起的相对误差约是多少 %？（允许误差 ±0.15）",
+     "answer": 3.77,
+     "tolerance": 0.15,
+     "unit": "%",
+     "explanation": "$(1 + 0.1\\times 1.0)/(1 + 0.1\\times 0.6) - 1 = 1.10/1.06 - 1 = 3.77\\%$。"
+    },
+    {
+     "id": "q2",
+     "type": "mcq",
+     "prompt": "为了降低电流镜的随机电流失配 $\\sigma(\\Delta I / I)$，以下哪项调节方向是正确的？",
+     "options": [
+      "把 $V_{\\text{ov}}$ 做小、推入深弱反型",
+      "把栅极面积 $W\\cdot L$ 缩小",
+      "适当增大 $V_{\\text{ov}}$（减小 $g_m/I_D$）并增大栅面积 $W\\cdot L$",
+      "去掉 Cascode 管"
+     ],
+     "answer": 2,
+     "explanation": "$\\sigma(\\Delta I/I) \\approx (g_m/I_D)\\cdot A_{VT}/\\sqrt{WL}$，增大 $V_{\\text{ov}}$ 和增大面积 $WL$ 均直接压低失配。"
+    },
+    {
+     "id": "q3",
+     "type": "numeric",
+     "prompt": "根据 Pelgrom 定律，为了把阈值电压失配标准差 $\\sigma(V_{\\text{th}})$ 缩小到原来的一半，栅极总面积 $W\\cdot L$ 必须扩大到原来的几倍？",
+     "answer": 4,
+     "tolerance": 0.05,
+     "unit": "倍",
+     "explanation": "$\\sigma(V_{\\text{th}}) \\propto 1/\\sqrt{WL}$，因此失配减半需要 $WL$ 扩大 $2^2 = 4$ 倍。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "宽摆幅（Sooch）Cascode 电流镜相比普通 Cascode 电流镜的最大优点是什么？",
+     "options": [
+      "不需要任何偏置电压",
+      "将最低输出顺从电压从 $V_{\\text{th}} + 2V_{\\text{ov}}$ 降低到约 $2V_{\\text{ov}}$",
+      "完全消除热噪声",
+      "面积减小 10 倍"
+     ],
+     "answer": 1,
+     "explanation": "合理设置屏蔽管偏置压低了底层管 $V_{\\text{DS1}} \\approx V_{\\text{ov}}$，省下了一个宝贵的 $V_{\\text{th}}$。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "analog.differential-pairs",
+    "analog.bandgap-reference"
+   ]
+  },
+  "analog.differential-pairs": {
+   "id": "analog.differential-pairs",
+   "domain": "analog",
+   "stage": 10,
+   "title_zh": "差分对与共模抑制",
+   "title_en": "Differential Pairs and Common-Mode Rejection",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.differential-pair-gain",
+    "foundations.device-mismatch",
+    "foundations.current-mirror-matching"
+   ],
+   "symbols": [
+    {
+     "symbol": "A_dm",
+     "meaning": "差模电压增益",
+     "unit": "V/V"
+    },
+    {
+     "symbol": "A_cm",
+     "meaning": "共模电压增益",
+     "unit": "V/V"
+    },
+    {
+     "symbol": "CMRR",
+     "meaning": "共模抑制比",
+     "unit": "dB"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. “地”在芯片上并不安静，为什么差分能救命？",
+     "body": [
+      "高速数字电路每次翻转都会让片上电源和地线一起弹跳几十毫伏。单端放大器把信号电压和噪声地线混在一起放大；**差分对**把两只完全相同的管子并排共用一只尾电流源 $I_{\\text{SS}}$——两输入同升同降（共模噪声）时电流无处分流，只有**差值**信号才把电流从一边拨向另一边！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 半边电路原理与共模抑制比（CMRR）",
+     "body": [
+      "对纯差模信号，公共源极节点是**交流虚地**，每侧如同普通共源放大器：$|A_{\\text{dm}}| = g_m (R_D \\parallel r_o)$。",
+      "对共模信号，尾电阻 $R_{\\text{SS}}$ 等效为每侧 $2 R_{\\text{SS}}$ 退化电阻，单端输出共模增益 $|A_{\\text{cm}}| \\approx \\frac{R_D}{1/g_m + 2 R_{\\text{SS}}}$。因此：$$\\text{CMRR} = 20\\log_{10}\\!\\left|\\frac{A_{\\text{dm}}}{A_{\\text{cm}}}\\right|$$",
+      "切记：全差分结构即使理论共模增益为零，实际器件/电阻失配也会把共模跳动转成差模失调，限制真实 CMRR！"
+     ],
+     "worked_example": {
+      "title": "例题 · 尾电流源从基本镜升级为 Cascode 赚多少 dB？",
+      "problem": "差分对每侧 $I_D = 200\\ \\mu\\text{A}, g_m = 2.00\\text{ mS}, r_o = 50\\text{ k}\\Omega, R_D = 3.0\\text{ k}\\Omega$，尾电流源 $R_{\\text{SS}} = 50\\text{ k}\\Omega$。求单端 $|A_{\\text{dm}}|, |A_{\\text{cm}}|$ 与 CMRR；若升级为 Cascode 尾源（$R_{\\text{SS}} = 5.1\\text{ M}\\Omega$），理想 CMRR 提升多少 dB？",
+      "solution": "$|A_{\\text{dm}}| = 2.00\\text{m} \\times (3\\text{k}\\parallel 50\\text{k}) = 5.66\\text{ V/V}$（$15.1\\text{ dB}$）；$|A_{\\text{cm}}| \\approx 3\\text{k} / 100\\text{k} = 0.030\\text{ V/V}$（$-30.5\\text{ dB}$），故单端 CMRR $= \\mathbf{45.6\\text{ dB}}$。换成 $5.1\\text{ M}\\Omega$ 尾源后，理想 CMRR 再提升 $20\\log_{10}(5.1\\text{M}/50\\text{k}) \\approx \\mathbf{40.2\\text{ dB}}$！",
+      "remark": "不过在真实硅片上，哪怕尾源阻抗高达几兆欧，1% 左右的电阻或管子失配很快就会把最终 CMRR 封顶。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：差分对常见误区",
+     "items": [
+      {
+       "bait": "“只要用全差分输出，随便怎么画版图 CMRR 都是无穷大！”",
+       "truth": "错！左右两半只要有微小的 $V_{\\text{th}}$ 或 $R_D$ 失配，共模噪声就会被直接翻译成差模输出误差。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "mcq",
+     "prompt": "对于完全对称的差分对，施加纯差模小信号时，两管公共源极节点等效为什么？",
+     "options": [
+      "开路节点",
+      "交流虚地（AC Ground）",
+      "直接等于 $V_{\\text{DD}}$",
+      "无限大电阻"
+     ],
+     "answer": 1,
+     "explanation": "一侧电流增加量恰好等于另一侧减少量，总电流不变，公共源极交流电位恒为零。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "在理想对称前提下（忽略失配），把尾电流源输出电阻 $R_{\\text{SS}}$ 从 $50\\text{ k}\\Omega$ 提升到 $5.1\\text{ M}\\Omega$，单端 CMRR 约提升多少 dB？（允许误差 ±1）",
+     "answer": 40.2,
+     "tolerance": 1.0,
+     "unit": "dB",
+     "explanation": "$20\\log_{10}(5.1\\text{M} / 50\\text{k}) = 20\\log_{10}(102) \\approx 40.2\\text{ dB}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "在真实全差分芯片中，即使尾电流源阻抗做得极高，限制 CMRR 继续飙升的首要因素通常是？",
+     "options": [
+      "两侧器件与负载的随机/系统失配",
+      "晶振频率",
+      "地线太粗",
+      "焊盘数量"
+     ],
+     "answer": 0,
+     "explanation": "左右半边失配会产生共模到差模的直接转换通路。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "差分对输入共模电压过低时，哪一只晶体管会最先被挤出饱和区？",
+     "options": [
+      "顶部的负载电阻",
+      "底部的尾电流源晶体管 $M_{\\text{tail}}$",
+      "去耦电容",
+      "输出负载"
+     ],
+     "answer": 1,
+     "explanation": "输入共模压低会拉低公共源极节点电位，直接压缩尾电流管 $V_{\\text{DS,tail}}$ 使其跌入线性区。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "analog.ota-and-opamp",
+    "analog.layout-matching-pvt"
+   ]
+  },
+  "analog.feedback-stability": {
+   "id": "analog.feedback-stability",
+   "domain": "analog",
+   "stage": 50,
+   "title_zh": "负反馈、频率补偿与稳定性",
+   "title_en": "Negative Feedback, Compensation, and Stability",
+   "reading_minutes": 12,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.negative-feedback-loop",
+    "foundations.bode-magnitude-phase",
+    "foundations.laplace-poles-zeros",
+    "foundations.transfer-function-blocks",
+    "foundations.capacitor-impedance-pole",
+    "foundations.rc-transient-response"
+   ],
+   "symbols": [
+    {
+     "symbol": "T(s)",
+     "meaning": "开环环路增益",
+     "unit": "无量纲"
+    },
+    {
+     "symbol": "PM",
+     "meaning": "相位裕度",
+     "unit": "deg"
+    },
+    {
+     "symbol": "C_c",
+     "meaning": "米勒补偿电容",
+     "unit": "F"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 开环放大器越野，负反馈怎么把它驯服成精密仪器？",
+     "body": [
+      "开环增益 $A$ 随温度和工艺乱飘 30%，根本没法直接做精密放大。套上一层精确无源反馈网络 $\\beta$ 后：$$A_{\\text{cl}}(s) = \\frac{A(s)}{1 + A(s)\\beta} \\approx \\frac{1}{\\beta} \\quad (|T| \\gg 1)$$只要环路增益 $|T(s)| = |A(s)\\beta|$ 足够大，闭环增益就牢牢锁死在精准的电容/电阻比值上。",
+      "但代价是**相位滞后**：如果在环路增益跌到 1（交越频率）时相移恰好到达 $-180^\\circ$，负反馈就变脸成正反馈——放大器瞬间起振变成振荡器！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 相位裕度与米勒频率补偿",
+     "body": [
+      "工程界用**相位裕度 $\\text{PM} = 180^\\circ + \\angle T(j\\omega_u)$** 衡量安全距离，精密建立系统通常要求 $\\text{PM} \\ge 60^\\circ$（阶跃超调约 8%–9%）。",
+      "两级运放靠**米勒补偿电容 $C_c$** 实现主极点与次极点“分家”：主极点拉低到 $f_{p1}$，次极点推高到 $f_{p2} \\approx g_{m2}/(2\\pi C_L)$，单位增益带宽 $\\text{UGBW} \\approx g_{m1}/(2\\pi C_c)$。讨厌的是 $C_c$ 会带来一个右半平面（RHP）零点 $f_z = +g_{m2}/(2\\pi C_c)$ 吞噬相位——串联一只**消零电阻 $R_z = 1/g_{m2}$** 即可把它推到无穷远（甚至推到左半平面反过来抬高 PM）！"
+     ],
+     "worked_example": {
+      "title": "例题 · 两级运放米勒补偿与消零电阻速算",
+      "problem": "两级运放 $g_{m1} = 1.0\\text{ mS}, C_c = 2.0\\text{ pF}, C_L = 10.0\\text{ pF}$，单位增益负反馈（$\\beta = 1$）。估算 $\\text{UGBW}$、为获 $\\text{PM} \\ge 60^\\circ$ 所需的最小 $g_{m2}$ 及消零电阻 $R_z$。",
+      "solution": "$\\text{UGBW} \\approx \\frac{1.0\\text{ mS}}{2\\pi \\times 2.0\\text{ pF}} = \\mathbf{79.6\\text{ MHz}}$；令 $f_{p2} \\ge 2.2\\,\\text{UGBW}$ 得 $g_{m2} \\ge 2.2 \\times 1.0\\text{ mS} \\times (10/2) = \\mathbf{11.0\\text{ mS}}$；消零电阻 $R_z = 1/g_{m2} = \\mathbf{90.9\\ \\Omega}$。",
+      "remark": "若不加 $R_z$，RHP 零点落在 $875\\text{ MHz}$，仅这一项就在 $79.6\\text{ MHz}$ 交越处白白啃掉约 $5.2^\\circ$ 相位裕度！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：稳定性检查的两个坑",
+     "items": [
+      {
+       "bait": "“PM 只要做到 45° 就绝对安全，没必要追求 60°！”",
+       "truth": "45° 虽然不起振，但阶跃响应会出现明显振铃（超调约 23%），会严重拖慢 ADC 采样驱动与 LDO 的建立时间。"
+      },
+      {
+       "bait": "“把运放接成闭环直接跑 AC 扫频看相频曲线就能读 PM！”",
+       "truth": "错！必须用 `iprobe`/Middlebrook STB 断开环路测**开环环路增益 $T(s)$**，否则读到的是闭环响应。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "两级米勒补偿运放中，$g_{m1} = 1.0\\text{ mS}$、$C_c = 2.0\\text{ pF}$，其近似单位增益带宽 UGBW 是多少 MHz？（允许误差 ±1.0）",
+     "answer": 79.6,
+     "tolerance": 1.0,
+     "unit": "MHz",
+     "explanation": "$\\text{UGBW} \\approx g_{m1}/(2\\pi C_c) = 10^{-3}/(2\\pi \\times 2\\times 10^{-12}) \\approx 79.6\\text{ MHz}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "若第二级跨导 $g_{m2} = 11.0\\text{ mS}$，要将米勒补偿电容引入的右半平面零点抵消至无穷远，串联消零电阻 $R_z$ 应取多少 Ω？（允许误差 ±1.5）",
+     "answer": 90.9,
+     "tolerance": 1.5,
+     "unit": "Ω",
+     "explanation": "$R_z = 1 / g_{m2} = 1 / 0.011 \\approx 90.9\\ \\Omega$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "为什么米勒电容 $C_c$ 产生的右半平面（RHP）零点会恶化运放稳定性？",
+     "options": [
+      "它让直流增益归零",
+      "它在抬高高频幅度的同时带来额外**负相位滞后**，吞噬交越频率处的相位裕度",
+      "它让电阻烧毁",
+      "它降低了输入阻抗"
+     ],
+     "answer": 1,
+     "explanation": "左半平面零点给正相位超前，而右半平面零点却在抬高增益的同时给负相移，最伤相位裕度。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "工程上评估精密放大器稳定性时，通常将全 PVT 角最差相位裕度 PM 目标设为多少？",
+     "options": [
+      "0°",
+      "15°",
+      "≥ 60°（兼顾无明显振铃与快速建立）",
+      "180° 以上"
+     ],
+     "answer": 2,
+     "explanation": "PM ≥ 60° 可把阶跃超调控制在 8%–9% 以下，留出充足的寄生与工艺波动余量。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "analog.ota-and-opamp"
+   ]
+  },
+  "analog.gmid-methodology": {
+   "id": "analog.gmid-methodology",
+   "domain": "analog",
+   "stage": 100,
+   "title_zh": "gm/Id 设计方法学与器件定尺",
+   "title_en": "The gm/Id Design Methodology",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 §1.6 gm/ID 方法学与噪声效率",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 8
+   },
+   "micro_ids": [
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.mos-threshold-capacitance"
+   ],
+   "symbols": [
+    {
+     "symbol": "g_m/I_D",
+     "meaning": "跨导效率",
+     "unit": "V^-1"
+    },
+    {
+     "symbol": "I_D/W",
+     "meaning": "归一化电流密度",
+     "unit": "A/m"
+    },
+    {
+     "symbol": "f_T",
+     "meaning": "本征特征频率",
+     "unit": "Hz"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 超越平方律：先查表，再两步除法定尺",
+     "body": [
+      "与其在 28 nm/5 nm 工艺里瞎猜 $W/L$ 硬套失效的平方律，**$g_m/I_D$ 方法学**先对单管按沟长 $L$ 扫一次 PDK 仿真建好查找表：选定目标效率 $g_m/I_D$（决定反型程度），立刻读出本征增益 $g_m r_o$、特征频率 $f_T$ 与电流密度 $I_D/W$。",
+      "只要噪声或带宽指标敲定了所需 $g_m$，尺寸直接两步得出：$$I_D = \\frac{g_m}{(g_m/I_D)}, \\qquad W = \\frac{I_D}{(I_D/W)}$$**全程无需迭代！**"
+     ],
+     "figures": [
+      {
+       "src": "book/figs/fig_v1_6-gmid-tradeoff.svg",
+       "caption": "图 1 · gm/Id 权衡趋势：往右更省电更高增益，往左更快面积更小（教学趋势示意）"
+      }
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 同样的热噪声底，怎样白省 44% 静态功耗？",
+     "body": [
+      "一般而言，**弱反型**（$g_m/I_D > 18\\ \\text{V}^{-1}$）省电但慢、面积大；**强反型**（$5\\text{–}10\\ \\text{V}^{-1}$）快、失配小但费电；大多数通用模拟级停在 **$10\\text{–}15\\ \\text{V}^{-1}$ 中反型甜点区**。"
+     ],
+     "worked_example": {
+      "title": "例题 1.6 · 固定 gm = 2.00 mS 比较强/中反型",
+      "problem": "保持输入折算热噪声 $v_{n,\\text{in}} = 2.35\\text{ nV}/\\sqrt{\\text{Hz}}$（即固定 $g_m = 2.00\\text{ mS}$），比较 $g_m/I_D = 10$ 与 $18\\ \\text{V}^{-1}$ 下的偏置电流与功耗节省比例。",
+      "solution": "$10\\ \\text{V}^{-1}$ 时 $I_D = 2.00 / 10 = \\mathbf{200.0\\ \\mu\\text{A}}$（$240\\ \\mu\\text{W}$）；$18\\ \\text{V}^{-1}$ 时 $I_D = 2.00 / 18 = \\mathbf{111.1\\ \\mu\\text{A}}$（$133.3\\ \\mu\\text{W}$）。静态功耗骤降 **44.4%**！",
+      "remark": "代价是 $I_D/W$ 下降导致 $W$ 和栅电容 $C_{\\text{gg}}$ 明显变大、$f_T$ 下降。真实工程必须核查是否拖累非主极点！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：全芯片都推弱反型？",
+     "items": [
+      {
+       "bait": "“既然 $g_m/I_D = 20$ 能省一半电，那把电流镜和有源负载也全推到 20 吧！”",
+       "truth": "大错！电流镜失配 $\\sigma(\\Delta I/I) \\approx (g_m/I_D)\\sigma(V_{\\text{th}})$ 且负载热噪声正比于自身 $g_m$，推进弱反型会让失配与噪声齐飞！"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "目标输入级跨导 $g_m = 2.00\\text{ mS}$，选用中反型 $g_m/I_D = 18\\ \\text{V}^{-1}$，所需直流电流 $I_D$ 约为多少 μA？（允许误差 ±1）",
+     "answer": 111.1,
+     "tolerance": 1.0,
+     "unit": "μA",
+     "explanation": "$I_D = g_m / (g_m/I_D) = 2.00\\text{ mS} / 18\\ \\text{V}^{-1} = 111.1\\ \\mu\\text{A}$。"
+    },
+    {
+     "id": "q2",
+     "type": "mcq",
+     "prompt": "在 $g_m/I_D$ 方法学中，把一只放大管的 $g_m/I_D$ 从 $10\\ \\text{V}^{-1}$ 提高到 $18\\ \\text{V}^{-1}$（固定 $g_m$），以下哪项会**变差**？",
+     "options": [
+      "静态功耗",
+      "特征频率 $f_T$ 与所需栅面积（$W$、$C_{\\text{gg}}$ 增大）",
+      "本征增益 $g_m r_o$",
+      "跨导效率"
+     ],
+     "answer": 1,
+     "explanation": "越往弱反型电流密度 $I_D/W$ 越低，需要更宽的管子从而带来更大的寄生电容与更低的 $f_T$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "对于大多数低压通用 CMOS 模拟增益级，推荐的 $g_m/I_D$ 中反型甜点区通常位于？",
+     "options": [
+      "1–3 V⁻¹",
+      "10–15 V⁻¹",
+      "35–45 V⁻¹",
+      "100 V⁻¹"
+     ],
+     "answer": 1,
+     "explanation": "10–15 V⁻¹ 很好地平衡了电流效率、本征增益、特征频率与面积。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "在工业级模拟模块设计中，通常应该为哪类晶体管选择**较小**的 $g_m/I_D$（如 6–10 V⁻¹）？",
+     "options": [
+      "超低频微弱信号输入对",
+      "电流镜与有源电流源负载",
+      "高阻电阻",
+      "去耦电容"
+     ],
+     "answer": 1,
+     "explanation": "较小 $g_m/I_D$（较大 $V_{\\text{ov}}$）可同时压低电流镜失配和有源负载噪声。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "analog.layout-matching-pvt"
+   ]
+  },
+  "analog.landscape": {
+   "id": "analog.landscape",
+   "domain": "analog",
+   "stage": 0,
+   "title_zh": "模拟集成电路全景与设计方法",
+   "title_en": "Analog IC Landscape and Design Methodology",
+   "reading_minutes": 8,
+   "status": "draft",
+   "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 开篇：从微弱信号到六角形权衡",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 3
+   },
+   "micro_ids": [
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.db-voltage-power"
+   ],
+   "symbols": [
+    {
+     "symbol": "V_DD",
+     "meaning": "电源电压",
+     "unit": "V"
+    },
+    {
+     "symbol": "g_m/I_D",
+     "meaning": "跨导效率",
+     "unit": "V^-1"
+    },
+    {
+     "symbol": "f_T",
+     "meaning": "本征特征频率",
+     "unit": "Hz"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 真实世界的微弱信号，凭什么离不开模拟电路？",
+     "body": [
+      "一颗 MEMS 麦克风在安静房间里的输出只有约 $1\\text{ mV}$，无线天线接到的远端射频电压甚至只有几十微伏；可 ADC 满摆幅却是 $1\\text{ V}$。如果直接量化，微弱信号连半格刻度都掀不动，立刻淹没在底噪里。",
+      "模拟集成电路的核心使命，就是在**增益、带宽、噪声、线性度、摆幅裕量与静态功耗**六大指标之间做出最合理的物理折中，让微弱连续信号被干净地放大、偏置和传递。"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 模拟基础模块的知识阶梯",
+     "body": [
+      "不需要背诵上百张孤立电路图！几乎所有 PLL、ADC 与射频前端，都是由同一套核心积木逐层搭建而成：",
+      "- **器件层**：MOS 工作区与饱和条件 → 小信号 $g_m, r_o$ → 现代 $g_m/I_D$ 查找表。",
+      "- **单元电路层**：共源（CS）/ 共栅（CG）/ 源随（SF）/ Cascode → 电流镜 → 差分对 → 噪声分析。",
+      "- **模块层**：负反馈与米勒补偿 → 跨导运放（OTA）与两级运放 → 带隙基准（BGR）→ 低压差稳压器（LDO）。",
+      "- **签核闭环**：共质心版图匹配 → DRC/LVS/PEX 寄生提取 → 45 角 PVT 与 Monte Carlo 良率。"
+     ],
+     "worked_example": {
+      "title": "例题 · 1.2 V 参考工艺下的单管量级锚点",
+      "problem": "约定教学长沟道参考工艺：$V_{\\text{DD}} = 1.2\\text{ V}, V_{\\text{th}} = 0.40\\text{ V}, \\mu_n C_{\\text{ox}} = 200\\ \\mu\\text{A/V}^2, \\lambda = 0.10\\ \\text{V}^{-1}$（$L = 0.25\\ \\mu\\text{m}, T = 300\\text{ K}$）。某 NMOS 偏置在 $I_D = 200\\ \\mu\\text{A}, V_{\\text{ov}} = 0.20\\text{ V}$，求其功耗与本征增益。",
+      "solution": "静态功耗 $P = V_{\\text{DD}} I_D = 1.2 \\times 200\\ \\mu\\text{A} = 240\\ \\mu\\text{W}$；$g_m = 2 I_D / V_{\\text{ov}} = 2.00\\text{ mS}$，$r_o = 1 / (\\lambda I_D) = 50.0\\text{ k}\\Omega$，故本征增益 $g_m r_o = 100$（$40.0\\text{ dB}$）。",
+      "remark": "记住这组数字：它相当于模拟设计里的“1 米尺子”。后面我们看的所有放大器、电流镜和噪声预算，都站在这一量级锚点上横向对比。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：初学模拟最常见的两个错觉",
+     "items": [
+      {
+       "bait": "“教材里的平方律公式在 5 nm 芯片上也完全精确，背下来直接算就行！”",
+       "truth": "错！平方律只是培养物理直觉与比例趋势的教学模型。先进工艺存在速度饱和与短沟道效应，工业界实际定尺采用 PDK 仿真提取的 $g_m/I_D$ 查找表与 PVT 签核。"
+      },
+      {
+       "bait": "“电源电压降到 1.2 V 甚至 0.8 V 只是省电，不影响电路结构！”",
+       "truth": "错！阈值电压 $V_{\\text{th}}$ 不会按同比例缩小，导致留给堆叠晶体管饱和的电压裕量剧烈收窄，迫使设计师从套筒 Cascode 转向折叠式或两级/反相器架构。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "mcq",
+     "prompt": "以下哪组指标构成了模拟集成电路经典的六角形相互约束？",
+     "options": [
+      "引脚数、封装厚度、颜色、价格、面积、交期",
+      "增益、带宽/速度、噪声、线性度、摆幅裕量、功耗",
+      "时钟频率、缓存大小、总线宽度、指令集、工艺节点、良率",
+      "仅增益与功耗两项"
+     ],
+     "answer": 1,
+     "explanation": "模拟设计的核心难点在于这六项物理指标彼此强耦合，改进一项往往需要牺牲其他一项或多项。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "在 $V_{\\text{DD}} = 1.2\\text{ V}$ 下，一支路直流偏置电流为 $I_D = 200\\ \\mu\\text{A}$，它的静态功耗是多少 $\\mu\\text{W}$？",
+     "answer": 240,
+     "tolerance": 1,
+     "unit": "μW",
+     "explanation": "$P = V_{\\text{DD}} I_D = 1.2\\text{ V} \\times 200\\ \\mu\\text{A} = 240\\ \\mu\\text{W}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "为什么在先进低压工艺（如 0.8–1.2 V）中，垂直堆叠多层饱和晶体管越来越困难？",
+     "options": [
+      "因为硅晶圆变薄了",
+      "因为阈值电压 $V_{\\text{th}}$ 与过驱动电压无法随 $V_{\\text{DD}}$ 同比例缩减，剩余信号摆幅裕量变小",
+      "因为电流镜失效",
+      "因为电阻变大"
+     ],
+     "answer": 1,
+     "explanation": "每多叠一层管子都要吃掉至少一个 $V_{\\text{ov}}$（甚至 $V_{\\text{th}}$），在低压电源里很快就没有可用输出摆幅了。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "在现代纳米级 CMOS 工艺中，教材里的长沟道平方律公式主要起什么作用？",
+     "options": [
+      "直接替代 SPICE 仿真流片",
+      "提供方向性直觉与缩放规律，真实定尺则依赖 PDK 提取的 $g_m/I_D$ 查找表",
+      "只用来计算芯片封装热阻",
+      "完全毫无意义"
+     ],
+     "answer": 1,
+     "explanation": "平方律清晰揭示了趋势与折中，但精确尺寸必须依赖基于仿真的 $g_m/I_D$ 查找表与全角 PVT 签核。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "analog.mos-physics-biasing"
+   ]
+  },
+  "analog.layout-matching-pvt": {
+   "id": "analog.layout-matching-pvt",
+   "domain": "analog",
+   "stage": 100,
+   "title_zh": "模拟版图匹配、寄生与 PVT 签核",
+   "title_en": "Analog Layout Matching, Parasitics, and PVT Sign-Off",
+   "reading_minutes": 12,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.device-mismatch",
+    "foundations.pvt-variation",
+    "foundations.layout-parasitics-intuition",
+    "foundations.current-mirror-matching"
+   ],
+   "symbols": [
+    {
+     "symbol": "C_pk",
+     "meaning": "制程能力指数（良率指标）",
+     "unit": "无量纲"
+    },
+    {
+     "symbol": "sigma_Vth",
+     "meaning": "阈值电压失配标准差",
+     "unit": "V"
+    },
+    {
+     "symbol": "PVT",
+     "meaning": "工艺/电压/温度角矩阵",
+     "unit": "无量纲"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. TT 27 °C 仿真很完美，为什么流片回来还是挂了一半？",
+     "body": [
+      "原理图生活在零电阻走线、绝对均匀温度的童话世界里；真实硅片则充满了掺杂梯度、刻蚀边缘应力、金属寄生电阻电容和 $-40^\\circ\\text{C} \\sim +125^\\circ\\text{C}$ 的温差。**模拟版图匹配与 PVT 签核**是把“实验室偶然跑通”变成“百万颗芯片量产合格”的最后一道铁门！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 四大签核支柱：匹配 · PVT · Monte Carlo · PEX 后仿",
+     "body": [
+      "1. **版图匹配**：偶数指拆分、一维插指（ABBA）或二维共质心（AB/BA）、**完全一致的栅极朝向（严禁混用 R0/R180）**、接轨外围哑管（Dummy）以及闭合 P+/N 阱保护环防闩锁与衬底噪声。",
+      "2. **PVT 角矩阵**：5 工艺角（`tt/ss/ff/sf/fs`）× 3 电源（`±10%`）× 3 温度（`-40/27/125 °C`）= 最高 **45 角**。绝不能拿单个 `tt` 通过去外推全角！",
+      "3. **Monte Carlo 良率**：快筛 `N=30`、签核 `N≥200`，关注 $C_{pk} \\ge 1.33$。",
+      "4. **DRC/LVS/PEX 闭环**：必须对**同一保存版本**的 GDS 跑过干净 DRC 与 LVS 后，再提取 `rcc`/`rc` DSPF 寄生网表并重放冻结的测试台，核对 `pre_vs_post` 偏差。"
+     ],
+     "worked_example": {
+      "title": "例题 · 差分对失调 C_pk 验算与面积扩增",
+      "problem": "差分输入对单管 $\\sigma(V_{\\text{th}}) = 2.26\\text{ mV}$，产品规范要求输入失调 $|V_{\\text{os}}| \\le 10\\text{ mV}$ 且 $C_{pk} \\ge 1.33$。当前设计是否达标？若不达标，面积需扩大几倍？",
+      "solution": "差分对失调标准差 $\\sigma(V_{\\text{os}}) = \\sqrt{2}\\times 2.26 = \\mathbf{3.20\\text{ mV}}$。当前 $C_{pk} = 10 / (3 \\times 3.20) = \\mathbf{1.04 < 1.33}$（**不达标**！）。为达 $C_{pk} \\ge 1.33$，需 $\\sigma(V_{\\text{os}}) \\le 10 / (3\\times 1.33) = 2.51\\text{ mV}$，故栅极面积 $W L$ 至少需扩大 $(3.20 / 2.51)^2 \\approx \\mathbf{1.63\\text{ 倍}}$！",
+      "remark": "若面积受限无法再扩大，就只能引入失调校准 DAC 或斩波稳定（Chopper）电路。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：版图与签核大忌",
+     "items": [
+      {
+       "bait": "“为了好连线，把差分对右半边水平镜像翻转 180°（R180）放过去！”",
+       "truth": "严禁！离子注入倾角与多晶硅应力会让 R0 与 R180 管子产生系统性失配，直接毁掉 CMRR 和失调。"
+      },
+      {
+       "bait": "“后仿 DSPF 只要跑完 tt / 27 °C 就够了，高温角应该差不多！”",
+       "truth": "错！高温下金属走线电阻大幅上涨，经常把 `tt` 看似富裕的相位裕度和裕量彻底吃光。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "mcq",
+     "prompt": "画差分对或电流镜匹配阵列版图时，关于晶体管朝向哪条规则是必须严守的铁律？",
+     "options": [
+      "左右对称镜像（一半 R0、一半 R180）最对称",
+      "所有匹配单元必须保持完全一致的栅极朝向（严禁混用 R0/R180）",
+      "随机旋转 90° 更好",
+      "朝向完全不影响匹配"
+     ],
+     "answer": 1,
+     "explanation": "离子注入倾角与 STI/WPE 应力具有方向性，混用 R0 与 R180 会引入严重的系统性失配。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "差分对 $\\sigma(V_{\\text{os}}) = 3.20\\text{ mV}$，规格上限 $\\pm 10\\text{ mV}$，制程能力指数 $C_{pk} = 10 / (3\\sigma)$ 约为多少？（允许误差 ±0.04）",
+     "answer": 1.04,
+     "tolerance": 0.04,
+     "unit": "无量纲",
+     "explanation": "$C_{pk} = 10 / (3 \\times 3.20) = 1.04$，未达通常的 $1.33$ 签核线。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "执行后仿寄生提取（Calibre PEX / DSPF）之前，必须先满足哪个硬性前提？",
+     "options": [
+      "只需要原理图打开着",
+      "同一保存版本 GDS 必须已经通过干净的 DRC 与 LVS 验证",
+      "先随意改几根线再说",
+      "不需要跑 LVS"
+     ],
+     "answer": 1,
+     "explanation": "对未通过 LVS 的版图提取寄生毫无意义，且必须绑定完全一致的版本号以免拿旧版图验证新电路。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "标准 5 工艺角 × 3 电源电压 × 3 温度点的完整 PVT 签核矩阵共包含多少个 corner？",
+     "options": [
+      "3 个",
+      "9 个",
+      "15 个",
+      "45 个"
+     ],
+     "answer": 3,
+     "explanation": "$5 \\times 3 \\times 3 = 45$ 个 PVT 角（tt/ss/ff/sf/fs × VDD 标称/高/低 × 低温/常温/高温）。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": []
+  },
+  "analog.ldo-regulator": {
+   "id": "analog.ldo-regulator",
+   "domain": "analog",
+   "stage": 50,
+   "title_zh": "低压差线性稳压器与 PSRR",
+   "title_en": "Low-Dropout Regulators and PSRR",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.supply-noise-coupling",
+    "foundations.negative-feedback-loop",
+    "foundations.bode-magnitude-phase",
+    "foundations.capacitor-impedance-pole"
+   ],
+   "symbols": [
+    {
+     "symbol": "V_DO",
+     "meaning": "最小压差 Dropout Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "PSRR",
+     "meaning": "电源抑制比",
+     "unit": "dB"
+    },
+    {
+     "symbol": "C_L",
+     "meaning": "输出去耦电容",
+     "unit": "F"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 开关电源省电却太吵，LDO 如何当 PLL 的“静音保镖”？",
+     "body": [
+      "Buck 开关电源效率高，但几十毫伏的开关纹波直接灌给 VCO 就会变成刺耳的杂散边带。**低压差线性稳压器（LDO）**像一只受负反馈高速调节的可变电阻：误差放大器盯紧 $V_{\\text{OUT}}$ 与带隙基准 $V_{\\text{ref}}$ 的差值，实时调节 PMOS 功率管栅压，把电源纹波和负载电流突变都悄悄吞掉。"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 效率天花板、负载极点漂移与 PSRR",
+     "body": [
+      "- 稳压输出：$V_{\\text{OUT}} = V_{\\text{ref}}(1 + R_1 / R_2)$；效率上限 $\\eta = \\frac{V_{\\text{OUT}} I_{\\text{load}}}{V_{\\text{IN}}(I_{\\text{load}} + I_Q)} \\approx \\frac{V_{\\text{OUT}}}{V_{\\text{IN}}}$（差额全部变成热量！）。",
+      "- 最小压差：$V_{\\text{DO}} \\approx I_{\\text{load}} R_{\\text{on,pass}}$。",
+      "- **稳定性噩梦**：输出极点 $f_{p,\\text{out}} = \\frac{1}{2\\pi (r_{o,\\text{pass}} \\parallel R_L) C_L}$ 随负载电流从空载到满载狂飙几个数量级！传统外部电容 LDO 靠电容 ESR 零点稳定，若误换超低 ESR 陶瓷电容反而会**起振**！",
+      "- **PSRR**：低频靠环路增益抑制（60–80 dB），逼近 UGBW 后跌落，超高频（数十 MHz 以上）再靠被动去耦电容 $C_L$ 旁路回升。"
+     ],
+     "worked_example": {
+      "title": "例题 · 给 PLL 供电的 1.2 V → 1.0 V LDO 预算",
+      "problem": "$V_{\\text{IN}} = 1.2\\text{ V}, V_{\\text{OUT}} = 1.0\\text{ V}, I_{\\text{load}} = 10\\text{ mA}, I_Q = 100\\ \\mu\\text{A}, V_{\\text{ref}} = 0.60\\text{ V}$。求反馈电阻比 $R_1/R_2$、功率效率、以及 $V_{\\text{DO}} \\le 150\\text{ mV}$ 所需的功率管导通电阻上限。",
+      "solution": "$R_1/R_2 = 1.0/0.60 - 1 = \\mathbf{0.667}$；效率 $\\eta = (1.0 \\times 10)/(1.2 \\times 10.1) = \\mathbf{82.5\\%}$（发热 $2.12\\text{ mW}$）；$R_{\\text{on,pass}} \\le 0.15\\text{ V} / 10\\text{ mA} = \\mathbf{15\\ \\Omega}$。",
+      "remark": "为了把 $R_{\\text{on}}$ 做到 $15\\ \\Omega$，PMOS 功率管必须画得很宽，其巨大的栅电容 $C_{\\text{gg}}$ 往往成为误差放大器输出端棘手的次极点。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：LDO 的两个常见翻车点",
+     "items": [
+      {
+       "bait": "“把外部钽电容换成更贵、ESR 接近 0 的陶瓷电容，LDO 一定更稳！”",
+       "truth": "错！依赖 ESR 零点补偿的 LDO 一旦没了这个左半平面零点，相位裕度可能骤降并直接自激振荡。"
+      },
+      {
+       "bait": "“数据手册写着 DC PSRR = 70 dB，那 20 MHz 的开关纹波也会被衰减 70 dB！”",
+       "truth": "错！超过 LDO 环路带宽后误差放大器跟不上纹波节奏，PSRR 会急剧下滑，必须查全频段 PSRR 曲线并做好去耦。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "LDO 将 $1.2\\text{ V}$ 稳压到 $1.0\\text{ V}$，负载电流 $10\\text{ mA}$，静态电流 $I_Q = 100\\ \\mu\\text{A}$，它的功率效率是多少 %？（允许误差 ±0.5）",
+     "answer": 82.5,
+     "tolerance": 0.5,
+     "unit": "%",
+     "explanation": "$\\eta = (1.0 \\times 10)/(1.2 \\times 10.1) = 82.5\\%$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "若要求在 $I_{\\text{load}} = 10\\text{ mA}$ 时压差 $V_{\\text{DO}} \\le 150\\text{ mV}$，功率管最大导通电阻 $R_{\\text{on}}$ 不能超过多少 Ω？",
+     "answer": 15,
+     "tolerance": 0.2,
+     "unit": "Ω",
+     "explanation": "$R_{\\text{on}} \\le 0.15\\text{ V} / 0.01\\text{ A} = 15\\ \\Omega$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "对于依赖外部输出电容 ESR 零点进行补偿的传统 LDO，空载 vs 满载哪一端更容易不稳定？为何换用超低 ESR 陶瓷电容会恶化？",
+     "options": [
+      "零 ESR 会移除起稳定作用的左半平面零点，且轻载时输出极点大幅下移",
+      "电容越大电阻越大",
+      "超低 ESR 会把输出电压拉到 0",
+      "两者没有关系"
+     ],
+     "answer": 0,
+     "explanation": "ESR 零点为环路提供正相位超前；同时负载变轻时 $r_{o,\\text{pass}}$ 变大导致输出极点位置剧烈漂移。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "在什么频段内，LDO 的主动负反馈环路最能提供高达 60–80 dB 的 PSRR？",
+     "options": [
+      "远高于 UGBW 的 GHz 频段",
+      "远低于环路带宽 UGBW 的直流与低频段",
+      "只在谐振频点",
+      "全频段恒定不变"
+     ],
+     "answer": 1,
+     "explanation": "只有在误差放大器环路增益仍远大于 1 的低频段，主动环路才能强力压制电源纹波。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "analog.layout-matching-pvt"
+   ]
+  },
+  "analog.mos-physics-biasing": {
+   "id": "analog.mos-physics-biasing",
+   "domain": "analog",
+   "stage": 1,
+   "title_zh": "MOS 器件物理与工作区直觉",
+   "title_en": "MOS Device Physics and Operating Regions",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 §1.1 MOS 器件物理与工作区",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 3
+   },
+   "micro_ids": [
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.mos-threshold-capacitance",
+    "foundations.small-signal-linearization"
+   ],
+   "symbols": [
+    {
+     "symbol": "V_ov",
+     "meaning": "过驱动电压 V_GS - V_th",
+     "unit": "V"
+    },
+    {
+     "symbol": "g_m",
+     "meaning": "栅极小信号跨导",
+     "unit": "S"
+    },
+    {
+     "symbol": "r_o",
+     "meaning": "小信号输出电阻",
+     "unit": "Ohm"
+    },
+    {
+     "symbol": "I_D",
+     "meaning": "漏极直流偏置电流",
+     "unit": "A"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 把 MOSFET 看成一只压控水阀",
+     "body": [
+      "栅源电压 $V_{\\text{GS}}$ 决定水阀开多大，漏源电压 $V_{\\text{DS}}$ 决定两侧水压差。记过驱动电压 $V_{\\text{ov}} = V_{\\text{GS}} - V_{\\text{th}}$：",
+      "- **截止区（$V_{\\text{GS}} < V_{\\text{th}}$）**：理想模型近似 $I_D = 0$，实际仍有指数级亚阈值弱反型电流（室温约 $60\\text{–}90\\text{ mV/dec}$）。",
+      "- **线性区（$V_{\\text{DS}} < V_{\\text{ov}}$）**：像压控电阻，电流受 $V_{\\text{DS}}$ 强牵制，适合做模拟开关。",
+      "- **饱和区（$V_{\\text{DS}} \\ge V_{\\text{ov}}$）**：漏端夹断，近似恒流源！计入沟长调制后 $I_D = \\frac{1}{2}\\mu_n C_{\\text{ox}}(W/L)V_{\\text{ov}}^2(1 + \\lambda V_{\\text{DS}})$。"
+     ],
+     "figures": [
+      {
+       "src": "book/figs/fig_v1_1-mos-iv.svg",
+       "caption": "图 1 · NMOS 输出特性曲线（教学长沟道模型）：抛物线 V_DS = V_ov 分隔线性区与饱和区"
+      }
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 小信号参数与单管增益天花板",
+     "body": [
+      "在直流工作点附近做泰勒一阶展开，得到跨导 $g_m = 2 I_D / V_{\\text{ov}} = \\sqrt{2\\mu_n C_{\\text{ox}}(W/L)I_D}$ 与输出电阻 $r_o \\approx 1 / (\\lambda I_D)$。两者相乘即**本征增益**：$$g_m r_o \\approx \\frac{2}{\\lambda V_{\\text{ov}}}$$",
+      "工程红线：检查饱和区务必保留 $V_{\\text{DS}} - V_{\\text{dsat}} \\ge 50\\text{–}80\\text{ mV}$ 的 PVT 裕量，绝不能贴着抛物线边界设计。"
+     ],
+     "worked_example": {
+      "title": "例题 1.1(a) · 反解尺寸与本征增益",
+      "problem": "教学工艺（$\\mu_n C_{\\text{ox}} = 200\\ \\mu\\text{A/V}^2, V_{\\text{th}} = 0.40\\text{ V}, \\lambda = 0.10\\ \\text{V}^{-1}$，$L = 0.25\\ \\mu\\text{m}$）下，偏置 $I_D = 200\\ \\mu\\text{A}, V_{\\text{ov}} = 0.20\\text{ V}$。求 $W/L, g_m, r_o$ 与 $g_m r_o$。",
+      "solution": "$W/L = 2 I_D / (\\mu_n C_{\\text{ox}} V_{\\text{ov}}^2) = 400 / (200 \\times 0.04) = \\mathbf{50}$（$W = 12.5\\ \\mu\\text{m}$）；$g_m = 2\\times 200/0.20 = \\mathbf{2.00\\text{ mS}}$；$r_o = 1/(0.10 \\times 200\\ \\mu\\text{A}) = \\mathbf{50.0\\text{ k}\\Omega}$；$g_m r_o = \\mathbf{100}$（$40.0\\text{ dB}$）。",
+      "remark": "若保持 $W/L$ 不变把 $I_D$ 翻倍，$g_m$ 只涨 $\\sqrt{2}$ 倍而 $r_o$ 缩水一半，单管本征增益反而下降到 $70.7$！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：判断饱和区的经典错误",
+     "items": [
+      {
+       "bait": "“漏极电压 $V_{\\text{DS}}$ 必须高于栅极电压 $V_{\\text{GS}}$ 才算进入饱和区！”",
+       "truth": "错！正确条件是 $V_{\\text{DS}} \\ge V_{\\text{GS}} - V_{\\text{th}} = V_{\\text{ov}}$。多要求那一个 $V_{\\text{th}}$（0.4 V），在 1.2 V 电源里会白白浪费三分之一摆幅！"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "mcq",
+     "prompt": "长沟道 NMOS 管在 $V_{\\text{th}} = 0.40\\text{ V}, V_{\\text{GS}} = 0.60\\text{ V}$ 下，当 $V_{\\text{DS}} = 0.35\\text{ V}$ 时处于哪个工作区？",
+     "options": [
+      "截止区",
+      "线性区（三极管区）",
+      "饱和区（且有 150 mV 过驱动裕量）",
+      "击穿区"
+     ],
+     "answer": 2,
+     "explanation": "$V_{\\text{ov}} = 0.60 - 0.40 = 0.20\\text{ V}$，而 $V_{\\text{DS}} = 0.35\\text{ V} > 0.20\\text{ V}$，稳稳饱和且留有 $150\\text{ mV}$ 裕量。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "已知 $I_D = 200\\ \\mu\\text{A}$、过驱动电压 $V_{\\text{ov}} = 0.20\\text{ V}$，在教学长沟道模型下跨导 $g_m$ 等于多少 mS？",
+     "answer": 2.0,
+     "tolerance": 0.05,
+     "unit": "mS",
+     "explanation": "$g_m = 2 I_D / V_{\\text{ov}} = 400\\ \\mu\\text{A} / 0.20\\text{ V} = 2.00\\text{ mS}$。"
+    },
+    {
+     "id": "q3",
+     "type": "numeric",
+     "prompt": "若 $\\lambda = 0.10\\ \\text{V}^{-1}$、$I_D = 200\\ \\mu\\text{A}$，小信号输出电阻 $r_o$ 约为多少 kΩ？",
+     "answer": 50,
+     "tolerance": 0.5,
+     "unit": "kΩ",
+     "explanation": "$r_o \\approx 1 / (\\lambda I_D) = 1 / (0.10 \\times 2\\times 10^{-4}) = 50.0\\text{ k}\\Omega$。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "保持宽长比 $W/L$ 不变，将饱和区偏置电流 $I_D$ 翻倍，本征增益 $g_m r_o$ 会如何变化？",
+     "options": [
+      "翻倍（+6 dB）",
+      "不变",
+      "缩小到原来的 $1/\\sqrt{2}$（约 −3 dB）",
+      "降到 0"
+     ],
+     "answer": 2,
+     "explanation": "$g_m \\propto \\sqrt{I_D}$ 而 $r_o \\propto 1/I_D$，相乘得到 $g_m r_o \\propto 1/\\sqrt{I_D}$。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "analog.single-stage-amplifiers",
+    "analog.current-mirrors"
+   ]
+  },
+  "analog.noise-in-analog": {
+   "id": "analog.noise-in-analog",
+   "domain": "analog",
+   "stage": 10,
+   "title_zh": "模拟电路噪声分析与输入折算",
+   "title_en": "Noise Analysis and Input-Referred Noise",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.thermal-noise-ktc",
+    "foundations.flicker-noise-corner",
+    "foundations.noise-psd-filtering",
+    "foundations.db-voltage-power"
+   ],
+   "symbols": [
+    {
+     "symbol": "v_n,in",
+     "meaning": "输入折算噪声电压谱密度",
+     "unit": "V/sqrt(Hz)"
+    },
+    {
+     "symbol": "gamma",
+     "meaning": "MOS 热噪声过剩系数",
+     "unit": "无量纲"
+    },
+    {
+     "symbol": "f_c",
+     "meaning": "闪烁噪声转折频率",
+     "unit": "Hz"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 为什么不能只看“输出噪声有多大”？",
+     "body": [
+      "一台放大 100 倍的优秀放大器，输出噪声看起来肯定比一台增益只有 1 倍的垃圾放大器更大！要想和微弱输入信号放在同一把尺子上公平比拼信噪比，必须把输出噪声除以增益平方再折算回输入端，得到**输入折算噪声 $v_{n,\\text{in}}$**。"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 热噪声、1/f 噪声与有源负载噪声口诀",
+     "body": [
+      "室温 $T = 300\\text{ K}$（$k T \\approx 4.142\\times 10^{-21}\\text{ J}$）下单边功率谱密度：",
+      "- 电阻热噪声：$S_{v,R} = 4 k T R$；",
+      "- MOS 沟道热噪声：$S_{i,d} = 4 k T \\gamma g_m$（长沟道 $\\gamma \\approx 2/3$，短沟道常为 $1.0\\text{–}1.5$）；",
+      "- MOS $1/f$ 闪烁噪声：$S_{v,f} = \\frac{K}{C_{\\text{ox}} W L f}$（面积越大越安静）。",
+      "对带 PMOS 有源负载（$g_{m2}$）的共源放大器，折算至输入的总热噪声功率谱为：$$S_{v,\\text{in}} = 4 k T \\gamma \\left( \\frac{1}{g_{m1}} + \\frac{g_{m2}}{g_{m1}^2} \\right)$$结论直白到残酷：**输入管要大 $g_{m1}$，负载管要小 $g_{m2}$（大 $V_{\\text{ov2}}$）！**"
+     ],
+     "worked_example": {
+      "title": "例题 · 2 mS 输入管的噪声底有多安静？",
+      "problem": "在 $T = 300\\text{ K}, \\gamma = 2/3, g_{m1} = 2.00\\text{ mS}$ 下：(a) 忽略负载求 $v_{n,\\text{in}}$ 与 1 MHz 平坦带宽内的 RMS 噪声；(b) 若有源负载 $g_{m2} = g_{m1}$，输入噪声电压变为多少？",
+      "solution": "(a) $v_{n,\\text{in}} = \\sqrt{4 k T \\gamma / g_{m1}} = \\mathbf{2.35\\text{ nV}/\\sqrt{\\text{Hz}}}$，1 MHz 内 $v_{n,\\text{rms}} = 2.35\\text{ nV} \\times \\sqrt{10^6} = \\mathbf{2.35\\ \\mu\\text{V}_{\\text{rms}}}$（堪比 $333\\ \\Omega$ 电阻热噪声！）。(b) 噪声功率翻倍（+3 dB），电压乘 $\\sqrt{2}$ 升至 $\\mathbf{3.33\\text{ nV}/\\sqrt{\\text{Hz}}}$。",
+      "remark": "切记独立噪声源必须按**功率（平方）相加**再开方，绝不能直接把 nV 数值线性相加。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：Cascode 噪声的误解",
+     "items": [
+      {
+       "bait": "“Cascode 多叠了一根管子，输出热噪声肯定跟着翻倍！”",
+       "truth": "错！中低频下 Cascode 管源极看到的是下管极高的 $r_{o1}$，它自己的热噪声电流主要在内部打转，几乎漏不到输出端（高频存在寄生电容后才会抬头）。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "mcq",
+     "prompt": "对于带 PMOS 有源负载的共源放大器，在固定 $g_{m1}$ 和偏置电流 $I_D$ 下，怎样调负载管才能压低输入折算热噪声？",
+     "options": [
+      "增大负载管 $g_{m2}$（减小 $V_{\\text{ov2}}$）",
+      "减小负载管 $g_{m2}$（增大 $V_{\\text{ov2}}$）",
+      "把负载管面积缩到最小",
+      "负载管对噪声完全无影响"
+     ],
+     "answer": 1,
+     "explanation": "负载贡献项为 $g_{m2}/g_{m1}^2$，在固定 $I_D$ 下增大 $V_{\\text{ov2}}$ 会降低 $g_{m2}$，从而减小噪声。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "两个相互独立的噪声源电压分别为 $3\\ \\mu\\text{V}_{\\text{rms}}$ 与 $4\\ \\mu\\text{V}_{\\text{rms}}$，叠加后的总 RMS 噪声是多少 $\\mu\\text{V}_{\\text{rms}}$？",
+     "answer": 5,
+     "tolerance": 0.05,
+     "unit": "μVrms",
+     "explanation": "独立噪声按功率相加：$\\sqrt{3^2 + 4^2} = 5\\ \\mu\\text{V}_{\\text{rms}}$。"
+    },
+    {
+     "id": "q3",
+     "type": "numeric",
+     "prompt": "已知输入折算热噪声谱密度平坦为 $2.35\\text{ nV}/\\sqrt{\\text{Hz}}$，在 $1\\text{ MHz}$ 理想砖墙带宽内的总 RMS 噪声是多少 $\\mu\\text{V}_{\\text{rms}}$？（允许误差 ±0.1）",
+     "answer": 2.35,
+     "tolerance": 0.1,
+     "unit": "μVrms",
+     "explanation": "$2.35\\times 10^{-9} \\times \\sqrt{10^6} = 2.35\\ \\mu\\text{V}_{\\text{rms}}$。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "为了把低频 $1/f$ 闪烁噪声压下去，最直接的器件尺寸手段是？",
+     "options": [
+      "缩小栅极面积 $W\\cdot L$",
+      "增大栅极面积 $W\\cdot L$（或配合斩波稳定技术）",
+      "提高电源电压",
+      "减少电源去耦电容"
+     ],
+     "answer": 1,
+     "explanation": "闪烁噪声谱密度反比于栅极面积 $W\\cdot L$，增大面积可直接降低 $1/f$ 噪声及转折频率。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "analog.ota-and-opamp"
+   ]
+  },
+  "analog.ota-and-opamp": {
+   "id": "analog.ota-and-opamp",
+   "domain": "analog",
+   "stage": 50,
+   "title_zh": "跨导运放与两级米勒运放",
+   "title_en": "Operational Transconductance Amplifiers and Two-Stage Op-Amps",
+   "reading_minutes": 12,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.differential-pair-gain",
+    "foundations.ideal-opamp-integrator",
+    "foundations.laplace-poles-zeros"
+   ],
+   "symbols": [
+    {
+     "symbol": "UGBW",
+     "meaning": "单位增益带宽",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "SR",
+     "meaning": "压摆率",
+     "unit": "V/s"
+    },
+    {
+     "symbol": "G_m",
+     "meaning": "总体跨导",
+     "unit": "S"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. OTA 和 Op-Amp 到底差在哪儿？",
+     "body": [
+      "**OTA（跨导运算放大器）**输出阻抗极高，本质是压控电流源（$i_{\\text{out}} = G_m v_{\\text{in}}$），专门用来驱动片上电容负载（如开关电容滤波器、PLL 电荷泵周边）；典型 **Op-Amp（两级米勒运放）** 在高增益差分输入级后再接一级大摆幅共源输出级（甚至 AB 类缓冲），同时拿下 $>70\\text{ dB}$ 直流增益和接近轨到轨的输出摆幅！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 单级 vs 两级核心公式与压摆率（Slew Rate）",
+     "body": [
+      "- **5 管 OTA**：$A_0 = g_{m1}(r_{on} \\parallel r_{op})$（30–40 dB），$\\text{UGBW} = g_{m1}/(2\\pi C_L)$，$\\text{SR} = I_{\\text{SS}}/C_L$。",
+      "- **折叠式 Cascode OTA**：增益跃升到 60–75 dB，输入共模可贴近单侧电源轨，依然只有一个高阻主极点（天然由 $C_L$ 补偿）。",
+      "- **两级米勒运放**：$A_0 = A_{v1}\\cdot A_{v2} > 70\\text{ dB}$，$\\text{UGBW} \\approx g_{m1}/(2\\pi C_c)$，$\\text{SR} \\approx I_{\\text{SS1}}/C_c$；为防第二级自身进入压摆限流，**必须保证 $I_{D6} \\ge \\text{SR}(C_c + C_L)$**！"
+     ],
+     "worked_example": {
+      "title": "例题 · 两级米勒运放的压摆率与第二级电流代价",
+      "problem": "两级米勒运放第一级尾电流 $I_{\\text{SS1}} = 100\\ \\mu\\text{A}$，补偿电容 $C_c = 2.0\\text{ pF}$，负载电容 $C_L = 10.0\\text{ pF}$。求理论压摆率 $\\text{SR}$ 以及不发生内部限流所需的最小第二级电流 $I_{D6}$。",
+      "solution": "$\\text{SR} = \\frac{I_{\\text{SS1}}}{C_c} = \\frac{100\\ \\mu\\text{A}}{2.0\\text{ pF}} = \\mathbf{50\\text{ V/}\\mu\\text{s}}$；第二级在满压摆时必须同时充放电 $C_c + C_L = 12.0\\text{ pF}$，故 $I_{D6} \\ge 50\\text{ V/}\\mu\\text{s} \\times 12.0\\text{ pF} = \\mathbf{600\\ \\mu\\text{A}}$！",
+      "remark": "看这笔功耗账：第一级只花了 100 μA，第二级却要烧掉 **600 μA（6 倍！）** 才不会拖慢建立且把次极点推远——这就是工业界在高速 ADC 里偏爱折叠 Cascode 或 AB 类输出级的原因。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：盲目追求两级运放",
+     "items": [
+      {
+       "bait": "“两级运放增益高、摆幅大，带宽功耗比（FoM）肯定比单级 OTA 高！”",
+       "truth": "恰恰相反！米勒补偿为了把次极点推离 UGBW，第二级常需燃烧数倍于第一级的静态电流，在纯容性负载下带宽效率往往不如单级折叠 Cascode。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "两级米勒运放第一级尾电流 $I_{\\text{SS1}} = 100\\ \\mu\\text{A}$、$C_c = 2.0\\text{ pF}$，其理论压摆率 SR 是多少 V/μs？",
+     "answer": 50,
+     "tolerance": 1,
+     "unit": "V/μs",
+     "explanation": "$\\text{SR} = I_{\\text{SS1}} / C_c = 100\\ \\mu\\text{A} / 2.0\\text{ pF} = 50\\text{ V/}\\mu\\text{s}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "承接上题，若负载电容 $C_L = 10.0\\text{ pF}$，为避免第二级在满压摆时限流，最小输出级偏置电流 $I_{D6}$ 至少需要多少 μA？",
+     "answer": 600,
+     "tolerance": 10,
+     "unit": "μA",
+     "explanation": "$I_{D6} \\ge \\text{SR} \\cdot (C_c + C_L) = 50 \\times (2 + 10) = 600\\ \\mu\\text{A}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "以下哪一类单级 OTA 既能提供 60–75 dB 高增益，又支持输入共模电压贴近其中一条电源轨？",
+     "options": [
+      "纯电阻负载共源",
+      "折叠式 Cascode OTA（Folded-Cascode）",
+      "源极跟随器",
+      "无源 RC 网络"
+     ],
+     "answer": 1,
+     "explanation": "折叠式结构把输入对与 Cascode 支路拆开并列，极大解放了输入共模范围和 1.2 V 裕量。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "对于纯电容负载的 5 管 OTA，如果将负载电容 $C_L$ 增大一倍，它的 UGBW 和压摆率 SR 会怎么变？",
+     "options": [
+      "同时翻倍",
+      "同时减半",
+      "UGBW 不变，SR 减半",
+      "两者都不变"
+     ],
+     "answer": 1,
+     "explanation": "$\\text{UGBW} = g_{m1}/(2\\pi C_L)$ 且 $\\text{SR} = I_{\\text{SS}}/C_L$，两者均反比于 $C_L$。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "analog.bandgap-reference",
+    "analog.ldo-regulator",
+    "analog.layout-matching-pvt"
+   ]
+  },
+  "analog.single-stage-amplifiers": {
+   "id": "analog.single-stage-amplifiers",
+   "domain": "analog",
+   "stage": 10,
+   "title_zh": "单级放大器：共源、共栅与源随器",
+   "title_en": "Single-Stage Amplifiers: CS, CG, and Source Follower",
+   "reading_minutes": 14,
+   "status": "draft",
+   "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 §1.2–1.4 单级放大器全家福",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 4
+   },
+   "micro_ids": [
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.cascode-output-resistance",
+    "foundations.kcl-kvl-node-loop",
+    "foundations.thevenin-equivalent",
+    "foundations.db-voltage-power"
+   ],
+   "symbols": [
+    {
+     "symbol": "A_v",
+     "meaning": "小信号电压增益",
+     "unit": "V/V"
+    },
+    {
+     "symbol": "R_out",
+     "meaning": "输出电阻",
+     "unit": "Ohm"
+    },
+    {
+     "symbol": "R_S",
+     "meaning": "源极退化电阻",
+     "unit": "Ohm"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 电阻负载 vs 有源负载：为什么片上不用大电阻？",
+     "body": [
+      "共源（CS）放大器是最常用的反相电压增益级：$A_v = -g_m (R_D \\parallel r_o)$。可是若想让电阻 $R_D = 50\\text{ k}\\Omega$ 追上 $r_o$，在 $200\\ \\mu\\text{A}$ 下需要 $10\\text{ V}$ 直流压降——在 $1.2\\text{ V}$ 电源里根本不可能！",
+      "改用 PMOS **有源电流源负载**，直流只需 $0.2\\text{ V}$ 过驱动，交流却呈现 $r_{o,p} = 50\\text{ k}\\Omega$ 高阻抗，增益瞬间从 $15.1\\text{ dB}$ 飙升到 $34.0\\text{ dB}$！"
+     ],
+     "figures": [
+      {
+       "src": "book/figs/fig_v1_2-cs-loadline.svg",
+       "caption": "图 1 · 共源放大器电路与电阻 / 有源负载线对比（静态点 Q = 0.6 V, 0.2 mA）"
+      }
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 源极退化与 Cascode：线性度与超高增益",
+     "body": [
+      "在源极串联电阻 $R_S$ 形成局部负反馈：$G_m = \\frac{g_m}{1 + g_m R_S}$，$R_{\\text{out}} = r_o + R_S + g_m r_o R_S$，牺牲一点增益换回高线性度。",
+      "如果把 $R_S$ 换成另一根 NMOS 管并叠上栅接恒压的 CG 盾牌管，就得到 **Cascode**：输出电阻飙升到 $R_{\\text{out}} \\approx g_{m2} r_{o2} r_{o1} = 5.10\\text{ M}\\Omega$！代价是上下双层 Cascode 吃掉 $4 V_{\\text{ov}} = 0.8\\text{ V}$，1.2 V 电源只剩 $0.4\\text{ V}$ 摆幅。"
+     ],
+     "figures": [
+      {
+       "src": "book/figs/fig_v1_3-cs-degen-cascode.svg",
+       "caption": "图 2 · 源极退化与套筒式 Cascode 结构及 1.2 V 电压裕量分配"
+      }
+     ],
+     "worked_example": {
+      "title": "例题 1.3 & 1.4 · Cascode 增益与源随器体效应",
+      "problem": "同参数参考管（$g_m = 2.00\\text{ mS}, r_o = 50.0\\text{ k}\\Omega$）：(a) 求套筒 Cascode 配匹配 PMOS 负载的增益；(b) 若改搭 NMOS 源极跟随器（体效应比 $\\chi = 0.20$），求空载增益与输出电阻。",
+      "solution": "(a) $R_{\\text{out,cas}} = 50\\text{k} + 50\\text{k} + 2\\text{m}\\times(50\\text{k})^2 = 5.10\\text{ M}\\Omega$，并联后 $2.55\\text{ M}\\Omega$，$|A_v| = 2\\text{m} \\times 2.55\\text{M} = \\mathbf{5100}$（$\\mathbf{74.2\\text{ dB}}$）。(b) 空载 $A_{v,\\text{nl}} = 1/(1+0.20) = \\mathbf{0.833}$，$R_{\\text{out,sf}} = 1/(2.40\\text{m} + 0.02\\text{m}) = \\mathbf{413.2\\ \\Omega}$。",
+      "remark": "记住一个工程反直觉：即使空载，共享 P 衬底里的 NMOS 源随器也到不了增益 $1.00$，因为它自带体效应电阻分压！"
+     }
+    },
+    {
+     "kind": "section",
+     "heading": "3. 三大拓扑速查：固定哪一端决定一切",
+     "body": [
+      "把源、栅、漏轮流作为交流地，就得到 CS（高阻输入/反相电压放大）、CG（低阻 $1/g_m$ 输入/电流缓冲/抗密勒效应）和 SF（低阻 $1/g_m$ 输出/电压缓冲）。"
+     ],
+     "figures": [
+      {
+       "src": "book/figs/fig_v1_4-three-topologies.svg",
+       "caption": "图 3 · 单级放大三兄弟：共源（CS）、共栅（CG）、源极跟随器（SF）"
+      }
+     ]
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "4. 钓鱼时刻：单级放大两大坑",
+     "items": [
+      {
+       "bait": "“想提高共源增益，把负载电阻 $R_D$ 改成 50 kΩ 就好啦！”",
+       "truth": "在 200 μA 下这需要 10 V 压降，1.2 V 电源会把管子彻底挤出饱和区。正确做法是用有源电流源负载。"
+      },
+      {
+       "bait": "“套筒式 Cascode 增益 74 dB 这么香，任何低压芯片都应该优先用它！”",
+       "truth": "错！1.2 V 下只剩 0.4 V 输出摆幅，0.8 V 工艺里甚至无法同时让四层管子饱和，必须换折叠式或两级结构。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "参考 NMOS（$g_m = 2.00\\text{ mS}, r_o = 50.0\\text{ k}\\Omega$）配输出电阻同样为 $50.0\\text{ k}\\Omega$ 的 PMOS 有源负载，共源小信号电压增益绝对值 $|A_v|$ 是多少？（允许误差 ±1）",
+     "answer": 50,
+     "tolerance": 1,
+     "unit": "V/V",
+     "explanation": "$|A_v| = g_m (r_{on} \\parallel r_{op}) = 2.00\\text{ mS} \\times 25.0\\text{ k}\\Omega = 50.0\\text{ V/V}$（34.0 dB）。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "在 $g_m = 2.00\\text{ mS}, r_o = 50.0\\text{ k}\\Omega$ 的 NMOS 源极串联 $R_S = 500\\ \\Omega$ 退化电阻，等效跨导 $G_m$ 是多少 mS？（允许误差 ±0.05）",
+     "answer": 1.0,
+     "tolerance": 0.05,
+     "unit": "mS",
+     "explanation": "$G_m = g_m / (1 + g_m R_S) = 2.00 / (1 + 1.00) = 1.00\\text{ mS}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "以下哪一种单级放大拓扑同时具备“高直流输入阻抗”和“低输出阻抗（约 $1/g_m$）”，最适合做电压缓冲器？",
+     "options": [
+      "共源放大器（CS）",
+      "共栅放大器（CG）",
+      "源极跟随器（SF / 共漏 CD）",
+      "套筒式 Cascode"
+     ],
+     "answer": 2,
+     "explanation": "源极跟随器栅极输入阻抗无穷大，源极输出阻抗仅约 $1/(g_m(1+\\chi))$，天然用于驱动大电容或电阻负载。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "与单管有源负载共源相比，套筒式 Cascode 放大器的核心代价是什么？",
+     "options": [
+      "输入阻抗变成 0",
+      "增益下降一半",
+      "垂直叠管消耗更多 $V_{\\text{ov}}$，显著压缩最大输出摆幅",
+      "无法用直流电源供电"
+     ],
+     "answer": 2,
+     "explanation": "两对 Cascode 管吃掉 $4 V_{\\text{ov}}$ 电压裕量，大幅压缩了输出电压动态范围。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "analog.differential-pairs",
+    "analog.noise-in-analog",
+    "analog.feedback-stability",
+    "analog.gmid-methodology"
+   ]
+  },
   "pll.adpll-architecture": {
    "id": "pll.adpll-architecture",
    "domain": "pll",
@@ -5031,6 +6556,766 @@ const SILICONPATH_LESSONS = {
     "disclosure": "Drafted by AI, pending human domain review."
    }
   },
+  "analog.bandgap-reference": {
+   "id": "analog.bandgap-reference",
+   "domain": "analog",
+   "stage": 50,
+   "title_en": "Bandgap Voltage References",
+   "title_zh": "带隙基准源与温度补偿",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "analog.current-mirrors",
+     "type": "hard"
+    },
+    {
+     "id": "analog.ota-and-opamp",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "V_BE",
+     "meaning": "Base-emitter forward voltage (CTAT)",
+     "unit": "V"
+    },
+    {
+     "symbol": "V_T",
+     "meaning": "Thermal voltage k*T/q",
+     "unit": "V"
+    },
+    {
+     "symbol": "V_ref",
+     "meaning": "Temperature-compensated reference voltage",
+     "unit": "V"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Summing a CTAT base-emitter voltage (~-1.6 mV/K) with a scaled PTAT Delta-V_BE = V_T*ln(M) cancels first-order temperature drift near silicon's ~1.2 V bandgap energy.",
+     "evidence_refs": [
+      "paper:brokaw-1974-bandgap"
+     ]
+    },
+    {
+     "text": "Every self-biased bandgap loop possesses a zero-current degenerate state and requires an explicit startup circuit to guarantee reliable turn-on across PVT.",
+     "evidence_refs": [
+      "book:razavi-design-of-analog-cmos-ics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Almost everything on a chip drifts wildly with temperature: resistors shift, MOSFET threshold drops, and oscillator frequency wanders. How do you build a rock-solid `~1.2 V` ruler inside silicon when the chip swings from `-40 °C` to `+125 °C`? You fight fire with fire: add a voltage that **falls** linearly with temperature (**CTAT**, `V_BE`) to a voltage that **rises** linearly with temperature (**PTAT**, `K * Delta-V_BE`) until their slopes cancel to zero!",
+    "model": "Using two matched parasitic PNP/BJT emitters with area ratio `1 : M` at equal current density ratio:\n- `Delta-V_BE = V_T * ln(M)`, where `V_T = k*T / q` (`25.85 mV` at `300 K`, slope `dV_T/dT = +0.0862 mV/K`).\n- Forced across resistor `R_1`, this generates PTAT current `I_PTAT = V_T * ln(M) / R_1`.\n- Output voltage: `V_ref = V_BE + (R_2 / R_1) * V_T * ln(M)`.\n- First-order zero-TC condition: `dV_ref/dT = dV_BE/dT + (R_2/R_1) * (k/q) * ln(M) = 0`.\n  (Sub-1V **Banba** current-mode bandgaps sum `I_CTAT + I_PTAT` across a scaled resistor `R_3` so `V_ref` can be e.g. `0.6 V` under a `0.9 V` supply.)",
+    "worked_example": "With typical illustrative values at `T = 300 K` (`V_BE = 0.68 V`, `dV_BE/dT = -1.60 mV/K`, emitter ratio `M = 8` where `ln(8) = 2.0794`):\n- Required resistor ratio: `R_2 / R_1 = 1.60 mV/K / (0.0862 mV/K * 2.0794) = 8.93`.\n- Resulting reference voltage: `V_ref = 0.68 + 8.93 * 0.02585 * 2.0794 = 1.160 V`.\n- Notice the resistor ratio `R_2/R_1` cancels first-order sheet-resistance drift if laid out as matched unit resistors!",
+    "misconceptions": "- Forgetting a **startup circuit**: in simulation, ideal initial conditions can accidentally lock onto `V_ref = 1.16 V`, while real silicon powers up dead at `0 V`! Always verify power-ramp startup from `0 V` across slow/cold corners.\n- Ignoring op-amp input offset `V_os`, which gets amplified by `1 + R_2/R_1` (~`10x`!), easily shifting `V_ref` by `20–30 mV` if not trimmed or chopped.",
+    "checkpoint": "In a bandgap reference with `M = 8` (`ln 8 = 2.0794`), if the error amplifier has `2 mV` of input offset voltage `V_os`, roughly how much error does it inject into `V_ref` when `R_2 / R_1 = 8.93`? (Answer: `V_os` adds directly to `Delta-V_BE`, so it is amplified by `R_2/R_1` or `1 + R_2/R_1` ≈ `18–20 mV` at `V_ref`!)",
+    "frontier": "Precision references add curvature correction (cancelling the slight `T*ln(T)` parabolic bow of `V_BE` down to `< 5 ppm/°C`), chopper-stabilized op-amps to kill `V_os` and `1/f` noise, and digital fuse trim to achieve `< 0.1%` absolute accuracy in industrial and automotive SoCs."
+   },
+   "checkpoint": {
+    "q": "In a bandgap reference with `M = 8` (`ln 8 = 2.0794`), if the error amplifier has `2 mV` of input offset voltage `V_os`, roughly how much error does it inject into `V_ref` when `R_2 / R_1 = 8.93`?",
+    "a": "`V_os` adds directly to `Delta-V_BE`, so it is amplified by `R_2/R_1` or `1 + R_2/R_1` ≈ `18–20 mV` at `V_ref`!"
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
+   }
+  },
+  "analog.current-mirrors": {
+   "id": "analog.current-mirrors",
+   "domain": "analog",
+   "stage": 10,
+   "title_en": "Current Mirrors and Biasing Networks",
+   "title_zh": "电流镜与偏置网络",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "analog.mos-physics-biasing",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "I_REF",
+     "meaning": "Reference input current",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_OUT",
+     "meaning": "Mirrored output current",
+     "unit": "A"
+    },
+    {
+     "symbol": "A_VT",
+     "meaning": "Pelgrom threshold mismatch coefficient",
+     "unit": "V*um"
+    }
+   ],
+   "claims": [
+    {
+     "text": "A basic MOS current mirror suffers systematic gain error proportional to lambda*(V_DS2 - V_DS1) due to channel-length modulation.",
+     "evidence_refs": [
+      "book:razavi-design-of-analog-cmos-ics"
+     ]
+    },
+    {
+     "text": "Random threshold mismatch scales inversely with the square root of gate area sigma(V_th) = A_VT / sqrt(W*L).",
+     "evidence_refs": [
+      "paper:pelgrom-1989-matching"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Analog chips rarely put a separate resistor on every transistor to set its bias current. Instead, one master reference current `I_REF` flows into a diode-connected transistor (`M1`), generating just the right `V_GS` voltage; sharing that `V_GS` with identically structured transistors (`M2, M3, ...`) copies — and scales by `W` ratio — that current cleanly across the chip.",
+    "model": "For matched `L` and identical `V_GS`, the output-to-reference ratio in the long-channel model is:\n`I_OUT / I_REF = [(W/L)_2 / (W/L)_1] * (1 + lambda*V_DS2) / (1 + lambda*V_DS1)`.\nTwo errors dominate:\n1. **Systematic CLM error**: when `V_DS2 != V_DS1`, finite `r_o` pulls `I_OUT` away from the target ratio. Stacking a cascode device shields `M2`'s drain so `V_DS2 ≈ V_DS1` and raises `R_out` to `~g_m*r_o^2`.\n2. **Random Pelgrom mismatch**: `sigma(V_th) = A_VT / sqrt(W*L)` maps to current mismatch `sigma(dI/I) ≈ (g_m/I_D) * sigma(V_th)`.\n\nA **wide-swing (Sooch/low-voltage) cascode mirror** biases the cascode gate at `V_b ≈ V_th + 2*V_ov` so the minimum output compliance drops to just `2*V_ov` instead of `V_th + 2*V_ov`.",
+    "worked_example": "Using our reference process (`VDD = 1.2 V`, `Vth = 0.40 V`, `I_REF = 200 uA`, `V_ov = 0.20 V`, `W = 12.5 um`, `L = 0.25 um`, `lambda = 0.10 V^-1`):\n- **Simple mirror** (`V_DS1 = V_GS = 0.60 V`, `V_DS2 = 1.00 V`): ratio error `(1 + 0.1*1.0)/(1 + 0.1*0.6) - 1 = +3.77%` (`+7.5 uA`).\n- **Cascode mirror** (`R_out = 5.10 MOhm`): the same `0.40 V` drain step causes only `0.40 / (5.10 MOhm * 200 uA) = +0.039%` error — nearly `100x` better!\n- **Random mismatch** (illustrative `A_VT = 4 mV*um`): `WL = 12.5 * 0.25 = 3.125 um^2` → `sigma(V_th) = 4 / sqrt(3.125) = 2.26 mV`. Since `g_m/I_D = 2/V_ov = 10 V^-1`, `sigma(dI/I) = 10 * 2.26 mV = 2.26%`.",
+    "misconceptions": "- Scaling a `1:8` mirror by changing `W` to `8x` of a single big transistor instead of placing 8 identical unit fingers/cells. Non-unit scaling breaks edge-effect, STI/WPE, and etch symmetry.\n- Assuming high `g_m/I_D` is always better for current mirrors. Current mirrors actually prefer **smaller `g_m/I_D` (larger `V_ov`)** and longer `L` so `sigma(dI/I) = (g_m/I_D)*sigma(V_th)` stays tiny!",
+    "checkpoint": "In a basic `1:1` current mirror where `V_DS1 = 0.60 V` and `V_DS2 = 1.00 V`, name one circuit fix that cuts the `3.77%` systematic error by roughly `100x`, and one sizing fix that cuts random Pelgrom mismatch in half. (Answer: Add a cascode shield transistor to hold `V_DS2 ≈ V_DS1` and raise `R_out` to `~g_m*r_o^2`; quadruple the gate area `W*L` to halve `sigma(V_th)`.)",
+    "frontier": "In sub-28 nm nodes, shallow-trench isolation (STI) stress and well proximity effects (WPE) rival pure Pelgrom area scaling. Production bias networks pair unit-array common-centroid layout, dummy perimeters, regulated cascodes, and constant-`g_m` self-biasing with digital trim."
+   },
+   "checkpoint": {
+    "q": "In a basic `1:1` current mirror where `V_DS1 = 0.60 V` and `V_DS2 = 1.00 V`, name one circuit fix that cuts the `3.77%` systematic error by roughly `100x`, and one sizing fix that cuts random Pelgrom mismatch in half.",
+    "a": "Add a cascode shield transistor to hold `V_DS2 ≈ V_DS1` and raise `R_out` to `~g_m*r_o^2`; quadruple the gate area `W*L` to halve `sigma(V_th)`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
+   }
+  },
+  "analog.differential-pairs": {
+   "id": "analog.differential-pairs",
+   "domain": "analog",
+   "stage": 10,
+   "title_en": "Differential Pairs and Common-Mode Rejection",
+   "title_zh": "差分对与共模抑制",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "hard"
+    },
+    {
+     "id": "analog.current-mirrors",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "A_dm",
+     "meaning": "Differential-mode voltage gain",
+     "unit": "V/V"
+    },
+    {
+     "symbol": "A_cm",
+     "meaning": "Common-mode voltage gain",
+     "unit": "V/V"
+    },
+    {
+     "symbol": "CMRR",
+     "meaning": "Common-mode rejection ratio",
+     "unit": "dB"
+    }
+   ],
+   "claims": [
+    {
+     "text": "A symmetric differential pair with ideal tail current source rejects common-mode input variations completely and yields differential gain -g_m * (R_D || r_o) via the half-circuit principle.",
+     "evidence_refs": [
+      "book:razavi-design-of-analog-cmos-ics"
+     ]
+    },
+    {
+     "text": "Practical CMRR is bounded jointly by finite tail current-source impedance R_SS and resistor/transistor mismatch between the two halves.",
+     "evidence_refs": [
+      "book:gray-analysis-and-design-of-analog-ics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Single-ended circuits measure voltage against \"ground,\" which on a busy chip bounces constantly with digital switching noise. A differential pair puts two identical transistors side by side sharing one tail current `I_SS`: if both inputs jump up together (common-mode noise), the shared current cannot change, so the difference between outputs stays near zero. Only the **difference** between inputs steers current from one side to the other.",
+    "model": "Assuming matched halves (`M1, M2`, each carrying `I_D = I_SS / 2`):\n- **Differential half-circuit**: the shared source node is a virtual AC ground, so `|A_dm| = g_m * (R_D || r_o)` (for differential output `v_out1 - v_out2` over `v_in1 - v_in2`). With a current-mirror active load (5-T OTA), single-ended output gain is still `g_m * (r_on || r_op)`.\n- **Common-mode half-circuit**: the tail resistance `R_SS` splits as `2*R_SS` per side. For a resistive load with mismatch `dR_D / R_D`:\n  - `A_cm,dm-to-cm ≈ -R_D / (1/g_m + 2*R_SS) * (dR_D / R_D)` (simplified).\n  - `CMRR = 20*log10(|A_dm / A_cm|)`.\n- Input common-mode range (ICMR): `V_in,cm,min = V_ov,tail + V_GS1`, `V_in,cm,max = min(V_DD, V_out + V_th1)`.",
+    "worked_example": "Use a differential pair where each branch matches our reference NMOS (`I_SS = 400 uA`, `I_D = 200 uA/side`, `g_m = 2.00 mS`, `r_o = 50 kOhm`, resistive load `R_D = 3.0 kOhm`, tail mirror `R_SS = 50 kOhm`):\n- Differential gain: `|A_dm| = 2.00 mS * (3k || 50k) = 5.66 V/V` (`15.1 dB`).\n- Common-mode gain (purely single-ended output, ignoring mismatch): `|A_cm| ≈ R_D / (2*R_SS) = 3k / 100k = 0.030 V/V` (`-30.5 dB`).\n- Single-ended CMRR: `15.1 - (-30.5) = 45.6 dB`. With a `1%` load resistor mismatch on a fully differential output, `CMRR` drops roughly to `20*log10(g_m * 2*R_SS / 0.01) = 86 dB` (idealized upper bound without `g_m` mismatch).",
+    "misconceptions": "- Assuming a differential output automatically yields infinite CMRR regardless of matching. Transistor `V_th` and load mismatches convert common-mode wobble directly into differential error.\n- Forgetting the **input-referred offset** `V_os ≈ sigma(V_th)` (~`2–3 mV` for a small pair), which sets the DC floor long before thermal noise matters.",
+    "checkpoint": "In a symmetric differential pair, if you replace a simple tail current mirror (`R_SS = 50 kOhm`) with a cascode tail source (`R_SS = 5.1 MOhm`), by how many dB does the ideal common-mode rejection improve (neglecting device mismatch)? (Answer: `20*log10(5.1M / 50k) ≈ 40.2 dB` — though in real silicon, device mismatch caps achievable CMRR far earlier.)",
+    "frontier": "Modern receivers and ADCs pair fully differential signal paths with common-mode feedback (CMFB) loops, chopper stabilization to eliminate `V_os` and `1/f` noise, and cross-quad common-centroid input-pair layouts to maintain `> 70–90 dB` CMRR across temperature."
+   },
+   "checkpoint": {
+    "q": "In a symmetric differential pair, if you replace a simple tail current mirror (`R_SS = 50 kOhm`) with a cascode tail source (`R_SS = 5.1 MOhm`), by how many dB does the ideal common-mode rejection improve (neglecting device mismatch)?",
+    "a": "`20*log10(5.1M / 50k) ≈ 40.2 dB` — though in real silicon, device mismatch caps achievable CMRR far earlier."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
+   }
+  },
+  "analog.feedback-stability": {
+   "id": "analog.feedback-stability",
+   "domain": "analog",
+   "stage": 50,
+   "title_en": "Negative Feedback, Compensation, and Stability",
+   "title_zh": "负反馈、频率补偿与稳定性",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "T(s)",
+     "meaning": "Loop gain transfer function",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "PM",
+     "meaning": "Phase margin at unity-gain crossover",
+     "unit": "deg"
+    },
+    {
+     "symbol": "C_c",
+     "meaning": "Miller compensation capacitor",
+     "unit": "F"
+    }
+   ],
+   "claims": [
+    {
+     "text": "A feedback loop achieves robust gain desensitization and distortion reduction when loop gain |T| >> 1, provided phase margin stays well above 45-60 degrees at unity-gain crossover.",
+     "evidence_refs": [
+      "book:razavi-design-of-analog-cmos-ics"
+     ]
+    },
+    {
+     "text": "Miller compensation splits the dominant and non-dominant poles via C_c multiplication while introducing a right-half-plane zero that can be cancelled with a series nulling resistor R_z ≈ 1/g_m2.",
+     "evidence_refs": [
+      "book:gray-analysis-and-design-of-analog-ics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "An open-loop amplifier is wild: its gain drifts with temperature, process, and swing. Negative feedback wraps a precision ratio network (`beta`) around a huge open-loop gain (`A`): as long as `A*beta >> 1`, closed-loop gain locks to `1/beta` regardless of transistor drift. The catch? Each amplifier stage adds phase lag; if phase hits `-180 deg` while `|T(j*omega)| >= 1`, negative feedback flips into positive feedback — and your amplifier turns into an oscillator.",
+    "model": "Closed-loop gain with loop gain `T(s) = A(s)*beta`:\n`A_cl(s) = A(s) / (1 + T(s)) ≈ 1/beta` (when `|T| >> 1`).\n- **Phase Margin**: `PM = 180 deg + angle(T(j*omega_u))`, where `|T(j*omega_u)| = 1`. Rule of thumb: `PM >= 60 deg` gives crisp settling with minimal overshoot (~`8–9%` in a 2nd-order loop).\n- **Miller compensation** between stage 1 output (`R_1`) and stage 2 output (`R_2, C_L`, transconductance `g_m2`):\n  - Dominant pole drops to `f_p1 ≈ 1 / (2*pi * g_m2 * R_2 * C_c * R_1)`.\n  - Unity-gain bandwidth `UGBW ≈ g_m1 / (2*pi * C_c)`.\n  - Non-dominant pole moves up to `f_p2 ≈ g_m2 / (2*pi * C_L)`.\n  - Unwanted RHP zero appears at `f_z = +g_m2 / (2*pi * C_c)`; adding series nulling resistor `R_z = 1/g_m2` pushes the zero to infinity (or `R_z > 1/g_m2` moves it into the LHP to boost PM!).",
+    "worked_example": "Design Miller compensation for a two-stage OTA (`g_m1 = 1.0 mS`, `C_c = 2.0 pF`, `C_L = 10.0 pF`, unity-gain feedback `beta = 1`):\n- `UGBW ≈ g_m1 / (2*pi * C_c) = 1e-3 / (2*pi * 2e-12) = 79.6 MHz`.\n- For `PM >= 60 deg` (ignoring the RHP zero after cancellation), place `f_p2 >= 2.2 * UGBW` → `g_m2 >= 2.2 * g_m1 * (C_L / C_c) = 2.2 * 1.0 mS * 5 = 11.0 mS`.\n- Without `R_z`, the RHP zero sits at `f_z = g_m2 / (2*pi*C_c) = 875 MHz` (adds `-5.2 deg` lag at `79.6 MHz`); inserting `R_z = 1/g_m2 = 90.9 Ohm` cancels it cleanly.",
+    "misconceptions": "- Measuring stability on a closed-loop AC plot instead of breaking the loop (via `iprobe`/Middlebrook STB) to inspect loop gain `T(s)`.\n- Thinking `45 deg` phase margin is plenty for precision step settling. `45 deg` produces noticeable ringing and ~`23%` overshoot; settling-critical ADC drivers and LDOs target `>= 60 deg` across all PVT corners.",
+    "checkpoint": "In a Miller-compensated two-stage op-amp with `C_c = 2 pF`, `C_L = 10 pF`, and `g_m2 = 11.0 mS`, what value of series nulling resistor `R_z` cancels the right-half-plane zero to infinity? (Answer: `R_z = 1 / g_m2 = 1 / 11 mS = 90.9 Ohm`.)",
+    "frontier": "Multi-stage low-voltage amplifiers (`< 0.9 V`) cannot rely on cascodes for gain, so designers use nested Miller (NMC), reversed nested Miller, or Ahuja cascode compensation to push `f_p2` higher per milliwatt and keep wide-bandwidth loops stable across `10x` load capacitance swings."
+   },
+   "checkpoint": {
+    "q": "In a Miller-compensated two-stage op-amp with `C_c = 2 pF`, `C_L = 10 pF`, and `g_m2 = 11.0 mS`, what value of series nulling resistor `R_z` cancels the right-half-plane zero to infinity?",
+    "a": "`R_z = 1 / g_m2 = 1 / 11 mS = 90.9 Ohm`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
+   }
+  },
+  "analog.gmid-methodology": {
+   "id": "analog.gmid-methodology",
+   "domain": "analog",
+   "stage": 100,
+   "title_en": "The gm/Id Design Methodology",
+   "title_zh": "gm/Id 设计方法学与器件定尺",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "hard"
+    },
+    {
+     "id": "analog.ota-and-opamp",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "g_m/I_D",
+     "meaning": "Transconductance efficiency",
+     "unit": "V^-1"
+    },
+    {
+     "symbol": "I_D/W",
+     "meaning": "Current density (inversion level proxy)",
+     "unit": "A/m"
+    },
+    {
+     "symbol": "f_T",
+     "meaning": "Intrinsic transit frequency",
+     "unit": "Hz"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Choosing gm/Id and channel length L uniquely determines inversion level, intrinsic gain gm*ro, current density Id/W, and transit frequency f_T from pre-characterized PDK tables.",
+     "evidence_refs": [
+      "book:jespers-murmann-systematic-design-gmid"
+     ]
+    },
+    {
+     "text": "Moderate inversion (typically gm/Id ≈ 10-15 V^-1) balances power efficiency, intrinsic gain, and speed for most low-voltage CMOS analog stages.",
+     "evidence_refs": [
+      "book:jespers-murmann-systematic-design-gmid"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Trying to size a 28 nm or 5 nm transistor with textbook `mu_n*Cox` is like navigating a modern highway with a 1950s paper map — velocity saturation and short-channel effects warp every constant. The **`g_m/I_D` method** flips the workflow upside down: instead of guessing `W/L` and praying, you **simulate one unit transistor once** to build lookup curves indexed by `g_m/I_D` (\"how much gain-per-amp efficiency do I want?\") and `L`, then read `I_D/W`, `g_m*r_o`, and `f_T` directly off the chart!",
+    "model": "Four universal normalized metrics (independent of `W` to first order):\n1. **Efficiency** `g_m / I_D` (`V^-1`): equals `2 / V_ov` in long-channel strong inversion (`5–10 V^-1`), peaks near `1 / (n*V_T) ≈ 25–30 V^-1` in weak inversion.\n2. **Intrinsic gain** `g_m * r_o`: rises with both `L` and `g_m / I_D`.\n3. **Speed** `f_T ≈ g_m / (2*pi * C_gg)`: rises sharply as `g_m / I_D` drops toward strong inversion (and `L` shrinks).\n4. **Current density** `I_D / W`: once target `g_m` is picked from noise/GBW specs, compute `I_D = g_m / (g_m/I_D)` and `W = I_D / (I_D/W)` in two lines — **zero iterations**!",
+    "worked_example": "Suppose an OTA input pair needs `g_m = 2.00 mS` (set by noise `2.35 nV/sqrt(Hz)` and `UGBW`):\n- Strong inversion choice (`g_m/I_D = 10 V^-1`, `V_ov = 0.20 V`): requires `I_D = 2.00 mS / 10 = 200 uA`.\n- Moderate inversion choice (`g_m/I_D = 18 V^-1`): requires `I_D = 2.00 mS / 18 = 111.1 uA` — **saving `44.4%` static power** while keeping `g_m` and thermal noise floor unchanged!\n- The price: `W` increases significantly (since `I_D/W` drops), parasitic `C_gg` grows, and `f_T` decreases — trading speed and area for power efficiency.",
+    "misconceptions": "- Believing `g_m/I_D` is only an academic trick. Production analog teams across ADC, PLL, RF, and PMIC groups rely on `g_m/I_D` lookup tables specifically because SPICE models hide exact `mu_eff` and `V_th` anyway.\n- Pushing *every* transistor into weak inversion (`g_m/I_D > 20`). Input pairs love high `g_m/I_D`, whereas **current mirrors and active loads** want low `g_m/I_D` (`6–10 V^-1`) for better mismatch and lower load noise!",
+    "checkpoint": "An amplifier stage requires `g_m = 2.00 mS`. If you shift its operating point from `g_m/I_D = 10 V^-1` to `g_m/I_D = 18 V^-1`, how much bias current `I_D` is needed, and what two device properties get worse as the tradeoff? (Answer: `I_D = 111.1 uA` (`44.4%` lower); gate width `W`/capacitance `C_gg` increases and transit frequency `f_T` decreases.)",
+    "frontier": "Automated analog sizing flows combine pre-built multi-corner `g_m/I_D` Python/MATLAB lookup tables with constrained optimization (PVT + Monte Carlo) so first-pass transistor dimensions hit target specs within a single simulation iteration."
+   },
+   "checkpoint": {
+    "q": "An amplifier stage requires `g_m = 2.00 mS`. If you shift its operating point from `g_m/I_D = 10 V^-1` to `g_m/I_D = 18 V^-1`, how much bias current `I_D` is needed, and what two device properties get worse as the tradeoff?",
+    "a": "`I_D = 111.1 uA` (`44.4%` lower); gate width `W`/capacitance `C_gg` increases and transit frequency `f_T` decreases."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
+   }
+  },
+  "analog.landscape": {
+   "id": "analog.landscape",
+   "domain": "analog",
+   "stage": 0,
+   "title_en": "Analog IC Landscape and Design Methodology",
+   "title_zh": "模拟集成电路全景与设计方法",
+   "status": "draft",
+   "prereqs": [],
+   "symbols": [
+    {
+     "symbol": "V_DD",
+     "meaning": "Supply voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "g_m/I_D",
+     "meaning": "Transconductance efficiency",
+     "unit": "V^-1"
+    },
+    {
+     "symbol": "f_T",
+     "meaning": "Intrinsic transit frequency",
+     "unit": "Hz"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Analog IC design trades gain, bandwidth, noise, linearity, swing, and power simultaneously under fixed supply and process constraints.",
+     "evidence_refs": [
+      "book:razavi-design-of-analog-cmos-ics"
+     ]
+    },
+    {
+     "text": "Systematic gm/Id lookup tables decouple hand sizing from simplified long-channel square-law assumptions in modern CMOS nodes.",
+     "evidence_refs": [
+      "book:jespers-murmann-systematic-design-gmid"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Every real-world signal — voice, temperature, radio waves, battery voltage — arrives as a tiny continuous voltage or current, while processors speak only discrete 0s and 1s. Analog building blocks sit at that boundary: they amplify faint signals above noise, copy and regulate clean bias currents and supply rails, compare thresholds, and drive capacitive loads without distorting or oscillating.",
+    "model": "Unlike digital logic (where timing and area dominate), analog blocks live inside a coupled six-corner tradeoff: gain, speed (bandwidth/slew), noise, linearity, voltage headroom (swing), and static power. Core building blocks stack naturally from device physics up to subsystems: MOS biasing → single-stage amplifiers and current mirrors → differential pairs and noise → feedback compensation → OTAs/two-stage op-amps → bandgap references and LDO regulators → `gm/Id` sizing and layout/PVT sign-off.",
+    "worked_example": "Consider a teaching reference process (`VDD = 1.2 V`, `Vth,n = 0.40 V`, `mu_n*Cox = 200 uA/V^2`, `lambda = 0.10 V^-1` at `L = 0.25 um`, `T = 300 K`). A single transistor biased at `Id = 200 uA` and `Vov = 0.20 V` burns `VDD * Id = 240 uW` and achieves `gm = 2.00 mS`, `ro = 50.0 kOhm`, and intrinsic gain `gm*ro = 100 (40.0 dB)`. Trying to double gain without raising power pushes either toward longer `L` (lower `f_T`, larger area) or cascode stacking (less headroom inside `1.2 V`).",
+    "misconceptions": "- Treating hand-calculated square-law formulas as exact silicon predictions in nanometer CMOS. Square-law equations teach directionality and scaling intuition; real sizing uses simulated `gm/Id` tables and corner sign-off.\n- Thinking analog design means memorizing dozens of isolated schematics. Almost every OTA, LDO, PLL charge pump, and ADC front end is assembled from the same ~6 primitives.",
+    "checkpoint": "Name the six coupled metrics that form the core analog IC tradeoff hexagon, and explain why a `1.2 V` supply makes voltage headroom tighter than in legacy `3.3 V` nodes. (Answer: Gain, bandwidth/speed, noise, linearity, voltage swing/headroom, and power; threshold voltage `V_th` does not scale down as fast as `V_DD`, leaving a smaller `V_DD - V_th` window for stacked saturation devices.)",
+    "frontier": "Modern SoCs integrate analog blocks in FinFET and GAA nodes with aggressive supply scaling (`0.7–0.9 V`), shifting complexity from high-gain stacks to digitally assisted calibration, inverter-based transconductors, and automated sizing flows grounded in `gm/Id` lookup tables."
+   },
+   "checkpoint": {
+    "q": "Name the six coupled metrics that form the core analog IC tradeoff hexagon, and explain why a `1.2 V` supply makes voltage headroom tighter than in legacy `3.3 V` nodes.",
+    "a": "Gain, bandwidth/speed, noise, linearity, voltage swing/headroom, and power; threshold voltage `V_th` does not scale down as fast as `V_DD`, leaving a smaller `V_DD - V_th` window for stacked saturation devices."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
+   }
+  },
+  "analog.layout-matching-pvt": {
+   "id": "analog.layout-matching-pvt",
+   "domain": "analog",
+   "stage": 100,
+   "title_en": "Analog Layout Matching, Parasitics, and PVT Sign-Off",
+   "title_zh": "模拟版图匹配、寄生与 PVT 签核",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "analog.differential-pairs",
+     "type": "hard"
+    },
+    {
+     "id": "analog.ota-and-opamp",
+     "type": "hard"
+    },
+    {
+     "id": "analog.gmid-methodology",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "C_pk",
+     "meaning": "Process capability index (yield metric)",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "sigma_Vth",
+     "meaning": "Threshold voltage mismatch std dev",
+     "unit": "V"
+    },
+    {
+     "symbol": "PVT",
+     "meaning": "Process, Voltage, Temperature corner matrix",
+     "unit": "dimensionless"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Common-centroid/interdigitated arrays with identical gate orientation and rail-tied dummy perimeters cancel linear process/thermal gradients and etch proximity errors.",
+     "evidence_refs": [
+      "paper:pelgrom-1989-matching"
+     ]
+    },
+    {
+     "text": "Post-layout DSPF parasitic extraction must be re-simulated across the full PVT corner matrix and Monte Carlo mismatch runs before claiming sign-off.",
+     "evidence_refs": [
+      "book:gray-analysis-and-design-of-analog-ics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "A schematic drawn on a clean white screen lives in fantasy land: every wire has zero resistance, every identical pair sits at the exact same temperature and oxide thickness, and `TT / 1.2 V / 27 °C` looks spotless. Real silicon is a tiny glowing wafer with doping gradients, stress edges, and resistive copper traces. Analog layout and PVT sign-off are how you make sure your circuit works on **every** die from `-40 °C` to `+125 °C`, not just one lucky typical simulation.",
+    "model": "Four sign-off pillars:\n1. **Matching layout**: split matched pairs (`A, B`) into equal unit fingers, place in 1D interdigitated (`ABBA`) or 2D common-centroid (`AB / BA`) matrices, keep **identical gate orientation** (never mix `R0`/`R180`), and wrap with rail-tied dummy fingers plus closed P+/N-well guard rings to block latch-up and substrate noise.\n2. **PVT corner matrix**: typically 5 process corners (`tt, ss, ff, sf, fs`) × 3 supply levels (`V_DD ± 10%`) × 3 temperatures (`-40, 27, 125 °C`) = up to **45 corners**. Never extrapolate a `tt` pass to full PVT!\n3. **Monte Carlo yield**: sample count `N = 30` for fast screen, `N >= 200` for sign-off; report mean, `sigma`, `C_p / C_pk` (`C_pk >= 1.33` target for ~`>99.99%` yield one-sided / `3.99 sigma`).\n4. **DRC / LVS / PEX post-sim**: bind schematic, GDS, clean DRC/LVS receipts, and extracted `rcc`/`rc` DSPF to the **exact same saved revision**; replay the identical pre-layout testbench and inspect `pre_vs_post` deltas (UGBW, PM, offset, CMRR, power).",
+    "worked_example": "Consider our differential input pair (`W = 12.5 um, L = 0.25 um, A_VT = 4 mV*um`):\n- One-side `sigma(V_th) = 4 / sqrt(12.5 * 0.25) = 2.26 mV`.\n- Pair differential offset std dev: `sigma(V_os) = sqrt(2) * sigma(V_th) = 3.20 mV`.\n- For a `±10 mV` spec limit, `C_pk = 10 / (3 * 3.20) = 1.04` (**fails** the `1.33` target!). To reach `C_pk >= 1.33`, we need `sigma(V_os) <= 10 / (3 * 1.33) = 2.51 mV`, meaning increasing gate area `W*L` by `(3.20 / 2.51)^2 ≈ 1.63x` (or enabling trimming/chopping).",
+    "misconceptions": "- Mirroring one half of a differential pair horizontally (`R180` / `MY`) for routing convenience. Asymmetric implant tilt and poly-gate stress immediately break matching!\n- Running post-layout DSPF extraction only at `tt / 27 °C` and assuming worst-case `ss / 125 °C` margins stay intact. Metal resistance rises strongly with temperature and can erode stability/headroom unexpectedly.",
+    "checkpoint": "If a matched differential pair has `sigma(V_os) = 3.20 mV` and a product requires `C_pk >= 1.33` against a `±10 mV` offset limit, does the current sizing pass — and roughly how much must the gate area `W*L` grow to pass? (Answer: No, `C_pk = 1.04 < 1.33`; area must grow by roughly `1.63x`, or add offset trim/chopping.)",
+    "frontier": "Modern foundry flows integrate electromigration/IR-drop (EM/IR) sign-off, thermal coupling maps, and automated constraint-driven analog place-and-route (APR) with embedded LVS/PEX loops to compress weeks of manual layout iteration into hours."
+   },
+   "checkpoint": {
+    "q": "If a matched differential pair has `sigma(V_os) = 3.20 mV` and a product requires `C_pk >= 1.33` against a `±10 mV` offset limit, does the current sizing pass — and roughly how much must the gate area `W*L` grow to pass?",
+    "a": "No, `C_pk = 1.04 < 1.33`; area must grow by roughly `1.63x`, or add offset trim/chopping."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
+   }
+  },
+  "analog.ldo-regulator": {
+   "id": "analog.ldo-regulator",
+   "domain": "analog",
+   "stage": 50,
+   "title_en": "Low-Dropout Regulators and PSRR",
+   "title_zh": "低压差线性稳压器与 PSRR",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "analog.ota-and-opamp",
+     "type": "hard"
+    },
+    {
+     "id": "analog.bandgap-reference",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "V_DO",
+     "meaning": "Dropout voltage (V_IN - V_OUT minimum)",
+     "unit": "V"
+    },
+    {
+     "symbol": "PSRR",
+     "meaning": "Power-supply rejection ratio",
+     "unit": "dB"
+    },
+    {
+     "symbol": "C_L",
+     "meaning": "Output decoupling capacitor",
+     "unit": "F"
+    }
+   ],
+   "claims": [
+    {
+     "text": "A PMOS pass-transistor LDO achieves low dropout voltage V_DO ≈ I_load * R_on while requiring careful pole-zero tracking across wide load-current swings.",
+     "evidence_refs": [
+      "book:gray-analysis-and-design-of-analog-ics"
+     ]
+    },
+    {
+     "text": "PSRR degrades near and beyond the LDO loop unity-gain bandwidth because the error amplifier can no longer suppress supply ripple.",
+     "evidence_refs": [
+      "book:razavi-design-of-analog-cmos-ics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Switch-mode buck converters are efficient, but their switching leaves tens of millivolts of noisy ripple on `V_IN` — poison for VCOs, PLLs, and sensitive ADCs. An **LDO** acts like a fast, quiet variable resistor placed between noisy `V_IN` and clean `V_OUT`: an error amplifier constantly compares a scaled copy of `V_OUT` against a rock-solid bandgap reference `V_ref` and tweaks the pass transistor gate to swallow supply ripple and load-current steps alike.",
+    "model": "- Regulated output: `V_OUT = V_ref * (1 + R_1 / R_2)`.\n- **Dropout & efficiency**: `V_DO = V_IN,min - V_OUT ≈ I_load * R_on,pass` (for PMOS pass FET). Power efficiency is bounded by `eta ≈ V_OUT / V_IN` (ignoring quiescent current `I_Q`).\n- **Load regulation**: `dV_OUT / dI_load ≈ R_out,closed ≈ (r_o,pass || R_L) / (1 + T(0))`.\n- **Stability trap**: the output pole `f_p,out = 1 / (2*pi * R_out * C_L)` moves dramatically with `I_load` (because `r_o,pass ∝ 1/I_load`!). At zero load it plunges to Hz/kHz; at max load it shoots up, while the error-amp gate pole stays put. Designers stabilize with external capacitor ESR zero, Miller damping, or adaptive biasing.\n- **PSRR**: `PSRR(f) = -20*log10(|dV_OUT / dV_IN|)` (convention varies; here positive dB = stronger rejection). High at DC (`~T(0)`), rolls off above LDO `UGBW`, recovered at very high MHz frequencies by passive `C_L` bypassing.",
+    "worked_example": "Design an LDO supplying a PLL core (`V_IN = 1.2 V`, `V_OUT = 1.0 V`, `I_load = 10 mA`, `I_Q = 100 uA`, `V_ref = 0.60 V`):\n- Feedback ratio: `R_1 / R_2 = 1.0 / 0.60 - 1 = 0.667`.\n- Max efficiency: `eta = (1.0 * 10 mA) / (1.2 * 10.1 mA) = 82.5%`, dissipating `~2.12 mW` as heat.\n- For `V_DO <= 150 mV` at `10 mA`, pass FET needs `R_on <= 15 Ohm` — requiring a wide PMOS pass device with huge gate capacitance `C_gg` (creating a tough internal non-dominant pole!).\n- With a `100 nF` decoupling cap having `0.5 Ohm` ESR, the ESR zero sits at `1 / (2*pi * 0.5 * 100e-9) = 3.18 MHz`.",
+    "misconceptions": "- Believing a bigger `C_L` always makes an LDO more stable. With a low-ESR ceramic capacitor (`ESR -> 0`), adding `C_L` moves the output pole down with no compensating zero, which can actually **oscillate** an externally compensated LDO!\n- Assuming LDO DC PSRR (`60–80 dB`) still works at a `20 MHz` buck switching harmonic. Beyond `UGBW`, passive output filtering and feed-forward ripple cancellation take over.",
+    "checkpoint": "An LDO regulates `V_IN = 1.2 V` down to `V_OUT = 1.0 V` at `I_load = 10 mA` with `I_Q = 100 uA`. What is its power efficiency, and why does switching from a `1 uF` electrolytic cap (moderate ESR) to a `1 uF` ultra-low-ESR ceramic cap risk oscillation? (Answer: `82.5%` efficiency; removing ESR eliminates the stabilizing left-half-plane zero that used to boost phase margin around crossover.)",
+    "frontier": "Modern SoCs use **capless (internal-compensation) digital and analog LDOs** right next to PLLs and SRAM banks, eliminating bulky board capacitors while achieving fast nanosecond load-step recovery and `> 40 dB` PSRR up to tens of MHz."
+   },
+   "checkpoint": {
+    "q": "An LDO regulates `V_IN = 1.2 V` down to `V_OUT = 1.0 V` at `I_load = 10 mA` with `I_Q = 100 uA`. What is its power efficiency, and why does switching from a `1 uF` electrolytic cap (moderate ESR) to a `1 uF` ultra-low-ESR ceramic cap risk oscillation?",
+    "a": "`82.5%` efficiency; removing ESR eliminates the stabilizing left-half-plane zero that used to boost phase margin around crossover."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
+   }
+  },
+  "analog.mos-physics-biasing": {
+   "id": "analog.mos-physics-biasing",
+   "domain": "analog",
+   "stage": 1,
+   "title_en": "MOS Device Physics and Operating Regions",
+   "title_zh": "MOS 器件物理与工作区直觉",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "analog.landscape",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "V_ov",
+     "meaning": "Overdrive voltage (V_GS - V_th)",
+     "unit": "V"
+    },
+    {
+     "symbol": "g_m",
+     "meaning": "Gate transconductance",
+     "unit": "S"
+    },
+    {
+     "symbol": "r_o",
+     "meaning": "Small-signal output resistance",
+     "unit": "Ohm"
+    },
+    {
+     "symbol": "I_D",
+     "meaning": "Drain bias current",
+     "unit": "A"
+    }
+   ],
+   "claims": [
+    {
+     "text": "To operate as a high-gain linear transconductor, a MOSFET must remain in saturation with V_DS >= V_DS,sat (long-channel: V_DS >= V_ov).",
+     "evidence_refs": [
+      "book:razavi-design-of-analog-cmos-ics"
+     ]
+    },
+    {
+     "text": "Channel-length modulation introduces finite output resistance r_o ≈ 1/(lambda * I_D) in the simplified model, bounding intrinsic gain g_m*r_o.",
+     "evidence_refs": [
+      "book:gray-analysis-and-design-of-analog-ics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Think of a MOSFET as a voltage-controlled water valve: gate voltage `V_GS` sets how wide the channel opens, while drain-source voltage `V_DS` provides the pressure pushing water across. When `V_DS` is small (triode), current depends strongly on both gate and drain like a variable resistor. Once `V_DS` rises past pinch-off (saturation), the valve becomes a nearly constant current source controlled primarily by `V_GS` — ideal for amplification.",
+    "model": "In the teaching long-channel square-law model (explicitly an intuition model, not an advanced-node BSIM substitute), with `V_ov = V_GS - V_th`:\n- Cutoff (`V_GS < V_th`): `I_D ≈ 0` (in reality, exponential subthreshold leakage exists).\n- Triode (`V_DS < V_ov`): `I_D = mu_n*Cox*(W/L)*[V_ov*V_DS - V_DS^2/2]`.\n- Saturation (`V_DS >= V_ov`): `I_D = 0.5*mu_n*Cox*(W/L)*V_ov^2*(1 + lambda*V_DS)`.\n\nLinearizing around a DC operating point yields small-signal transconductance `g_m = 2*I_D / V_ov = sqrt(2*mu_n*Cox*(W/L)*I_D)` and output resistance `r_o ≈ 1 / (lambda * I_D)`. Thus the maximum voltage gain a single transistor can ever deliver on its own is its intrinsic gain `g_m * r_o = 2 / (lambda * V_ov)`.",
+    "worked_example": "Using the teaching process (`mu_n*Cox = 200 uA/V^2`, `Vth = 0.40 V`, `lambda = 0.10 V^-1` at `L = 0.25 um`), bias an NMOS at `I_D = 200 uA` and `V_ov = 0.20 V` (`V_GS = 0.60 V`):\n- Required aspect ratio: `W/L = 2*I_D / (mu_n*Cox*V_ov^2) = 400 uA / (200 uA/V^2 * 0.04 V^2) = 50` (`W = 12.5 um`).\n- `g_m = 2*200 uA / 0.20 V = 2.00 mS`.\n- `r_o = 1 / (0.10 * 200 uA) = 50.0 kOhm`.\n- Intrinsic gain: `g_m * r_o = 2.00 mS * 50.0 kOhm = 100` (`40.0 dB`).\nTo stay comfortably in saturation across PVT corners, keep `V_DS - V_ov >= 50–80 mV`.",
+    "misconceptions": "- Believing `I_D = 0` strictly when `V_GS < V_th`. In subthreshold/weak inversion, `I_D` decreases exponentially (`~60–90 mV/dec` at 300 K) and actually delivers the highest `g_m / I_D` efficiency (~25–30 V^-1) for ultra-low-power analog blocks.\n- Checking saturation with `V_DS > V_GS` instead of `V_DS >= V_ov` (`V_GS - V_th`). Requiring `V_DS > V_GS` wastes an unnecessary `V_th` of headroom.",
+    "checkpoint": "In the teaching model above, if you double `I_D` while keeping `W/L` fixed, how do `V_ov`, `g_m`, and `r_o` scale? (Answer: `V_ov` increases by `sqrt(2)`, `g_m` increases by `sqrt(2)`, and `r_o` drops by `1/2`, so intrinsic gain `g_m*r_o` shrinks by `1/sqrt(2)`.)",
+    "frontier": "In short-channel FinFET/GAA transistors, velocity saturation, DIBL, and self-heating invalidate simple square-law `1/lambda` scaling. Designers replace analytical `mu_n*Cox` estimates with characterized `g_m/I_D`, `g_m*r_o`, `I_D/W`, and `f_T` lookup tables generated directly from foundry PDK simulations."
+   },
+   "checkpoint": {
+    "q": "In the teaching model above, if you double `I_D` while keeping `W/L` fixed, how do `V_ov`, `g_m`, and `r_o` scale?",
+    "a": "`V_ov` increases by `sqrt(2)`, `g_m` increases by `sqrt(2)`, and `r_o` drops by `1/2`, so intrinsic gain `g_m*r_o` shrinks by `1/sqrt(2)`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
+   }
+  },
+  "analog.noise-in-analog": {
+   "id": "analog.noise-in-analog",
+   "domain": "analog",
+   "stage": 10,
+   "title_en": "Noise Analysis and Input-Referred Noise",
+   "title_zh": "模拟电路噪声分析与输入折算",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "v_n,in",
+     "meaning": "Input-referred noise voltage spectral density",
+     "unit": "V/sqrt(Hz)"
+    },
+    {
+     "symbol": "gamma",
+     "meaning": "MOS thermal noise excess factor",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "f_c",
+     "meaning": "Flicker noise corner frequency",
+     "unit": "Hz"
+    }
+   ],
+   "claims": [
+    {
+     "text": "A MOSFET channel generates thermal noise current PSD 4*k*T*gamma*g_m (gamma ≈ 2/3 long-channel, larger in short-channel devices) plus 1/f flicker noise inversely proportional to W*L.",
+     "evidence_refs": [
+      "book:razavi-design-of-analog-cmos-ics"
+     ]
+    },
+    {
+     "text": "Dividing output noise by the square of voltage gain yields input-referred noise, allowing fair SNR comparison directly against the input signal amplitude.",
+     "evidence_refs": [
+      "book:gray-analysis-and-design-of-analog-ics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Every resistor jiggles with random thermal electron motion, and every transistor adds channel thermal hiss plus slow `1/f` trap-release rumble. Output noise alone cannot tell you if an amplifier is \"quiet\" — a huge gain makes output noise look huge even when the amplifier is excellent. Dividing output noise back to the input (`input-referred noise`) puts noise and your tiny input signal on the exact same ruler.",
+    "model": "One-sided power spectral densities at temperature `T` (Kelvin; `k*T ≈ 4.14e-21 J` at `300 K`):\n- Resistor thermal noise: `S_v,R = 4*k*T*R` (`V^2/Hz`), or `S_i,R = 4*k*T / R` (`A^2/Hz`).\n- MOSFET channel thermal noise: `S_i,d = 4*k*T*gamma*g_m` (`gamma ≈ 2/3` long-channel saturation; commonly `1.0–1.5` in deep submicron).\n- MOSFET `1/f` flicker noise: `S_v,f = K / (Cox * W * L * f)`.\n- **Input-referred noise of a CS stage** with active current-source load (`g_m2`):\n  `S_v,in = 4*k*T*gamma * (1/g_m1 + g_m2 / g_m1^2)`.\n  Notice the classic analog rule: **input transistor wants high `g_m1`, active load wants low `g_m2` (larger `V_ov2`)**.\n- Total RMS noise over noise bandwidth `BW_n` (for first-order LP pole `f_p`, `BW_n = (pi/2) * f_p`): `v_n,rms = sqrt(integral S_v,in(f) df)`.",
+    "worked_example": "At `T = 300 K` with our reference NMOS (`g_m1 = 2.00 mS`, `gamma = 2/3`, ideal noiseless load):\n- Channel current noise: `S_i,d = 4 * 4.142e-21 * (2/3) * 2.0e-3 = 2.209e-23 A^2/Hz`.\n- Input-referred voltage noise: `v_n,in = sqrt(S_i,d) / g_m1 = sqrt(4*k*T*gamma / g_m1) = 2.35 nV/sqrt(Hz)`.\n- Over a `1 MHz` flat bandwidth, `v_n,rms = 2.35 nV * sqrt(1e6) = 2.35 uV_rms` (equivalent to a `~333 Ohm` resistor's thermal noise!). Adding a noisy active load with `g_m2 = g_m1` doubles power (`+3 dB`), raising `v_n,in` to `3.33 nV/sqrt(Hz)`.",
+    "misconceptions": "- Summing uncorrelated noise voltages linearly (`v1 + v2`) instead of in power (`sqrt(v1^2 + v2^2)`).\n- Believing a cascode device significantly increases thermal noise. At low-to-medium frequencies, its source sees high impedance `r_o1`, so its own drain noise circulates locally and contributes very little to the output!",
+    "checkpoint": "In a CS amplifier with active current-source load, keeping `g_m1` fixed, how should you adjust the **load transistor's** `V_ov2` (`g_m2/I_D`) to lower total input-referred thermal noise? (Answer: Increase `V_ov2` — lowering `g_m2` for the same bias current `I_D` — because the load contributes `g_m2 / g_m1^2` to `S_v,in`.)",
+    "frontier": "Precision sensor front ends combine PMOS input pairs (historically lower `1/f` noise in many bulk CMOS nodes) with large gate area, chopping, or auto-zeroing to push `f_c` below `10 Hz`, reaching sub-`1 nV/sqrt(Hz)` noise floors inside milliwatt budgets."
+   },
+   "checkpoint": {
+    "q": "In a CS amplifier with active current-source load, keeping `g_m1` fixed, how should you adjust the **load transistor's** `V_ov2` (`g_m2/I_D`) to lower total input-referred thermal noise?",
+    "a": "Increase `V_ov2` — lowering `g_m2` for the same bias current `I_D` — because the load contributes `g_m2 / g_m1^2` to `S_v,in`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
+   }
+  },
+  "analog.ota-and-opamp": {
+   "id": "analog.ota-and-opamp",
+   "domain": "analog",
+   "stage": 50,
+   "title_en": "Operational Transconductance Amplifiers and Two-Stage Op-Amps",
+   "title_zh": "跨导运放与两级米勒运放",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "analog.differential-pairs",
+     "type": "hard"
+    },
+    {
+     "id": "analog.feedback-stability",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "UGBW",
+     "meaning": "Unity-gain bandwidth",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "SR",
+     "meaning": "Slew rate",
+     "unit": "V/s"
+    },
+    {
+     "symbol": "G_m",
+     "meaning": "Overall transconductance",
+     "unit": "S"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Single-stage OTAs (5-T, telescopic, folded cascode) achieve dominant-pole compensation directly at the output load capacitor C_L, yielding high speed per mW.",
+     "evidence_refs": [
+      "book:allen-holberg-cmos-analog-circuit-design"
+     ]
+    },
+    {
+     "text": "Two-stage Miller op-amps decouple DC gain and output swing by pairing a high-gain differential input stage with a rail-to-rail common-source output stage.",
+     "evidence_refs": [
+      "book:razavi-design-of-analog-cmos-ics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "An **OTA** is strictly a voltage-controlled current source (`i_out = G_m * v_in`) with high output impedance — great for driving on-chip capacitors inside switched-capacitor filters and PLLs. A classic **op-amp** adds a large-swing second stage (or low-impedance buffer) to achieve both very high DC gain (`70–100 dB`) and rail-to-rail output swing, making it the Swiss-army knife of analog IC design.",
+    "model": "- **5-T OTA**: `A_0 = g_m1 * (r_on || r_op)` (~`30–40 dB`), `UGBW = g_m1 / (2*pi*C_L)`, `SR = I_SS / C_L`.\n- **Folded-Cascode OTA**: boosts `A_0` to `~60–75 dB` while allowing input common-mode to touch one rail (good for `1.2 V` supplies), still single dominant pole at `C_L`.\n- **Two-Stage Miller Op-Amp**:\n  - `A_0 = [g_m1*(r_o1||r_o3)] * [g_m6*(r_o6||r_o7)]` (product of two stages, easily `> 70 dB`).\n  - `UGBW ≈ g_m1 / (2*pi*C_c)`.\n  - `SR ≈ I_SS1 / C_c` (assuming stage 2 bias current `I_D6 >= SR*(C_c + C_L)`).\n  - Requires `g_m6 >= 2.2 * g_m1 * (C_L / C_c)` (plus `R_z`) for `PM >= 60 deg`.",
+    "worked_example": "Compare a two-stage Miller op-amp spec (`g_m1 = 1.0 mS`, `I_SS1 = 100 uA`, `C_c = 2.0 pF`, `C_L = 10.0 pF`):\n- `UGBW = 1.0 mS / (2*pi * 2.0 pF) = 79.6 MHz`.\n- Slew rate: `SR = 100 uA / 2.0 pF = 50 V/us`.\n- For stage 2 not to slew-limit while driving both `C_c` and `C_L`, `I_D6 >= 50 V/us * (2 + 10) pF = 600 uA` (large current cost in stage 2!).\n- For `PM >= 60 deg`, `g_m2 >= 11.0 mS` with `R_z = 90.9 Ohm`.",
+    "misconceptions": "- Believing a two-stage op-amp always has higher bandwidth than a single-stage OTA. Miller compensation often *lowers* achievable bandwidth per mW because stage 2 must burn extra current just to push `f_p2` past `UGBW`.\n- Sizing `I_D6` smaller than `SR * (C_c + C_L)`, which creates asymmetric rising/falling slew rates and hidden transient distortion.",
+    "checkpoint": "In our Miller op-amp (`I_SS1 = 100 uA`, `C_c = 2.0 pF`, `C_L = 10.0 pF`), what is the theoretical slew rate `SR`, and what minimum output-stage current `I_D6` avoids internal slew limiting? (Answer: `SR = 50 V/us`; `I_D6 >= 50 V/us * 12 pF = 600 uA`.)",
+    "frontier": "Dynamic/class-AB output stages, inverter-based ring amplifiers (ringamps), and digitally assisted zero-crossing comparators slash the static power overhead of classic class-A Miller op-amps inside modern pipeline and sigma-delta ADCs."
+   },
+   "checkpoint": {
+    "q": "In our Miller op-amp (`I_SS1 = 100 uA`, `C_c = 2.0 pF`, `C_L = 10.0 pF`), what is the theoretical slew rate `SR`, and what minimum output-stage current `I_D6` avoids internal slew limiting?",
+    "a": "`SR = 50 V/us`; `I_D6 >= 50 V/us * 12 pF = 600 uA`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
+   }
+  },
+  "analog.single-stage-amplifiers": {
+   "id": "analog.single-stage-amplifiers",
+   "domain": "analog",
+   "stage": 10,
+   "title_en": "Single-Stage Amplifiers: CS, CG, and Source Follower",
+   "title_zh": "单级放大器：共源、共栅与源随器",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "analog.mos-physics-biasing",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "A_v",
+     "meaning": "Small-signal voltage gain",
+     "unit": "V/V"
+    },
+    {
+     "symbol": "R_out",
+     "meaning": "Output resistance",
+     "unit": "Ohm"
+    },
+    {
+     "symbol": "R_S",
+     "meaning": "Source degeneration resistor",
+     "unit": "Ohm"
+    }
+   ],
+   "claims": [
+    {
+     "text": "A common-source amplifier achieves inverting voltage gain -g_m * (R_D || r_o), reaching -(g_m*r_o)/2 with a matched active current-source load.",
+     "evidence_refs": [
+      "book:razavi-design-of-analog-cmos-ics"
+     ]
+    },
+    {
+     "text": "Adding a cascode transistor raises output resistance from r_o to approximately g_m * r_o^2 at the cost of extra vertical headroom.",
+     "evidence_refs": [
+      "book:gray-analysis-and-design-of-analog-ics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Every transistor has three signal terminals: gate, source, and drain. Grounding one terminal (at AC) and using the other two as input/output gives the three classic single-stage topologies:\n- **Common-Source (CS)**: gate in, drain out — the workhorse voltage amplifier (inverting).\n- **Common-Gate (CG)**: source in, drain out — low input impedance current buffer, non-inverting, great against Miller capacitance.\n- **Source Follower (SF / CD)**: gate in, source out — voltage buffer with gain slightly below 1 and low output impedance `~1/g_m`.\nStacking a CG device atop a CS device creates the **Cascode**, turning finite `r_o` into giant `g_m*r_o^2`.",
+    "model": "- **CS with load `R_L`**: `A_v = -g_m * (R_L || r_o)`, `R_in = inf` (at DC), `R_out = R_L || r_o`.\n- **CS with source degeneration `R_S`**: effective transconductance `G_m = g_m / (1 + g_m*R_S)`, output resistance boosts to `R_out = r_o + R_S + g_m*r_o*R_S` (ignoring body effect for intuition), trading gain for linearity and impedance.\n- **Telescopic Cascode (`M1` CS + `M2` CG)**: `R_out = r_o1 + r_o2 + g_m2*r_o2*r_o1 ≈ g_m2*r_o2*r_o1`. With a matched PMOS cascode load, `|A_v| ≈ g_m1 * (R_out,n || R_out,p)`.\n- **Source Follower** (with body-effect ratio `chi = g_mb / g_m`): no-load `A_v ≈ 1 / (1 + chi)` and `R_out ≈ 1 / (g_m*(1 + chi) + 1/r_o)`.",
+    "worked_example": "Using our reference NMOS (`VDD = 1.2 V`, `I_D = 200 uA`, `V_ov = 0.20 V`, `g_m = 2.00 mS`, `r_o = 50.0 kOhm`):\n1. **CS resistive load** (`R_D = 3.0 kOhm`): `V_OUT,dc = 1.2 - 0.2 mA * 3 kOhm = 0.60 V` (400 mV saturation margin). `A_v = -2.00 mS * (3 kOhm || 50 kOhm) = -5.66 V/V` (`15.1 dB`).\n2. **CS active PMOS load** (`r_op = 50.0 kOhm`): `A_v = -2.00 mS * 25.0 kOhm = -50.0 V/V` (`34.0 dB`).\n3. **Source degeneration** (`R_S = 500 Ohm`, `g_m*R_S = 1.0`): `G_m = 1.00 mS`, `R_out = 50 + 0.5 + 50 = 100.5 kOhm`.\n4. **Cascode** (identical `M1, M2`): `R_out = 50k + 50k + 2m*50k*50k = 5.10 MOhm`. With matched PMOS cascode load, `|A_v| = 2m * 2.55M = 5100 V/V` (`74.2 dB`).\n5. **Source follower** (`chi = 0.2`, `R_L = 5 kOhm`): no-load `A_v = 0.833`, `R_out = 413.2 Ohm`, loaded `A_v = 0.763`.",
+    "misconceptions": "- Expecting a resistive-load CS amplifier to reach `g_m*r_o = 100` on a `1.2 V` supply. Achieving `R_D = 50 kOhm` at `200 uA` would require a `10 V` drop across `R_D` — completely impossible! That headroom conflict is why IC designers use active current-source loads.\n- Ignoring body effect in an NMOS source follower inside a shared P-substrate, which drags gain down from `~1` to `~0.8` and adds signal-dependent `V_th` nonlinearity.",
+    "checkpoint": "Why does adding a `500 Ohm` source degeneration resistor reduce `G_m` of our `g_m = 2.00 mS` transistor by exactly half while roughly doubling its output resistance? (Answer: `1 + g_m*R_S = 1 + 1.0 = 2`, so local series-series negative feedback cuts `G_m` by `2x` and boosts `R_out` from `50 kOhm` to `100.5 kOhm`.)",
+    "frontier": "Below `0.9 V` supply, telescopic cascodes leave almost no swing. Designers turn to folded cascodes, gain-boosted (regulated) cascodes, and push-pull inverter-based amplifiers (reusing current across NMOS and PMOS simultaneously) to preserve gain and SNR per milliwatt."
+   },
+   "checkpoint": {
+    "q": "Why does adding a `500 Ohm` source degeneration resistor reduce `G_m` of our `g_m = 2.00 mS` transistor by exactly half while roughly doubling its output resistance?",
+    "a": "`1 + g_m*R_S = 1 + 1.0 = 2`, so local series-series negative feedback cuts `G_m` by `2x` and boosts `R_out` from `50 kOhm` to `100.5 kOhm`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
+   }
+  },
   "pll.adpll-architecture": {
    "id": "pll.adpll-architecture",
    "domain": "pll",
@@ -6196,7 +8481,9 @@ const SILICONPATH_LESSONS = {
     "pll.phase-noise-and-jitter",
     "pll.vco-phase-noise",
     "pll.reference-spurs",
-    "adc.snr-enob-metrics"
+    "adc.snr-enob-metrics",
+    "analog.single-stage-amplifiers",
+    "analog.noise-in-analog"
    ],
    "status": "reviewed",
    "symbols": [
@@ -6335,7 +8622,9 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.cp-pll-architecture",
-    "pll.digital-loop-filter"
+    "pll.digital-loop-filter",
+    "analog.feedback-stability",
+    "analog.ota-and-opamp"
    ],
    "status": "reviewed",
    "symbols": [
@@ -6384,7 +8673,8 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.cp-pll-architecture",
-    "pll.loop-bandwidth-tradeoff"
+    "pll.loop-bandwidth-tradeoff",
+    "analog.feedback-stability"
    ],
    "status": "reviewed",
    "symbols": [
@@ -6429,7 +8719,9 @@ const SILICONPATH_LESSONS = {
     "pll.loop-dynamics-stability",
     "pll.what-is-a-pll",
     "pll.loop-bandwidth-tradeoff",
-    "adc.sigma-delta-architecture"
+    "adc.sigma-delta-architecture",
+    "analog.feedback-stability",
+    "analog.ldo-regulator"
    ],
    "status": "reviewed",
    "symbols": [
@@ -6478,7 +8770,9 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.cp-pll-architecture",
-    "pll.loop-bandwidth-tradeoff"
+    "pll.loop-bandwidth-tradeoff",
+    "analog.feedback-stability",
+    "analog.ldo-regulator"
    ],
    "status": "reviewed",
    "symbols": [
@@ -6523,7 +8817,8 @@ const SILICONPATH_LESSONS = {
     "pll.vco-phase-noise",
     "pll.loop-bandwidth-tradeoff",
     "pll.phase-noise-and-jitter",
-    "adc.sigma-delta-architecture"
+    "adc.sigma-delta-architecture",
+    "analog.noise-in-analog"
    ],
    "status": "reviewed",
    "symbols": [
@@ -6801,7 +9096,9 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.dco-design",
-    "pll.tdc-fundamentals"
+    "pll.tdc-fundamentals",
+    "analog.mos-physics-biasing",
+    "analog.single-stage-amplifiers"
    ],
    "status": "reviewed",
    "symbols": [
@@ -6933,7 +9230,9 @@ const SILICONPATH_LESSONS = {
    "minutes": 4,
    "serves": [
     "pll.cp-pll-architecture",
-    "pll.loop-dynamics-stability"
+    "pll.loop-dynamics-stability",
+    "analog.single-stage-amplifiers",
+    "analog.current-mirrors"
    ],
    "status": "reviewed",
    "symbols": [
@@ -6976,7 +9275,8 @@ const SILICONPATH_LESSONS = {
    "minutes": 5,
    "serves": [
     "pll.loop-dynamics-stability",
-    "pll.cp-pll-architecture"
+    "pll.cp-pll-architecture",
+    "analog.feedback-stability"
    ],
    "status": "reviewed",
    "symbols": [
@@ -7020,7 +9320,9 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.loop-bandwidth-tradeoff",
-    "adc.sample-and-hold"
+    "adc.sample-and-hold",
+    "analog.feedback-stability",
+    "analog.ldo-regulator"
    ],
    "status": "reviewed",
    "symbols": [
@@ -7063,7 +9365,8 @@ const SILICONPATH_LESSONS = {
    "minutes": 4,
    "serves": [
     "pll.cp-pll-architecture",
-    "pll.reference-spurs"
+    "pll.reference-spurs",
+    "analog.single-stage-amplifiers"
    ],
    "status": "reviewed",
    "symbols": [
@@ -7106,7 +9409,8 @@ const SILICONPATH_LESSONS = {
    "minutes": 5,
    "serves": [
     "pll.cp-pll-architecture",
-    "pll.digital-loop-filter"
+    "pll.digital-loop-filter",
+    "analog.ota-and-opamp"
    ],
    "status": "reviewed",
    "symbols": [
@@ -7151,7 +9455,10 @@ const SILICONPATH_LESSONS = {
     "pll.vco-phase-noise",
     "pll.dco-design",
     "adc.comparator-design",
-    "adc.pipeline-architecture"
+    "adc.pipeline-architecture",
+    "analog.mos-physics-biasing",
+    "analog.single-stage-amplifiers",
+    "analog.gmid-methodology"
    ],
    "status": "reviewed",
    "symbols": [
@@ -7200,7 +9507,9 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.reference-spurs",
-    "adc.dac-and-reference"
+    "adc.dac-and-reference",
+    "analog.current-mirrors",
+    "analog.layout-matching-pvt"
    ],
    "status": "reviewed",
    "symbols": [
@@ -7249,7 +9558,9 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.divider-and-pfd",
     "pll.tdc-fundamentals",
-    "adc.comparator-design"
+    "adc.comparator-design",
+    "analog.differential-pairs",
+    "analog.ota-and-opamp"
    ],
    "status": "reviewed",
    "symbols": [
@@ -7298,7 +9609,9 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.dco-design",
-    "adc.pipeline-architecture"
+    "adc.pipeline-architecture",
+    "analog.single-stage-amplifiers",
+    "analog.current-mirrors"
    ],
    "status": "reviewed",
    "symbols": [
@@ -7477,7 +9790,8 @@ const SILICONPATH_LESSONS = {
     "pll.phase-noise-and-jitter",
     "pll.vco-phase-noise",
     "adc.sample-and-hold",
-    "adc.low-power-iot"
+    "adc.low-power-iot",
+    "analog.noise-in-analog"
    ],
    "status": "reviewed",
    "symbols": [
@@ -7526,7 +9840,8 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.vco-phase-noise",
     "pll.phase-noise-and-jitter",
-    "adc.low-power-iot"
+    "adc.low-power-iot",
+    "analog.noise-in-analog"
    ],
    "status": "reviewed",
    "symbols": [
@@ -7789,7 +10104,8 @@ const SILICONPATH_LESSONS = {
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
-    "pll.dco-design"
+    "pll.dco-design",
+    "analog.bandgap-reference"
    ],
    "status": "reviewed",
    "symbols": [
@@ -7837,7 +10153,9 @@ const SILICONPATH_LESSONS = {
    "minutes": 6,
    "serves": [
     "pll.dco-design",
-    "pll.vco-phase-noise"
+    "pll.vco-phase-noise",
+    "analog.mos-physics-biasing",
+    "analog.gmid-methodology"
    ],
    "status": "reviewed",
    "symbols": [
@@ -8237,7 +10555,8 @@ const SILICONPATH_LESSONS = {
     "pll.reference-spurs",
     "pll.frontier-clocking",
     "adc.dac-and-reference",
-    "adc.high-speed-gsps"
+    "adc.high-speed-gsps",
+    "analog.ldo-regulator"
    ],
    "status": "reviewed",
    "symbols": [
@@ -8282,7 +10601,8 @@ const SILICONPATH_LESSONS = {
     "pll.background-calibration",
     "pll.dco-design",
     "adc.calibration-dnl-inl",
-    "adc.frontier-converters"
+    "adc.frontier-converters",
+    "analog.layout-matching-pvt"
    ],
    "status": "reviewed",
    "symbols": [
@@ -8327,7 +10647,9 @@ const SILICONPATH_LESSONS = {
     "pll.cp-pll-architecture",
     "pll.dco-design",
     "adc.calibration-dnl-inl",
-    "adc.dac-and-reference"
+    "adc.dac-and-reference",
+    "analog.current-mirrors",
+    "analog.layout-matching-pvt"
    ],
    "status": "reviewed",
    "symbols": [
@@ -8371,7 +10693,8 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.vco-phase-noise",
     "pll.background-calibration",
-    "adc.dac-and-reference"
+    "adc.dac-and-reference",
+    "analog.bandgap-reference"
    ],
    "status": "reviewed",
    "symbols": [
@@ -8416,7 +10739,8 @@ const SILICONPATH_LESSONS = {
     "pll.dco-design",
     "pll.vco-phase-noise",
     "pll.modeling-verification",
-    "adc.high-speed-gsps"
+    "adc.high-speed-gsps",
+    "analog.layout-matching-pvt"
    ],
    "status": "reviewed",
    "symbols": [

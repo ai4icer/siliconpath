@@ -57,10 +57,30 @@ serve ADC nodes; no new slices were needed for the first pass.
 | adc.modeling-verification | 100 | Behavioral Modeling and Verification |
 | adc.frontier-converters | 100 | Frontier Data Converters |
 
+## Domain 3: Analog Building Blocks (live — draft)
+
+12 nodes, stage 0 → 100, drafted in M3 (`status: draft`, pending
+cross-model and human domain review). Reuses 25 existing `foundations`
+micro-slices without introducing new micro-nodes.
+
+| id | stage | title | prereqs | status |
+|---|---|---|---|---|
+| analog.landscape | 0 | Analog IC Landscape and Design Methodology | — | draft |
+| analog.mos-physics-biasing | 1 | MOS Device Physics and Operating Regions | analog.landscape (soft) | draft |
+| analog.single-stage-amplifiers | 10 | Single-Stage Amplifiers: CS, CG, and Source Follower | analog.mos-physics-biasing | draft |
+| analog.current-mirrors | 10 | Current Mirrors and Biasing Networks | analog.mos-physics-biasing | draft |
+| analog.differential-pairs | 10 | Differential Pairs and Common-Mode Rejection | analog.single-stage-amplifiers, analog.current-mirrors | draft |
+| analog.noise-in-analog | 10 | Noise Analysis and Input-Referred Noise | analog.single-stage-amplifiers | draft |
+| analog.feedback-stability | 50 | Negative Feedback, Compensation, and Stability | analog.single-stage-amplifiers | draft |
+| analog.ota-and-opamp | 50 | Operational Transconductance Amplifiers and Two-Stage Op-Amps | analog.differential-pairs, analog.feedback-stability | draft |
+| analog.bandgap-reference | 50 | Bandgap Voltage References | analog.current-mirrors, analog.ota-and-opamp (soft) | draft |
+| analog.ldo-regulator | 50 | Low-Dropout Regulators and PSRR | analog.ota-and-opamp, analog.bandgap-reference | draft |
+| analog.gmid-methodology | 100 | The gm/Id Design Methodology | analog.single-stage-amplifiers, analog.ota-and-opamp (soft) | draft |
+| analog.layout-matching-pvt | 100 | Analog Layout Matching, Parasitics, and PVT Sign-Off | analog.differential-pairs, analog.ota-and-opamp, analog.gmid-methodology (soft) | draft |
+
 ## Next domains
 
-Candidates: RF front-ends, analog building
-blocks (OTA/LDO/BGR), digital timing closure. One domain to depth 100
+Candidates: RF front-ends, digital timing closure. One domain to depth 100
 before widening — schema first, breadth second.
 
 ## Platform milestones

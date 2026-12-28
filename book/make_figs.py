@@ -556,6 +556,429 @@ def generate_matplotlib_figs():
     fig.tight_layout(); fig.savefig(FIGS_DIR / "fig11-injection.svg"); plt.close(fig)
 
 
+def _halo_text(x, y, s, size=9.2, color=INK, anchor="start", weight="normal"):
+    """Draw readable label over curves using a crisp translucent white backing pill."""
+    est_w = sum(size * (0.98 if ord(ch) > 127 else 0.58) for ch in s) + 6
+    rx = x - 3 if anchor == "start" else (x - est_w / 2 if anchor == "middle" else x - est_w + 3)
+    return (
+        f'<rect x="{rx:.1f}" y="{y - size + 0.5:.1f}" width="{est_w:.1f}" height="{size + 4:.1f}" '
+        f'rx="2.5" fill="#ffffff" fill-opacity="0.90"/>'
+        + _text(x, y, s, size=size, color=color, anchor=anchor, weight=weight)
+    )
+
+
+def _nmos_sym(cx, cy, label="", flip=False):
+    """Minimal textbook NMOS symbol centered around gate-channel x=cx, mid-height y=cy."""
+    d = -1 if flip else 1
+    parts = [
+        # Gate lead & bar
+        f'<line x1="{cx - 22*d}" y1="{cy}" x2="{cx - 7*d}" y2="{cy}" stroke="{INK}" stroke-width="1.5"/>',
+        f'<line x1="{cx - 7*d}" y1="{cy - 15}" x2="{cx - 7*d}" y2="{cy + 15}" stroke="{INK}" stroke-width="1.9"/>',
+        # Channel bar
+        f'<line x1="{cx - 2*d}" y1="{cy - 15}" x2="{cx - 2*d}" y2="{cy + 15}" stroke="{INK}" stroke-width="2.1"/>',
+        # Drain & Source horizontal arms + vertical leads
+        f'<line x1="{cx - 2*d}" y1="{cy - 11}" x2="{cx + 12*d}" y2="{cy - 11}" stroke="{INK}" stroke-width="1.5"/>',
+        f'<line x1="{cx + 12*d}" y1="{cy - 11}" x2="{cx + 12*d}" y2="{cy - 26}" stroke="{INK}" stroke-width="1.5"/>',
+        f'<line x1="{cx - 2*d}" y1="{cy + 11}" x2="{cx + 12*d}" y2="{cy + 11}" stroke="{INK}" stroke-width="1.5"/>',
+        f'<line x1="{cx + 12*d}" y1="{cy + 11}" x2="{cx + 12*d}" y2="{cy + 26}" stroke="{INK}" stroke-width="1.5"/>',
+    ]
+    # Small outward arrow on source indicating NMOS
+    ax = cx + 10 * d
+    parts.append(
+        f'<polygon points="{ax},{cy + 11} {ax - 5*d},{cy + 8} {ax - 5*d},{cy + 14}" fill="{INK}"/>'
+    )
+    if label:
+        parts.append(_text(cx + 18 * d, cy + 4, label, size=9.8, color=INK, anchor="start" if not flip else "end", weight="bold"))
+    return parts
+
+
+def _gnd_sym(x, y):
+    return [
+        f'<line x1="{x}" y1="{y}" x2="{x}" y2="{y+10}" stroke="{INK}" stroke-width="1.4"/>',
+        f'<line x1="{x-11}" y1="{y+10}" x2="{x+11}" y2="{y+10}" stroke="{INK}" stroke-width="1.6"/>',
+        f'<line x1="{x-7}" y1="{y+14}" x2="{x+7}" y2="{y+14}" stroke="{INK}" stroke-width="1.4"/>',
+        f'<line x1="{x-3}" y1="{y+18}" x2="{x+3}" y2="{y+18}" stroke="{INK}" stroke-width="1.2"/>',
+    ]
+
+
+def _res_v(x, y1, y2, label=""):
+    """Vertical resistor rectangle between y1 and y2."""
+    ym = (y1 + y2) / 2
+    rh = 32
+    parts = [
+        f'<line x1="{x}" y1="{y1}" x2="{x}" y2="{ym - rh/2}" stroke="{INK}" stroke-width="1.5"/>',
+        f'<rect x="{x-7}" y="{ym - rh/2}" width="14" height="{rh}" fill="#fff" stroke="{INK}" stroke-width="1.5"/>',
+        f'<line x1="{x}" y1="{ym + rh/2}" x2="{x}" y2="{y2}" stroke="{INK}" stroke-width="1.5"/>',
+    ]
+    if label:
+        parts.append(_text(x + 12, ym + 4, label, size=9.6, color=INK, anchor="start", weight="bold"))
+    return parts
+
+
+def make_fig_v1_1_mos_iv():
+    """NMOS ID-VDS family of curves with saturation boundary VDS=Vov."""
+    W, H = 680, 265
+    s = _svg_open(W, H, "NMOS 输出特性曲线与工作区划分")
+    s.append(_text(W / 2, 22, "NMOS 输出特性曲线（教学长沟道模型：μnCox=200 μA/V², W/L=50, λ=0.10 V⁻¹）", size=12, weight="bold"))
+
+    ox, oy, pw, ph = 72, 218, 550, 174
+    vds_max, id_max = 1.2, 1.0  # mA
+    mx = lambda v: ox + (v / vds_max) * pw
+    my = lambda i: oy - (i / id_max) * ph
+
+    # Triode shading under parabola I_D = 0.5 * k * Vds^2 = 0.5 * 10 * Vds^2 (mA)
+    k = 0.5 * 200e-6 * 50 * 1e3  # 5 mA/V^2
+    v_par = np.linspace(0, 0.44, 60)
+    i_par = k * (v_par ** 2)
+    poly_pts = [(mx(0), my(0))] + [(mx(v), my(min(i, id_max))) for v, i in zip(v_par, i_par)] + [(mx(0), my(id_max))]
+    pts_str = " ".join(f"{x:.1f},{y:.1f}" for x, y in poly_pts)
+    s.append(f'<polygon points="{pts_str}" fill="{ACC_SOFT}"/>')
+
+    # Grid
+    for v in np.arange(0.2, 1.21, 0.2):
+        s.append(f'<line x1="{mx(v):.1f}" y1="{oy-ph}" x2="{mx(v):.1f}" y2="{oy}" stroke="{GRID}" stroke-width="0.9"/>')
+        s.append(_text(mx(v), oy + 16, f"{v:.1f}", size=9.2, color=MUT))
+    for i in np.arange(0.2, 1.01, 0.2):
+        s.append(f'<line x1="{ox}" y1="{my(i):.1f}" x2="{ox+pw}" y2="{my(i):.1f}" stroke="{GRID}" stroke-width="0.9"/>')
+        s.append(_text(ox - 8, my(i) + 3, f"{i:.1f}", size=9.2, color=MUT, anchor="end"))
+    s.append(_text(ox - 8, oy + 3, "0", size=9.2, color=MUT, anchor="end"))
+    s.append(f'<line x1="{ox}" y1="{oy}" x2="{ox+pw+12}" y2="{oy}" stroke="{INK}" stroke-width="1.2" marker-end="url(#arr-ink)"/>')
+    s.append(f'<line x1="{ox}" y1="{oy}" x2="{ox}" y2="{oy-ph-12}" stroke="{INK}" stroke-width="1.2" marker-end="url(#arr-ink)"/>')
+    s.append(_text(ox + pw / 2, oy + 34, "漏源电压 VDS (V)", size=10.5, color=INK))
+    s.append(_text(22, oy - ph / 2, "ID (mA)", size=10.5, color=INK))
+
+    # Curves for Vov = 0.1, 0.2, 0.3, 0.4 V
+    vds = np.linspace(0, 1.2, 160)
+    lam = 0.10
+    for vov, col, sw in [(0.1, "#9ca3af", 1.5), (0.2, ACC, 2.4), (0.3, BLUE, 1.8), (0.4, INK, 1.6)]:
+        ids = np.where(
+            vds < vov,
+            2 * k * (vov * vds - 0.5 * vds ** 2),
+            k * (vov ** 2) * (1 + lam * vds),
+        )
+        s.append(_polyline([(mx(v), my(i)) for v, i in zip(vds, ids) if i <= id_max], color=col, sw=sw))
+        i_end = k * (vov ** 2) * (1 + lam * 1.15)
+        if i_end <= 0.96:
+            s.append(_text(mx(1.18), my(i_end) - 6, f"Vov={vov:.1f} V", size=9, color=col, anchor="end", weight="bold" if vov == 0.2 else "normal"))
+
+    # Parabolic boundary VDS = Vov
+    s.append(_polyline([(mx(v), my(i)) for v, i in zip(v_par, i_par) if i <= id_max], color=ACC, sw=1.5, dash="5 3"))
+    s.append(_halo_text(mx(0.32), my(0.84), "饱和边界 VDS = Vov", size=9.0, color=ACC, anchor="start", weight="bold"))
+    s.append(_halo_text(mx(0.08), my(0.62), "线性区", size=9.5, color=ACC, anchor="middle", weight="bold"))
+    s.append(_halo_text(mx(0.75), my(0.68), "饱和区（放大工作区）", size=9.8, color=BLUE, anchor="middle", weight="bold"))
+
+    # Operating point dot for Ex 1.1 (Vov=0.2, Vds=0.6, Id=0.212 mA incl CLM / ~0.2 mA nominal)
+    qx, qy = mx(0.6), my(k * 0.04 * (1 + lam * 0.6))
+    s.append(f'<circle cx="{qx:.1f}" cy="{qy:.1f}" r="4.8" fill="{ACC}" stroke="#fff" stroke-width="1.4"/>')
+    s.append(_halo_text(qx, qy - 10, "例 1.1 静态点 Q (0.6 V, ~200 μA)", size=8.8, color=ACC, anchor="middle", weight="bold"))
+
+    s.append("</svg>")
+    (FIGS_DIR / "fig_v1_1-mos-iv.svg").write_text("\n".join(s), encoding="utf-8")
+
+
+def make_fig_v1_2_cs_loadline():
+    """Common-source amplifier schematic + resistive vs active load-line comparison."""
+    W, H = 680, 260
+    s = _svg_open(W, H, "共源放大器电路与电阻/有源负载对比")
+    s.append(_text(W / 2, 22, "共源放大器（CS）：电阻负载 vs 有源电流源负载的摆幅与增益", size=12.5, weight="bold"))
+
+    # Left: CS schematic
+    s.append(_text(122, 46, "基本共源放大器", size=10.5, color=MUT))
+    s.append(f'<line x1="90" y1="62" x2="154" y2="62" stroke="{INK}" stroke-width="1.6"/>')
+    s.append(_text(122, 56, "VDD = 1.2 V", size=9.5, color=ACC, weight="bold"))
+    s.extend(_res_v(122, 62, 118, "RD = 3 kΩ"))
+    s.extend(_nmos_sym(110, 152, "M1"))
+    s.extend(_gnd_sym(122, 178))
+    s.append(f'<line x1="122" y1="118" x2="122" y2="126" stroke="{INK}" stroke-width="1.5"/>')
+    # Input/Output ports
+    s.append(f'<circle cx="72" cy="152" r="3" fill="#fff" stroke="{INK}" stroke-width="1.4"/>')
+    s.append(f'<line x1="75" y1="152" x2="88" y2="152" stroke="{INK}" stroke-width="1.5"/>')
+    s.append(_text(66, 156, "vin", size=9.8, color=BLUE, anchor="end", weight="bold"))
+    s.append(f'<line x1="122" y1="118" x2="168" y2="118" stroke="{INK}" stroke-width="1.5"/>')
+    s.append(f'<circle cx="171" cy="118" r="3" fill="#fff" stroke="{INK}" stroke-width="1.4"/>')
+    s.append(_text(178, 122, "vout", size=9.8, color=ACC, anchor="start", weight="bold"))
+    s.append(_text(122, 232, "Av = −gm (RD || ro)", size=9.8, color=INK, weight="bold"))
+    s.append(_text(122, 248, "电阻负载：Av = −5.66 (15.1 dB)", size=8.8, color=MUT))
+
+    # Divider
+    s.append(f'<line x1="238" y1="42" x2="238" y2="246" stroke="{GRID}" stroke-width="1.3" stroke-dasharray="4 3"/>')
+
+    # Right: Load-line plane ID-VOUT
+    ox, oy, pw, ph = 292, 212, 344, 152
+    mx = lambda v: ox + (v / 1.2) * pw
+    my = lambda i: oy - (i / 0.45) * ph
+    s.append(_text(ox + pw / 2, 46, "ID–VOUT 负载线对比（同一 M1，静态点 Q = 0.6 V, 0.2 mA）", size=10.2, color=MUT))
+
+    for v in [0.2, 0.4, 0.6, 0.8, 1.0, 1.2]:
+        s.append(f'<line x1="{mx(v):.1f}" y1="{oy-ph}" x2="{mx(v):.1f}" y2="{oy}" stroke="{GRID}" stroke-width="0.9"/>')
+        s.append(_text(mx(v), oy + 15, f"{v:.1f}", size=8.8, color=MUT))
+    for i in [0.1, 0.2, 0.3, 0.4]:
+        s.append(f'<line x1="{ox}" y1="{my(i):.1f}" x2="{ox+pw}" y2="{my(i):.1f}" stroke="{GRID}" stroke-width="0.9"/>')
+        s.append(_text(ox - 6, my(i) + 3, f"{i:.1f}", size=8.8, color=MUT, anchor="end"))
+    s.append(f'<line x1="{ox}" y1="{oy}" x2="{ox+pw+10}" y2="{oy}" stroke="{INK}" stroke-width="1.2" marker-end="url(#arr-ink)"/>')
+    s.append(f'<line x1="{ox}" y1="{oy}" x2="{ox}" y2="{oy-ph-10}" stroke="{INK}" stroke-width="1.2" marker-end="url(#arr-ink)"/>')
+    s.append(_text(ox + pw / 2, oy + 32, "输出电压 VOUT (V)", size=10, color=INK))
+    s.append(_text(255, oy - ph / 2, "ID(mA)", size=9.5, color=INK))
+
+    # M1 curve Vov=0.2V
+    vds = np.linspace(0, 1.2, 120)
+    k = 5.0
+    ids_m1 = np.where(vds < 0.2, 2 * k * (0.2 * vds - 0.5 * vds ** 2), k * 0.04 * (1 + 0.1 * (vds - 0.6)))
+    s.append(_polyline([(mx(v), my(i)) for v, i in zip(vds, ids_m1) if i <= 0.45], color=INK, sw=1.8))
+
+    # Resistive load line RD = 3 kOhm -> ID = (1.2 - Vout)/3k
+    s.append(_polyline([(mx(0.0), my(0.4)), (mx(1.2), my(0.0))], color=BLUE, sw=2.1))
+    s.append(_halo_text(mx(0.28), my(0.32), "电阻 RD = 3 kΩ（斜率 −1/3k）", size=8.5, color=BLUE, anchor="start", weight="bold"))
+
+    # Active load line rop = 50 kOhm through (0.6, 0.2)
+    s.append(_polyline([(mx(0.0), my(0.2 + 0.6 / 50)), (mx(1.2), my(0.2 - 0.6 / 50))], color=ACC, sw=2.2, dash="6 3"))
+    s.append(_halo_text(mx(0.84), my(0.23), "有源 PMOS 负载 rop = 50 kΩ", size=8.5, color=ACC, anchor="middle", weight="bold"))
+    s.append(_halo_text(mx(0.84), my(0.28), "几乎水平 → Av = −50 (34 dB)", size=8.3, color=ACC, anchor="middle"))
+
+    # Q point
+    s.append(f'<circle cx="{mx(0.6):.1f}" cy="{my(0.2):.1f}" r="4.5" fill="{ACC}" stroke="#fff" stroke-width="1.3"/>')
+    s.append(_halo_text(mx(0.6), my(0.15), "Q (0.6 V, 0.2 mA)", size=8.4, color=INK, anchor="middle", weight="bold"))
+
+    s.append("</svg>")
+    (FIGS_DIR / "fig_v1_2-cs-loadline.svg").write_text("\n".join(s), encoding="utf-8")
+
+
+def make_fig_v1_3_cs_degen_cascode():
+    """Side-by-side source degeneration CS and telescopic cascode with headroom bars."""
+    W, H = 680, 260
+    s = _svg_open(W, H, "源极退化与共源共栅结构及电压裕量")
+    s.append(_text(W / 2, 22, "提升线性度与增益的两板斧：源极退化 vs 共源共栅（Cascode）", size=12.5, weight="bold"))
+
+    # Left: Source-degenerated CS
+    s.append(_text(146, 46, "(a) 源极退化共源放大器", size=10.5, color=MUT, weight="bold"))
+    s.append(f'<line x1="118" y1="60" x2="174" y2="60" stroke="{INK}" stroke-width="1.5"/>')
+    s.append(_text(146, 55, "VDD", size=9, color=ACC, weight="bold"))
+    s.extend(_res_v(146, 60, 104, "RD"))
+    s.extend(_nmos_sym(134, 130, "M1"))
+    s.extend(_res_v(146, 156, 202, "RS = 500 Ω"))
+    s.extend(_gnd_sym(146, 202))
+    s.append(f'<line x1="146" y1="104" x2="192" y2="104" stroke="{INK}" stroke-width="1.4"/>')
+    s.append(_text(197, 108, "vout", size=9.2, color=ACC, anchor="start", weight="bold"))
+    s.append(_text(106, 134, "vin", size=9.2, color=BLUE, anchor="end", weight="bold"))
+    s.append(_text(146, 234, "Gm = gm / (1 + gmRS) = 1.0 mS", size=9.0, color=BLUE))
+    s.append(_text(146, 249, "Rout ≈ ro + (1 + gmro)RS = 100.5 kΩ", size=9.0, color=INK))
+
+    # Divider
+    s.append(f'<line x1="286" y1="42" x2="286" y2="248" stroke="{GRID}" stroke-width="1.3" stroke-dasharray="4 3"/>')
+
+    # Middle: Telescopic Cascode
+    s.append(_text(398, 46, "(b) 共源共栅（Cascode）", size=10.5, color=MUT, weight="bold"))
+    s.append(f'<line x1="370" y1="60" x2="426" y2="60" stroke="{INK}" stroke-width="1.5"/>')
+    s.append(_text(398, 55, "VDD = 1.2 V", size=9, color=ACC, weight="bold"))
+    s.append(f'<line x1="398" y1="60" x2="398" y2="86" stroke="{INK}" stroke-width="1.5" stroke-dasharray="3 2"/>')
+    s.append(_text(406, 76, "PMOS Cascode 负载", size=8.3, color=MUT, anchor="start"))
+    s.extend(_nmos_sym(386, 118, "M2 (CG)"))
+    s.append(_text(358, 122, "Vb", size=9.2, color=ACC, anchor="end", weight="bold"))
+    s.append(f'<line x1="398" y1="144" x2="398" y2="152" stroke="{INK}" stroke-width="1.5"/>')
+    s.extend(_nmos_sym(386, 178, "M1 (CS)"))
+    s.append(_text(358, 182, "vin", size=9.2, color=BLUE, anchor="end", weight="bold"))
+    s.extend(_gnd_sym(398, 204))
+    s.append(f'<line x1="398" y1="88" x2="444" y2="88" stroke="{INK}" stroke-width="1.4"/>')
+    s.append(_text(449, 92, "vout", size=9.2, color=ACC, anchor="start", weight="bold"))
+    s.append(_text(398, 234, "Rout ≈ gm2 ro2 ro1 = 5.10 MΩ", size=9.0, color=ACC, weight="bold"))
+    s.append(_text(398, 249, "配匹配 PMOS 负载 → |Av| = 74.2 dB", size=8.8, color=INK))
+
+    # Divider
+    s.append(f'<line x1="518" y1="42" x2="518" y2="248" stroke="{GRID}" stroke-width="1.3" stroke-dasharray="4 3"/>')
+
+    # Right: 1.2 V headroom bars comparing CS vs Cascode
+    s.append(_text(598, 46, "(c) 1.2 V 裕量分配", size=10.2, color=MUT, weight="bold"))
+    bx1, bx2, bw, by0, bh = 548, 614, 34, 68, 150
+    s.append(_text(bx1 + bw/2, 62, "单管", size=8.8, color=INK))
+    s.append(_text(bx2 + bw/2, 62, "Cascode", size=8.8, color=INK))
+    # Single stage: Vov_p (0.2), Swing (0.8), Vov_n (0.2)
+    h_unit = bh / 1.2
+    s.append(f'<rect x="{bx1}" y="{by0}" width="{bw}" height="{0.2*h_unit:.1f}" fill="#cbd5e1" stroke="{INK}" stroke-width="0.9"/>')
+    s.append(f'<rect x="{bx1}" y="{by0+0.2*h_unit:.1f}" width="{bw}" height="{0.8*h_unit:.1f}" fill="{ACC_SOFT}" stroke="{ACC}" stroke-width="1.1"/>')
+    s.append(f'<rect x="{bx1}" y="{by0+1.0*h_unit:.1f}" width="{bw}" height="{0.2*h_unit:.1f}" fill="#cbd5e1" stroke="{INK}" stroke-width="0.9"/>')
+    s.append(_text(bx1 + bw/2, by0 + 0.62*h_unit, "0.8V", size=8.8, color=ACC, weight="bold"))
+    s.append(_text(bx1 + bw/2, by0 + 0.14*h_unit, "Vov", size=7.2, color=INK))
+    s.append(_text(bx1 + bw/2, by0 + 1.14*h_unit, "Vov", size=7.2, color=INK))
+    # Cascode: 2*Vov_p (0.4), Swing (0.4), 2*Vov_n (0.4)
+    s.append(f'<rect x="{bx2}" y="{by0}" width="{bw}" height="{0.4*h_unit:.1f}" fill="#cbd5e1" stroke="{INK}" stroke-width="0.9"/>')
+    s.append(f'<rect x="{bx2}" y="{by0+0.4*h_unit:.1f}" width="{bw}" height="{0.4*h_unit:.1f}" fill="#eaf3fd" stroke="{BLUE}" stroke-width="1.1"/>')
+    s.append(f'<rect x="{bx2}" y="{by0+0.8*h_unit:.1f}" width="{bw}" height="{0.4*h_unit:.1f}" fill="#cbd5e1" stroke="{INK}" stroke-width="0.9"/>')
+    s.append(_text(bx2 + bw/2, by0 + 0.62*h_unit, "0.4V", size=8.8, color=BLUE, weight="bold"))
+    s.append(_text(bx2 + bw/2, by0 + 0.24*h_unit, "2Vov", size=7.4, color=INK))
+    s.append(_text(bx2 + bw/2, by0 + 1.04*h_unit, "2Vov", size=7.4, color=INK))
+    s.append(_text(598, 236, "每管留 0.2 V Vov", size=8.5, color=MUT))
+    s.append(_text(598, 249, "增益↑，但摆幅减半", size=8.5, color=ACC, weight="bold"))
+
+    s.append("</svg>")
+    (FIGS_DIR / "fig_v1_3-cs-degen-cascode.svg").write_text("\n".join(s), encoding="utf-8")
+
+
+def make_fig_v1_4_three_topologies():
+    """Unified comparison of CS / CG / Source Follower topologies."""
+    W, H = 680, 240
+    s = _svg_open(W, H, "三大单级放大拓扑对比：CS / CG / Source Follower")
+    s.append(_text(W / 2, 22, "单级放大三兄弟：固定哪一端，决定输入/输出阻抗与反相性", size=12.5, weight="bold"))
+
+    cards = [
+        (24, "共源 (CS)", "源极交流接地", "vin → G    D → vout", "Rin = 高 (∞) · Rout = 中/高", "反相放大电压（主力增益级）", ACC),
+        (246, "共栅 (CG)", "栅极交流接地", "vin → S    D → vout", "Rin ≈ 1/gm · Rout = 高", "同相电流缓冲（抗密勒/宽带）", BLUE),
+        (468, "源随 (SF/CD)", "漏极交流接地", "vin → G    S → vout", "Rin = 高 · Rout ≈ 1/gm", "同相电压缓冲（|Av| ≈ 0.83）", INK),
+    ]
+    for x, title, sub, io, zinfo, role, col in cards:
+        s.append(f'<rect x="{x}" y="44" width="188" height="178" rx="10" fill="#fff" stroke="{col}" stroke-width="1.6"/>')
+        s.append(f'<rect x="{x}" y="44" width="188" height="32" rx="9" fill="{ACC_SOFT if col==ACC else ("#eaf3fd" if col==BLUE else "#f5f5f4")}"/>')
+        s.append(_text(x + 94, 65, title, size=12, color=col, weight="bold"))
+        s.append(_text(x + 94, 91, sub, size=9.2, color=MUT))
+        # Mini NMOS block inside each card
+        cx, cy = x + 88, 126
+        s.extend(_nmos_sym(cx, cy))
+        if "CS" in title:
+            s.append(_text(cx - 28, cy + 4, "in", size=8.6, color=BLUE, anchor="end", weight="bold"))
+            s.append(_text(cx + 18, cy - 20, "out", size=8.6, color=ACC, anchor="start", weight="bold"))
+            s.append(_text(cx + 18, cy + 28, "AC GND", size=7.8, color=MUT, anchor="start"))
+        elif "CG" in title:
+            s.append(_text(cx - 28, cy + 4, "Vb", size=8.4, color=MUT, anchor="end", weight="bold"))
+            s.append(_text(cx + 18, cy - 20, "out", size=8.6, color=ACC, anchor="start", weight="bold"))
+            s.append(_text(cx + 18, cy + 28, "in", size=8.6, color=BLUE, anchor="start", weight="bold"))
+        else:
+            s.append(_text(cx - 28, cy + 4, "in", size=8.6, color=BLUE, anchor="end", weight="bold"))
+            s.append(_text(cx + 18, cy - 20, "VDD", size=7.8, color=MUT, anchor="start"))
+            s.append(_text(cx + 18, cy + 28, "out", size=8.6, color=ACC, anchor="start", weight="bold"))
+        s.append(_text(x + 94, 178, io, size=8.6, color=INK, weight="bold"))
+        s.append(_text(x + 94, 195, zinfo, size=8.4, color=col))
+        s.append(_text(x + 94, 212, role, size=8.2, color=MUT))
+
+    s.append("</svg>")
+    (FIGS_DIR / "fig_v1_4-three-topologies.svg").write_text("\n".join(s), encoding="utf-8")
+
+
+def make_fig_v1_5_current_mirror():
+    """Basic vs wide-swing cascode current mirror + IOUT vs VOUT compliance."""
+    W, H = 680, 260
+    s = _svg_open(W, H, "基本电流镜与宽摆幅共源共栅电流镜对比")
+    s.append(_text(W / 2, 22, "电流镜精度：基本结构（CLM 误差 3.77%）vs 宽摆幅 Cascode（0.039%）", size=12, weight="bold"))
+
+    # Left: Basic mirror schematic
+    s.append(_text(146, 46, "基本电流镜（共用 VGS）", size=10.2, color=MUT, weight="bold"))
+    # Reference source IREF
+    s.append(f'<line x1="92" y1="62" x2="92" y2="118" stroke="{BLUE}" stroke-width="1.6" marker-end="url(#arr-ink)"/>')
+    s.append(_text(92, 56, "IREF = 200 μA", size=8.8, color=BLUE, weight="bold"))
+    s.extend(_nmos_sym(104, 152, "M1", flip=True))
+    # Diode connect M1 drain to gate
+    s.append(f'<line x1="92" y1="126" x2="92" y2="118" stroke="{INK}" stroke-width="1.4"/>')
+    s.append(f'<line x1="92" y1="120" x2="126" y2="120" stroke="{INK}" stroke-width="1.4"/>')
+    s.append(f'<line x1="126" y1="120" x2="126" y2="152" stroke="{INK}" stroke-width="1.4"/>')
+    s.extend(_nmos_sym(186, 152, "M2"))
+    # Shared gate
+    s.append(f'<line x1="126" y1="152" x2="164" y2="152" stroke="{INK}" stroke-width="1.5"/>')
+    s.append(f'<circle cx="126" cy="152" r="2.6" fill="{INK}"/>')
+    s.append(f'<line x1="92" y1="178" x2="92" y2="196" stroke="{INK}" stroke-width="1.5"/>')
+    s.append(f'<line x1="198" y1="178" x2="198" y2="196" stroke="{INK}" stroke-width="1.5"/>')
+    s.append(f'<line x1="92" y1="196" x2="198" y2="196" stroke="{INK}" stroke-width="1.5"/>')
+    s.extend(_gnd_sym(145, 196))
+    s.append(f'<line x1="198" y1="126" x2="198" y2="74" stroke="{ACC}" stroke-width="1.6"/>')
+    s.append(_text(198, 68, "IOUT", size=9.2, color=ACC, weight="bold"))
+    s.append(_text(146, 234, "VDS1=0.6 V, VDS2=1.0 V", size=8.6, color=MUT))
+    s.append(_text(146, 249, "斜率 ≈ 1/ro = 20 μS → 误差 +3.77%", size=8.6, color=ACC, weight="bold"))
+
+    # Divider
+    s.append(f'<line x1="256" y1="42" x2="256" y2="248" stroke="{GRID}" stroke-width="1.3" stroke-dasharray="4 3"/>')
+
+    # Right: IOUT vs VOUT compliance curve
+    ox, oy, pw, ph = 312, 212, 330, 152
+    mx = lambda v: ox + (v / 1.2) * pw
+    my = lambda i: oy - ((i - 0.0) / 0.25) * ph
+    s.append(_text(ox + pw / 2, 46, "输出电流 IOUT 随输出端电压 VOUT 变化（例 1.5）", size=10.2, color=MUT))
+
+    for v in [0.2, 0.4, 0.6, 0.8, 1.0, 1.2]:
+        s.append(f'<line x1="{mx(v):.1f}" y1="{oy-ph}" x2="{mx(v):.1f}" y2="{oy}" stroke="{GRID}" stroke-width="0.9"/>')
+        s.append(_text(mx(v), oy + 15, f"{v:.1f}", size=8.8, color=MUT))
+    for i in [0.05, 0.10, 0.15, 0.20, 0.25]:
+        s.append(f'<line x1="{ox}" y1="{my(i):.1f}" x2="{ox+pw}" y2="{my(i):.1f}" stroke="{GRID}" stroke-width="0.9"/>')
+        s.append(_text(ox - 6, my(i) + 3, f"{int(i*1000)}", size=8.8, color=MUT, anchor="end"))
+    s.append(f'<line x1="{ox}" y1="{oy}" x2="{ox+pw+10}" y2="{oy}" stroke="{INK}" stroke-width="1.2" marker-end="url(#arr-ink)"/>')
+    s.append(f'<line x1="{ox}" y1="{oy}" x2="{ox}" y2="{oy-ph-10}" stroke="{INK}" stroke-width="1.2" marker-end="url(#arr-ink)"/>')
+    s.append(_text(ox + pw / 2, oy + 32, "输出电压 VOUT (V)", size=10, color=INK))
+    s.append(_text(274, oy - ph / 2, "μA", size=9.5, color=INK))
+
+    vs = np.linspace(0, 1.2, 160)
+    # Basic mirror: knee at 0.2V, CLM slope 0.2 * (1+0.1*v)/(1+0.06)
+    i_base = np.where(vs < 0.2, 0.2 * (2 * (vs / 0.2) - (vs / 0.2) ** 2), 0.2 * (1 + 0.1 * vs) / 1.06)
+    # Wide-swing cascode: knee at 0.4V, almost dead flat (Rout = 5.1 MOhm)
+    i_cas = np.where(vs < 0.4, 0.2 * (2 * (vs / 0.4) - (vs / 0.4) ** 2), 0.2 * (1 + (vs - 0.6) / (5.1e6 * 200e-6)))
+    s.append(_polyline([(mx(v), my(i)) for v, i in zip(vs, i_base)], color=ACC, sw=2.1))
+    s.append(_polyline([(mx(v), my(i)) for v, i in zip(vs, i_cas)], color=BLUE, sw=2.2))
+
+    # Reference dashed 200 uA
+    s.append(f'<line x1="{ox}" y1="{my(0.2):.1f}" x2="{ox+pw}" y2="{my(0.2):.1f}" stroke="{MUT}" stroke-width="1.0" stroke-dasharray="4 3"/>')
+    s.append(_halo_text(mx(0.90), my(0.222), "基本镜：爬升 +3.77%", size=8.4, color=ACC, anchor="middle", weight="bold"))
+    s.append(_halo_text(mx(0.90), my(0.172), "宽摆幅 Cascode：仅 +0.039%", size=8.4, color=BLUE, anchor="middle", weight="bold"))
+    # Vertical compliance markers
+    s.append(f'<line x1="{mx(0.2):.1f}" y1="{oy}" x2="{mx(0.2):.1f}" y2="{my(0.2):.1f}" stroke="{ACC}" stroke-width="0.9" stroke-dasharray="2 3"/>')
+    s.append(f'<line x1="{mx(0.4):.1f}" y1="{oy}" x2="{mx(0.4):.1f}" y2="{my(0.2):.1f}" stroke="{BLUE}" stroke-width="0.9" stroke-dasharray="2 3"/>')
+    s.append(_halo_text(mx(0.2), oy - 24, "Vov", size=7.8, color=ACC, anchor="middle"))
+    s.append(_halo_text(mx(0.4), oy - 42, "2Vov", size=7.8, color=BLUE, anchor="middle"))
+
+    s.append("</svg>")
+    (FIGS_DIR / "fig_v1_5-current-mirror.svg").write_text("\n".join(s), encoding="utf-8")
+
+
+def make_fig_v1_6_gmid_tradeoff():
+    """Dual-panel gm/Id tradeoff curves (pedagogical normalized trends)."""
+    W, H = 680, 258
+    s = _svg_open(W, H, "gm/Id 方法学：效率 vs 本征增益与特征频率")
+    s.append(_text(W / 2, 22, "gm/Id 查找表直觉：选定效率，一步读出增益、电流密度与速度（趋势示意）", size=12, weight="bold"))
+
+    gmid = np.linspace(5, 25, 120)
+    # Pedagogical smooth trend curves (explicitly illustrative, not a foundry PDK)
+    gain = 22 + 92 * (1 - np.exp(-(gmid - 4) / 8.5))  # rises toward ~114 in weak inv
+    ft = 88 * np.exp(-(gmid - 5) / 6.2) + 4  # drops sharply toward weak inv (GHz illustrative)
+
+    # Left panel: intrinsic gain gm*ro
+    ox1, oy, pw, ph = 64, 198, 256, 140
+    mx1 = lambda g: ox1 + ((g - 5) / 20) * pw
+    my_g = lambda a: oy - (a / 130) * ph
+    s.append(_text(ox1 + pw / 2, 46, "本征增益 gm·ro 随 gm/Id 增大", size=10.2, color=MUT))
+    # Sweet spot band 10-15 V^-1
+    s.append(f'<rect x="{mx1(10):.1f}" y="{oy-ph}" width="{mx1(15)-mx1(10):.1f}" height="{ph}" fill="{ACC_SOFT}"/>')
+    for g in [5, 10, 15, 20, 25]:
+        s.append(f'<line x1="{mx1(g):.1f}" y1="{oy-ph}" x2="{mx1(g):.1f}" y2="{oy}" stroke="{GRID}" stroke-width="0.9"/>')
+        s.append(_text(mx1(g), oy + 15, f"{g}", size=8.8, color=MUT))
+    for a in [40, 80, 120]:
+        s.append(f'<line x1="{ox1}" y1="{my_g(a):.1f}" x2="{ox1+pw}" y2="{my_g(a):.1f}" stroke="{GRID}" stroke-width="0.9"/>')
+        s.append(_text(ox1 - 6, my_g(a) + 3, f"{a}", size=8.8, color=MUT, anchor="end"))
+    s.append(f'<line x1="{ox1}" y1="{oy}" x2="{ox1+pw+8}" y2="{oy}" stroke="{INK}" stroke-width="1.1" marker-end="url(#arr-ink)"/>')
+    s.append(f'<line x1="{ox1}" y1="{oy}" x2="{ox1}" y2="{oy-ph-8}" stroke="{INK}" stroke-width="1.1" marker-end="url(#arr-ink)"/>')
+    s.append(_polyline([(mx1(g), my_g(a)) for g, a in zip(gmid, gain)], color=BLUE, sw=2.3))
+    s.append(_halo_text(mx1(12.5), oy - 122, "中反型甜点区", size=8.2, color=ACC, anchor="middle", weight="bold"))
+    s.append(_text(ox1 + pw / 2, oy + 32, "gm / ID (V⁻¹)", size=9.8, color=INK))
+    s.append(_text(24, oy - ph / 2, "gm·ro", size=9.5, color=BLUE, weight="bold"))
+
+    # Right panel: transit frequency fT
+    ox2 = 388
+    mx2 = lambda g: ox2 + ((g - 5) / 20) * pw
+    my_f = lambda f: oy - (f / 100) * ph
+    s.append(_text(ox2 + pw / 2, 46, "本征速度 fT 随 gm/Id 急剧下降", size=10.2, color=MUT))
+    s.append(f'<rect x="{mx2(10):.1f}" y="{oy-ph}" width="{mx2(15)-mx2(10):.1f}" height="{ph}" fill="{ACC_SOFT}"/>')
+    for g in [5, 10, 15, 20, 25]:
+        s.append(f'<line x1="{mx2(g):.1f}" y1="{oy-ph}" x2="{mx2(g):.1f}" y2="{oy}" stroke="{GRID}" stroke-width="0.9"/>')
+        s.append(_text(mx2(g), oy + 15, f"{g}", size=8.8, color=MUT))
+    for f in [20, 40, 60, 80]:
+        s.append(f'<line x1="{ox2}" y1="{my_f(f):.1f}" x2="{ox2+pw}" y2="{my_f(f):.1f}" stroke="{GRID}" stroke-width="0.9"/>')
+        s.append(_text(ox2 - 6, my_f(f) + 3, f"{f}", size=8.8, color=MUT, anchor="end"))
+    s.append(f'<line x1="{ox2}" y1="{oy}" x2="{ox2+pw+8}" y2="{oy}" stroke="{INK}" stroke-width="1.1" marker-end="url(#arr-ink)"/>')
+    s.append(f'<line x1="{ox2}" y1="{oy}" x2="{ox2}" y2="{oy-ph-8}" stroke="{INK}" stroke-width="1.1" marker-end="url(#arr-ink)"/>')
+    s.append(_polyline([(mx2(g), my_f(f)) for g, f in zip(gmid, ft)], color=ACC, sw=2.3))
+    s.append(_halo_text(mx2(7.5), oy - 96, "强反型：快/费电", size=8.0, color=INK, anchor="middle"))
+    s.append(_halo_text(mx2(21.5), oy - 40, "弱反型：省电/慢", size=8.0, color=MUT, anchor="middle"))
+    s.append(_text(ox2 + pw / 2, oy + 32, "gm / ID (V⁻¹)", size=9.8, color=INK))
+    s.append(_text(350, oy - ph / 2, "fT (GHz)", size=9.2, color=ACC, weight="bold"))
+
+    s.append(_text(W / 2, 250, "注：趋势曲线为教学示意；真实定尺须从目标工艺 PDK 仿真查表提取。", size=8.5, color=MUT))
+    s.append("</svg>")
+    (FIGS_DIR / "fig_v1_6-gmid-tradeoff.svg").write_text("\n".join(s), encoding="utf-8")
+
+
 def main():
     try:
         generate_matplotlib_figs()
@@ -568,6 +991,13 @@ def main():
     make_fig15_adpll_arch()
     make_fig16_afc_bands()
     print("fig12-fig16 generated as pure vector SVGs")
+    make_fig_v1_1_mos_iv()
+    make_fig_v1_2_cs_loadline()
+    make_fig_v1_3_cs_degen_cascode()
+    make_fig_v1_4_three_topologies()
+    make_fig_v1_5_current_mirror()
+    make_fig_v1_6_gmid_tradeoff()
+    print("fig_v1_1-fig_v1_6 generated as pure vector SVGs")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,115 @@
+{
+  "id": "analog.gmid-methodology",
+  "domain": "analog",
+  "stage": 100,
+  "title_zh": "gm/Id 设计方法学与器件定尺",
+  "title_en": "The gm/Id Design Methodology",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "卷一 模拟基础（M3 草稿）",
+    "chapter": "第 1 章 §1.6 gm/ID 方法学与噪声效率",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 8
+  },
+  "micro_ids": [
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.mos-threshold-capacitance"
+  ],
+  "symbols": [
+    { "symbol": "g_m/I_D", "meaning": "跨导效率", "unit": "V^-1" },
+    { "symbol": "I_D/W", "meaning": "归一化电流密度", "unit": "A/m" },
+    { "symbol": "f_T", "meaning": "本征特征频率", "unit": "Hz" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 超越平方律：先查表，再两步除法定尺",
+      "body": [
+        "与其在 28 nm/5 nm 工艺里瞎猜 $W/L$ 硬套失效的平方律，**$g_m/I_D$ 方法学**先对单管按沟长 $L$ 扫一次 PDK 仿真建好查找表：选定目标效率 $g_m/I_D$（决定反型程度），立刻读出本征增益 $g_m r_o$、特征频率 $f_T$ 与电流密度 $I_D/W$。",
+        "只要噪声或带宽指标敲定了所需 $g_m$，尺寸直接两步得出：$$I_D = \\frac{g_m}{(g_m/I_D)}, \\qquad W = \\frac{I_D}{(I_D/W)}$$**全程无需迭代！**"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_6-gmid-tradeoff.svg",
+          "caption": "图 1 · gm/Id 权衡趋势：往右更省电更高增益，往左更快面积更小（教学趋势示意）"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 同样的热噪声底，怎样白省 44% 静态功耗？",
+      "body": [
+        "一般而言，**弱反型**（$g_m/I_D > 18\\ \\text{V}^{-1}$）省电但慢、面积大；**强反型**（$5\\text{–}10\\ \\text{V}^{-1}$）快、失配小但费电；大多数通用模拟级停在 **$10\\text{–}15\\ \\text{V}^{-1}$ 中反型甜点区**。"
+      ],
+      "worked_example": {
+        "title": "例题 1.6 · 固定 gm = 2.00 mS 比较强/中反型",
+        "problem": "保持输入折算热噪声 $v_{n,\\text{in}} = 2.35\\text{ nV}/\\sqrt{\\text{Hz}}$（即固定 $g_m = 2.00\\text{ mS}$），比较 $g_m/I_D = 10$ 与 $18\\ \\text{V}^{-1}$ 下的偏置电流与功耗节省比例。",
+        "solution": "$10\\ \\text{V}^{-1}$ 时 $I_D = 2.00 / 10 = \\mathbf{200.0\\ \\mu\\text{A}}$（$240\\ \\mu\\text{W}$）；$18\\ \\text{V}^{-1}$ 时 $I_D = 2.00 / 18 = \\mathbf{111.1\\ \\mu\\text{A}}$（$133.3\\ \\mu\\text{W}$）。静态功耗骤降 **44.4%**！",
+        "remark": "代价是 $I_D/W$ 下降导致 $W$ 和栅电容 $C_{\\text{gg}}$ 明显变大、$f_T$ 下降。真实工程必须核查是否拖累非主极点！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：全芯片都推弱反型？",
+      "items": [
+        {
+          "bait": "“既然 $g_m/I_D = 20$ 能省一半电，那把电流镜和有源负载也全推到 20 吧！”",
+          "truth": "大错！电流镜失配 $\\sigma(\\Delta I/I) \\approx (g_m/I_D)\\sigma(V_{\\text{th}})$ 且负载热噪声正比于自身 $g_m$，推进弱反型会让失配与噪声齐飞！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "目标输入级跨导 $g_m = 2.00\\text{ mS}$，选用中反型 $g_m/I_D = 18\\ \\text{V}^{-1}$，所需直流电流 $I_D$ 约为多少 μA？（允许误差 ±1）",
+      "answer": 111.1,
+      "tolerance": 1.0,
+      "unit": "μA",
+      "explanation": "$I_D = g_m / (g_m/I_D) = 2.00\\text{ mS} / 18\\ \\text{V}^{-1} = 111.1\\ \\mu\\text{A}$。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "在 $g_m/I_D$ 方法学中，把一只放大管的 $g_m/I_D$ 从 $10\\ \\text{V}^{-1}$ 提高到 $18\\ \\text{V}^{-1}$（固定 $g_m$），以下哪项会**变差**？",
+      "options": [
+        "静态功耗",
+        "特征频率 $f_T$ 与所需栅面积（$W$、$C_{\\text{gg}}$ 增大）",
+        "本征增益 $g_m r_o$",
+        "跨导效率"
+      ],
+      "answer": 1,
+      "explanation": "越往弱反型电流密度 $I_D/W$ 越低，需要更宽的管子从而带来更大的寄生电容与更低的 $f_T$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "对于大多数低压通用 CMOS 模拟增益级，推荐的 $g_m/I_D$ 中反型甜点区通常位于？",
+      "options": [
+        "1–3 V⁻¹",
+        "10–15 V⁻¹",
+        "35–45 V⁻¹",
+        "100 V⁻¹"
+      ],
+      "answer": 1,
+      "explanation": "10–15 V⁻¹ 很好地平衡了电流效率、本征增益、特征频率与面积。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在工业级模拟模块设计中，通常应该为哪类晶体管选择**较小**的 $g_m/I_D$（如 6–10 V⁻¹）？",
+      "options": [
+        "超低频微弱信号输入对",
+        "电流镜与有源电流源负载",
+        "高阻电阻",
+        "去耦电容"
+      ],
+      "answer": 1,
+      "explanation": "较小 $g_m/I_D$（较大 $V_{\\text{ov}}$）可同时压低电流镜失配和有源负载噪声。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["analog.layout-matching-pvt"]
+}

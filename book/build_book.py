@@ -4,6 +4,7 @@
 Supports either the `typst` Python package or the `typst` CLI binary
 (via TYPST_BIN env var or PATH).
 """
+import argparse
 import glob
 import os
 import pathlib
@@ -31,6 +32,15 @@ FIGS = {
     "14": ("fig14-sdm-shaping", "ΣΔ 量化相位噪声整形与环路低通配合"),
     "15": ("fig15-adpll-arch", "CP-PLL 与 ADPLL 架构模块映射"),
     "16": ("fig16-afc-bands", "开关电容阵列多频带重叠与温度漂移（示意）"),
+}
+
+FIGS_VOL1 = {
+    "1": ("fig_v1_1-mos-iv", "NMOS 输出特性曲线与工作区划分（教学长沟道模型）"),
+    "2": ("fig_v1_2-cs-loadline", "共源放大器电路与电阻/有源负载线对比"),
+    "3": ("fig_v1_3-cs-degen-cascode", "源极退化与共源共栅（Cascode）结构及 1.2 V 裕量分配"),
+    "4": ("fig_v1_4-three-topologies", "三大单级放大拓扑对比：共源 / 共栅 / 源极跟随器"),
+    "5": ("fig_v1_5-current-mirror", "基本电流镜与宽摆幅共源共栅电流镜精度对比"),
+    "6": ("fig_v1_6-gmid-tradeoff", "gm/Id 方法学：本征增益与特征频率权衡（趋势示意）"),
 }
 
 
@@ -340,7 +350,7 @@ def render_table(rows):
     return out
 
 
-def convert_markdown(md):
+def convert_markdown(md, figs_map=FIGS):
     lines = md.splitlines()
     out = []
     i = 0
@@ -365,9 +375,9 @@ def convert_markdown(md):
         mfig = re.fullmatch(r"@FIG(\d+)", stripped)
         if mfig:
             num = mfig.group(1)
-            if num not in FIGS:
+            if num not in figs_map:
                 raise ValueError(f"Unknown figure placeholder: @FIG{num}")
-            fname, cap = FIGS[num]
+            fname, cap = figs_map[num]
             fpath = ROOT / "figs" / f"{fname}.svg"
             if not fpath.exists():
                 raise FileNotFoundError(f"Missing figure file: {fpath}")
@@ -493,27 +503,22 @@ def compile_pdf(typ_path, pdf_path):
     subprocess.run([typst_bin, "compile", str(typ_path), str(pdf_path)], check=True)
 
 
-def main():
-    files = sorted(glob.glob(str(ROOT / "chapters/ch0[1-6]-*.md")))
-    files = [f for f in files if "v1" not in f]
-    if len(files) != 6:
-        raise RuntimeError(f"Expected 6 PLL chapters, found {len(files)}: {files}")
+def build_volume(files, figs_map, typ_name, pdf_name, header_label, header_title, vol_tag, title, subtitle):
     raw_md = "\n\n#pagebreak()\n\n".join(pathlib.Path(f).read_text(encoding="utf-8") for f in files)
-
-    template = '''#set page(
+    template = f'''#set page(
   paper: "a4",
   margin: (x: 1.92cm, y: 1.78cm),
   numbering: "1",
-  header: context {
+  header: context {{
     if counter(page).get().first() > 2 [
       #set text(size: 8.5pt, fill: rgb("#78716c"))
-      SiliconPath 教材 · PLL 卷（草稿，未经人工终审）
+      {header_label}
       #h(1fr)
-      锁相环：从晶振到前沿
+      {header_title}
       #v(-4pt)
       #line(length: 100%, stroke: 0.4pt + rgb("#e7e5e4"))
     ]
-  }
+  }}
 )
 #set text(font: ("Noto Serif CJK SC", "Noto Sans CJK SC"), size: 10pt, lang: "zh")
 #set par(justify: true, leading: 0.72em, spacing: 0.76em)
@@ -534,11 +539,11 @@ def main():
 
 #align(center)[
   #v(5.5cm)
-  #text(size: 12pt, fill: rgb("#c2410c"), weight: "bold")[SILICONPATH TEXTBOOK · VOLUME II]
+  #text(size: 12pt, fill: rgb("#c2410c"), weight: "bold")[{vol_tag}]
   #v(0.5cm)
-  #text(size: 32pt, weight: "bold")[锁相环：从晶振到前沿]
+  #text(size: 26pt, weight: "bold")[{title}]
   #v(0.6cm)
-  #text(size: 13.5pt, fill: rgb("#78716c"))[SiliconPath 教材 · PLL 卷（草稿，M0 精修版，未经人工终审）]
+  #text(size: 13.5pt, fill: rgb("#78716c"))[{subtitle}]
   #v(1.2cm)
   #line(length: 40%, stroke: 1pt + rgb("#c2410c"))
   #v(0.8cm)
@@ -548,15 +553,54 @@ def main():
 #outline(title: [目录], depth: 2)
 #pagebreak()
 '''
-    body = convert_markdown(raw_md)
+    body = convert_markdown(raw_md, figs_map=figs_map)
     src = template + body + "\n"
     self_check(src, raw_md)
 
-    typ_path = ROOT / "book.typ"
-    pdf_path = ROOT / "siliconpath-pll-book.pdf"
+    typ_path = ROOT / typ_name
+    pdf_path = ROOT / pdf_name
     typ_path.write_text(src, encoding="utf-8")
     compile_pdf(typ_path, pdf_path)
     print(f"OK: compiled {pdf_path.name} ({pdf_path.stat().st_size} bytes)")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Compile SiliconPath textbook volumes to PDF.")
+    parser.add_argument("--vol", choices=["pll", "vol1", "all"], default="pll")
+    args = parser.parse_args()
+
+    if args.vol in ("pll", "all"):
+        files = sorted(glob.glob(str(ROOT / "chapters/ch0[1-6]-*.md")))
+        files = [f for f in files if "v1" not in f]
+        if len(files) != 6:
+            raise RuntimeError(f"Expected 6 PLL chapters, found {len(files)}: {files}")
+        build_volume(
+            files=files,
+            figs_map=FIGS,
+            typ_name="book.typ",
+            pdf_name="siliconpath-pll-book.pdf",
+            header_label="SiliconPath 教材 · PLL 卷（草稿，未经人工终审）",
+            header_title="锁相环：从晶振到前沿",
+            vol_tag="SILICONPATH TEXTBOOK · VOLUME II",
+            title="锁相环：从晶振到前沿",
+            subtitle="SiliconPath 教材 · PLL 卷（草稿，M0 精修版，未经人工终审）",
+        )
+
+    if args.vol in ("vol1", "all"):
+        files = sorted(glob.glob(str(ROOT / "chapters-vol1/ch*.md")))
+        if not files:
+            raise RuntimeError("No Volume I chapters found under book/chapters-vol1/")
+        build_volume(
+            files=files,
+            figs_map=FIGS_VOL1,
+            typ_name="book-vol1.typ",
+            pdf_name="siliconpath-vol1-analog.pdf",
+            header_label="SiliconPath 教材 · 卷一 模拟基础（草稿，未经人工终审）",
+            header_title="模拟集成电路基础：从器件到核心模块",
+            vol_tag="SILICONPATH TEXTBOOK · VOLUME I",
+            title="模拟集成电路基础：从器件到核心模块",
+            subtitle="SiliconPath 教材 · 卷一 第 1 章（M3 草稿，未经人工终审）",
+        )
 
 
 if __name__ == "__main__":
