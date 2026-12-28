@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Binary-weighted capacitor arrays set DAC weights as powers of two times a unit capacitor.
     evidence_refs: ["book:gray-analysis-and-design-of-analog-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

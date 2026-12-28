@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Ideal integrator holds virtual ground and integrates input current onto the feedback capacitor.
     evidence_refs: ["book:gardner-phaselock-techniques"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

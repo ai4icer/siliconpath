@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: Drain-voltage differences and threshold/geometry variation make mirrored current deviate from the scaled reference.
     evidence_refs: ["book:gray-analysis-and-design-of-analog-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

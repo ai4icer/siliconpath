@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: A differential pair amplifies input difference with gain g_m*R_L while rejecting common-mode signals.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

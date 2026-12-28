@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Forward block G with negative feedback H gives closed-loop T = G/(1+G*H).
     evidence_refs: ["book:oppenheim-signals-and-systems"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

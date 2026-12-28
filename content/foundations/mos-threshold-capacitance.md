@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: A MOS device conducts strongly above threshold; its gate is an oxide capacitor.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

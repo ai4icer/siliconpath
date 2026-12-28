@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: In saturation, gm rises with bias current and overdrive; ro scales inversely with drain current.
     evidence_refs: ["book:gray-analysis-and-design-of-analog-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

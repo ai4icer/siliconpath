@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: PN junction current grows exponentially with forward voltage and blocks under reverse bias.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

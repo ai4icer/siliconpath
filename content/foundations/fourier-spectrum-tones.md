@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: Tone modulation at f_m creates sidebands around the carrier at f_c ± k*f_m.
     evidence_refs: ["book:gardner-phaselock-techniques"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

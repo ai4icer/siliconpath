@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Data must be stable t_su before and t_h after the clock edge for reliable capture.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

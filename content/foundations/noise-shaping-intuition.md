@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: NTF(z) = 1 - z^-1 suppresses quantization noise near DC and pushes it to high frequency.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

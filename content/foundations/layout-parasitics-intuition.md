@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: Real wires add unintended R and C that slow signals beyond schematic ideals.
     evidence_refs: ["book:gray-analysis-and-design-of-analog-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

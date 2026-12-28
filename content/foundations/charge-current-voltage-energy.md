@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: Constant current I charging capacitance C for time t changes voltage by dV = I*t/C.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

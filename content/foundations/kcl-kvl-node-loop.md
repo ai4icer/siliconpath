@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: KCL (charge conservation) holds at every node; KVL (energy conservation) around every loop.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

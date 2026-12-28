@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Near bias X_0, f(X_0+dx) ≈ f(X_0) + f'(X_0)*dx for small dx.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

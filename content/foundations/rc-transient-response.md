@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: An uncharged series RC reaches about 63.2% of a step after one time constant.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

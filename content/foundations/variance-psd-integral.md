@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Integrating a one-sided phase PSD over a band yields the phase variance in that band.
     evidence_refs: ["book:gardner-phaselock-techniques"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

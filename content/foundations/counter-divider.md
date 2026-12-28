@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: A divide-by-N counter outputs f_out = f_in/N with period N*T_in.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

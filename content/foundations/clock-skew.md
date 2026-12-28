@@ -14,7 +14,7 @@ symbols:
 claims:
   - text: Skew shifts setup/hold margins between registers even at fixed clock period.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

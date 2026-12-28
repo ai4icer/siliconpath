@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Fixed-point places the binary point at a constant position, trading range for hardware simplicity.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

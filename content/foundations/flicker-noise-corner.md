@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: The 1/f corner is where flicker PSD falls to the flat white-noise floor.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

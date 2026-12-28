@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: A rising-edge D flip-flop captures D at the clock edge and holds Q until the next edge.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

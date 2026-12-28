@@ -14,7 +14,7 @@ symbols:
 claims:
   - text: Startup needs loop phase a multiple of 360 degrees and small-signal loop gain above unity.
     evidence_refs: ["book:gardner-phaselock-techniques"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

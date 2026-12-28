@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: An N-stage ring oscillator has period 2*N*t_d.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

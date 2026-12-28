@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Multiplying a phasor by exp(j*theta) rotates it by theta without changing magnitude.
     evidence_refs: ["book:oppenheim-signals-and-systems"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

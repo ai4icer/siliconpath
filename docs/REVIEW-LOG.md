@@ -25,3 +25,17 @@ Known limitation: batch A could not get a different-family reviewer
 in this round (alternative routes timed out); it received two
 same-family passes plus assistant review. A different-family re-review
 of batch A is queued before any node moves to `verified`.
+
+## 2026-12-28 — 52 micro-nodes, draft → reviewed
+
+Authoring: Gemini-class model (48 slices), GLM-class model (4 slices),
+maintainer's assistant editing and arithmetic-checking every slice.
+
+Cross-review: Kimi-class model (different family from both authors)
+reviewed all 52 slices in 8 batches — claims, model, worked example
+and checkpoint answer re-derived per slice. Verdict: 52/52 pass,
+no fixes required. One approximation noted as acceptable: PN-junction
+"~60 mV per decade" rule labelled as rough in the text.
+
+Human verification (reviewed → verified) remains pending for both
+concept and micro nodes.

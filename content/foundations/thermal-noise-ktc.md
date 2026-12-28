@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: Sampling onto capacitor C freezes thermal noise with variance k*T/C.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

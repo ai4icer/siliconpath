@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: Negative feedback with loop gain L = A*beta gives closed-loop gain A/(1+L).
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

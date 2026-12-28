@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: A parallel LC tank resonates at 1/sqrt(LC) rad/s; higher Q means less energy lost per cycle.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

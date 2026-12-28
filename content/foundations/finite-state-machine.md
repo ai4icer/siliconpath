@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: An FSM's next state is a fixed function of current state and input, advanced by a clock.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

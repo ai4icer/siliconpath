@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: One-sample delay x[n-1] multiplies the z-transform by z^-1; unit circle |z|=1 gives frequency response.
     evidence_refs: ["book:oppenheim-signals-and-systems"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

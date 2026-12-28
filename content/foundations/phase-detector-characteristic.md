@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: In its linear range, average detector output is K_pd times phase error.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

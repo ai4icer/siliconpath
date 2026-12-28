@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Process, voltage and temperature shifts move transistor speed and bias across operating conditions.
     evidence_refs: ["book:gray-analysis-and-design-of-analog-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

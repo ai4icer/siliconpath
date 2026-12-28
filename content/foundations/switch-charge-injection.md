@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: MOS switch turn-off dumps channel charge onto the hold capacitor and couples clock edges through overlap capacitance.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

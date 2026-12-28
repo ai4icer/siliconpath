@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Positive feedback exponentially amplifies a small initial difference until the latch snaps to logic levels.
     evidence_refs: ["book:gardner-phaselock-techniques"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

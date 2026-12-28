@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Period averaging extracts the mean; periodic ripple creates discrete spectral lines (spurs).
     evidence_refs: ["book:oppenheim-signals-and-systems"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

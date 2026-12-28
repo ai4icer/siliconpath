@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: A first-order pole rolls magnitude off at -20 dB/decade above its corner and adds phase lag approaching -90 degrees.
     evidence_refs: ["book:oppenheim-signals-and-systems"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Equal impedances — power ratios use 10*log10, voltage ratios use 20*log10 because power scales with voltage squared.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

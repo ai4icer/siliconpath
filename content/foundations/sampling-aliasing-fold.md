@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Sampling at f_s folds tones above f_s/2 into baseband at |f_in - k*f_s|.
     evidence_refs: ["book:oppenheim-signals-and-systems"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

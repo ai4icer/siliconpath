@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Any linear two-terminal network behaves as V_th in series with R_th.
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

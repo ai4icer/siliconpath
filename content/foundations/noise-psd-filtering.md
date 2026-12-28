@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: Stationary noise through an LTI filter gives output PSD S_y = |H|^2 * S_x.
     evidence_refs: ["book:oppenheim-signals-and-systems"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

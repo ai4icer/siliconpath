@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Sampling changing data can leave a flip-flop unresolved, with probability decaying as exp(-t_res/tau).
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

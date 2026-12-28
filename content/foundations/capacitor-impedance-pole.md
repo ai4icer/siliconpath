@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: Series R with shunt C forms a first-order low-pass pole at omega_p = 1/(R*C).
     evidence_refs: ["book:sedra-smith-microelectronic-circuits"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

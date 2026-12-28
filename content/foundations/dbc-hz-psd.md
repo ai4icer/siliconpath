@@ -17,7 +17,7 @@ symbols:
 claims:
   - text: dBc/Hz is noise power in a 1 Hz bandwidth at a given offset, relative to total carrier power.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."
