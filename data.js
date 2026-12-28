@@ -719,58 +719,73 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.differential-pair-gain",
-   "file": null,
+   "file": "content/foundations/differential-pair-gain.md",
    "title": "差分对增益与共模抑制 / Differential Pair Gain",
    "minutes": 6,
    "serves": [
     "pll.divider-and-pfd",
     "pll.tdc-fundamentals"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "g_m = 2 mS, R_L = 5 kohm. A_d?",
+    "a": "10 V/V."
+   }
   },
   {
    "id": "foundations.cascode-output-resistance",
-   "file": null,
+   "file": "content/foundations/cascode-output-resistance.md",
    "title": "共源共栅增阻 / Cascode Output Resistance",
    "minutes": 5,
    "serves": [
     "pll.cp-pll-architecture",
     "pll.dco-design"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "r_o = 20 kohm, g_m = 5 mS. R_out?",
+    "a": "2000 kohm = 2 Mohm."
+   }
   },
   {
    "id": "foundations.comparator-regeneration",
-   "file": null,
+   "file": "content/foundations/comparator-regeneration.md",
    "title": "比较器判决与再生 / Comparator Regeneration",
    "minutes": 5,
    "serves": [
     "pll.tdc-fundamentals",
     "pll.adpll-architecture"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "V_0 = 5 mV, t/tau_reg = 1, exp(1) ≈ 2.72. V_out?",
+    "a": "13.6 mV."
+   }
   },
   {
    "id": "foundations.switch-charge-injection",
-   "file": null,
+   "file": "content/foundations/switch-charge-injection.md",
    "title": "开关电荷注入与时钟馈通 / Switch Charge Injection",
    "minutes": 6,
    "serves": [
     "pll.cp-pll-architecture",
     "pll.reference-spurs"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "Q = 0.5 pC, C_H = 250 pF. |dV|?",
+    "a": "2 mV."
+   }
   },
   {
    "id": "foundations.capacitor-array-dac",
-   "file": null,
+   "file": "content/foundations/capacitor-array-dac.md",
    "title": "电容阵列 DAC 权重 / Capacitor Array DAC",
    "minutes": 6,
    "serves": [
     "pll.dco-design",
     "pll.background-calibration"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "3-bit array, V_ref = 8 V, code 011. V_out?",
+    "a": "3 V."
+   }
   },
   {
    "id": "foundations.thermal-noise-ktc",
@@ -788,14 +803,17 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.flicker-noise-corner",
-   "file": null,
+   "file": "content/foundations/flicker-noise-corner.md",
    "title": "闪烁噪声与 1/f 转折 / Flicker Noise Corner",
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
     "pll.phase-noise-and-jitter"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "Flicker 600 nV^2/Hz at 1 Hz, white 30 nV^2/Hz. f_c?",
+    "a": "20 Hz."
+   }
   },
   {
    "id": "foundations.lc-tank-resonance-q",
@@ -813,25 +831,31 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.oscillation-barkhausen-startup",
-   "file": null,
+   "file": "content/foundations/oscillation-barkhausen-startup.md",
    "title": "振荡起振条件 / Oscillation Startup",
    "minutes": 6,
    "serves": [
     "pll.injection-locking",
     "pll.vco-phase-noise"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "Phase -360° at 50 MHz, loop gain 0.8. Starts?",
+    "a": "No — gain below 1, signals decay."
+   }
   },
   {
    "id": "foundations.ring-oscillator-delay",
-   "file": null,
+   "file": "content/foundations/ring-oscillator-delay.md",
    "title": "环形振荡器单级延迟 / Ring Oscillator Delay",
    "minutes": 5,
    "serves": [
     "pll.tdc-fundamentals",
     "pll.dco-design"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "5 stages, t_d = 100 ps. Period?",
+    "a": "1 ns."
+   }
   },
   {
    "id": "foundations.varactor-tuning-cv",
@@ -976,7 +1000,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.supply-noise-coupling",
-   "file": null,
+   "file": "content/foundations/supply-noise-coupling.md",
    "title": "电源噪声耦合 / Supply Noise Coupling",
    "minutes": 6,
    "serves": [
@@ -984,7 +1008,10 @@ const SILICONPATH_DATA = {
     "pll.reference-spurs",
     "pll.frontier-clocking"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "I_sw = 10 mA, Z_p = 3 ohm, alpha = 0.5. Coupled noise?",
+    "a": "15 mV."
+   }
   },
   {
    "id": "foundations.pvt-variation",
@@ -1021,7 +1048,7 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.layout-parasitics-intuition",
-   "file": null,
+   "file": "content/foundations/layout-parasitics-intuition.md",
    "title": "版图寄生直觉 / Layout Parasitics",
    "minutes": 6,
    "serves": [
@@ -1029,7 +1056,10 @@ const SILICONPATH_DATA = {
     "pll.vco-phase-noise",
     "pll.modeling-verification"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "R_w = 25 ohm, C_p = 400 fF. tau?",
+    "a": "10 ps."
+   }
   }
  ]
 };
