@@ -34,7 +34,7 @@ A charge-pump PLL bridges digital phase comparisons and analog VCO tuning using 
 
 ## Model
 
-In a standard charge-pump PLL, the PFD drives UP and DN switches connected to currents of magnitude I_cp feeding an impedance Z(s). A classic second-order passive filter places a series resistor R_p and capacitor C_p in parallel with a smaller high-frequency smoothing capacitor C_s. The resistor-capacitor branch creates a stabilizing zero at omega_z = 1 / (R_p * C_p), while C_s attenuates voltage steps at the reference rate.
+In a standard charge-pump PLL, the PFD drives UP and DN switches connected to currents of magnitude I_cp feeding an impedance Z(s). The classic type-II loop uses a series resistor R_p and capacitor C_p, usually with a smaller high-frequency smoothing capacitor C_s in parallel — which raises the loop to third order. The resistor-capacitor branch creates a stabilizing zero at omega_z = 1 / (R_p * C_p), while C_s attenuates voltage steps at the reference rate.
 
 ## Worked example
 

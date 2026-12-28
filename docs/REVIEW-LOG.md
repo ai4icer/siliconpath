@@ -21,10 +21,10 @@ Fix applied: `pll.landscape` — first claim conflated DLL/CDR under
 "phase-locked loops"; reworded to clocking loops, checkpoint made
 directly answerable from the body.
 
-Known limitation: batch A could not get a different-family reviewer
-in this round (alternative routes timed out); it received two
-same-family passes plus assistant review. A different-family re-review
-of batch A is queued before any node moves to `verified`.
+Known limitation at the time: batch A could not get a different-family
+reviewer in this round (alternative routes timed out); it received two
+same-family passes plus assistant review. Resolved later the same day
+— see batch A re-review entry below.
 
 ## 2026-12-28 — 52 micro-nodes, draft → reviewed
 
@@ -39,3 +39,12 @@ no fixes required. One approximation noted as acceptable: PN-junction
 
 Human verification (reviewed → verified) remains pending for both
 concept and micro nodes.
+
+## 2026-12-28 — batch A different-family re-review
+
+Reviewer: GLM-class model (different family from the Gemini-class
+author), claims/model/example/checkpoint re-derived for all 6 nodes.
+Verdict: 5 pass, 1 fix. Fix applied: `pll.cp-pll-architecture` called
+the R_p/C_p/C_s filter "second-order"; with C_s the loop is third
+order — wording corrected to type-II loop plus smoothing capacitor.
+All 18 concept nodes now have different-family cross-review.
