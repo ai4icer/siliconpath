@@ -9,7 +9,7 @@
 1. 动手前先 git pull，读 book/STATE.md 与 docs/PRODUCT.md
 2. 只改自己划界内的目录；跨界改动先在 STATE.md 留一行说明再改
 3. 每步提交信息写清：做了什么、页数/节点数变化、validator 结果
-4. 提交前：python3 tools/validate.py content PASS + 隐私扫描 0（Hill/Karing/DuckDNS/lit-kb/Magpie/Osaka/Tailscale）
+4. 提交前：python3 tools/validate.py content PASS + 隐私扫描 0（按本地未提交规则表）
 5. 公式与单位统一：K_VCO 用 rad/(s·V)，N 为分频比；数字带假设
 6. 发现对方的错误：直接修并在提交信息注明，不留着等对方
 7. STATE.md 是唯一进度事实源：总页数、已完成、下一节、待修清单

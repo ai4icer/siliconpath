@@ -8,7 +8,7 @@
 ## 你的任务（按序）
 1. 精修现有 PLL 卷第 3–6 章（book/chapters/ch03~ch06）：逐段核公式与数字、修概念误导与前后矛盾、补半页留白、统一符号（N 分频比、K_VCO 单位 rad/(s·V)）；每章保持 Razavi 风格：问题驱动、现象先行命名滞后、例题嵌入+工程点评、钓鱼纠偏、量级锚定、梯度练习附答案。
 2. 按 book/OUTLINE-1000.md 写下一节（卷一模拟基础模块第 1 章起），每节 8–15 页量级，配图占位 @FIGn，图用代码生成（matplotlib/Schemdraw 追加 book/make_figs.py），禁止 AI 位图。
-3. 每节完成后：book/build_book.py 编译 PDF、渲染抽查页面、更新 book/STATE.md（总页数/已完成/下一节）、跑 python3 tools/validate.py content 必须 PASS、隐私扫描（Hill/Karing/DuckDNS/lit-kb/Magpie/Osaka/Tailscale）必须 0 命中、提交推送并报告提交号与页数变化。
+3. 每节完成后：book/build_book.py 编译 PDF、渲染抽查页面、更新 book/STATE.md（总页数/已完成/下一节）、跑 python3 tools/validate.py content 必须 PASS、隐私扫描（按本地未提交规则表）必须 0 命中、提交推送并报告提交号与页数变化。
 
 ## 硬规则
 - 不抄任何教材/论文原文，只锚定出处；数字带假设，抖动带积分带，仿真数标注不冒充硅测。
