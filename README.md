@@ -10,6 +10,15 @@ a model, a worked example, misconceptions, a checkpoint, and evidence
 anchors. Humans and AI agents contribute together — under one schema,
 with automated error checking.
 
+**Why:** the traditional path is years of whole-course prerequisites
+(calculus, physics, analog circuits, signals & systems…) before you
+touch a PLL, with heavy repetition and forgetting along the way.
+SiliconPath slices prerequisites into just-in-time micro-nodes
+(~45–65 for PLL, not semesters), builds in retrieval practice and
+spaced review, gates progress on demonstrated mastery, and uses AI as
+a Socratic tutor — so a high-school student can grow into a domain
+expert by mastery, not by semesters served.
+
 ## Status
 
 Live scaffold. First domain: **PLL** (phase-locked loops) — 18 nodes

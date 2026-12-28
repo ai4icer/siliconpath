@@ -37,7 +37,12 @@ before widening — schema first, breadth second.
 
 ## Platform milestones
 
-- [x] Schema + L1/L2 validator + negative test in CI
+- [x] Schema + L1/L2 validator + negative test
+- [ ] PLL micro-node layer: ~45–65 JIT prerequisite slices
+      (math/physics/circuit primitives, 3–8 min each)
+- [ ] Diagnostic placement (test-first, skip known slices)
+- [ ] Spaced-review queue (1/3/7/21 days) + interleaved checkpoints
+- [ ] AI tutor protocol (Socratic / Feynman / grader, anti-copy rules)
 - [ ] L3 numeric checks (runnable claim assertions)
 - [ ] Path compiler on the site (pick target + known nodes → path)
 - [ ] Bilingual node bodies (EN + 中文)
