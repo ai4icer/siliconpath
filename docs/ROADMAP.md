@@ -38,7 +38,7 @@ before widening — schema first, breadth second.
 ## Platform milestones
 
 - [x] Schema + L1/L2 validator + negative test
-- [ ] PLL micro-node layer: ~45–65 JIT prerequisite slices
+- [x] PLL micro-node list: 52 JIT prerequisite slices, 268 min total (docs/MICRO-NODES.md); bodies written just-in-time
       (math/physics/circuit primitives, 3–8 min each)
 - [ ] Diagnostic placement (test-first, skip known slices)
 - [ ] Spaced-review queue (1/3/7/21 days) + interleaved checkpoints
