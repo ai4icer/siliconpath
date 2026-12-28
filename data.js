@@ -2,6 +2,352 @@
 const SILICONPATH_DATA = {
  "nodes": [
   {
+   "id": "adc.calibration-dnl-inl",
+   "stage": 50,
+   "title_en": "Calibration, DNL and INL",
+   "title_zh": "校准、DNL 与 INL",
+   "status": "reviewed",
+   "file": "content/adc/calibration-dnl-inl.md",
+   "prereqs": [
+    {
+     "id": "adc.snr-enob-metrics",
+     "type": "hard"
+    },
+    {
+     "id": "adc.dac-and-reference",
+     "type": "soft"
+    }
+   ],
+   "checkpoint": {
+    "q": "DNL = +0.4 LSB after prior INL sum -0.3 LSB: new INL?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.comparator-design",
+   "stage": 50,
+   "title_en": "Comparator Design",
+   "title_zh": "比较器设计",
+   "status": "reviewed",
+   "file": "content/adc/comparator-design.md",
+   "prereqs": [
+    {
+     "id": "adc.flash-architecture",
+     "type": "hard"
+    }
+   ],
+   "checkpoint": {
+    "q": "tau = 0.5 ns, 10 mV to 1 V: decision time?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.dac-and-reference",
+   "stage": 50,
+   "title_en": "DAC and Reference Design",
+   "title_zh": "DAC 与基准设计",
+   "status": "reviewed",
+   "file": "content/adc/dac-and-reference.md",
+   "prereqs": [
+    {
+     "id": "adc.sar-architecture",
+     "type": "hard"
+    }
+   ],
+   "checkpoint": {
+    "q": "10 bit, V_ref = 2.5 V: LSB and half-LSB settling target?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.flash-architecture",
+   "stage": 10,
+   "title_en": "Flash ADC Architecture",
+   "title_zh": "Flash ADC 架构",
+   "status": "reviewed",
+   "file": "content/adc/flash-architecture.md",
+   "prereqs": [
+    {
+     "id": "adc.sampling-quantization",
+     "type": "hard"
+    }
+   ],
+   "checkpoint": {
+    "q": "6-bit flash: comparator count, and LSB at V_ref = 2.4 V?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.frontier-converters",
+   "stage": 100,
+   "title_en": "Frontier Data Converters",
+   "title_zh": "前沿数据转换器",
+   "status": "reviewed",
+   "file": "content/adc/frontier-converters.md",
+   "prereqs": [
+    {
+     "id": "adc.high-speed-gsps",
+     "type": "hard"
+    },
+    {
+     "id": "adc.hybrid-architectures",
+     "type": "hard"
+    }
+   ],
+   "checkpoint": {
+    "q": "A: SNDR 65 dB, BW 10 MHz, P 100 uW. B: SNDR 65 dB, BW 1 MHz, P 5 uW. Schreier FoMs?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.high-speed-gsps",
+   "stage": 100,
+   "title_en": "GS/s High-Speed Converters",
+   "title_zh": "GS/s 高速转换器",
+   "status": "reviewed",
+   "file": "content/adc/high-speed-gsps.md",
+   "prereqs": [
+    {
+     "id": "adc.interleaving",
+     "type": "hard"
+    },
+    {
+     "id": "adc.comparator-design",
+     "type": "soft"
+    }
+   ],
+   "checkpoint": {
+    "q": "t_j = 100 fs: at what f_in does jitter limit SNR to 62 dB?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.hybrid-architectures",
+   "stage": 100,
+   "title_en": "Hybrid and Noise-Shaping SAR",
+   "title_zh": "混合架构与噪声整形 SAR",
+   "status": "reviewed",
+   "file": "content/adc/hybrid-architectures.md",
+   "prereqs": [
+    {
+     "id": "adc.sigma-delta-architecture",
+     "type": "hard"
+    },
+    {
+     "id": "adc.sar-architecture",
+     "type": "hard"
+    }
+   ],
+   "checkpoint": {
+    "q": "OSR = 8, first-order shaping: expected SNR gain over Nyquist operation?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.interleaving",
+   "stage": 50,
+   "title_en": "Time Interleaving",
+   "title_zh": "时间交织",
+   "status": "reviewed",
+   "file": "content/adc/interleaving.md",
+   "prereqs": [
+    {
+     "id": "adc.pipeline-architecture",
+     "type": "hard"
+    },
+    {
+     "id": "adc.calibration-dnl-inl",
+     "type": "soft"
+    }
+   ],
+   "checkpoint": {
+    "q": "M = 4 at 2.5 GS/s: f_s,eff? Skew error for 50 fs, 2 GHz, A = 0.5 V?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.landscape",
+   "stage": 0,
+   "title_en": "ADC Landscape and Converter Taxonomy",
+   "title_zh": "ADC 全景与分类",
+   "status": "reviewed",
+   "file": "content/adc/landscape.md",
+   "prereqs": [],
+   "checkpoint": {
+    "q": "Which family uses 2^N - 1 comparators, and which trades oversampling for resolution?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.low-power-iot",
+   "stage": 100,
+   "title_en": "Ultra-Low-Power Converters",
+   "title_zh": "超低功耗转换器",
+   "status": "reviewed",
+   "file": "content/adc/low-power-iot.md",
+   "prereqs": [
+    {
+     "id": "adc.sar-architecture",
+     "type": "hard"
+    },
+    {
+     "id": "adc.sigma-delta-architecture",
+     "type": "soft"
+    }
+   ],
+   "checkpoint": {
+    "q": "ENOB 10, 1 MS/s, FoM 5 fJ/step: power?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.modeling-verification",
+   "stage": 100,
+   "title_en": "Behavioral Modeling and Verification",
+   "title_zh": "行为建模与验证",
+   "status": "reviewed",
+   "file": "content/adc/modeling-verification.md",
+   "prereqs": [
+    {
+     "id": "adc.snr-enob-metrics",
+     "type": "hard"
+    },
+    {
+     "id": "adc.calibration-dnl-inl",
+     "type": "soft"
+    }
+   ],
+   "checkpoint": {
+    "q": "SNDR 61.9 dB: ENOB? SNDR needed for true 12 bit?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.pipeline-architecture",
+   "stage": 10,
+   "title_en": "Pipeline ADC Architecture",
+   "title_zh": "流水线 ADC 架构",
+   "status": "reviewed",
+   "file": "content/adc/pipeline-architecture.md",
+   "prereqs": [
+    {
+     "id": "adc.flash-architecture",
+     "type": "hard"
+    }
+   ],
+   "checkpoint": {
+    "q": "V_in = -0.40 V, V_ref = 1 V: d and V_res for a 1.5-bit stage?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.sample-and-hold",
+   "stage": 50,
+   "title_en": "Sample-and-Hold and Input Driving",
+   "title_zh": "采样保持与输入驱动",
+   "status": "reviewed",
+   "file": "content/adc/sample-and-hold.md",
+   "prereqs": [
+    {
+     "id": "adc.sampling-quantization",
+     "type": "hard"
+    }
+   ],
+   "checkpoint": {
+    "q": "C = 4 pF at 300 K: rms kT/C noise?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.sampling-quantization",
+   "stage": 10,
+   "title_en": "Sampling and Quantization",
+   "title_zh": "采样与量化",
+   "status": "reviewed",
+   "file": "content/adc/sampling-quantization.md",
+   "prereqs": [
+    {
+     "id": "adc.what-is-an-adc",
+     "type": "hard"
+    }
+   ],
+   "checkpoint": {
+    "q": "16 bit, V_ref = 1 V: delta and rms quantization noise?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.sar-architecture",
+   "stage": 10,
+   "title_en": "SAR ADC Architecture",
+   "title_zh": "SAR ADC 架构",
+   "status": "reviewed",
+   "file": "content/adc/sar-architecture.md",
+   "prereqs": [
+    {
+     "id": "adc.sampling-quantization",
+     "type": "hard"
+    }
+   ],
+   "checkpoint": {
+    "q": "4-bit SAR, V_ref = 1.6 V, V_in = 1.0 V: list the trial voltages.",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.sigma-delta-architecture",
+   "stage": 50,
+   "title_en": "Sigma-Delta ADC Architecture",
+   "title_zh": "Sigma-Delta ADC 架构",
+   "status": "reviewed",
+   "file": "content/adc/sigma-delta-architecture.md",
+   "prereqs": [
+    {
+     "id": "adc.sampling-quantization",
+     "type": "hard"
+    },
+    {
+     "id": "adc.snr-enob-metrics",
+     "type": "soft"
+    }
+   ],
+   "checkpoint": {
+    "q": "First-order modulator, OSR = 256: approximate shaping gain in dB?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.snr-enob-metrics",
+   "stage": 10,
+   "title_en": "SNR, SNDR and ENOB",
+   "title_zh": "SNR、SNDR 与 ENOB",
+   "status": "reviewed",
+   "file": "content/adc/snr-enob-metrics.md",
+   "prereqs": [
+    {
+     "id": "adc.sampling-quantization",
+     "type": "hard"
+    }
+   ],
+   "checkpoint": {
+    "q": "SNDR = 68 dB: ENOB, and how does it compare to an 11-bit rating?",
+    "a": null
+   }
+  },
+  {
+   "id": "adc.what-is-an-adc",
+   "stage": 1,
+   "title_en": "What an ADC Does",
+   "title_zh": "ADC 到底在做什么",
+   "status": "reviewed",
+   "file": "content/adc/what-is-an-adc.md",
+   "prereqs": [],
+   "checkpoint": {
+    "q": "4 bit, V_ref = 1.0 V, V_in = 0.7 V: code and represented voltage?",
+    "a": null
+   }
+  },
+  {
    "id": "pll.adpll-architecture",
    "stage": 50,
    "title_en": "All-Digital PLL Architecture",
@@ -387,7 +733,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.phase-noise-and-jitter",
     "pll.vco-phase-noise",
-    "pll.reference-spurs"
+    "pll.reference-spurs",
+    "adc.snr-enob-metrics"
    ],
    "checkpoint": {
     "q": "Power drops 40 mW to 10 mW in a 50 ohm system. Change in dB?",
@@ -417,7 +764,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.reference-spurs",
     "pll.fractional-n-sigma-delta",
-    "pll.phase-noise-and-jitter"
+    "pll.phase-noise-and-jitter",
+    "adc.snr-enob-metrics",
+    "adc.modeling-verification"
    ],
    "checkpoint": {
     "q": "f_c = 50 MHz, f_m = 1 MHz. First sidebands?",
@@ -462,7 +811,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.what-is-a-pll",
-    "pll.loop-bandwidth-tradeoff"
+    "pll.loop-bandwidth-tradeoff",
+    "adc.sigma-delta-architecture"
    ],
    "checkpoint": {
     "q": "A = 19, beta = 1. Y/X?",
@@ -492,7 +842,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.vco-phase-noise",
     "pll.loop-bandwidth-tradeoff",
-    "pll.phase-noise-and-jitter"
+    "pll.phase-noise-and-jitter",
+    "adc.sigma-delta-architecture"
    ],
    "checkpoint": {
     "q": "S_x = 8e-10 V^2/Hz, |H| = 2. S_y?",
@@ -507,7 +858,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.phase-noise-and-jitter",
     "pll.vco-phase-noise",
-    "pll.loop-bandwidth-tradeoff"
+    "pll.loop-bandwidth-tradeoff",
+    "adc.snr-enob-metrics"
    ],
    "checkpoint": {
     "q": "S_phi = 4e-11 rad^2/Hz flat from 10 kHz to 210 kHz. Phase variance?",
@@ -522,7 +874,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.fractional-n-sigma-delta",
     "pll.tdc-fundamentals",
-    "pll.digital-loop-filter"
+    "pll.digital-loop-filter",
+    "adc.sampling-quantization",
+    "adc.sigma-delta-architecture"
    ],
    "checkpoint": {
     "q": "f_s = 80 MHz, f_in = 50 MHz. Alias in [0, 40 MHz]?",
@@ -537,7 +891,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.tdc-fundamentals",
     "pll.fractional-n-sigma-delta",
-    "pll.adpll-architecture"
+    "pll.adpll-architecture",
+    "adc.sampling-quantization",
+    "adc.snr-enob-metrics"
    ],
    "checkpoint": {
     "q": "6-bit quantizer SNR?",
@@ -552,7 +908,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.fractional-n-sigma-delta",
     "pll.digital-loop-filter",
-    "pll.adpll-architecture"
+    "pll.adpll-architecture",
+    "adc.sigma-delta-architecture",
+    "adc.hybrid-architectures"
    ],
    "checkpoint": {
     "q": "|NTF|^2 at f = 0.5?",
@@ -567,7 +925,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.digital-loop-filter",
     "pll.adpll-architecture",
-    "pll.tdc-fundamentals"
+    "pll.tdc-fundamentals",
+    "adc.sigma-delta-architecture",
+    "adc.hybrid-architectures"
    ],
    "checkpoint": {
     "q": "H(z) = 1 + z^-1 at z = 4?",
@@ -612,7 +972,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.reference-spurs",
     "pll.fractional-n-sigma-delta",
-    "pll.background-calibration"
+    "pll.background-calibration",
+    "adc.interleaving"
    ],
    "checkpoint": {
     "q": "Ripple period T = 0.05 us: fundamental frequency?",
@@ -654,7 +1015,8 @@ const SILICONPATH_DATA = {
    "minutes": 4,
    "serves": [
     "pll.loop-dynamics-stability",
-    "pll.loop-bandwidth-tradeoff"
+    "pll.loop-bandwidth-tradeoff",
+    "adc.sample-and-hold"
    ],
    "checkpoint": {
     "q": "R = 1 kohm, C = 1 pF. omega_p?",
@@ -696,7 +1058,9 @@ const SILICONPATH_DATA = {
    "minutes": 6,
    "serves": [
     "pll.vco-phase-noise",
-    "pll.dco-design"
+    "pll.dco-design",
+    "adc.comparator-design",
+    "adc.pipeline-architecture"
    ],
    "checkpoint": {
     "q": "I_D = 200 uA, V_OV = 0.25 V, lambda = 0.1 /V. g_m and r_o?",
@@ -710,7 +1074,8 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.cp-pll-architecture",
-    "pll.reference-spurs"
+    "pll.reference-spurs",
+    "adc.dac-and-reference"
    ],
    "checkpoint": {
     "q": "m=1, I_ref=200 uA, V_OV=0.4 V, lambda=0.02 /V, V_DS1=0.7 V, V_DS2=1.2 V, delta_V_TH=-4 mV. Percent change in I_out?",
@@ -724,7 +1089,8 @@ const SILICONPATH_DATA = {
    "minutes": 6,
    "serves": [
     "pll.divider-and-pfd",
-    "pll.tdc-fundamentals"
+    "pll.tdc-fundamentals",
+    "adc.comparator-design"
    ],
    "checkpoint": {
     "q": "g_m = 2 mS, R_L = 5 kohm. A_d?",
@@ -738,7 +1104,8 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.cp-pll-architecture",
-    "pll.dco-design"
+    "pll.dco-design",
+    "adc.pipeline-architecture"
    ],
    "checkpoint": {
     "q": "r_o = 20 kohm, g_m = 5 mS. R_out?",
@@ -752,7 +1119,9 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.tdc-fundamentals",
-    "pll.adpll-architecture"
+    "pll.adpll-architecture",
+    "adc.comparator-design",
+    "adc.flash-architecture"
    ],
    "checkpoint": {
     "q": "V_0 = 5 mV, t/tau_reg = 1, exp(1) ≈ 2.72. V_out?",
@@ -766,7 +1135,8 @@ const SILICONPATH_DATA = {
    "minutes": 6,
    "serves": [
     "pll.cp-pll-architecture",
-    "pll.reference-spurs"
+    "pll.reference-spurs",
+    "adc.sample-and-hold"
    ],
    "checkpoint": {
     "q": "Q = 0.5 pC, C_H = 250 pF. |dV|?",
@@ -780,7 +1150,9 @@ const SILICONPATH_DATA = {
    "minutes": 6,
    "serves": [
     "pll.dco-design",
-    "pll.background-calibration"
+    "pll.background-calibration",
+    "adc.sar-architecture",
+    "adc.dac-and-reference"
    ],
    "checkpoint": {
     "q": "3-bit array, V_ref = 8 V, code 011. V_out?",
@@ -794,7 +1166,9 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.phase-noise-and-jitter",
-    "pll.vco-phase-noise"
+    "pll.vco-phase-noise",
+    "adc.sample-and-hold",
+    "adc.low-power-iot"
    ],
    "checkpoint": {
     "q": "k*T = 4e-21 J, C = 10 pF. v_n^2?",
@@ -808,7 +1182,8 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
-    "pll.phase-noise-and-jitter"
+    "pll.phase-noise-and-jitter",
+    "adc.low-power-iot"
    ],
    "checkpoint": {
     "q": "Flicker 600 nV^2/Hz at 1 Hz, white 30 nV^2/Hz. f_c?",
@@ -934,7 +1309,8 @@ const SILICONPATH_DATA = {
    "minutes": 6,
    "serves": [
     "pll.divider-and-pfd",
-    "pll.fractional-n-sigma-delta"
+    "pll.fractional-n-sigma-delta",
+    "adc.interleaving"
    ],
    "checkpoint": {
     "q": "f_in = 1.6 GHz, N = 4. f_out?",
@@ -948,7 +1324,8 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.background-calibration",
-    "pll.adpll-architecture"
+    "pll.adpll-architecture",
+    "adc.sar-architecture"
    ],
    "checkpoint": {
     "q": "In the example, S1 with input 0 goes to?",
@@ -962,7 +1339,9 @@ const SILICONPATH_DATA = {
    "minutes": 6,
    "serves": [
     "pll.digital-loop-filter",
-    "pll.adpll-architecture"
+    "pll.adpll-architecture",
+    "adc.modeling-verification",
+    "adc.calibration-dnl-inl"
    ],
    "checkpoint": {
     "q": "Q4.2 (step 0.25), code 11: value?",
@@ -976,7 +1355,9 @@ const SILICONPATH_DATA = {
    "minutes": 6,
    "serves": [
     "pll.tdc-fundamentals",
-    "pll.dco-design"
+    "pll.dco-design",
+    "adc.what-is-an-adc",
+    "adc.dac-and-reference"
    ],
    "checkpoint": {
     "q": "V_ref = 8 V, N = 3: LSB?",
@@ -990,7 +1371,8 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.tdc-fundamentals",
-    "pll.adpll-architecture"
+    "pll.adpll-architecture",
+    "adc.high-speed-gsps"
    ],
    "checkpoint": {
     "q": "T_clk = 600 ps, t_su = 120 ps: max combinational delay?",
@@ -1004,7 +1386,8 @@ const SILICONPATH_DATA = {
    "minutes": 6,
    "serves": [
     "pll.tdc-fundamentals",
-    "pll.divider-and-pfd"
+    "pll.divider-and-pfd",
+    "adc.comparator-design"
    ],
    "checkpoint": {
     "q": "P = 0.01 at t_res; doubling t_res gives?",
@@ -1018,7 +1401,9 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.adpll-architecture",
-    "pll.digital-loop-filter"
+    "pll.digital-loop-filter",
+    "adc.interleaving",
+    "adc.high-speed-gsps"
    ],
    "checkpoint": {
     "q": "t_clk1 = 210 ps, t_clk2 = 175 ps: skew?",
@@ -1033,7 +1418,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.vco-phase-noise",
     "pll.reference-spurs",
-    "pll.frontier-clocking"
+    "pll.frontier-clocking",
+    "adc.dac-and-reference",
+    "adc.high-speed-gsps"
    ],
    "checkpoint": {
     "q": "I_sw = 10 mA, Z_p = 3 ohm, alpha = 0.5. Coupled noise?",
@@ -1047,7 +1434,9 @@ const SILICONPATH_DATA = {
    "minutes": 6,
    "serves": [
     "pll.background-calibration",
-    "pll.dco-design"
+    "pll.dco-design",
+    "adc.calibration-dnl-inl",
+    "adc.frontier-converters"
    ],
    "checkpoint": {
     "q": "80 ps delay, PVT adds 15%: new delay?",
@@ -1061,7 +1450,9 @@ const SILICONPATH_DATA = {
    "minutes": 6,
    "serves": [
     "pll.cp-pll-architecture",
-    "pll.dco-design"
+    "pll.dco-design",
+    "adc.calibration-dnl-inl",
+    "adc.dac-and-reference"
    ],
    "checkpoint": {
     "q": "I_D = 100 uA, mismatch 3%: current difference?",
@@ -1075,7 +1466,8 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
-    "pll.background-calibration"
+    "pll.background-calibration",
+    "adc.dac-and-reference"
    ],
    "checkpoint": {
     "q": "2000 ohm, TC = -500 ppm/K, dT = +30 K: new R?",
@@ -1090,7 +1482,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.dco-design",
     "pll.vco-phase-noise",
-    "pll.modeling-verification"
+    "pll.modeling-verification",
+    "adc.high-speed-gsps"
    ],
    "checkpoint": {
     "q": "R_w = 25 ohm, C_p = 400 fF. tau?",

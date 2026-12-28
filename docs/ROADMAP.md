@@ -29,9 +29,37 @@ Evidence layer: a 1,295-entry PLL/VCO survey database
 (phase-locked-loop-survey). Model layer: runnable ADPLL behavioral
 model (adpll-modeling).
 
-## Next domains (after PLL reaches verified depth)
+## Domain 2: ADC (live)
 
-Candidates: data converters (ADC/DAC), RF front-ends, analog building
+18 nodes, stage 0 → 100, all cross-model reviewed 2026-12-28
+(GLM-class author, Kimi/Gemini-class reviewers, 17 pass + 1 convention
+clarification). Micro-node reuse: 32 of 52 foundations slices also
+serve ADC nodes; no new slices were needed for the first pass.
+
+| id | stage | title |
+|---|---|---|
+| adc.landscape | 0 | ADC Landscape and Converter Taxonomy |
+| adc.what-is-an-adc | 1 | What an ADC Does |
+| adc.sampling-quantization | 10 | Sampling and Quantization |
+| adc.snr-enob-metrics | 10 | SNR, SNDR and ENOB |
+| adc.flash-architecture | 10 | Flash ADC Architecture |
+| adc.sar-architecture | 10 | SAR ADC Architecture |
+| adc.pipeline-architecture | 10 | Pipeline ADC Architecture |
+| adc.sigma-delta-architecture | 50 | Sigma-Delta ADC Architecture |
+| adc.comparator-design | 50 | Comparator Design |
+| adc.sample-and-hold | 50 | Sample-and-Hold and Input Driving |
+| adc.dac-and-reference | 50 | DAC and Reference Design |
+| adc.calibration-dnl-inl | 50 | Calibration, DNL and INL |
+| adc.interleaving | 50 | Time Interleaving |
+| adc.high-speed-gsps | 100 | GS/s High-Speed Converters |
+| adc.low-power-iot | 100 | Ultra-Low-Power Converters |
+| adc.hybrid-architectures | 100 | Hybrid and Noise-Shaping SAR |
+| adc.modeling-verification | 100 | Behavioral Modeling and Verification |
+| adc.frontier-converters | 100 | Frontier Data Converters |
+
+## Next domains
+
+Candidates: RF front-ends, analog building
 blocks (OTA/LDO/BGR), digital timing closure. One domain to depth 100
 before widening — schema first, breadth second.
 

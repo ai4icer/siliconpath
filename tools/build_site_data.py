@@ -26,7 +26,9 @@ def checkpoint(text):
 
 def load_nodes():
     nodes = []
-    for f in sorted((ROOT / "content" / "pll").glob("*.md")):
+    for f in sorted(p for d in (ROOT / "content").iterdir()
+                    if d.is_dir() and d.name != "foundations"
+                    for p in d.glob("*.md")):
         text = f.read_text(encoding="utf-8")
         meta = yaml.safe_load(text[4:text.find("\n---\n", 4)])
         nodes.append({
@@ -35,7 +37,7 @@ def load_nodes():
             "title_en": meta["title_en"],
             "title_zh": meta["title_zh"],
             "status": meta["status"],
-            "file": f"content/pll/{f.name}",
+            "file": f"content/{f.parent.name}/{f.name}",
             "prereqs": meta.get("prereqs") or [],
             "checkpoint": checkpoint(text),
         })

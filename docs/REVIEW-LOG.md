@@ -48,3 +48,12 @@ Verdict: 5 pass, 1 fix. Fix applied: `pll.cp-pll-architecture` called
 the R_p/C_p/C_s filter "second-order"; with C_s the loop is third
 order — wording corrected to type-II loop plus smoothing capacitor.
 All 18 concept nodes now have different-family cross-review.
+
+## 2026-12-28 — ADC domain, 18 nodes draft → reviewed
+
+Authoring: GLM-class model drafts, maintainer's assistant rewriting
+and arithmetic-checking (fixed a confused SAR example, a pipeline
+self-correction artifact, a garbled low-power formula).
+Cross-review: Kimi-class reviewer 6/6 pass; Gemini-class reviewer
+11 pass + 1 fix (pipeline threshold convention clarified: input
+range ±V_ref/2, thresholds ±V_ref/4). All 18 promoted to reviewed.
