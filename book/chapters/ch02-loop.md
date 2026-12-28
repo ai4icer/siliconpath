@@ -12,7 +12,7 @@
 
 要消除静态相位误差，意味着即使相位差趋近于零，控制电压仍能维持任意直流电平——什么样的元件能在零输入时“记住”电压？答案是理想积分器，例如电流源驱动的纯电容。另一方面，要扩大捕获范围，鉴相电路不仅应感知相位超前或滞后，还应辨识频率偏高或偏低。
 
-循着这一思路：用两组边沿触发状态机分别监测参考与反馈上升沿。参考沿先到，产生正脉冲闭合顶部开关，向滤波电容注入恒定电流 $I_P$ 抬高控制电压；反馈沿先到，闭合底部开关抽取电流拉低电压；两沿对齐，开关均断开，电荷封存、电压纹丝不动。若参考频率更高，参考沿频繁“跑赢”，电路持续注入电荷强行推向锁定点，捕获范围仅受 VCO 调谐范围限制。这种同时响应相位差与频率差的逻辑电路称为**鉴频鉴相器**（Phase-Frequency Detector, PFD），受其控制的一对开关电流源称为**电荷泵**（Charge Pump, CP）。
+循着这一思路：用两组边沿触发状态机分别监测参考与反馈上升沿。参考沿先到，产生正脉冲闭合顶部开关，向滤波电容注入恒定电流 $I_{\text{CP}}$ 抬高控制电压；反馈沿先到，闭合底部开关抽取电流拉低电压；两沿对齐，开关均断开，电荷封存、电压纹丝不动。若参考频率更高，参考沿频繁“跑赢”，电路持续注入电荷强行推向锁定点，捕获范围仅受 VCO 调谐范围限制。这种同时响应相位差与频率差的逻辑电路称为**鉴频鉴相器**（Phase-Frequency Detector, PFD），受其控制的一对开关电流源称为**电荷泵**（Charge Pump, CP）。
 
 @FIG5
 
@@ -20,19 +20,19 @@
 
 敏锐的读者可能会质疑：电荷泵每周期仅在极短脉宽内导通，是离散非线性开关过程，凭什么用连续时间拉普拉斯变换分析？答案在于时间尺度分离：只要环路带宽远小于参考频率（工程上低一个数量级以上），便可用每周期平均注入电流替代离散脉冲，这称为连续时间近似。设相位差为 $\Delta\phi$，脉宽 $\Delta t = (\Delta\phi/2\pi)T_{\text{ref}}$，平均电流为：
 
-$$\overline{I_{\text{out}}} = \frac{I_P}{2\pi}\Delta\phi$$
+$$\overline{I_{\text{out}}} = \frac{I_{\text{CP}}}{2\pi}\Delta\phi$$
 
-由此 PFD 与电荷泵在相位域退化为线性增益 $K_{\text{PD}} = I_P/(2\pi)$（A/rad）。若负载仅为电容 $C_P$，相位差到控制电压的传递函数为 $I_P/(2\pi C_P s)$——分母中的 $s$ 正是我们梦寐以求的理想积分作用。
+由此 PFD 与电荷泵在相位域退化为线性增益 $K_{\text{PD}} = I_{\text{CP}}/(2\pi)$（A/rad）。若负载仅为电容 $C_1$，相位差到控制电压的传递函数为 $I_{\text{CP}}/(2\pi C_1 s)$——分母中的 $s$ 正是我们梦寐以求的理想积分作用。
 
-接下来考察 VCO。初学者常犯的错误是将 VCO 视为比例环节。事实上控制电压改变的是角频率 $\omega_{\text{out}} = \omega_0 + K_{\text{VCO}}V_{\text{cont}}$，而相位是角频率的积分，故 $\Phi_{\text{out}}(s)/V_{\text{cont}}(s) = K_{\text{VCO}}/s$：**VCO 在相位域天生就是理想积分器**。值得注意量纲陷阱：$K_{\text{VCO}}$ 须以 rad/(s·V) 计，工艺文档若给 Hz/V 须乘 $2\pi$。分频器在相位域仅为衰减因子 $1/N$。
+接下来考察 VCO。初学者常犯的错误是将 VCO 视为比例环节。事实上控制电压改变的是角频率 $\omega_{\text{out}} = \omega_0 + K_{\text{VCO}}V_{\text{ctrl}}$，而相位是角频率的积分，故 $\Phi_{\text{out}}(s)/V_{\text{ctrl}}(s) = K_{\text{VCO}}/s$：**VCO 在相位域天生就是理想积分器**。值得注意量纲陷阱：$K_{\text{VCO}}$ 须以 rad/(s·V) 计，工艺文档若给 Hz/V 须乘 $2\pi$。分频器在相位域仅为衰减因子 $1/N$。
 
-将各模块串联，仅含单个滤波电容 $C_P$ 时开环传递函数为：
+将各模块串联，仅含单个滤波电容 $C_1$ 时开环传递函数为：
 
-$$H_{\text{open}}(s) = \frac{I_P K_{\text{VCO}}}{2\pi N C_P s^2}$$
+$$H_{\text{open}}(s) = \frac{I_{\text{CP}} K_{\text{VCO}}}{2\pi N C_1 s^2}$$
 
-闭环分母与标准二阶形式 $s^2 + 2\zeta\omega_n s + \omega_n^2$ 比对，得到自然频率 $\omega_n = \sqrt{I_P K_{\text{VCO}}/(2\pi N C_P)}$，而阻尼系数 $\zeta = 0$。这一结果令人警觉，但在剖析隐患之前，先用算例锚定量级。
+闭环分母与标准二阶形式 $s^2 + 2\zeta\omega_n s + \omega_n^2$ 比对，得到自然频率 $\omega_n = \sqrt{I_{\text{CP}} K_{\text{VCO}}/(2\pi N C_1)}$，而阻尼系数 $\zeta = 0$。这一结果令人警觉，但在剖析隐患之前，先用算例锚定量级。
 
-**例题 2.1** 整数分频 PLL 产生 2.4 GHz 本振，$N=60$（$f_{\text{ref}}=40\text{ MHz}$），电荷泵电流 $I_{\text{CP}}=100\ \mu\text{A}$，VCO 增益 200 MHz/V，滤波电容 $C=100\text{ pF}$。估算环路带宽量级。
+**例题 2.1** 整数分频 PLL 产生 2.4 GHz 本振，$N=60$（$f_{\text{ref}}=40\text{ MHz}$），电荷泵电流 $I_{\text{CP}}=100\ \mu\text{A}$，VCO 增益 $K_{\text{VCO}} = 2\pi \times 200\text{ MHz/V}$，滤波电容 $C_1=100\text{ pF}$。估算环路带宽量级。
 
 **解：** $K_{\text{VCO}} = 2\pi\times200\times10^6$ rad/(s·V)，代入得 $\omega_n \approx 1.83\times10^6$ rad/s，即 $f_n \approx 291\text{ kHz}$，带宽处于约 300 kHz 量级。
 
@@ -44,11 +44,11 @@ $$H_{\text{open}}(s) = \frac{I_P K_{\text{VCO}}}{2\pi N C_P s^2}$$
 
 直觉上的冲动是在电容两端**并联**电阻引入阻尼。遗憾的是，这种钓鱼式修补代价惨痛：并联电阻使低频阻抗受限于 $R$，锁定电压 0.8 V 将持续泄放 $0.8/R$ 的直流电流，PFD 必须每周期重新张开固定相位差窗口补充电荷——费尽心机消灭的静态相位误差卷土重来。
 
-正确的出路是既在直流保留纯电容的无穷大阻抗，又在交越频率附近把相位拉回：将电阻 $R_P$ 与电容 $C_P$ **串联**，滤波器阻抗 $Z_F(s) = R_P + 1/(C_P s) = (R_P C_P s + 1)/(C_P s)$，开环传递函数变为：
+正确的出路是既在直流保留纯电容的无穷大阻抗，又在交越频率附近把相位拉回：将电阻 $R_1$ 与电容 $C_1$ **串联**，滤波器阻抗 $Z_F(s) = R_1 + 1/(C_1 s) = (R_1 C_1 s + 1)/(C_1 s)$，开环传递函数变为：
 
-$$H_{\text{open}}(s) = \frac{I_P K_{\text{VCO}}}{2\pi N C_P}\cdot\frac{R_P C_P s + 1}{s^2}$$
+$$H_{\text{open}}(s) = \frac{I_{\text{CP}} K_{\text{VCO}}}{2\pi N C_1}\cdot\frac{R_1 C_1 s + 1}{s^2}$$
 
-仔细观察：极低频处环路保持双积分特性；频率越过左半平面零点 $\omega_z = 1/(R_P C_P)$ 后，电容近似短路，阻抗由 $R_P$ 主导，幅频斜率减缓至 $-20$ dB/dec，零点注入正相移（最高 $+90^\circ$），总相位从 $-180^\circ$ 抬升趋向 $-90^\circ$。只要令 $\omega_z \approx \omega_u/3$ 至 $\omega_u/4$（$\omega_u$ 为单位增益交越频率），交越处便可获得 $60^\circ$ 以上相位裕度。
+仔细观察：极低频处环路保持双积分特性；频率越过左半平面零点 $\omega_z = 1/(R_1 C_1)$ 后，电容近似短路，阻抗由 $R_1$ 主导，幅频斜率减缓至 $-20$ dB/dec，零点注入正相移（最高 $+90^\circ$），总相位从 $-180^\circ$ 抬升趋向 $-90^\circ$。只要令 $\omega_z \approx \omega_c/3$ 至 $\omega_c/4$（$\omega_c$ 为单位增益交越频率），交越处便可获得 $60^\circ$ 以上相位裕度。
 
 @FIG6
 
@@ -56,11 +56,11 @@ $$H_{\text{open}}(s) = \frac{I_P K_{\text{VCO}}}{2\pi N C_P}\cdot\frac{R_P C_P s
 
 ## 2.4 三阶环路与控制电压纹波
 
-考察电荷泵注入电流脉冲的瞬态：环路接近锁定时，因失配或泄漏，每周期电荷泵仍开启极短时间注入峰值电流 $I_P$。在 $R_1$-$C_1$ 串联支路中，电流突变直接在电阻两端产生瞬时电压跳变 $\Delta V_{\text{cont}} = I_P R_1$，脉冲结束时又瞬间回落。这种周期性矩形纹波直接调制 VCO，在输出频谱载波两侧 $\pm f_{\text{ref}}$ 处产生边带，称为**参考杂散**（Reference Spurs），会混频邻道强干扰、恶化接收机灵敏度。
+考察电荷泵注入电流脉冲的瞬态：环路接近锁定时，因失配或泄漏，每周期电荷泵仍开启极短时间注入峰值电流 $I_{\text{CP}}$。在 $R_1$-$C_1$ 串联支路中，电流突变直接在电阻两端产生瞬时电压跳变 $\Delta V_{\text{ctrl}} = I_{\text{CP}} R_1$，脉冲结束时又瞬间回落。这种周期性矩形纹波直接调制 VCO，在输出频谱载波两侧 $\pm f_{\text{ref}}$ 处产生边带，称为**参考杂散**（Reference Spurs），会混频邻道强干扰、恶化接收机灵敏度。
 
 自然的想法是在 $R_1$-$C_1$ 支路两端再并联小电容 $C_2$：脉冲瞬间高频电流优先流入低阻抗的 $C_2$，电压跳变被平滑为斜坡。但天下没有免费的午餐，滤波器阻抗变为：
 
-$$Z_F(s) = \frac{sR_1C_1 + 1}{s^2R_1C_1C_2 + s(C_1 + C_2)}$$
+$$Z_F(s) = \frac{s R_1 C_1 + 1}{s^2 R_1 C_1 C_2 + s(C_1 + C_2)}$$
 
 系统演变为**二型三阶锁相环**：保留零点 $\omega_z = 1/(R_1C_1)$，高频新增极点 $\omega_{p3} = (C_1+C_2)/(R_1C_1C_2) \approx 1/(R_1C_2)$（当 $C_1 \gg C_2$）。新增极点带来负相移侵蚀相位裕度，构成三阶设计的核心折中：$C_2$ 越大纹波抑制越强、杂散越低，但 $\omega_{p3}$ 向低频移动、相位裕度恶化。开环相位为 $-180^\circ + \arctan(\omega/\omega_z) - \arctan(\omega/\omega_{p3})$，在几何均值频率处相位裕度最大，故最优设计将交越频率置于 $\omega_c = \sqrt{\omega_z\omega_{p3}}$。工程上通常取 $C_2 \approx C_1/10 \sim C_1/5$，保证 $50^\circ\sim60^\circ$ 相位裕度的同时有效滤除纹波。
 
@@ -76,7 +76,7 @@ $$t_{\text{lock}} \approx \frac{2}{\omega_c}\ln\left(\frac{\Delta f_{\text{step}
 
 **例题 2.2** 2.4 GHz 三阶 PLL，交越带宽 $f_c=300\text{ kHz}$，相位裕度约 $60^\circ$。信道切换跳变 20 MHz，估算稳定至 $\pm1$ ppm 以内的时间。
 
-**解：** 容差 $f_{\text{tol}} = 2.4\times10^9\times10^{-6} = 2.4\text{ kHz}$；$\omega_c = 2\pi\times300\text{ kHz} \approx 1.885\times10^6$ rad/s。代入得 $t_{\text{lock}} \approx (2/\omega_c)\ln(20\text{ MHz}/2.4\text{ kHz}) \approx 9.6\ \mu\text{s}$。
+**解：** 容差 $f_{\text{tol}} = 2.4\times10^9\times10^{-6} = 2.4\text{ kHz}$；$\omega_c = 2\pi\times300\text{ kHz} \approx 1.885\times10^6$ rad/s。代入得 $t_{\text{lock}} \approx \frac{2}{\omega_c}\ln\!\left(\frac{20\text{ MHz}}{2.4\text{ kHz}}\right) \approx 9.6\ \mu\text{s}$。
 
 **点评：** 300 kHz 带宽约 10 μs 完成 1 ppm 锁定；若为压低杂散将带宽缩至 30 kHz，锁定时间恶化至近 100 μs，在高速时分双工系统中往往不可接受。带宽选择始终受制于杂散、相位噪声与锁定速度三者的博弈。
 
@@ -114,6 +114,6 @@ $$t_{\text{lock}} \approx \frac{2}{\omega_c}\ln\left(\frac{\Delta f_{\text{step}
 
 2.4 滤波器退化为 $R_1$ 串 $C_1$，电荷泵阶跃电流在 $V_{\text{ctrl}}$ 上产生不可消除的电压跳变 $\Delta V=I_{\text{CP}}R_1$，每周期纹波调制 VCO，在 $f_{\text{out}}\pm f_{\text{ref}}$ 处产生极强参考杂散。
 
-2.5 环路增益正比于 $I_{\text{CP}}/N$，比值不变故带宽与相位裕度不变。电荷泵带内噪声功率谱密度与 $1/I_{\text{CP}}$ 成正比，扩大 4 倍下降约 6 dB；但 $N$ 增大使分频器折算噪声恶化 $20\log_{10}4=12$ dB，需综合权衡。
+2.5 环路增益正比于 $I_{\text{CP}}/N$，比值不变故带宽与相位裕度不变。在过驱动电压 $V_{\text{ov}}$ 恒定时，电荷泵输入等效带内相位噪声功率谱密度 $S_{\phi,\text{in,CP}} \propto 1/I_{\text{CP}}$，$I_{\text{CP}}$ 扩大 4 倍时输入等效噪声下降约 6 dB；但折算至 PLL 输出端时还需乘以 $N^2$（即 $\propto N^2/I_{\text{CP}}$），故 $N$ 与 $I_{\text{CP}}$ 同步扩大 4 倍后，**输出端电荷泵噪声反而恶化 $+6\text{ dB}$**（$+12\text{ dB} - 6\text{ dB}$），而参考源、PFD 与分频器折算至输出的噪声则恶化 $+12\text{ dB}$。
 
-2.6 衰减率 $\zeta\omega_n\approx\omega_c/2\approx1.57\times10^6$ s$^{-1}$，$T_{\text{lock}}\approx\ln(100)/(1.57\times10^6)\approx2.93\ \mu\text{s}$。
+2.6 衰减率 $\zeta\omega_n\approx\omega_c/2\approx1.57\times10^6\text{ s}^{-1}$，$T_{\text{lock}}\approx\ln(100)/(1.57\times10^6)\approx2.93\ \mu\text{s}$。
