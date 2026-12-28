@@ -1,0 +1,22 @@
+name: validate
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python3 tools/validate.py content
+      - name: validator must reject a broken node (negative test)
+        run: |
+          cp -r content /tmp/bad
+          sed -i 's/pll.what-is-a-pll/pll.does-not-exist/' /tmp/bad/pll/phase-noise-and-jitter.md
+          if python3 tools/validate.py /tmp/bad; then
+            echo "validator failed to reject broken input" && exit 1
+          fi
