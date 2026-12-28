@@ -859,14 +859,17 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.varactor-tuning-cv",
-   "file": null,
+   "file": "content/foundations/varactor-tuning-cv.md",
    "title": "变容管 C-V 调谐 / Varactor Tuning",
    "minutes": 5,
    "serves": [
     "pll.dco-design",
     "pll.vco-phase-noise"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "V_R increases: C_V up or down?",
+    "a": "Down — depletion widens."
+   }
   },
   {
    "id": "foundations.charge-current-voltage-energy",
@@ -884,25 +887,31 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.pn-junction",
-   "file": null,
+   "file": "content/foundations/pn-junction.md",
    "title": "PN 结基础 / PN Junction Basics",
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
     "pll.dco-design"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "Same diode at V_D = 0.66 V: I_D roughly?",
+    "a": "~2.65 mA, 10x larger."
+   }
   },
   {
    "id": "foundations.mos-threshold-capacitance",
-   "file": null,
+   "file": "content/foundations/mos-threshold-capacitance.md",
    "title": "MOS 阈值与电容 / MOS Threshold and Capacitance",
    "minutes": 6,
    "serves": [
     "pll.dco-design",
     "pll.vco-phase-noise"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "V_GS = 0.3 V, V_TH = 0.4 V: on or off?",
+    "a": "Off, below threshold — only subthreshold leakage."
+   }
   },
   {
    "id": "foundations.flip-flops",
@@ -934,69 +943,87 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.finite-state-machine",
-   "file": null,
+   "file": "content/foundations/finite-state-machine.md",
    "title": "有限状态机 / Finite State Machines",
    "minutes": 5,
    "serves": [
     "pll.background-calibration",
     "pll.adpll-architecture"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "In the example, S1 with input 0 goes to?",
+    "a": "S0."
+   }
   },
   {
    "id": "foundations.fixed-point-arithmetic",
-   "file": null,
+   "file": "content/foundations/fixed-point-arithmetic.md",
    "title": "定点数运算 / Fixed-Point Arithmetic",
    "minutes": 6,
    "serves": [
     "pll.digital-loop-filter",
     "pll.adpll-architecture"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "Q4.2 (step 0.25), code 11: value?",
+    "a": "2.75."
+   }
   },
   {
    "id": "foundations.adc-dac-basics",
-   "file": null,
+   "file": "content/foundations/adc-dac-basics.md",
    "title": "ADC/DAC 基础 / ADC/DAC Basics",
    "minutes": 6,
    "serves": [
     "pll.tdc-fundamentals",
     "pll.dco-design"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "V_ref = 8 V, N = 3: LSB?",
+    "a": "1.0 V."
+   }
   },
   {
    "id": "foundations.setup-hold-time",
-   "file": null,
+   "file": "content/foundations/setup-hold-time.md",
    "title": "建立与保持时间 / Setup and Hold Time",
    "minutes": 5,
    "serves": [
     "pll.tdc-fundamentals",
     "pll.adpll-architecture"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "T_clk = 600 ps, t_su = 120 ps: max combinational delay?",
+    "a": "480 ps."
+   }
   },
   {
    "id": "foundations.metastability",
-   "file": null,
+   "file": "content/foundations/metastability.md",
    "title": "亚稳态 / Metastability",
    "minutes": 6,
    "serves": [
     "pll.tdc-fundamentals",
     "pll.divider-and-pfd"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "P = 0.01 at t_res; doubling t_res gives?",
+    "a": "0.0001."
+   }
   },
   {
    "id": "foundations.clock-skew",
-   "file": null,
+   "file": "content/foundations/clock-skew.md",
    "title": "时钟偏斜 / Clock Skew",
    "minutes": 5,
    "serves": [
     "pll.adpll-architecture",
     "pll.digital-loop-filter"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "t_clk1 = 210 ps, t_clk2 = 175 ps: skew?",
+    "a": "-35 ps."
+   }
   },
   {
    "id": "foundations.supply-noise-coupling",
@@ -1015,36 +1042,45 @@ const SILICONPATH_DATA = {
   },
   {
    "id": "foundations.pvt-variation",
-   "file": null,
+   "file": "content/foundations/pvt-variation.md",
    "title": "PVT 漂移 / PVT Variation",
    "minutes": 6,
    "serves": [
     "pll.background-calibration",
     "pll.dco-design"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "80 ps delay, PVT adds 15%: new delay?",
+    "a": "92 ps."
+   }
   },
   {
    "id": "foundations.device-mismatch",
-   "file": null,
+   "file": "content/foundations/device-mismatch.md",
    "title": "器件失配 / Device Mismatch",
    "minutes": 6,
    "serves": [
     "pll.cp-pll-architecture",
     "pll.dco-design"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "I_D = 100 uA, mismatch 3%: current difference?",
+    "a": "3 uA."
+   }
   },
   {
    "id": "foundations.temperature-coefficient",
-   "file": null,
+   "file": "content/foundations/temperature-coefficient.md",
    "title": "温度系数 / Temperature Coefficients",
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
     "pll.background-calibration"
    ],
-   "checkpoint": null
+   "checkpoint": {
+    "q": "2000 ohm, TC = -500 ppm/K, dT = +30 K: new R?",
+    "a": "1970 ohm."
+   }
   },
   {
    "id": "foundations.layout-parasitics-intuition",
