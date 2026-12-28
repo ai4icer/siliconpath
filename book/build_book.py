@@ -344,6 +344,7 @@ def convert_markdown(md):
     lines = md.splitlines()
     out = []
     i = 0
+    ch_fig_idx = 0
     while i < len(lines):
         raw = lines[i]
         stripped = raw.strip()
@@ -370,8 +371,10 @@ def convert_markdown(md):
             fpath = ROOT / "figs" / f"{fname}.svg"
             if not fpath.exists():
                 raise FileNotFoundError(f"Missing figure file: {fpath}")
+            ch_fig_idx += 1
+            placement = "bottom" if ch_fig_idx == 1 else "auto"
             out.append(
-                f'#figure(placement: auto, image("figs/{fname}.svg", width: 78%), '
+                f'#figure(placement: {placement}, image("figs/{fname}.svg", width: 78%), '
                 f"caption: [{escape_plain(cap)}])"
             )
             i += 1
@@ -410,7 +413,7 @@ def convert_markdown(md):
             inner = "\n".join(inner_parts)
             out.append(
                 '#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), '
-                'inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: true)[\n'
+                'inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[\n'
                 + inner
                 + "\n]"
             )
@@ -433,6 +436,7 @@ def convert_markdown(md):
         elif stripped.startswith("## "):
             out.append("== " + render_inline(stripped[3:]))
         elif stripped.startswith("# "):
+            ch_fig_idx = 0
             out.append("= " + render_inline(stripped[2:]))
         elif stripped.startswith("- ") or stripped.startswith("* "):
             out.append("- " + render_inline(stripped[2:]))

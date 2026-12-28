@@ -3,6 +3,7 @@ const SILICONPATH_DATA = {
  "nodes": [
   {
    "id": "adc.calibration-dnl-inl",
+   "domain": "adc",
    "stage": 50,
    "title_en": "Calibration, DNL and INL",
    "title_zh": "校准、DNL 与 INL",
@@ -18,13 +19,33 @@ const SILICONPATH_DATA = {
      "type": "soft"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "DNL",
+     "meaning": "Code-width deviation",
+     "unit": "LSB"
+    },
+    {
+     "symbol": "INL",
+     "meaning": "Cumulative transition deviation",
+     "unit": "LSB"
+    },
+    {
+     "symbol": "W(k)",
+     "meaning": "Width of code k",
+     "unit": "V"
+    }
+   ],
    "checkpoint": {
     "q": "DNL = +0.4 LSB after prior INL sum -0.3 LSB: new INL?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.comparator-design",
+   "domain": "adc",
    "stage": 50,
    "title_en": "Comparator Design",
    "title_zh": "比较器设计",
@@ -36,13 +57,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "tau",
+     "meaning": "Regeneration time constant C/g_m",
+     "unit": "s"
+    },
+    {
+     "symbol": "V_os",
+     "meaning": "Input-referred offset",
+     "unit": "V"
+    },
+    {
+     "symbol": "t_dec",
+     "meaning": "Decision time",
+     "unit": "s"
+    }
+   ],
    "checkpoint": {
     "q": "tau = 0.5 ns, 10 mV to 1 V: decision time?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.dac-and-reference",
+   "domain": "adc",
    "stage": 50,
    "title_en": "DAC and Reference Design",
    "title_zh": "DAC 与基准设计",
@@ -54,13 +95,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "LSB",
+     "meaning": "V_ref / 2^N",
+     "unit": "V"
+    },
+    {
+     "symbol": "V_ref",
+     "meaning": "Reference voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "sigma_m",
+     "meaning": "Unit-element mismatch std",
+     "unit": "dimensionless"
+    }
+   ],
    "checkpoint": {
     "q": "10 bit, V_ref = 2.5 V: LSB and half-LSB settling target?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.flash-architecture",
+   "domain": "adc",
    "stage": 10,
    "title_en": "Flash ADC Architecture",
    "title_zh": "Flash ADC 架构",
@@ -72,13 +133,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "N",
+     "meaning": "Resolution",
+     "unit": "bit"
+    },
+    {
+     "symbol": "V_ref",
+     "meaning": "Ladder reference",
+     "unit": "V"
+    },
+    {
+     "symbol": "LSB",
+     "meaning": "V_ref / 2^N",
+     "unit": "V"
+    }
+   ],
    "checkpoint": {
     "q": "6-bit flash: comparator count, and LSB at V_ref = 2.4 V?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.frontier-converters",
+   "domain": "adc",
    "stage": 100,
    "title_en": "Frontier Data Converters",
    "title_zh": "前沿数据转换器",
@@ -94,13 +175,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "FoM_S",
+     "meaning": "Schreier figure of merit",
+     "unit": "dB"
+    },
+    {
+     "symbol": "BW",
+     "meaning": "Signal bandwidth",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "P",
+     "meaning": "Power",
+     "unit": "W"
+    }
+   ],
    "checkpoint": {
     "q": "A: SNDR 65 dB, BW 10 MHz, P 100 uW. B: SNDR 65 dB, BW 1 MHz, P 5 uW. Schreier FoMs?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.high-speed-gsps",
+   "domain": "adc",
    "stage": 100,
    "title_en": "GS/s High-Speed Converters",
    "title_zh": "GS/s 高速转换器",
@@ -116,13 +217,33 @@ const SILICONPATH_DATA = {
      "type": "soft"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "f_in",
+     "meaning": "Input frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "t_j",
+     "meaning": "RMS aperture jitter",
+     "unit": "s"
+    },
+    {
+     "symbol": "BW",
+     "meaning": "Input bandwidth",
+     "unit": "Hz"
+    }
+   ],
    "checkpoint": {
     "q": "t_j = 100 fs: at what f_in does jitter limit SNR to 62 dB?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.hybrid-architectures",
+   "domain": "adc",
    "stage": 100,
    "title_en": "Hybrid and Noise-Shaping SAR",
    "title_zh": "混合架构与噪声整形 SAR",
@@ -138,13 +259,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "OSR",
+     "meaning": "Oversampling ratio",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "e_q",
+     "meaning": "Quantization error",
+     "unit": "V"
+    },
+    {
+     "symbol": "H(z)",
+     "meaning": "Error-feedback filter",
+     "unit": "dimensionless"
+    }
+   ],
    "checkpoint": {
     "q": "OSR = 8, first-order shaping: expected SNR gain over Nyquist operation?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.interleaving",
+   "domain": "adc",
    "stage": 50,
    "title_en": "Time Interleaving",
    "title_zh": "时间交织",
@@ -160,26 +301,66 @@ const SILICONPATH_DATA = {
      "type": "soft"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "M",
+     "meaning": "Channel count",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "f_s,ch",
+     "meaning": "Per-channel rate",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "delta_t",
+     "meaning": "Timing skew",
+     "unit": "s"
+    }
+   ],
    "checkpoint": {
     "q": "M = 4 at 2.5 GS/s: f_s,eff? Skew error for 50 fs, 2 GHz, A = 0.5 V?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.landscape",
+   "domain": "adc",
    "stage": 0,
    "title_en": "ADC Landscape and Converter Taxonomy",
    "title_zh": "ADC 全景与分类",
    "status": "reviewed",
    "file": "content/adc/landscape.md",
    "prereqs": [],
+   "symbols": [
+    {
+     "symbol": "N",
+     "meaning": "Resolution",
+     "unit": "bit"
+    },
+    {
+     "symbol": "f_s",
+     "meaning": "Sampling rate",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "P",
+     "meaning": "Power",
+     "unit": "W"
+    }
+   ],
    "checkpoint": {
     "q": "Which family uses 2^N - 1 comparators, and which trades oversampling for resolution?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.low-power-iot",
+   "domain": "adc",
    "stage": 100,
    "title_en": "Ultra-Low-Power Converters",
    "title_zh": "超低功耗转换器",
@@ -195,13 +376,33 @@ const SILICONPATH_DATA = {
      "type": "soft"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "P",
+     "meaning": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "ENOB",
+     "meaning": "Effective bits",
+     "unit": "bit"
+    },
+    {
+     "symbol": "FoM_W",
+     "meaning": "Walden figure of merit",
+     "unit": "J/step"
+    }
+   ],
    "checkpoint": {
     "q": "ENOB 10, 1 MS/s, FoM 5 fJ/step: power?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.modeling-verification",
+   "domain": "adc",
    "stage": 100,
    "title_en": "Behavioral Modeling and Verification",
    "title_zh": "行为建模与验证",
@@ -217,13 +418,33 @@ const SILICONPATH_DATA = {
      "type": "soft"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "SNDR",
+     "meaning": "Signal-to-noise-and-distortion",
+     "unit": "dB"
+    },
+    {
+     "symbol": "ENOB",
+     "meaning": "Effective bits",
+     "unit": "bit"
+    },
+    {
+     "symbol": "N_fft",
+     "meaning": "FFT length",
+     "unit": "samples"
+    }
+   ],
    "checkpoint": {
     "q": "SNDR 61.9 dB: ENOB? SNDR needed for true 12 bit?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.pipeline-architecture",
+   "domain": "adc",
    "stage": 10,
    "title_en": "Pipeline ADC Architecture",
    "title_zh": "流水线 ADC 架构",
@@ -235,13 +456,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "G",
+     "meaning": "Interstage gain",
+     "unit": "V/V"
+    },
+    {
+     "symbol": "V_res",
+     "meaning": "Residue voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "V_ref",
+     "meaning": "Full-scale reference",
+     "unit": "V"
+    }
+   ],
    "checkpoint": {
     "q": "V_in = -0.40 V, V_ref = 1 V: d and V_res for a 1.5-bit stage?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.sample-and-hold",
+   "domain": "adc",
    "stage": 50,
    "title_en": "Sample-and-Hold and Input Driving",
    "title_zh": "采样保持与输入驱动",
@@ -253,13 +494,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "C",
+     "meaning": "Sampling capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "kT/C",
+     "meaning": "Sampled thermal noise variance",
+     "unit": "V^2"
+    },
+    {
+     "symbol": "tau_s",
+     "meaning": "Settling constant R_on*C",
+     "unit": "s"
+    }
+   ],
    "checkpoint": {
     "q": "C = 4 pF at 300 K: rms kT/C noise?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.sampling-quantization",
+   "domain": "adc",
    "stage": 10,
    "title_en": "Sampling and Quantization",
    "title_zh": "采样与量化",
@@ -271,13 +532,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "f_s",
+     "meaning": "Sampling rate",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "B",
+     "meaning": "Signal bandwidth",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "delta",
+     "meaning": "Quantization step (LSB)",
+     "unit": "V"
+    }
+   ],
    "checkpoint": {
     "q": "16 bit, V_ref = 1 V: delta and rms quantization noise?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.sar-architecture",
+   "domain": "adc",
    "stage": 10,
    "title_en": "SAR ADC Architecture",
    "title_zh": "SAR ADC 架构",
@@ -289,13 +570,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "N",
+     "meaning": "Resolution",
+     "unit": "bit"
+    },
+    {
+     "symbol": "C",
+     "meaning": "CDAC unit capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "f_s",
+     "meaning": "Conversion rate",
+     "unit": "Hz"
+    }
+   ],
    "checkpoint": {
     "q": "4-bit SAR, V_ref = 1.6 V, V_in = 1.0 V: list the trial voltages.",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.sigma-delta-architecture",
+   "domain": "adc",
    "stage": 50,
    "title_en": "Sigma-Delta ADC Architecture",
    "title_zh": "Sigma-Delta ADC 架构",
@@ -311,13 +612,33 @@ const SILICONPATH_DATA = {
      "type": "soft"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "OSR",
+     "meaning": "Oversampling ratio f_s/(2B)",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "L",
+     "meaning": "Modulator order",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "ENOB",
+     "meaning": "Effective bits",
+     "unit": "bit"
+    }
+   ],
    "checkpoint": {
     "q": "First-order modulator, OSR = 256: approximate shaping gain in dB?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.snr-enob-metrics",
+   "domain": "adc",
    "stage": 10,
    "title_en": "SNR, SNDR and ENOB",
    "title_zh": "SNR、SNDR 与 ENOB",
@@ -329,26 +650,66 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "SNR",
+     "meaning": "Signal-to-noise ratio",
+     "unit": "dB"
+    },
+    {
+     "symbol": "SNDR",
+     "meaning": "Signal-to-noise-and-distortion ratio",
+     "unit": "dB"
+    },
+    {
+     "symbol": "ENOB",
+     "meaning": "Effective number of bits",
+     "unit": "bit"
+    }
+   ],
    "checkpoint": {
     "q": "SNDR = 68 dB: ENOB, and how does it compare to an 11-bit rating?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "adc.what-is-an-adc",
+   "domain": "adc",
    "stage": 1,
    "title_en": "What an ADC Does",
    "title_zh": "ADC 到底在做什么",
    "status": "reviewed",
    "file": "content/adc/what-is-an-adc.md",
    "prereqs": [],
+   "symbols": [
+    {
+     "symbol": "V_in",
+     "meaning": "Analog input",
+     "unit": "V"
+    },
+    {
+     "symbol": "D",
+     "meaning": "Output code",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "V_ref",
+     "meaning": "Full-scale reference",
+     "unit": "V"
+    }
+   ],
    "checkpoint": {
     "q": "4 bit, V_ref = 1.0 V, V_in = 0.7 V: code and represented voltage?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.adpll-architecture",
+   "domain": "pll",
    "stage": 50,
    "title_en": "All-Digital PLL Architecture",
    "title_zh": "全数字 PLL 架构",
@@ -360,13 +721,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "phi_e[k]",
+     "meaning": "Discrete-time phase error at reference sample k",
+     "unit": "rad"
+    },
+    {
+     "symbol": "K_p",
+     "meaning": "Proportional digital loop gain",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "K_i",
+     "meaning": "Integral digital loop gain",
+     "unit": "dimensionless"
+    }
+   ],
    "checkpoint": {
     "q": "Why does the integral term in a digital loop filter remain non-zero even when the current phase error sample is zero? What sets the maximum stable loop bandwidth relative to f_ref?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.background-calibration",
+   "domain": "pll",
    "stage": 100,
    "title_en": "Background Calibration",
    "title_zh": "后台校准",
@@ -386,13 +767,28 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "K_dco_est",
+     "meaning": "Estimated DCO gain used by the loop",
+     "unit": "Hz/code"
+    },
+    {
+     "symbol": "K_tdc_est",
+     "meaning": "Estimated TDC gain",
+     "unit": "s/code"
+    }
+   ],
    "checkpoint": {
     "q": "If the dither amplitude is doubled, how does the variance of the gain estimate change for a fixed measurement time? What spur risk does the dither itself introduce?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.cp-pll-architecture",
+   "domain": "pll",
    "stage": 10,
    "title_en": "Charge-Pump PLL Architecture",
    "title_zh": "电荷泵 PLL 架构",
@@ -404,13 +800,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "I_cp",
+     "meaning": "Charge-pump current magnitude",
+     "unit": "A"
+    },
+    {
+     "symbol": "R_p",
+     "meaning": "Series damping resistor in the loop filter",
+     "unit": "ohm"
+    },
+    {
+     "symbol": "C_p",
+     "meaning": "Main integrating capacitor in the loop filter",
+     "unit": "F"
+    }
+   ],
    "checkpoint": {
     "q": "How does the resistor R_p help stabilize a charge-pump PLL that includes a main integrating capacitor C_p? What happens to reference spurs when UP and DN currents are mismatched?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.dco-design",
+   "domain": "pll",
    "stage": 50,
    "title_en": "Digitally Controlled Oscillator",
    "title_zh": "数控振荡器",
@@ -426,13 +842,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "f_0",
+     "meaning": "Center oscillation frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "df_step",
+     "meaning": "Frequency step per LSB",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "L_tank",
+     "meaning": "Tank inductance",
+     "unit": "H"
+    }
+   ],
    "checkpoint": {
     "q": "Why do DCO designs typically separate coarse and fine switched-capacitor banks instead of using a single uniform bank? What happens to loop dynamics when the fine-bank step size drifts over temperature?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.digital-loop-filter",
+   "domain": "pll",
    "stage": 50,
    "title_en": "Digital Loop Filter Design",
    "title_zh": "数字环路滤波器设计",
@@ -444,13 +880,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "K_p",
+     "meaning": "Proportional path gain of the digital loop filter",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "K_i",
+     "meaning": "Integral path gain of the digital loop filter",
+     "unit": "rad/s"
+    },
+    {
+     "symbol": "omega_c",
+     "meaning": "Unity-gain crossover (loop bandwidth)",
+     "unit": "rad/s"
+    }
+   ],
    "checkpoint": {
     "q": "Derive the phase margin penalty if omega_z is moved to omega_c/3 instead of omega_c/10. How does reference-rate sampling delay further erode that margin?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.divider-and-pfd",
+   "domain": "pll",
    "stage": 10,
    "title_en": "Frequency Dividers and PFD Basics",
    "title_zh": "分频器与鉴频鉴相器基础",
@@ -462,13 +918,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "f_vco",
+     "meaning": "Voltage-controlled oscillator output frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "f_div",
+     "meaning": "Divided feedback clock frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "delta_phi",
+     "meaning": "Phase difference between reference and divided clocks",
+     "unit": "rad"
+    }
+   ],
    "checkpoint": {
     "q": "How do UP and DN pulse widths behave when the reference edge arrives earlier than the divided feedback edge? Why does divider noise scale with N when referred to the VCO output?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.fractional-n-sigma-delta",
+   "domain": "pll",
    "stage": 50,
    "title_en": "Fractional-N and Sigma-Delta Modulation",
    "title_zh": "分数分频与 ΣΔ 调制",
@@ -484,13 +960,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "N_f",
+     "meaning": "Fractional division ratio",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "alpha",
+     "meaning": "Fractional part of the division ratio",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "L",
+     "meaning": "Sigma-delta modulator order",
+     "unit": "dimensionless"
+    }
+   ],
    "checkpoint": {
     "q": "How does increasing the sigma-delta modulator order alter the trade-off between in-band noise and high-frequency quantization noise? Why can alpha = 0.5 be a worst case for fractional spurs?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.frontier-clocking",
+   "domain": "pll",
    "stage": 100,
    "title_en": "Frontier Clocking Architectures",
    "title_zh": "前沿时钟架构",
@@ -506,13 +1002,28 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "N_sub",
+     "meaning": "Effective division ratio in a sub-sampling PLL",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "P_div",
+     "meaning": "Power consumed by a divider or distribution stage",
+     "unit": "W"
+    }
+   ],
    "checkpoint": {
     "q": "Estimate the jitter penalty if one injection-locked stage in a distribution chain operates near its lock-range edge. Why does sub-sampling still need a divider somewhere in the system?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.injection-locking",
+   "domain": "pll",
    "stage": 100,
    "title_en": "Injection-Locked Clocking",
    "title_zh": "注入锁定时钟",
@@ -528,26 +1039,61 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "f_L",
+     "meaning": "Single-sided injection locking range",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "Q",
+     "meaning": "Loaded quality factor of the oscillator tank",
+     "unit": "dimensionless"
+    }
+   ],
    "checkpoint": {
     "q": "Compute the injection current ratio needed to double the lock range at fixed Q. What happens to output phase noise as the operating point approaches the lock-range edge?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.landscape",
+   "domain": "pll",
    "stage": 0,
    "title_en": "PLL Landscape and Clocking Taxonomy",
    "title_zh": "PLL 全景与时钟分类",
    "status": "reviewed",
    "file": "content/pll/landscape.md",
    "prereqs": [],
+   "symbols": [
+    {
+     "symbol": "f_ref",
+     "meaning": "Reference clock frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "f_out",
+     "meaning": "Synthesized output clock frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "N",
+     "meaning": "Effective frequency multiplication ratio",
+     "unit": "dimensionless"
+    }
+   ],
    "checkpoint": {
     "q": "Which loop would you pick to multiply a 25 MHz crystal to 2.4 GHz, which to deskew a clock across a die, and which to recover timing from a serial data stream? How does increasing N in an integer-N loop affect step resolution and in-band reference noise?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.loop-bandwidth-tradeoff",
+   "domain": "pll",
    "stage": 50,
    "title_en": "The Loop-Bandwidth Tradeoff",
    "title_zh": "环路带宽的权衡",
@@ -563,13 +1109,23 @@ const SILICONPATH_DATA = {
      "type": "soft"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "f_BW",
+     "meaning": "loop bandwidth",
+     "unit": "Hz"
+    }
+   ],
    "checkpoint": {
     "q": "1. Sketch both shaped spectra and mark the optimum region. 2. Name two constraints that can force f_BW away from the noise optimum.",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.loop-dynamics-stability",
+   "domain": "pll",
    "stage": 10,
    "title_en": "Loop Dynamics and Stability",
    "title_zh": "环路动力学与稳定性",
@@ -581,13 +1137,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "omega_n",
+     "meaning": "Undamped natural frequency of the loop",
+     "unit": "rad/s"
+    },
+    {
+     "symbol": "zeta",
+     "meaning": "Loop damping factor",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "omega_c",
+     "meaning": "Loop crossover or unity-gain frequency",
+     "unit": "rad/s"
+    }
+   ],
    "checkpoint": {
     "q": "How does reducing phase margin from 60 degrees to 35 degrees change step response ringing and peaking? Why do parasitic poles above the crossover frequency require careful placement?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.modeling-verification",
+   "domain": "pll",
    "stage": 100,
    "title_en": "Behavioral Modeling and Verification",
    "title_zh": "行为级建模与验证",
@@ -603,13 +1179,28 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "L(f)",
+     "meaning": "Single-sideband phase noise at offset f",
+     "unit": "dBc/Hz"
+    },
+    {
+     "symbol": "sigma_t",
+     "meaning": "RMS time jitter",
+     "unit": "s"
+    }
+   ],
    "checkpoint": {
     "q": "Why does the oscillator's own noise appear high-pass filtered at the output? Which model ingredients must be added before fractional spurs can appear in simulation?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.phase-noise-and-jitter",
+   "domain": "pll",
    "stage": 10,
    "title_en": "Phase Noise and Jitter",
    "title_zh": "相位噪声与抖动",
@@ -621,13 +1212,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "L(f)",
+     "meaning": "single-sideband phase noise at offset f",
+     "unit": "dBc/Hz"
+    },
+    {
+     "symbol": "sigma_t",
+     "meaning": "RMS time jitter",
+     "unit": "s"
+    },
+    {
+     "symbol": "f0",
+     "meaning": "carrier frequency",
+     "unit": "Hz"
+    }
+   ],
    "checkpoint": {
     "q": "1. Recompute the example with integration to 100 MHz. What changes? 2. Why the factor of 2 in the integral?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.reference-spurs",
+   "domain": "pll",
    "stage": 50,
    "title_en": "Reference Spurs and Non-Idealities",
    "title_zh": "参考杂散与非理想效应",
@@ -639,13 +1250,38 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "f_ref",
+     "meaning": "Reference frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "delta_I",
+     "meaning": "Up/down charge-pump current mismatch",
+     "unit": "A"
+    },
+    {
+     "symbol": "t_on",
+     "meaning": "PFD turn-on pulse width",
+     "unit": "s"
+    },
+    {
+     "symbol": "K_vco",
+     "meaning": "VCO tuning gain",
+     "unit": "rad/(s*V)"
+    }
+   ],
    "checkpoint": {
     "q": "Why does a larger loop filter capacitor lower reference-spur amplitude for a given charge mismatch per cycle? Which other periodic disturbance paths create spurs at f_ref?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.tdc-fundamentals",
+   "domain": "pll",
    "stage": 50,
    "title_en": "Time-to-Digital Converter",
    "title_zh": "时间数字转换器",
@@ -657,13 +1293,33 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "dt_res",
+     "meaning": "TDC time resolution",
+     "unit": "s"
+    },
+    {
+     "symbol": "dt_in",
+     "meaning": "Measured time interval",
+     "unit": "s"
+    },
+    {
+     "symbol": "D_out",
+     "meaning": "Digital TDC output code",
+     "unit": "LSB"
+    }
+   ],
    "checkpoint": {
     "q": "How does halving the TDC time resolution change the in-band quantization phase noise variance? Why does TDC range need to cover the worst-case phase error during acquisition?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.vco-phase-noise",
+   "domain": "pll",
    "stage": 10,
    "title_en": "VCO Phase Noise Mechanisms",
    "title_zh": "VCO 相位噪声机制",
@@ -675,22 +1331,66 @@ const SILICONPATH_DATA = {
      "type": "hard"
     }
    ],
+   "symbols": [
+    {
+     "symbol": "L(delta_f)",
+     "meaning": "Single-sideband phase noise at offset delta_f",
+     "unit": "dBc/Hz"
+    },
+    {
+     "symbol": "delta_f",
+     "meaning": "Frequency offset from the carrier",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "K_vco",
+     "meaning": "VCO tuning gain",
+     "unit": "rad/s/V"
+    }
+   ],
    "checkpoint": {
     "q": "Why does a 1/delta_f^2 region change by 20 dB per decade of offset frequency? How does raising K_vco affect both tuning range and sensitivity to control-node noise?",
     "a": null
-   }
+   },
+   "has_full_lesson": false,
+   "book_anchor": null
   },
   {
    "id": "pll.what-is-a-pll",
+   "domain": "pll",
    "stage": 1,
    "title_en": "What a PLL Does",
    "title_zh": "PLL 到底在做什么",
    "status": "reviewed",
    "file": "content/pll/what-is-a-pll.md",
    "prereqs": [],
+   "symbols": [
+    {
+     "symbol": "f_ref",
+     "meaning": "reference frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "f_out",
+     "meaning": "output frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "N",
+     "meaning": "feedback division ratio",
+     "unit": "dimensionless"
+    }
+   ],
    "checkpoint": {
     "q": "1. Why does the output step size equal f_ref in an integer-N PLL? 2. Which noise source dominates far from the carrier, and why?",
     "a": null
+   },
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 1 章 为什么需要锁相环",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 3
    }
   }
  ],
@@ -699,6 +1399,8 @@ const SILICONPATH_DATA = {
    "id": "foundations.phase-frequency-integral",
    "file": "content/foundations/phase-frequency-integral.md",
    "title": "瞬时相位与频率积分 / Instantaneous Phase and Frequency",
+   "title_zh": "瞬时相位与频率积分",
+   "title_en": "Instantaneous Phase and Frequency",
    "minutes": 4,
    "serves": [
     "pll.landscape",
@@ -708,12 +1410,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "phi(0) = pi/2, constant f = 50 MHz. What is phi(3 ns) in terms of pi?",
     "a": "0.8*pi rad."
-   }
+   },
+   "has_zh_micro": true
   },
   {
    "id": "foundations.phasor-rotation",
    "file": "content/foundations/phasor-rotation.md",
    "title": "复相量与旋转算子 / Complex Phasors and Rotation",
+   "title_zh": "复相量与旋转算子",
+   "title_en": "Complex Phasors and Rotation",
    "minutes": 4,
    "serves": [
     "pll.what-is-a-pll",
@@ -723,12 +1428,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "z = 10*exp(j*1.1) times exp(j*0.4): magnitude and angle?",
     "a": "10, 1.5 rad."
-   }
+   },
+   "has_zh_micro": true
   },
   {
    "id": "foundations.db-voltage-power",
    "file": "content/foundations/db-voltage-power.md",
    "title": "电压与功率分贝换算 / Decibels for Voltage and Power",
+   "title_zh": "电压与功率分贝换算",
+   "title_en": "Decibels for Voltage and Power",
    "minutes": 3,
    "serves": [
     "pll.phase-noise-and-jitter",
@@ -739,12 +1447,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "Power drops 40 mW to 10 mW in a 50 ohm system. Change in dB?",
     "a": "-6 dB."
-   }
+   },
+   "has_zh_micro": true
   },
   {
    "id": "foundations.dbc-hz-psd",
    "file": "content/foundations/dbc-hz-psd.md",
    "title": "相噪功率谱密度单位 / Phase Noise Density in dBc/Hz",
+   "title_zh": "相噪功率谱密度单位",
+   "title_en": "Phase Noise Density in dBc/Hz",
    "minutes": 5,
    "serves": [
     "pll.phase-noise-and-jitter",
@@ -754,12 +1465,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "L = -90 dBc/Hz flat across 1 MHz. Integrated noise in dBc?",
     "a": "-90 + 60 = -30 dBc."
-   }
+   },
+   "has_zh_micro": true
   },
   {
    "id": "foundations.fourier-spectrum-tones",
    "file": "content/foundations/fourier-spectrum-tones.md",
    "title": "傅里叶频谱与调频边带 / Fourier Spectrum and Modulation Tones",
+   "title_zh": "傅里叶频谱与调频边带",
+   "title_en": "Fourier Spectrum and Modulation Tones",
    "minutes": 5,
    "serves": [
     "pll.reference-spurs",
@@ -771,12 +1485,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "f_c = 50 MHz, f_m = 1 MHz. First sidebands?",
     "a": "49 and 51 MHz."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.laplace-poles-zeros",
    "file": "content/foundations/laplace-poles-zeros.md",
    "title": "拉普拉斯极零点与时域响应 / Laplace Poles, Zeros, Time Response",
+   "title_zh": "拉普拉斯极零点与时域响应",
+   "title_en": "Laplace Poles, Zeros, Time Response",
    "minutes": 6,
    "serves": [
     "pll.loop-dynamics-stability",
@@ -786,12 +1503,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "H(s) = 6/(s+3), unit step. Steady-state y?",
     "a": "6/3 = 2."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.transfer-function-blocks",
    "file": "content/foundations/transfer-function-blocks.md",
    "title": "框图代数与闭环传递函数 / Block Diagram Algebra",
+   "title_zh": "框图代数与闭环传递函数",
+   "title_en": "Block Diagram Algebra",
    "minutes": 5,
    "serves": [
     "pll.loop-dynamics-stability",
@@ -801,12 +1521,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "G = 8, H = 0.25, negative feedback. T?",
     "a": "8/3 ≈ 2.67."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.negative-feedback-loop",
    "file": "content/foundations/negative-feedback-loop.md",
    "title": "负反馈环路与开环增益 / Negative Feedback and Loop Gain",
+   "title_zh": "负反馈环路与开环增益",
+   "title_en": "Negative Feedback and Loop Gain",
    "minutes": 5,
    "serves": [
     "pll.loop-dynamics-stability",
@@ -817,12 +1540,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "A = 19, beta = 1. Y/X?",
     "a": "0.95."
-   }
+   },
+   "has_zh_micro": true
   },
   {
    "id": "foundations.bode-magnitude-phase",
    "file": "content/foundations/bode-magnitude-phase.md",
    "title": "波特图与相位裕度 / Bode Plots and Phase Margin",
+   "title_zh": "波特图与相位裕度",
+   "title_en": "Bode Plots and Phase Margin",
    "minutes": 6,
    "serves": [
     "pll.loop-dynamics-stability",
@@ -832,12 +1558,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "Single pole corner 2 Mrad/s, crossover 20 Mrad/s. Phase margin?",
     "a": "180 - arctan(10) ≈ 95.7°."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.noise-psd-filtering",
    "file": "content/foundations/noise-psd-filtering.md",
    "title": "噪声功率谱通过线性系统 / Linear Filtering of Noise PSD",
+   "title_zh": "噪声功率谱通过线性系统",
+   "title_en": "Linear Filtering of Noise PSD",
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
@@ -848,12 +1577,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "S_x = 8e-10 V^2/Hz, |H| = 2. S_y?",
     "a": "3.2e-9 V^2/Hz."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.variance-psd-integral",
    "file": "content/foundations/variance-psd-integral.md",
    "title": "功率谱积分求方差 / Variance via PSD Integration",
+   "title_zh": "功率谱积分求方差",
+   "title_en": "Variance via PSD Integration",
    "minutes": 6,
    "serves": [
     "pll.phase-noise-and-jitter",
@@ -864,12 +1596,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "S_phi = 4e-11 rad^2/Hz flat from 10 kHz to 210 kHz. Phase variance?",
     "a": "4e-11 * 2e5 = 8e-6 rad^2."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.sampling-aliasing-fold",
    "file": "content/foundations/sampling-aliasing-fold.md",
    "title": "采样定理与混叠折叠 / Sampling and Aliasing",
+   "title_zh": "采样定理与混叠折叠",
+   "title_en": "Sampling and Aliasing",
    "minutes": 5,
    "serves": [
     "pll.fractional-n-sigma-delta",
@@ -881,12 +1616,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "f_s = 80 MHz, f_in = 50 MHz. Alias in [0, 40 MHz]?",
     "a": "30 MHz."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.quantization-noise-floor",
    "file": "content/foundations/quantization-noise-floor.md",
    "title": "均匀量化误差与噪声基底 / Uniform Quantization Noise",
+   "title_zh": "均匀量化误差与噪声基底",
+   "title_en": "Uniform Quantization Noise",
    "minutes": 5,
    "serves": [
     "pll.tdc-fundamentals",
@@ -898,12 +1636,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "6-bit quantizer SNR?",
     "a": "6.02*6 + 1.76 ≈ 37.9 dB."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.noise-shaping-intuition",
    "file": "content/foundations/noise-shaping-intuition.md",
    "title": "一阶噪声整形直觉 / First-Order Noise Shaping",
+   "title_zh": "一阶噪声整形直觉",
+   "title_en": "First-Order Noise Shaping",
    "minutes": 6,
    "serves": [
     "pll.fractional-n-sigma-delta",
@@ -915,12 +1656,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "|NTF|^2 at f = 0.5?",
     "a": "4."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.z-transform-delay-intuition",
    "file": "content/foundations/z-transform-delay-intuition.md",
    "title": "Z 变换延迟与单位圆 / Z-Transform Delay Intuition",
+   "title_zh": "Z 变换延迟与单位圆",
+   "title_en": "Z-Transform Delay Intuition",
    "minutes": 5,
    "serves": [
     "pll.digital-loop-filter",
@@ -932,12 +1676,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "H(z) = 1 + z^-1 at z = 4?",
     "a": "1.25."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.small-signal-linearization",
    "file": "content/foundations/small-signal-linearization.md",
    "title": "小信号线性化 / Small-Signal Taylor Linearization",
+   "title_zh": "小信号线性化",
+   "title_en": "Small-Signal Taylor Linearization",
    "minutes": 5,
    "serves": [
     "pll.cp-pll-architecture",
@@ -947,12 +1694,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "f(x) = x^3 + 2x at X_0 = 2: slope?",
     "a": "14."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.phase-detector-characteristic",
    "file": "content/foundations/phase-detector-characteristic.md",
    "title": "鉴相特性与线性区 / Phase Detector Characteristic",
+   "title_zh": "鉴相特性与线性区",
+   "title_en": "Phase Detector Characteristic",
    "minutes": 4,
    "serves": [
     "pll.divider-and-pfd",
@@ -962,12 +1712,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "K_pd = 0.5 V/rad, delta_phi = -0.3 rad. V_out?",
     "a": "-0.15 V."
-   }
+   },
+   "has_zh_micro": true
   },
   {
    "id": "foundations.stochastic-averaging-spur",
    "file": "content/foundations/stochastic-averaging-spur.md",
    "title": "周期调制与离散杂散 / Periodic Averaging and Spurs",
+   "title_zh": "周期调制与离散杂散",
+   "title_en": "Periodic Averaging and Spurs",
    "minutes": 4,
    "serves": [
     "pll.reference-spurs",
@@ -978,12 +1731,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "Ripple period T = 0.05 us: fundamental frequency?",
     "a": "20 MHz."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.kcl-kvl-node-loop",
    "file": "content/foundations/kcl-kvl-node-loop.md",
    "title": "基尔霍夫定律与节点方程 / KCL and KVL",
+   "title_zh": "基尔霍夫定律与节点方程",
+   "title_en": "KCL and KVL",
    "minutes": 4,
    "serves": [
     "pll.cp-pll-architecture",
@@ -992,12 +1748,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "Node tied via 1 kohm to 2.0 V and via 1 kohm to 0 V, no other current. Node voltage?",
     "a": "1.0 V."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.rc-transient-response",
    "file": "content/foundations/rc-transient-response.md",
    "title": "RC 阶跃响应与建立时间 / RC Step Transient",
+   "title_zh": "RC 阶跃响应与建立时间",
+   "title_en": "RC Step Transient",
    "minutes": 5,
    "serves": [
     "pll.loop-dynamics-stability",
@@ -1006,12 +1765,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "R = 4 kohm, C = 25 pF. Tau, and time to 0.5% error?",
     "a": "tau = 100 ns, t = 100*ln(200) ≈ 530 ns."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.capacitor-impedance-pole",
    "file": "content/foundations/capacitor-impedance-pole.md",
    "title": "电容阻抗与单极点 / Capacitor Impedance and Pole",
+   "title_zh": "电容阻抗与单极点",
+   "title_en": "Capacitor Impedance and Pole",
    "minutes": 4,
    "serves": [
     "pll.loop-dynamics-stability",
@@ -1021,12 +1783,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "R = 1 kohm, C = 1 pF. omega_p?",
     "a": "1e9 rad/s."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.thevenin-equivalent",
    "file": "content/foundations/thevenin-equivalent.md",
    "title": "戴维南等效 / Thevenin Equivalent",
+   "title_zh": "戴维南等效",
+   "title_en": "Thevenin Equivalent",
    "minutes": 4,
    "serves": [
     "pll.cp-pll-architecture",
@@ -1035,12 +1800,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "V_th = 3.0 V, R_th = 300 ohm, R_L = 300 ohm. V_L?",
     "a": "1.5 V."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.ideal-opamp-integrator",
    "file": "content/foundations/ideal-opamp-integrator.md",
    "title": "理想运放积分器 / Ideal Op-Amp Integrator",
+   "title_zh": "理想运放积分器",
+   "title_en": "Ideal Op-Amp Integrator",
    "minutes": 5,
    "serves": [
     "pll.cp-pll-architecture",
@@ -1049,12 +1817,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "V_in = 1 V, R = 5 kohm, C = 1 uF, V_out(0)=0. V_out after 0.02 s?",
     "a": "-4.0 V."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.mos-small-signal-gm-ro",
    "file": "content/foundations/mos-small-signal-gm-ro.md",
    "title": "MOS 小信号 gm 与 ro / MOS Small-Signal gm and ro",
+   "title_zh": "MOS 小信号 gm 与 ro",
+   "title_en": "MOS Small-Signal gm and ro",
    "minutes": 6,
    "serves": [
     "pll.vco-phase-noise",
@@ -1065,12 +1836,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "I_D = 200 uA, V_OV = 0.25 V, lambda = 0.1 /V. g_m and r_o?",
     "a": "1.6 mS, 50 kohm."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.current-mirror-matching",
    "file": "content/foundations/current-mirror-matching.md",
    "title": "电流镜与失配 / Current Mirror and Mismatch",
+   "title_zh": "电流镜与失配",
+   "title_en": "Current Mirror and Mismatch",
    "minutes": 5,
    "serves": [
     "pll.cp-pll-architecture",
@@ -1080,12 +1854,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "m=1, I_ref=200 uA, V_OV=0.4 V, lambda=0.02 /V, V_DS1=0.7 V, V_DS2=1.2 V, delta_V_TH=-4 mV. Percent change in I_out?",
     "a": "+3%."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.differential-pair-gain",
    "file": "content/foundations/differential-pair-gain.md",
    "title": "差分对增益与共模抑制 / Differential Pair Gain",
+   "title_zh": "差分对增益与共模抑制",
+   "title_en": "Differential Pair Gain",
    "minutes": 6,
    "serves": [
     "pll.divider-and-pfd",
@@ -1095,12 +1872,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "g_m = 2 mS, R_L = 5 kohm. A_d?",
     "a": "10 V/V."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.cascode-output-resistance",
    "file": "content/foundations/cascode-output-resistance.md",
    "title": "共源共栅增阻 / Cascode Output Resistance",
+   "title_zh": "共源共栅增阻",
+   "title_en": "Cascode Output Resistance",
    "minutes": 5,
    "serves": [
     "pll.cp-pll-architecture",
@@ -1110,12 +1890,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "r_o = 20 kohm, g_m = 5 mS. R_out?",
     "a": "2000 kohm = 2 Mohm."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.comparator-regeneration",
    "file": "content/foundations/comparator-regeneration.md",
    "title": "比较器判决与再生 / Comparator Regeneration",
+   "title_zh": "比较器判决与再生",
+   "title_en": "Comparator Regeneration",
    "minutes": 5,
    "serves": [
     "pll.tdc-fundamentals",
@@ -1126,12 +1909,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "V_0 = 5 mV, t/tau_reg = 1, exp(1) ≈ 2.72. V_out?",
     "a": "13.6 mV."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.switch-charge-injection",
    "file": "content/foundations/switch-charge-injection.md",
    "title": "开关电荷注入与时钟馈通 / Switch Charge Injection",
+   "title_zh": "开关电荷注入与时钟馈通",
+   "title_en": "Switch Charge Injection",
    "minutes": 6,
    "serves": [
     "pll.cp-pll-architecture",
@@ -1141,12 +1927,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "Q = 0.5 pC, C_H = 250 pF. |dV|?",
     "a": "2 mV."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.capacitor-array-dac",
    "file": "content/foundations/capacitor-array-dac.md",
    "title": "电容阵列 DAC 权重 / Capacitor Array DAC",
+   "title_zh": "电容阵列 DAC 权重",
+   "title_en": "Capacitor Array DAC",
    "minutes": 6,
    "serves": [
     "pll.dco-design",
@@ -1157,12 +1946,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "3-bit array, V_ref = 8 V, code 011. V_out?",
     "a": "3 V."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.thermal-noise-ktc",
    "file": "content/foundations/thermal-noise-ktc.md",
    "title": "热噪声与 kT/C 采样噪声 / Thermal Noise and kT/C",
+   "title_zh": "热噪声与 kT",
+   "title_en": "C 采样噪声 / Thermal Noise and kT/C",
    "minutes": 5,
    "serves": [
     "pll.phase-noise-and-jitter",
@@ -1173,12 +1965,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "k*T = 4e-21 J, C = 10 pF. v_n^2?",
     "a": "4e-10 V^2, RMS 20 uV."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.flicker-noise-corner",
    "file": "content/foundations/flicker-noise-corner.md",
    "title": "闪烁噪声与 1/f 转折 / Flicker Noise Corner",
+   "title_zh": "闪烁噪声与 1",
+   "title_en": "f 转折 / Flicker Noise Corner",
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
@@ -1188,12 +1983,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "Flicker 600 nV^2/Hz at 1 Hz, white 30 nV^2/Hz. f_c?",
     "a": "20 Hz."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.lc-tank-resonance-q",
    "file": "content/foundations/lc-tank-resonance-q.md",
    "title": "LC 谐振与品质因数 / LC Tank Resonance and Q",
+   "title_zh": "LC 谐振与品质因数",
+   "title_en": "LC Tank Resonance and Q",
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
@@ -1202,12 +2000,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "L = 1 nH, C = 4 pF, R_p = 500 ohm. omega_0 and Q?",
     "a": "1.58e10 rad/s, Q ≈ 31.6."
-   }
+   },
+   "has_zh_micro": true
   },
   {
    "id": "foundations.oscillation-barkhausen-startup",
    "file": "content/foundations/oscillation-barkhausen-startup.md",
    "title": "振荡起振条件 / Oscillation Startup",
+   "title_zh": "振荡起振条件",
+   "title_en": "Oscillation Startup",
    "minutes": 6,
    "serves": [
     "pll.injection-locking",
@@ -1216,12 +2017,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "Phase -360° at 50 MHz, loop gain 0.8. Starts?",
     "a": "No — gain below 1, signals decay."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.ring-oscillator-delay",
    "file": "content/foundations/ring-oscillator-delay.md",
    "title": "环形振荡器单级延迟 / Ring Oscillator Delay",
+   "title_zh": "环形振荡器单级延迟",
+   "title_en": "Ring Oscillator Delay",
    "minutes": 5,
    "serves": [
     "pll.tdc-fundamentals",
@@ -1230,12 +2034,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "5 stages, t_d = 100 ps. Period?",
     "a": "1 ns."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.varactor-tuning-cv",
    "file": "content/foundations/varactor-tuning-cv.md",
    "title": "变容管 C-V 调谐 / Varactor Tuning",
+   "title_zh": "变容管 C-V 调谐",
+   "title_en": "Varactor Tuning",
    "minutes": 5,
    "serves": [
     "pll.dco-design",
@@ -1244,12 +2051,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "V_R increases: C_V up or down?",
     "a": "Down — depletion widens."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.charge-current-voltage-energy",
    "file": "content/foundations/charge-current-voltage-energy.md",
    "title": "电荷·电流·电压·能量 / Charge, Current, Voltage, Energy",
+   "title_zh": "电荷·电流·电压·能量",
+   "title_en": "Charge, Current, Voltage, Energy",
    "minutes": 4,
    "serves": [
     "pll.what-is-a-pll",
@@ -1258,12 +2068,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "20 uA charges 1 pF for 2 ns. dV?",
     "a": "40 mV."
-   }
+   },
+   "has_zh_micro": true
   },
   {
    "id": "foundations.pn-junction",
    "file": "content/foundations/pn-junction.md",
    "title": "PN 结基础 / PN Junction Basics",
+   "title_zh": "PN 结基础",
+   "title_en": "PN Junction Basics",
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
@@ -1272,12 +2085,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "Same diode at V_D = 0.66 V: I_D roughly?",
     "a": "~2.65 mA, 10x larger."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.mos-threshold-capacitance",
    "file": "content/foundations/mos-threshold-capacitance.md",
    "title": "MOS 阈值与电容 / MOS Threshold and Capacitance",
+   "title_zh": "MOS 阈值与电容",
+   "title_en": "MOS Threshold and Capacitance",
    "minutes": 6,
    "serves": [
     "pll.dco-design",
@@ -1286,12 +2102,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "V_GS = 0.3 V, V_TH = 0.4 V: on or off?",
     "a": "Off, below threshold — only subthreshold leakage."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.flip-flops",
    "file": "content/foundations/flip-flops.md",
    "title": "触发器 / Flip-Flops",
+   "title_zh": "触发器",
+   "title_en": "Flip-Flops",
    "minutes": 5,
    "serves": [
     "pll.divider-and-pfd",
@@ -1300,12 +2119,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "Edge at 500 ps, t_c2q = 35 ps. Q updates at?",
     "a": "535 ps."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.counter-divider",
    "file": "content/foundations/counter-divider.md",
    "title": "计数器与分频器 / Counters and Dividers",
+   "title_zh": "计数器与分频器",
+   "title_en": "Counters and Dividers",
    "minutes": 6,
    "serves": [
     "pll.divider-and-pfd",
@@ -1315,12 +2137,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "f_in = 1.6 GHz, N = 4. f_out?",
     "a": "400 MHz."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.finite-state-machine",
    "file": "content/foundations/finite-state-machine.md",
    "title": "有限状态机 / Finite State Machines",
+   "title_zh": "有限状态机",
+   "title_en": "Finite State Machines",
    "minutes": 5,
    "serves": [
     "pll.background-calibration",
@@ -1330,12 +2155,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "In the example, S1 with input 0 goes to?",
     "a": "S0."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.fixed-point-arithmetic",
    "file": "content/foundations/fixed-point-arithmetic.md",
    "title": "定点数运算 / Fixed-Point Arithmetic",
+   "title_zh": "定点数运算",
+   "title_en": "Fixed-Point Arithmetic",
    "minutes": 6,
    "serves": [
     "pll.digital-loop-filter",
@@ -1346,12 +2174,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "Q4.2 (step 0.25), code 11: value?",
     "a": "2.75."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.adc-dac-basics",
    "file": "content/foundations/adc-dac-basics.md",
    "title": "ADC/DAC 基础 / ADC/DAC Basics",
+   "title_zh": "ADC",
+   "title_en": "DAC 基础 / ADC/DAC Basics",
    "minutes": 6,
    "serves": [
     "pll.tdc-fundamentals",
@@ -1362,12 +2193,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "V_ref = 8 V, N = 3: LSB?",
     "a": "1.0 V."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.setup-hold-time",
    "file": "content/foundations/setup-hold-time.md",
    "title": "建立与保持时间 / Setup and Hold Time",
+   "title_zh": "建立与保持时间",
+   "title_en": "Setup and Hold Time",
    "minutes": 5,
    "serves": [
     "pll.tdc-fundamentals",
@@ -1377,12 +2211,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "T_clk = 600 ps, t_su = 120 ps: max combinational delay?",
     "a": "480 ps."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.metastability",
    "file": "content/foundations/metastability.md",
    "title": "亚稳态 / Metastability",
+   "title_zh": "亚稳态",
+   "title_en": "Metastability",
    "minutes": 6,
    "serves": [
     "pll.tdc-fundamentals",
@@ -1392,12 +2229,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "P = 0.01 at t_res; doubling t_res gives?",
     "a": "0.0001."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.clock-skew",
    "file": "content/foundations/clock-skew.md",
    "title": "时钟偏斜 / Clock Skew",
+   "title_zh": "时钟偏斜",
+   "title_en": "Clock Skew",
    "minutes": 5,
    "serves": [
     "pll.adpll-architecture",
@@ -1408,12 +2248,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "t_clk1 = 210 ps, t_clk2 = 175 ps: skew?",
     "a": "-35 ps."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.supply-noise-coupling",
    "file": "content/foundations/supply-noise-coupling.md",
    "title": "电源噪声耦合 / Supply Noise Coupling",
+   "title_zh": "电源噪声耦合",
+   "title_en": "Supply Noise Coupling",
    "minutes": 6,
    "serves": [
     "pll.vco-phase-noise",
@@ -1425,12 +2268,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "I_sw = 10 mA, Z_p = 3 ohm, alpha = 0.5. Coupled noise?",
     "a": "15 mV."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.pvt-variation",
    "file": "content/foundations/pvt-variation.md",
    "title": "PVT 漂移 / PVT Variation",
+   "title_zh": "PVT 漂移",
+   "title_en": "PVT Variation",
    "minutes": 6,
    "serves": [
     "pll.background-calibration",
@@ -1441,12 +2287,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "80 ps delay, PVT adds 15%: new delay?",
     "a": "92 ps."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.device-mismatch",
    "file": "content/foundations/device-mismatch.md",
    "title": "器件失配 / Device Mismatch",
+   "title_zh": "器件失配",
+   "title_en": "Device Mismatch",
    "minutes": 6,
    "serves": [
     "pll.cp-pll-architecture",
@@ -1457,12 +2306,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "I_D = 100 uA, mismatch 3%: current difference?",
     "a": "3 uA."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.temperature-coefficient",
    "file": "content/foundations/temperature-coefficient.md",
    "title": "温度系数 / Temperature Coefficients",
+   "title_zh": "温度系数",
+   "title_en": "Temperature Coefficients",
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
@@ -1472,12 +2324,15 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "2000 ohm, TC = -500 ppm/K, dT = +30 K: new R?",
     "a": "1970 ohm."
-   }
+   },
+   "has_zh_micro": false
   },
   {
    "id": "foundations.layout-parasitics-intuition",
    "file": "content/foundations/layout-parasitics-intuition.md",
    "title": "版图寄生直觉 / Layout Parasitics",
+   "title_zh": "版图寄生直觉",
+   "title_en": "Layout Parasitics",
    "minutes": 6,
    "serves": [
     "pll.dco-design",
@@ -1488,8 +2343,16 @@ const SILICONPATH_DATA = {
    "checkpoint": {
     "q": "R_w = 25 ohm, C_p = 400 fF. tau?",
     "a": "10 ps."
-   }
+   },
+   "has_zh_micro": false
   }
- ]
+ ],
+ "meta_stats": {
+  "concept_count": 36,
+  "micro_count": 52,
+  "full_lesson_count": 1,
+  "zh_micro_count": 8,
+  "pll_pdf_pages": 28
+ }
 };
 if (typeof module !== 'undefined') module.exports = SILICONPATH_DATA;

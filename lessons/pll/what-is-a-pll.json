@@ -1,0 +1,193 @@
+{
+  "id": "pll.what-is-a-pll",
+  "domain": "pll",
+  "stage": 1,
+  "title_zh": "PLL 到底在做什么：为什么需要锁相环",
+  "title_en": "What a PLL Does",
+  "reading_minutes": 15,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 1 章 为什么需要锁相环",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 3
+  },
+  "micro_ids": [
+    "foundations.phase-frequency-integral",
+    "foundations.phasor-rotation",
+    "foundations.negative-feedback-loop",
+    "foundations.phase-detector-characteristic",
+    "foundations.charge-current-voltage-energy",
+    "foundations.lc-tank-resonance-q",
+    "foundations.db-voltage-power",
+    "foundations.dbc-hz-psd"
+  ],
+  "symbols": [
+    { "symbol": "f_ref", "meaning": "参考晶振频率", "unit": "Hz" },
+    { "symbol": "f_out", "meaning": "PLL 输出载波频率", "unit": "Hz" },
+    { "symbol": "N", "meaning": "反馈分频比（整数分频时为正整数）", "unit": "无量纲" },
+    { "symbol": "V_ctrl", "meaning": "VCO 控制电压", "unit": "V" },
+    { "symbol": "K_VCO", "meaning": "VCO 调谐增益", "unit": "rad/(s·V)" },
+    { "symbol": "L(Δf)", "meaning": "单边带相位噪声（偏离载波 Δf，1 Hz 带宽）", "unit": "dBc/Hz" },
+    { "symbol": "σ_t", "meaning": "均方根时间抖动（须注明积分带宽）", "unit": "s" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 问题驱动：2.4 GHz 本振与 40 MHz 晶振的物理鸿沟",
+      "body": [
+        "假设你要设计一颗工作在 2.4 GHz ISM 频段（2.40–2.48 GHz，信道间隔 5 MHz）的无线收发机。为了不干扰相邻信道，本振（LO）中心频率误差须控制在几十 ppm 以内——若允许 ±20 ppm，绝对误差上限只有 ±48 kHz。",
+        "电子学里最可靠的频率基准是石英晶体（Q 值高达 $10^4 \\sim 10^6$，漂移轻松控制在 ±10~20 ppm）。那为什么不直接造一颗 2.4 GHz 的基频晶振？原因卡在机械极限：AT 切石英晶片基模频率满足 $f_{\\text{xtal}} \\approx K / d$（$K \\approx 1.66\\text{ MHz}\\cdot\\text{mm}$）。40 MHz 晶片厚度约 41.5 μm，成熟可靠；若把频率提高 60 倍到 2.4 GHz，晶片厚度将骤降至约 0.7 μm，一碰即碎，根本无法量产。",
+        "于是矛盾摆上桌面：系统需要 2.4 GHz 的高频载波，物理世界却只肯给我们 40 MHz 的精准基准。"
+      ],
+      "callout": {
+        "title": "先记住这一对数字",
+        "text": "2.4 GHz（需要） ÷ 40 MHz（可靠基准） = 60。全章所有方案都围绕着“怎么把 40 MHz 干净、精准地变成 2.4 GHz”展开。"
+      }
+    },
+    {
+      "kind": "section",
+      "heading": "2. 两次直觉尝试与定量死结",
+      "body": [
+        "在请出反馈控制之前，先试两条最朴素的开环思路：",
+        "**尝试 A：谐波倍频 + 带通滤波。** 把 40 MHz 晶振送入非线性窄脉冲电路产生 $n f_{\\text{ref}}$ 谐波梳齿，再用中心在 2.4 GHz 的片上带通滤波器挑出第 60 次谐波。听起来很聪明，但一算相对偏移就露馅：最近的干扰谱线 2360 MHz 与 2440 MHz 距载波仅 ±40 MHz，相对频偏 $|\\Delta f|/f_0 = 1.67\\%$。然而硅片上 2.4 GHz 螺旋电感有载品质因数 $Q \\approx 12$，二阶带通滤波器带宽高达 $\\text{BW} = f_0 / Q = 200\\text{ MHz}$——第 59 与 61 次谐波整根落在通带里面，滤波器衰减不足 1 dB，载波两侧站满强杂散（Spurs）。更糟的是，倍频会把参考端的相位起伏严格乘以 $N = 60$，功率谱抬升 $20\\log_{10}(60) \\approx 35.6\\text{ dB}$——这是数学必然，再理想的倍频器也逃不掉。",
+        "**尝试 B：片上 LC 自由振荡器。** 直接在芯片上用螺旋电感 $L$ 与电容 $C$ 搭建 2.4 GHz 振荡器（见下方例题 1.1），尺寸小巧、没有 40 MHz 谐波梳齿。但它没有基准锚定：在工艺、电源电压与温度（PVT）波动下，哪怕综合频率只漂移 ±5%，2.4 GHz 也会在 2.28–2.52 GHz 之间乱跑，偏差高达 ±120 MHz——不仅冲出单信道，甚至直接逸出整个 80 MHz 宽的 ISM 频段。出厂一次性校准（Trimming）只能消除固定工艺偏差（P），挡不住实时温升（如 $-50\\text{ ppm/}^\\circ\\text{C}$ 升温 $60^\\circ\\text{C}$ 仍漂移 7.2 MHz）与电源扰动。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig1-comb.svg",
+          "caption": "图 1 · 谐波倍频的杂散梳齿：±40 MHz 邻近谐波落在低 Q 片上滤波器 200 MHz 通带内"
+        },
+        {
+          "src": "book/figs/fig2-drift.svg",
+          "caption": "图 2 · 自由 LC 振荡器 ±5%（±120 MHz）PVT 漂移远超整个 80 MHz ISM 频段"
+        }
+      ],
+      "worked_example": {
+        "title": "例题 1.1 · 片上 2.4 GHz LC 谐振电容有多大？",
+        "problem": "片上螺旋电感典型值选 $L = 1\\text{ nH}$，目标谐振频率 $f_0 = 2.4\\text{ GHz}$，求所需总谐振电容 $C$。",
+        "solution": "由 $f_0 = \\frac{1}{2\\pi\\sqrt{LC}}$ 反解得：$$C = \\frac{1}{(2\\pi f_0)^2 L} = \\frac{1}{(2\\pi \\times 2.4\\times 10^9)^2 \\times 10^{-9}} \\approx 4.40\\text{ pF}$$",
+        "remark": "1 nH 螺旋电感仅占约 150 μm × 150 μm 面积，4.4 pF 电容也很小。这说明片上直接产生 2.4 GHz 在尺寸上完全可行，真正的死结是 PVT 频率漂移。"
+      }
+    },
+    {
+      "kind": "section",
+      "heading": "3. 锁相环的直觉：盯相位，驯服高频振荡器",
+      "body": [
+        "开环两条路各占一半优势：晶振准但频率低，LC 振荡器快但会飘。把两者用负反馈连起来，就是**锁相环（Phase-Locked Loop, PLL）**的四个核心模块：",
+        "1. **压控振荡器（VCO）**：给 LC 振荡器加一个电压旋钮 $V_{\\text{ctrl}}$，改变其瞬时角频率 $\\omega_{\\text{out}} = \\omega_0 + K_{\\text{VCO}} V_{\\text{ctrl}}$（其中 $K_{\\text{VCO}}$ 统一用 $\\text{rad/(s}\\cdot\\text{V)}$ 计量）。",
+        "2. **分频器（÷N）**：把 2.4 GHz 输出每 60 个周期放行 1 个，降速成 40 MHz 的 $f_{\\text{div}}$，方便和晶振同台对比。",
+        "3. **鉴相器（PD）**：比较参考边沿与分频边沿的先后关系，输出与相位误差成正比的脉冲。",
+        "4. **环路滤波器（LF）**：抹平 40 MHz 的比较纹波，只把反映慢速漂移的平均直流电压送回 $V_{\\text{ctrl}}$。",
+        "环路进入“锁定”稳态时，满足：$$f_{\\text{out}} = N \\cdot f_{\\text{ref}}$$若 40 MHz 晶振漂移 ±10 ppm（±400 Hz），2.4 GHz 输出误差也被死死锁在 ±24 kHz 内——相对自由振荡器的 ±120 MHz，频率不确定度被压缩了整整 **5000 倍**。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig3-pll.svg",
+          "caption": "图 3 · 整数分频锁相环四模块闭环结构（$f_{\\text{ref}} = 40\\text{ MHz}, N = 60, f_{\\text{out}} = 2.4\\text{ GHz}$）"
+        }
+      ],
+      "callout": {
+        "title": "为什么比较“相位”而不是直接比较“频率”？",
+        "text": "模拟鉴频环路只有有限增益，想维持非零 $V_{\\text{ctrl}}$ 就必须残留静态频差（好比两跑者只靠眼神估速度，迟早越拉越远）。而相位是频率的积分 $\\phi(t) = \\int 2\\pi f(t)\\,\\mathrm{d}t$：只要存在哪怕 0.001 Hz 频差，相位误差就会不断累积，逼着 $V_{\\text{ctrl}}$ 把平均频差彻底压到零（如同后方跑者盯紧前方脚后跟，平均步频必然绝对相等）。"
+      }
+    },
+    {
+      "kind": "section",
+      "heading": "4. 相位噪声、抖动与环路带宽分工",
+      "body": [
+        "锁定并不等于“绝对静止”。实际波形的过零点仍在理想位置前后微微随机晃动：在时域叫做**抖动（Jitter，$\\sigma_t$）**，在频域表现为载波两侧连续塌陷的噪声裙边，称为**相位噪声（$\\mathcal{L}(\\Delta f)$，单位 dBc/Hz）**。记牢：任何抖动数字都必须附带**积分带宽**，否则没有意义。",
+        "最令人拍案叫绝的是 PLL 在频域上的“责任分工”：",
+        "- **环路带宽以内（低频偏）**：反馈反应快，迫使 VCO 紧跟晶振；参考端噪声被忠实乘以 $N$（抬升 $20\\log_{10}(60) = 35.6\\text{ dB}$）。**带内靠参考。**",
+        "- **环路带宽以外（高频偏）**：环路滤波器来不及跟随快速抖动，VCO 形同自由运行，输出直接呈现出 VCO 自身干净的远端裙边。**带外靠 VCO。**"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig4-noise.svg",
+          "caption": "图 4 · 相位噪声与环路带宽分工（示意）：带内跟参考（+35.6 dB），带外靠 VCO"
+        }
+      ],
+      "anim_slot": {
+        "id": "pll-lock",
+        "milestone": "M2",
+        "title": "交互示意动画预留位：PLL 锁定动态与带宽分工",
+        "description": "将在 M2 上线纯 Canvas/SVG 实时物理仿真：拖动环路带宽、阻尼系数与频率跳变步长，实时观察相位误差与 V_ctrl 收敛曲线，并联动拖动 f_BW 看总相位噪声合成与积分抖动（fs）。"
+      },
+      "worked_example": {
+        "title": "例题 1.2 · 2.4 GHz 时钟的 1 ps 抖动有多严重？",
+        "problem": "某 2.4 GHz PLL 在 12 kHz–20 MHz 积分带宽内测得均方根抖动 $\\sigma_t = 1\\text{ ps}$。求它占周期的百分比、均方根相位误差，并体会对高阶调制的影响。",
+        "solution": "精确周期 $T_0 = 1/(2.4\\times 10^9) \\approx 416.7\\text{ ps}$。抖动占比为 $1/416.7 \\approx 0.24\\%$，对应均方根相位误差：$$\\sigma_\\phi = \\frac{1\\text{ ps}}{416.7\\text{ ps}} \\times 360^\\circ \\approx 0.86^\\circ\\ (0.0151\\text{ rad})$$",
+        "remark": "区区 0.86° 看似微不足道，但在 Wi-Fi 256-QAM 最外圈星座点相邻相位夹角不足 4°，仅这一项抖动就消耗约 −36.4 dB 的 EVM 预算，留给射频前端的余量已所剩无几。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "5. 钓鱼时刻：新手最常踩的两个误区",
+      "items": [
+        {
+          "bait": "“锁定了，说明参考沿和反馈沿的相位误差严格等于 0！”",
+          "truth": "错。实际环路锁定意味着平均频差为 0、相位误差**有界**（一般非零，且受器件失配与噪声扰动）。正是这些有界的微弱起伏构成了时钟抖动。"
+        },
+        {
+          "bait": "“只要接上 PLL，任何脏输入时钟都能被彻底洗干净！”",
+          "truth": "错。PLL 只抑制环路带宽**以上**的参考噪声与带宽**以下**的 VCO 噪声；在带内它反而会把参考噪声放大 $20\\log_{10}N\\text{ dB}$。它是一个精准的**噪声整形滤波器**，而不是万能净化器。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "在整数分频 PLL 中，输出频率 $f_{\\text{out}} = N \\cdot f_{\\text{ref}}$（$N$ 为正整数），为什么它的最小频率步进恰好等于 $f_{\\text{ref}}$？",
+      "options": [
+        "因为 VCO 电容只能按 $f_{\\text{ref}}$ 步进变化",
+        "因为分频比 $N$ 每次只能以整数 1 增减，输出频率随之跳变 $1 \\times f_{\\text{ref}}$",
+        "因为环路滤波器会滤掉小于 $f_{\\text{ref}}$ 的频点",
+        "因为晶振本身只能输出整数倍频率"
+      ],
+      "answer": 1,
+      "explanation": "整数分频器只能按整数周期计数，$N \\to N+1$ 时锁定条件 $f_{\\text{out}} = N f_{\\text{ref}}$ 使输出频率恰好增加 $f_{\\text{ref}}$。要想获得比 $f_{\\text{ref}}$ 更细的步进，第 4 章将引入小数分频。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "工程上为什么用“鉴相器”而不是直接用“鉴频器”来实现零稳态频差？",
+      "options": [
+        "鉴频器无法工作在 MHz 频率",
+        "鉴相器成本更低、功耗更小",
+        "相位是频率的积分，任何微小频差都会持续累积成相位误差，迫使控制电压彻底消除稳态频差",
+        "鉴频器无法驱动压控振荡器"
+      ],
+      "answer": 2,
+      "explanation": "有限增益鉴频环路必须残留静态频差才能维持所需的控制电压 $V_{\\text{ctrl}}$；相位比较天然引入理想积分器，稳态下平均频差严格为零。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "已知 $f_{\\text{ref}} = 40\\text{ MHz}$、$N = 60$，若晶振带内相位噪声底为 $-152\\text{ dBc/Hz}$（忽略 PFD/CP 噪声），折算到 2.4 GHz 输出端的带内相位噪声底约为多少 dBc/Hz？（允许误差 ±0.6 dB）",
+      "answer": -116.4,
+      "tolerance": 0.6,
+      "unit": "dBc/Hz",
+      "explanation": "带内噪声功率放大 $N^2 = 60^2$ 倍，即抬升 $20\\log_{10}(60) \\approx 35.56\\text{ dB}$。因此 $-152 + 35.56 \\approx -116.4\\text{ dBc/Hz}$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在远高于环路带宽的高频偏处（$\\Delta f \\gg f_{\\text{BW}}$），哪一噪声源主导 PLL 的输出相位噪声？",
+      "options": [
+        "石英晶振参考源",
+        "VCO 自身自由振荡相位噪声",
+        "反馈分频器的整数舍入",
+        "直流电源基准源"
+      ],
+      "answer": 1,
+      "explanation": "远高于环路带宽时，环路滤波器衰减了误差信号，反馈来不及修正快速抖动，VCO 等效于自由运行，因此输出由 VCO 自身远端相位噪声主导。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": [
+    "pll.phase-noise-and-jitter",
+    "pll.divider-and-pfd"
+  ]
+}

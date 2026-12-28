@@ -87,7 +87,7 @@ $ frac(| Delta f|, f_0) = frac(40 "MHz" , 2400 "MHz" ) approx 1.67% $
 
 这就要求后续的片上带通滤波器必须在偏离中心频率仅 1.67% 的极窄过渡带内，提供高达数十 dB 的陡峭衰减。然而，在硅基 CMOS 工艺中，受限于金属互连线的趋肤效应串联电阻以及有耗硅衬底中的涡流损耗，2.4 GHz 片上螺旋电感的品质因数 $Q$ 通常仅在 $10 tilde.op 15$ 之间。若假设谐振腔的等效有载品质因数为 $Q = 12$，则该二阶带通滤波器的 $-3 "dB"$ 带宽高达 $"BW" = f_0 / Q = 200 "MHz"$。显然，偏离中心仅 40 MHz 的第 59 次与第 61 次谐波完全落在了滤波器的通带内部；滤波器在 $plus.minus 40 "MHz"$ 处提供的衰减甚至不足 1 dB。其直接后果是，在输出的 2.4 GHz 载波两侧，将伴随出现幅度极高的离散非期望谱线——在射频工程中，我们将这种确定性的残余谐波离散谱线称为*杂散（Spurs）*。强杂散一旦进入混频器，便会将邻近频段的强干扰信号直接下变频至基带，彻底摧毁接收机的信噪比。
 
-#figure(placement: auto, image("figs/fig1-comb.svg", width: 78%), caption: [谐波倍频的杂散梳齿])
+#figure(placement: bottom, image("figs/fig1-comb.svg", width: 78%), caption: [谐波倍频的杂散梳齿])
 
 谐波倍频方案还潜藏着另一重更为隐蔽的物理恶化机制。任何实际的 40 MHz 晶振输出信号都并非理想的正弦波，由于器件内部热噪声与闪烁噪声的扰动，其过零点时刻存在着微小的随机起伏，反映在波形的瞬时相位上，即叠加了一个随机波动的相位误差项 $phi _n(t)$。当我们将频率为 $f_( "ref" )$ 的信号通过非线性倍频提取第 $N$ 次谐波时，信号的瞬时总相位被严格乘以了倍数 $N$。我们看到，在中心频率被放大 $N = 60$ 倍的同时，伴随的随机相位波动幅度也被不可避免地放大了 60 倍。在频域上，这种微小的随机相位起伏表现为紧贴在理想载波谱线两侧的连续噪声裙边；工程上，我们将其定义为*相位噪声（Phase Noise）*。由于边带噪声功率与相位起伏的均方值成正比，相位幅度放大 $N$ 倍意味着噪声边带功率相对于载波功率恶化了 $N^2$ 倍。以分贝为单位度量，60 倍频带来的相位噪声恶化量高达：
 
@@ -184,7 +184,7 @@ $ f_( "out" ) = N dot f_( "ref" ) $
 
 循着这一思路：用两组边沿触发状态机分别监测参考与反馈上升沿。参考沿先到，产生正脉冲闭合顶部开关，向滤波电容注入恒定电流 $I_( "CP" )$ 抬高控制电压；反馈沿先到，闭合底部开关抽取电流拉低电压；两沿对齐，开关均断开，电荷封存、电压纹丝不动。若参考频率更高，参考沿频繁“跑赢”，电路持续注入电荷强行推向锁定点，捕获范围仅受 VCO 调谐范围限制。这种同时响应相位差与频率差的逻辑电路称为*鉴频鉴相器*（Phase-Frequency Detector, PFD），受其控制的一对开关电流源称为*电荷泵*（Charge Pump, CP）。
 
-#figure(placement: auto, image("figs/fig5-pfd.svg", width: 78%), caption: [PFD 时序：相位差变成脉冲宽度])
+#figure(placement: bottom, image("figs/fig5-pfd.svg", width: 78%), caption: [PFD 时序：相位差变成脉冲宽度])
 
 == 2.2 环路的线性模型
 
@@ -303,7 +303,7 @@ $ v(t) = V_0 exp (- frac(t, 2 R_p C) ) cos ( omega _0 t) $
 
 要抵消这种衰减，必须在物理上构造一个瞬时补充能量的电路网络。最直接的思路是将一个能够提供能量的有源网络（例如交叉耦合 MOS 对管）并联在谐振腔两端，该网络在小信号扰动下的等效输入导纳呈现负实部，即所谓“负阻” $-R_N$。对于单管跨导为 $g_m$ 的差分交叉耦合对，从谐振腔两端看进去的等效负电导为 $-g_m/2$（即 $G_( "active" ) = g_m/2$）。
 
-#figure(placement: auto, image("figs/fig12-vco-startup.svg", width: 78%), caption: [LC 振荡器负阻模型与起振极限环包络（示意）])
+#figure(placement: bottom, image("figs/fig12-vco-startup.svg", width: 78%), caption: [LC 振荡器负阻模型与起振极限环包络（示意）])
 
 从反馈控制系统的经典视角切入，振荡可以被视为正反馈放大器在特定频率下的不稳定现象。若开环传递函数为 $H(s)$，闭环传递函数为：
 
@@ -419,7 +419,7 @@ $ "FoM" _B = 92 + 67.60 - 4.77 approx 154.8 "dBc/Hz" $
 
 *工程点评：* 方案 A 在相同功耗下领先整整 $28 "dB"$。回到前两章设计的 $300 "kHz"$ 带宽 PLL（$f_( "ref" ) = 40 "MHz" , N = 60$），环路在 $1 "MHz"$ 处早已失去对 VCO 噪声的抑制能力。若强行采用方案 B，$-92 "dBc/Hz"$ 的带外相噪在接收机面对邻道强干扰时会引发灾难性的倒混频（Reciprocal Mixing），将干扰信号直接搬移进基带（典型蓝牙接收机本振在 $1 "MHz"$ 处通常要求优于 $-112 "dBc/Hz"$）。因此，尽管环形振荡器省下了约 $98%$ 的面积，在低噪声射频合成中仍难以取代 LC 振荡器。
 
-#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: true)[
+#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
 *钓鱼时刻*：既然 Leeson 公式告诉我们相位噪声与信号功率 $P_( "sig" )$ 成反比，那只要一直加大尾电流 $I_( "core" )$ 把摆幅做大，相位噪声是不是就能无限变好？
 
 *陷阱纠偏*：不会。LC 振荡器存在*电流受限区*与*电压受限区*两个阶段。在电流受限区，加大电流确实能线性增大摆幅 $V_p approx frac(2, pi ) I_( "core" ) R_p$，信号功率上升使相噪按预期改善。然而一旦摆幅触及电源轨 $V_( "DD" )$（电压受限区），尾电流源管会被迫进入线性区甚至失去高输出阻抗，不仅摆幅无法继续抬升，谐振腔还会被导通的开关管并联拖低等效 $Q$ 值，同时把尾电流源噪声更直接地耦合进输出——结果往往是功耗翻倍，相位噪声反而停滞甚至恶化。
@@ -534,7 +534,7 @@ $ 19 times 60 + 1 times 61 = 1201 $
 
 从统计平均意义看，输出频率便精确锁定在 $60.05 times 40 "MHz" = 2402 "MHz"$。图 11 用更紧凑的 5 周期示例（$alpha = 0.2$，即 4 次 $div 60$ 与 1 次 $div 61$ 平均出 $60.2$）直观展示了这种交替分频机制。
 
-#figure(placement: auto, image("figs/fig9-fracn.svg", width: 78%), caption: [小数分频示意（以平均分频比 60.2 为例）：60 与 61 交替平均出小数])
+#figure(placement: bottom, image("figs/fig9-fracn.svg", width: 78%), caption: [小数分频示意（以平均分频比 60.2 为例）：60 与 61 交替平均出小数])
 
 硬件上，只需一个位宽为 $m$（模数 $M = 2^m$）的*数字累加器*即可自动完成切换：每个参考周期将小数控制字 $K$（$0 <= K < M$）累加一次，若未溢出则输出 $div N$，若产生进位（Carry = 1）则输出 $div (N+1)$。累加器的长期平均溢出率恰好为 $K/M$，因此：
 
@@ -584,7 +584,7 @@ $ |H_e(f)| = |1 - e^(-"j2" pi f / f_( "ref" ))| = 2 sin ( frac( pi f, f_( "ref" 
 
 $ cal(L) _( Sigma Delta , "open" )(f) = frac((2 pi )^2, 12 f_( "ref" )) [ 2 sin ( frac( pi f, f_( "ref" )) ) ]^(2(L-1)) quad ( "rad" ^2/ "Hz" ) $
 
-#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: true)[
+#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
 *易错提醒*：某些资料把上式写成“分频器输出相位噪声”，此时实际上应额外乘以 $1/N^2$；而环路从分频器输出到 PLL 输出的带内增益恰好为 $N$，两者 $N^2$ 与 $1/N^2$ 严格抵消。因此计算最终输出量化相噪时，只需将上式乘以*直流增益为 1 的归一化闭环低通函数* $|H_( "LP,u" )("j2" pi f)|^2 = | frac(H_( "open" ), 1+H_( "open" )) |^2$，切忌再次乘以 $N^2$。
 ]
 
@@ -612,7 +612,7 @@ $ 2 sin ( frac( pi times 5, 40) ) approx 0.7654, quad cal(L) _( Sigma Delta , "o
 
 工业界最常用的三阶调制器是*多级噪声整形级联结构 MASH 1-1-1*（Multi-stAge noise SHaping）。它由三个始终稳定的一阶累加器级联而成，上一级的量化误差作为下一级的输入，再经过数字差分网络抵消前两级误差，最终只留下三阶整形误差 $(1-z^(-1))^3 E_3(z)$。其瞬时输出分频比不再只取 $N$ 和 $N+1$，而是在 $brace.l N-3, N-2, dots , N+4 brace.r$（共 8 个整数，范围约 $[-3, +4]$）间跳动——因此反馈多模分频器必须留出足够的分频比覆盖范围。
 
-#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: true)[
+#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
 *钓鱼时刻*：既然三阶 MASH 调制器已经把低频带内量化噪声几乎清零，且四阶环路又把带外高频噪声压到 $-150 "dBc/Hz"$ 以下，实际流片测到的带内噪声和杂散是不是一定能达到理论下限？
 
 *陷阱纠偏*：往往达不到，罪魁祸首是*电荷泵非线性折叠（Noise Folding）*。MASH 把大量量化噪声推到了高频，但 PFD/CP 处于高频量化误差的最前端。如果电荷泵 UP 电流与 DN 电流存在哪怕 $2%$ 的失配，其鉴相增益在零相位差附近就会出现“折线拐点”（Kink）——相当于一个微弱的二次非线性整流器，把高频量化噪声*拍频折叠*回低频带内，同时把残留周期性变成强分数杂散。工程上常用两种互补手段破解：① 在电荷泵输出叠加微小的静态偏置电流（Bleed Current），人为把稳态工作点偏离零相位差拐点，使 UP/DN 落在同一线性斜率区；② 向累加器最低位注入伪随机抖动（LSB Dithering），彻底打碎短周期极限环。
@@ -661,7 +661,7 @@ $ 2 sin ( frac( pi times 5, 40) ) approx 0.7654, quad cal(L) _( Sigma Delta , "o
 
 此外，工艺、电压与温度（PVT）波动使电荷泵电流 $I_( "CP" )$ 与压控增益 $K_( "VCO" )$ 随工艺角漂移可达 $plus.minus 30% tilde.op plus.minus 50%$，环路带宽与阻尼因子随之大幅晃动。图 13 给出了 CP-PLL 向 ADPLL 的模块一一映射：鉴频鉴相器加电荷泵演变为*时间数字转换器（TDC）*，无源电阻电容滤波器替换为*数字环路滤波器（DLF）*，压控振荡器替换为*数控振荡器（DCO）*，整个环路在数字域里完成计算、编程与自校准。
 
-#figure(placement: auto, image("figs/fig15-adpll-arch.svg", width: 78%), caption: [CP-PLL 与 ADPLL 架构模块映射])
+#figure(placement: bottom, image("figs/fig15-adpll-arch.svg", width: 78%), caption: [CP-PLL 与 ADPLL 架构模块映射])
 
 == 5.2 时间数字转换器（TDC）
 
@@ -692,7 +692,7 @@ TDC 在每个参考周期 $T_( "ref" ) = 1/f_( "ref" )$ 采样更新一次。假
 
 $ cal(L) _( "TDC" )(f) = 10 log _(10)[ frac( sigma _ phi ^2, f_( "ref" )) ] = 10 log _(10)[ frac((2 pi f_0)^2 Delta t_( "res" )^2, 12 f_( "ref" )) ] $
 
-#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: true)[
+#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
 *常见 3 dB 陷阱*：不少入门资料误把双边带谱密度 $S_( phi , "2s" ) = sigma _ phi ^2/f_( "ref" )$ 又除以了一次 2，写成 $sigma _ phi ^2/(2 f_( "ref" ))$（分母变成 $24 f_( "ref" )$），这会导致算出的 TDC 带内相噪凭空乐观 $3 "dB"$。做链路预算时务必核对分母是 $12 f_( "ref" )$ 而非 $24 f_( "ref" )$。
 ]
 
@@ -763,7 +763,7 @@ $ H_( "DLF" )(z) = alpha + frac( rho , 1 - z^(-1)) $
 
 DLF 的巨大优势在于*无漏电、零面积惩罚且实时可重构*：可以在锁定初期瞬时调大 $alpha$ 与 $rho$ 实现宽带宽“齿轮变速”快速捕获，锁定后平滑切至窄带宽低噪声跟踪模式。
 
-#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: true)[
+#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
 *钓鱼时刻*：数字滤波器既然没有电容漏电，是不是只要 $alpha$ 和 $rho$ 算对了，小数位宽随便留几比特就够用了？
 
 *陷阱纠偏*：小数位宽不足会引发*数字极限环杂散（Limit-Cycle Spurs）*。如果积分累加器或 DCO 跟踪字的截断位宽过粗，在环路接近零误差时数字控制字会在相邻两个码值之间来回周期振荡，形成与模拟纹波如出一辙的强离散杂散。通常跟踪积分器需保留充足的小数保护位，并配合高频率 $Sigma Delta$ 截断噪声整形才能压低杂散。
@@ -841,7 +841,7 @@ $ cal(L) _( "ctrl" )( Delta f) = frac(1, 2) ( frac(K_( "VCO" ), 2 pi Delta f) )^
 
 工程标准解法是把宽调谐范围解耦为*粗调（离散）*与*细调（连续）*两层：用 $M$ 位开关电容阵列（SCA）把一整条陡峭曲线切分成 $2^M$ 条相互重叠的平缓子频带（如图 15），每条子频带内只需一颗小变容管负责细调，将局域 $K_( "VCO" )$ 压低至 $2 pi times (50 tilde.op 150) "MHz/V"$。
 
-#figure(placement: auto, image("figs/fig16-afc-bands.svg", width: 78%), caption: [开关电容阵列多频带重叠与温度漂移（示意）])
+#figure(placement: bottom, image("figs/fig16-afc-bands.svg", width: 78%), caption: [开关电容阵列多频带重叠与温度漂移（示意）])
 
 片上自动频率校准（AFC）通常在上电或切换信道瞬间执行：
 1. 断开模拟闭环，将变容管控制电压 $V_( "ctrl" )$ 强制钳位在中间偏置（如 $V_( "DD" )/2$）；
@@ -849,7 +849,7 @@ $ cal(L) _( "ctrl" )( Delta f) = frac(1, 2) ( frac(K_( "VCO" ), 2 pi Delta f) )^
 3. 比较 $f_( "meas" ) = N_( "VCO" )/T_( "win" )$ 与目标频率 $f_( "target" )$，经二分搜索（SAR）在 $M$ 步内选出最贴近目标的电容挡位；
 4. 锁定数字频段编码，重新闭合模拟环路，由小变容管完成精细锁定与温度跟踪。
 
-#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: true)[
+#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
 *钓鱼时刻*：只要把 64 条子频带设计得首尾刚好相接（比如相邻频带重叠 $5%$），是不是就能保证芯片在所有工况下稳稳锁住？
 
 *陷阱纠偏*：绝对不行，最容易忽略的是*实时温度漂移*。若芯片在 $-40 degree "C"$ 完成 AFC 选带并锁在中心，设备满载升温到 $100 degree "C"$ 后寄生参数变化会使整条调谐曲线下移上百 MHz。若子频带重叠度不足，细调变容管会迅速撞向电源轨（$V_( "DD" )$ 或地）导致失锁。因此工程上通常要求相邻子频带至少预留 *$30% tilde.op 50%$ 的频率重叠度*。

@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Generate data.js for the site from content nodes + micro-node list.
+"""Generate data.js and site/site-lessons.js from content nodes, micro-nodes, and lessons.
 
 Usage: python3 tools/build_site_data.py
-Reads content/pll/*.md frontmatter and docs/MICRO-NODES.md table.
+Reads:
+  - content/{pll,adc,...}/*.md (concept nodes)
+  - content/foundations/*.md + docs/MICRO-NODES.md (52 micro-nodes)
+  - lessons/<domain>/*.json (full Chinese interactive lessons)
+  - lessons/foundations/*.json (localized Chinese micro-slices)
+  - book/STATE.md (current PDF page count for display stats)
 """
 import json
 import re
@@ -11,6 +16,25 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def split_frontmatter(text):
+    if not text.startswith("---\n"):
+        return {}, text
+    end = text.find("\n---\n", 4)
+    if end == -1:
+        return {}, text
+    meta = yaml.safe_load(text[4:end]) or {}
+    return meta, text[end + 5:]
+
+
+def parse_sections(body):
+    sections = {}
+    parts = re.split(r"^##\s+(.+)$", body, flags=re.M)
+    for i in range(1, len(parts) - 1, 2):
+        key = parts[i].strip().lower().replace(" ", "_")
+        sections[key] = parts[i + 1].strip()
+    return sections
 
 
 def checkpoint(text):
@@ -24,58 +48,173 @@ def checkpoint(text):
     return {"q": body, "a": None}
 
 
-def load_nodes():
+def read_pdf_pages():
+    state = ROOT / "book" / "STATE.md"
+    if not state.exists():
+        return 28
+    m = re.search(r"总页数[：:]\s*(\d+)", state.read_text(encoding="utf-8"))
+    return int(m.group(1)) if m else 28
+
+
+def load_full_lessons():
+    lessons = {}
+    ldir = ROOT / "lessons"
+    if not ldir.exists():
+        return lessons
+    for d in sorted(ldir.iterdir()):
+        if not d.is_dir() or d.name == "foundations":
+            continue
+        for f in sorted(d.glob("*.json")):
+            obj = json.loads(f.read_text(encoding="utf-8"))
+            lessons[obj["id"]] = obj
+    return lessons
+
+
+def load_zh_micro():
+    zh = {}
+    fdir = ROOT / "lessons" / "foundations"
+    if not fdir.exists():
+        return zh
+    for f in sorted(fdir.glob("*.json")):
+        data = json.loads(f.read_text(encoding="utf-8"))
+        items = data if isinstance(data, list) else [data]
+        for obj in items:
+            zh[obj["id"]] = obj
+    return zh
+
+
+def load_nodes(full_lessons):
     nodes = []
+    node_cards = {}
     for f in sorted(p for d in (ROOT / "content").iterdir()
                     if d.is_dir() and d.name != "foundations"
                     for p in d.glob("*.md")):
         text = f.read_text(encoding="utf-8")
-        meta = yaml.safe_load(text[4:text.find("\n---\n", 4)])
+        meta, body = split_frontmatter(text)
+        nid = meta["id"]
+        lesson = full_lessons.get(nid)
         nodes.append({
-            "id": meta["id"],
+            "id": nid,
+            "domain": meta.get("domain", f.parent.name),
             "stage": meta["stage"],
             "title_en": meta["title_en"],
             "title_zh": meta["title_zh"],
             "status": meta["status"],
             "file": f"content/{f.parent.name}/{f.name}",
             "prereqs": meta.get("prereqs") or [],
+            "symbols": meta.get("symbols") or [],
             "checkpoint": checkpoint(text),
+            "has_full_lesson": lesson is not None,
+            "book_anchor": lesson.get("book_anchor") if lesson else None,
         })
-    return nodes
+        node_cards[nid] = {
+            "id": nid,
+            "domain": meta.get("domain", f.parent.name),
+            "stage": meta["stage"],
+            "title_en": meta["title_en"],
+            "title_zh": meta["title_zh"],
+            "status": meta["status"],
+            "prereqs": meta.get("prereqs") or [],
+            "symbols": meta.get("symbols") or [],
+            "claims": meta.get("claims") or [],
+            "sections": parse_sections(body),
+            "checkpoint": checkpoint(text),
+            "ai_assisted": meta.get("ai_assisted") or {},
+        }
+    return nodes, node_cards
 
 
-def load_micro():
+def load_micro(zh_micro):
     micro = []
+    micro_cards = {}
     for line in (ROOT / "docs" / "MICRO-NODES.md").read_text(
             encoding="utf-8").splitlines():
         if line.startswith("| foundations."):
             cells = [c.strip() for c in line.strip("|").split("|")]
-            slug = cells[0].split(".", 1)[1]
+            mid = cells[0]
+            slug = mid.split(".", 1)[1]
             mfile = ROOT / "content" / "foundations" / f"{slug}.md"
             written = mfile.exists()
+            text = mfile.read_text(encoding="utf-8") if written else ""
+            meta, body = split_frontmatter(text) if written else ({}, "")
+            title_parts = [t.strip() for t in cells[1].split("/", 1)]
+            title_zh = title_parts[0]
+            title_en = title_parts[1] if len(title_parts) > 1 else meta.get("title_en", title_zh)
             micro.append({
-                "id": cells[0],
+                "id": mid,
                 "file": f"content/foundations/{slug}.md" if written else None,
                 "title": cells[1],
+                "title_zh": title_zh,
+                "title_en": title_en,
                 "minutes": int(cells[2]),
                 "serves": [s.strip() for s in cells[3].split(",")],
-                "checkpoint": checkpoint(mfile.read_text(encoding="utf-8"))
-                if written else None,
+                "checkpoint": checkpoint(text) if written else None,
+                "has_zh_micro": mid in zh_micro,
             })
-    return micro
+            if written:
+                micro_cards[mid] = {
+                    "id": mid,
+                    "title_zh": meta.get("title_zh", title_zh),
+                    "title_en": meta.get("title_en", title_en),
+                    "minutes": int(cells[2]),
+                    "serves": [s.strip() for s in cells[3].split(",")],
+                    "status": meta.get("status", "draft"),
+                    "symbols": meta.get("symbols") or [],
+                    "claims": meta.get("claims") or [],
+                    "sections": parse_sections(body),
+                    "checkpoint": checkpoint(text),
+                }
+    return micro, micro_cards
 
 
 def main():
-    data = {"nodes": load_nodes(), "micro": load_micro()}
+    full_lessons = load_full_lessons()
+    zh_micro = load_zh_micro()
+    nodes, node_cards = load_nodes(full_lessons)
+    micro, micro_cards = load_micro(zh_micro)
+
+    data = {
+        "nodes": nodes,
+        "micro": micro,
+        "meta_stats": {
+            "concept_count": len(nodes),
+            "micro_count": len(micro),
+            "full_lesson_count": len(full_lessons),
+            "zh_micro_count": len(zh_micro),
+            "pll_pdf_pages": read_pdf_pages(),
+        },
+    }
     out = ROOT / "data.js"
     out.write_text(
         "// Generated by tools/build_site_data.py — do not edit by hand.\n"
         "const SILICONPATH_DATA = "
         + json.dumps(data, ensure_ascii=False, indent=1) + ";\n"
         "if (typeof module !== 'undefined') module.exports = SILICONPATH_DATA;\n",
-        encoding="utf-8")
-    print(f"wrote {out.name}: {len(data['nodes'])} nodes, "
-          f"{len(data['micro'])} micro-nodes")
+        encoding="utf-8",
+    )
+
+    site_dir = ROOT / "site"
+    site_dir.mkdir(parents=True, exist_ok=True)
+    lessons_bundle = {
+        "fullLessons": full_lessons,
+        "zhMicro": zh_micro,
+        "nodeCards": node_cards,
+        "microCards": micro_cards,
+    }
+    lout = site_dir / "site-lessons.js"
+    lout.write_text(
+        "// Generated by tools/build_site_data.py — do not edit by hand.\n"
+        "const SILICONPATH_LESSONS = "
+        + json.dumps(lessons_bundle, ensure_ascii=False, indent=1) + ";\n"
+        "if (typeof module !== 'undefined') module.exports = SILICONPATH_LESSONS;\n",
+        encoding="utf-8",
+    )
+    print(
+        f"wrote {out.name}: {len(nodes)} nodes, {len(micro)} micro-nodes; "
+        f"wrote site/{lout.name}: {len(full_lessons)} full lesson(s), "
+        f"{len(zh_micro)} zh micro-slice(s), {len(node_cards)} node cards, "
+        f"{len(micro_cards)} micro cards, pdf_pages={data['meta_stats']['pll_pdf_pages']}"
+    )
 
 
 if __name__ == "__main__":
