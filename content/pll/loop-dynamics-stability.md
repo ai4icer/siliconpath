@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["book:gardner-phaselock-techniques", "book:best-phase-locked-loops"]
   - text: Higher-order loop filters improve spurious attenuation at the cost of extra phase lag that reduces stability margin unless compensated.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

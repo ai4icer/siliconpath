@@ -18,7 +18,7 @@ symbols:
 claims:
   - text: A locked PLL forces f_out = N * f_ref with a bounded phase error.
     evidence_refs: ["book:gardner-phaselock-techniques", "book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: Drafted by AI assistant, pending human domain review.

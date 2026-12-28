@@ -6,7 +6,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "All-Digital PLL Architecture",
    "title_zh": "全数字 PLL 架构",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/adpll-architecture.md",
    "prereqs": [
     {
@@ -20,7 +20,7 @@ const SILICONPATH_DATA = {
    "stage": 100,
    "title_en": "Background Calibration",
    "title_zh": "后台校准",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/background-calibration.md",
    "prereqs": [
     {
@@ -42,7 +42,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Charge-Pump PLL Architecture",
    "title_zh": "电荷泵 PLL 架构",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/cp-pll-architecture.md",
    "prereqs": [
     {
@@ -56,7 +56,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Digitally Controlled Oscillator",
    "title_zh": "数控振荡器",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/dco-design.md",
    "prereqs": [
     {
@@ -74,7 +74,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Digital Loop Filter Design",
    "title_zh": "数字环路滤波器设计",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/digital-loop-filter.md",
    "prereqs": [
     {
@@ -88,7 +88,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Frequency Dividers and PFD Basics",
    "title_zh": "分频器与鉴频鉴相器基础",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/divider-and-pfd.md",
    "prereqs": [
     {
@@ -102,7 +102,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Fractional-N and Sigma-Delta Modulation",
    "title_zh": "分数分频与 ΣΔ 调制",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/fractional-n-sigma-delta.md",
    "prereqs": [
     {
@@ -120,7 +120,7 @@ const SILICONPATH_DATA = {
    "stage": 100,
    "title_en": "Frontier Clocking Architectures",
    "title_zh": "前沿时钟架构",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/frontier-clocking.md",
    "prereqs": [
     {
@@ -138,7 +138,7 @@ const SILICONPATH_DATA = {
    "stage": 100,
    "title_en": "Injection-Locked Clocking",
    "title_zh": "注入锁定时钟",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/injection-locking.md",
    "prereqs": [
     {
@@ -156,7 +156,7 @@ const SILICONPATH_DATA = {
    "stage": 0,
    "title_en": "PLL Landscape and Clocking Taxonomy",
    "title_zh": "PLL 全景与时钟分类",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/landscape.md",
    "prereqs": []
   },
@@ -165,7 +165,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "The Loop-Bandwidth Tradeoff",
    "title_zh": "环路带宽的权衡",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/loop-bandwidth-tradeoff.md",
    "prereqs": [
     {
@@ -183,7 +183,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Loop Dynamics and Stability",
    "title_zh": "环路动力学与稳定性",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/loop-dynamics-stability.md",
    "prereqs": [
     {
@@ -197,7 +197,7 @@ const SILICONPATH_DATA = {
    "stage": 100,
    "title_en": "Behavioral Modeling and Verification",
    "title_zh": "行为级建模与验证",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/modeling-verification.md",
    "prereqs": [
     {
@@ -215,7 +215,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Phase Noise and Jitter",
    "title_zh": "相位噪声与抖动",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/phase-noise-and-jitter.md",
    "prereqs": [
     {
@@ -229,7 +229,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Reference Spurs and Non-Idealities",
    "title_zh": "参考杂散与非理想效应",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/reference-spurs.md",
    "prereqs": [
     {
@@ -243,7 +243,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Time-to-Digital Converter",
    "title_zh": "时间数字转换器",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/tdc-fundamentals.md",
    "prereqs": [
     {
@@ -257,7 +257,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "VCO Phase Noise Mechanisms",
    "title_zh": "VCO 相位噪声机制",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/vco-phase-noise.md",
    "prereqs": [
     {
@@ -271,7 +271,7 @@ const SILICONPATH_DATA = {
    "stage": 1,
    "title_en": "What a PLL Does",
    "title_zh": "PLL 到底在做什么",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/pll/what-is-a-pll.md",
    "prereqs": []
   }

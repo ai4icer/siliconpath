@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
   - text: A tri-state phase-frequency detector provides wide pull-in range and unambiguous polarity across both phase and frequency offsets.
     evidence_refs: ["book:gardner-phaselock-techniques"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

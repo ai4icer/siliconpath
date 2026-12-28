@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["paper:staszewski-2005-all-digital-pll", "book:razavi-design-of-cmos-plls"]
   - text: Discrete-time operation sampled at the reference clock introduces sampling delay that constrains stable loop bandwidth relative to the reference frequency.
     evidence_refs: ["book:gardner-phaselock-techniques"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

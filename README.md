@@ -23,8 +23,8 @@ expert by mastery, not by semesters served.
 
 Live. First domain: **PLL** (phase-locked loops) — all 18 nodes
 written as draft ([roadmap](docs/ROADMAP.md)), backed by a 1,295-entry
-survey database and a runnable ADPLL model. Next: human review pass
-draft → reviewed, then the JIT micro-node layer.
+survey database and a runnable ADPLL model. Next: human verification pass
+reviewed → verified.
 Site: https://ai4icer.github.io/siliconpath/
 
 ## Layout

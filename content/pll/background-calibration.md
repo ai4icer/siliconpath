@@ -21,7 +21,7 @@ symbols:
 claims:
   - text: Continuously estimating DCO and TDC gain in the background keeps the closed-loop transfer function close to its design target over process, voltage, and temperature variation.
     evidence_refs: ["paper:staszewski-2005-all-digital-pll", "book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

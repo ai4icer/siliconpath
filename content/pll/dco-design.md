@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["paper:staszewski-2005-all-digital-pll", "book:razavi-rf-microelectronics"]
   - text: Coarse tuning banks provide wide frequency coverage while fine switched capacitor banks set minimum frequency resolution and limit quantization phase noise.
     evidence_refs: ["paper:hajimiri-lee-1998", "book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

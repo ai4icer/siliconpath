@@ -16,11 +16,11 @@ symbols:
     meaning: Effective frequency multiplication ratio
     unit: dimensionless
 claims:
-  - text: Phase-locked loops unify reference synthesis, skew alignment, and clock recovery under a single feedback principle while trading loop bandwidth against noise filtering.
+  - text: Clocking loops — PLLs for synthesis, DLLs for skew alignment, CDRs for clock recovery — share one feedback principle while trading loop bandwidth against noise filtering.
     evidence_refs: ["book:gardner-phaselock-techniques", "book:best-phase-locked-loops"]
   - text: Integer-N, fractional-N, and delay-locked architectures differ in how they generate frequency ratios and suppress jitter across wide frequency ranges.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."
@@ -44,7 +44,7 @@ A common misconception is that every clocking loop multiplies frequency. Delay-l
 
 ## Checkpoint
 
-Can you distinguish a frequency synthesizer from a deskewing loop by what state variable is controlled? How does increasing N in an integer-N loop affect step resolution and in-band reference noise?
+Which loop would you pick to multiply a 25 MHz crystal to 2.4 GHz, which to deskew a clock across a die, and which to recover timing from a serial data stream? How does increasing N in an integer-N loop affect step resolution and in-band reference noise?
 
 ## Frontier
 

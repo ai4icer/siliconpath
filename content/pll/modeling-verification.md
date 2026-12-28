@@ -19,7 +19,7 @@ symbols:
 claims:
   - text: Behavioral models that capture phase-domain dynamics, quantization, and noise sources can predict PLL jitter and spur performance orders of magnitude faster than transistor-level simulation.
     evidence_refs: ["book:gardner-phaselock-techniques", "book:best-phase-locked-loops"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

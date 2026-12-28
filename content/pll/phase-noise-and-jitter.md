@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: RMS jitter follows from integrating SSB phase noise over a stated band; jitter numbers without integration band are meaningless.
     evidence_refs: ["paper:hajimiri-lee-1998", "book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: Drafted by AI assistant, pending human domain review.

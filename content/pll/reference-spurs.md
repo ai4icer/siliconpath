@@ -25,7 +25,7 @@ claims:
     evidence_refs: ["book:razavi-design-of-cmos-plls", "book:gardner-phaselock-techniques"]
   - text: Spur power scales with squared phase error and closed-loop transfer gain at offset frequency f_ref.
     evidence_refs: ["book:best-phase-locked-loops"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

@@ -19,7 +19,7 @@ symbols:
 claims:
   - text: An oscillator injected with a periodic signal locks to it within a range proportional to (f0/2Q) times the injection-to-oscillation current ratio, enabling low-power frequency division and clock distribution.
     evidence_refs: ["book:razavi-rf-microelectronics", "book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

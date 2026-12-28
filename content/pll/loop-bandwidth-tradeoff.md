@@ -16,7 +16,7 @@ symbols:
 claims:
   - text: Widening loop bandwidth suppresses oscillator noise over a wider offset range but passes more reference-path noise; the jitter optimum sits near where the two shaped spectra cross.
     evidence_refs: ["book:razavi-design-of-cmos-plls", "book:gardner-phaselock-techniques"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: Drafted by AI assistant, pending human domain review.

@@ -19,7 +19,7 @@ symbols:
 claims:
   - text: Combining sub-sampling phase detection, injection-locked distribution, and digital calibration pushes clock generators toward sub-100-fs jitter at milliwatt-level power (reported frontier values; integration bands vary).
     evidence_refs: ["paper:hajimiri-lee-1998", "paper:staszewski-2005-all-digital-pll", "book:razavi-rf-microelectronics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

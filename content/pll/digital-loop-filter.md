@@ -20,7 +20,7 @@ symbols:
 claims:
   - text: A digital proportional-integral loop filter lets the designer set loop bandwidth and phase margin independently of analog component tolerances.
     evidence_refs: ["paper:staszewski-2005-all-digital-pll", "book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

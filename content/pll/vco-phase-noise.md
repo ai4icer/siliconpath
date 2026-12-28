@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["paper:hajimiri-lee-1998", "book:razavi-rf-microelectronics"]
   - text: Noise on the VCO control line modulates oscillation frequency through tuning gain, translating supply and filter noise directly into phase variations.
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

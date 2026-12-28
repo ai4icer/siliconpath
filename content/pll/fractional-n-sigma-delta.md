@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["book:razavi-design-of-cmos-plls", "book:gardner-phaselock-techniques"]
   - text: Higher-order sigma-delta modulators suppress in-band fractional spurs and noise at the expense of steeper out-of-band quantization noise growth.
     evidence_refs: ["book:best-phase-locked-loops"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

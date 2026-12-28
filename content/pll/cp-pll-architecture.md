@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["book:razavi-design-of-cmos-plls", "book:gardner-phaselock-techniques"]
   - text: Current mismatch, charge injection, and clock feedthrough in the charge pump generate reference spurs and static phase offset near lock.
     evidence_refs: ["book:best-phase-locked-loops"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."

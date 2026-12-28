@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["paper:staszewski-2005-all-digital-pll", "book:razavi-design-of-cmos-plls"]
   - text: Uniform time quantization introduces quantization phase noise whose variance scales with the square of the resolution step.
     evidence_refs: ["book:gardner-phaselock-techniques"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI, pending human domain review."
