@@ -312,6 +312,24 @@
       return `<a class="btn btn-accent btn-sm" href="#lesson/${M.esc(nid)}">下一站：${M.esc(target ? target.title_zh : nid)} →</a>`;
     }).join("");
 
+    // Merge declared micro_ids with serves-matched micro-nodes (preserving order & deduping)
+    const microSet = new Set(lesson.micro_ids || []);
+    ctx.data.micro.forEach(m => {
+      if ((m.serves || []).includes(lesson.id)) microSet.add(m.id);
+    });
+    const mergedMicroIds = Array.from(microSet);
+
+    // Pull evidence anchors from machine layer nodeCards
+    const nc = ctx.lessons.nodeCards[lesson.id];
+    const claimsHtml = (nc && nc.claims && nc.claims.length)
+      ? `<section class="lesson-section">
+          <h2>证据锚点（Evidence Anchors）</h2>
+          <ul style="font-size:13.8px;color:var(--ink-soft)">${nc.claims.map(c =>
+            `<li>${M.esc(c.text)} <span class="muted">${(c.evidence_refs || []).map(r => `<code>${M.esc(r)}</code>`).join(" ")}</span></li>`
+          ).join("")}</ul>
+        </section>`
+      : "";
+
     container.innerHTML = `<div class="lesson-wrap">
       <div class="lesson-crumb">
         <a href="#home">← 首页</a>
@@ -329,12 +347,13 @@
         ${anchorHtml}
       </div>
       ${prereqBanner}
-      ${renderMicroPills(lesson.micro_ids || [], ctx)}
+      ${renderMicroPills(mergedMicroIds, ctx)}
       ${sectionsHtml}
       <section class="lesson-section">
         <h2>6. 本课符号速查</h2>
         <table class="sym-table"><thead><tr><th>符号</th><th>含义</th><th>单位</th></tr></thead><tbody>${symRows}</tbody></table>
       </section>
+      ${claimsHtml}
       <section class="lesson-section" id="quiz-section">
         <h2>7. 即时判分过关测试（通过 ≥ ${lesson.pass_score}/${lesson.quiz.length} 题解锁掌握态）</h2>
         ${quizHtml}

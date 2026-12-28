@@ -1,0 +1,116 @@
+{
+  "id": "pll.injection-locking",
+  "domain": "pll",
+  "stage": 100,
+  "title_zh": "注入锁定时钟",
+  "title_en": "Injection-Locked Clocking",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 6 章 §6.2 注入锁定与 Adler 方程",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 26
+  },
+  "micro_ids": [
+    "foundations.phasor-rotation",
+    "foundations.oscillation-barkhausen-startup",
+    "foundations.phase-detector-characteristic",
+    "foundations.lc-tank-resonance-q"
+  ],
+  "symbols": [
+    { "symbol": "f_L", "meaning": "单边注入锁定范围", "unit": "Hz" },
+    { "symbol": "Q", "meaning": "谐振腔有载品质因数", "unit": "无量纲" },
+    { "symbol": "I_inj", "meaning": "注入电流基波幅度", "unit": "A" },
+    { "symbol": "I_osc", "meaning": "振荡器主干基波电流幅度", "unit": "A" },
+    { "symbol": "theta_ss", "meaning": "稳态相位差", "unit": "rad 或 °" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 不用鉴相器、不用电荷泵，振荡器也能“被拉住”",
+      "body": [
+        "自由振荡器在幅度方向拥有强恢复力，但在相位方向呈“中性平衡”。当一个弱周期信号注入谐振腔、且频率 $\\omega_{\\text{inj}}$ 足够贴近本征频率 $\\omega_0$ 时，每周期注入的电荷会直接修正过零点时刻，迫使振荡器放弃自由频率、与外来信号严格同步——这就是**注入锁定（Injection Locking）**。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. Adler 方程与单边锁定范围",
+      "body": [
+        "Robert Adler（1946）在弱注入近似（$I_{\\text{inj}}/I_{\\text{osc}} \\le 0.3$）下推导出经典一阶非线性微分方程：$$\\frac{\\mathrm{d}\\theta}{\\mathrm{d}t} = \\omega_0 - \\omega_{\\text{inj}} - \\frac{\\omega_0}{2Q}\\cdot\\frac{I_{\\text{inj}}}{I_{\\text{osc}}}\\sin\\theta$$",
+        "令稳态 $\\mathrm{d}\\theta/\\mathrm{d}t = 0$，由 $|\\sin\\theta_{\\text{ss}}| \\le 1$ 立刻得出单边锁定范围：$$f_L = \\frac{f_0}{2Q}\\cdot\\frac{I_{\\text{inj}}}{I_{\\text{osc}}}, \\qquad \\sin\\theta_{\\text{ss}} = \\frac{f_0 - f_{\\text{inj}}}{f_L}$$",
+        "三条关键直觉：① 注入越强锁定带越宽；② **高 $Q$ 谐振腔相频斜率陡峭，更难被拉偏**，锁定带更窄；③ **中心重合（$f_{\\text{inj}}=f_0$）时 $\\theta_{\\text{ss}}=0$，注入电流与振荡电压严格同相**；越靠近锁定边界，$\\theta_{\\text{ss}} \\to \\pm 90^\\circ$ 正交以提供最大频率拉偏能力。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig11-injection.svg",
+          "caption": "图 1 · 注入锁定范围内的稳态相位差 θ_ss 随频率失谐的反正弦曲线"
+        }
+      ],
+      "worked_example": {
+        "title": "例题 6.1 · 20 GHz 注入锁定二分频器（ILFD）",
+        "problem": "$f_0 = 20\\text{ GHz}, Q = 8, I_{\\text{osc}} = 2.5\\text{ mA}, I_{\\text{inj}} = 250\\ \\mu\\text{A}$。求：(a) 单边锁定带宽 $f_L$；(b) 二分频目标落在 $20.08\\text{ GHz}$ 时的稳态相位差 $\\theta_{\\text{ss}}$。",
+        "solution": "(a) $f_L = \\frac{20\\text{ GHz}}{2\\times 8}\\times 0.1 = \\mathbf{125\\text{ MHz}}$（双边 19.875–20.125 GHz）。\n(b) 失谐 $f_0 - f_{\\text{inj}} = -80\\text{ MHz}$，故 $\\sin\\theta_{\\text{ss}} = -80/125 = -0.64 \\implies \\theta_{\\text{ss}} \\approx \\mathbf{-39.8^\\circ\\ (-0.694\\text{ rad})}$。",
+        "remark": "ILFD 在毫米波频段省下了高速 D 触发器的巨额功耗，但失谐量直接变成随 PVT 漂移的静态相位误差（多相时钟中表现为 Skew）。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：高 Q 更好拉锁吗？",
+      "items": [
+        {
+          "bait": "“高 Q 谐振腔性能更好，所以一定更容易被外部时钟注入锁定！”",
+          "truth": "恰恰相反！高 $Q$ 谐振腔选频极强、相移变化极陡，对偏离本征频率的信号“倔强抗拒”，因此锁定范围 $f_L \\propto 1/Q$ 反而**更窄**！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "在 Adler 注入锁定模型中，当注入频率恰好等于振荡器自由频率（$f_{\\text{inj}} = f_0$）时，稳态相位差 $\\theta_{\\text{ss}}$ 等于多少、注入电流与振荡电压呈什么关系？",
+      "options": [
+        "$\\theta_{\\text{ss}} = 90^\\circ$，严格正交",
+        "$\\theta_{\\text{ss}} = 0^\\circ$，注入电流与振荡电压严格同相",
+        "$\\theta_{\\text{ss}} = 180^\\circ$，反相",
+        "无法锁定"
+      ],
+      "answer": 1,
+      "explanation": "中心频率重合时无需电抗性频率拉偏，注入电流与振荡电压同相（仅微调幅度）。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "某 $28\\text{ GHz}$ 毫米波振荡器 $Q = 10$，等效注入比 $I_{\\text{inj}}/I_{\\text{osc}} = 0.08$，求单边锁定范围 $f_L$（MHz）。",
+      "answer": 112,
+      "tolerance": 1,
+      "unit": "MHz",
+      "explanation": "$f_L = \\frac{28\\times 10^9}{2\\times 10}\\times 0.08 = 112.0\\text{ MHz}$。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "承上题（$f_L = 112\\text{ MHz}$），若失谐幅度为 $60\\text{ MHz}$，稳态相位差幅度 $|\\theta_{\\text{ss}}|$ 约是多少度？（允许误差 ±0.5）",
+      "answer": 32.4,
+      "tolerance": 0.5,
+      "unit": "°",
+      "explanation": "$|\\theta_{\\text{ss}}| = \\arcsin(60/112) \\approx 32.39^\\circ$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在保持注入电流比不变的前提下，把谐振腔品质因数 $Q$ 翻倍，单边锁定范围 $f_L$ 会怎样变化？",
+      "options": [
+        "翻倍",
+        "减半（$f_L \\propto 1/Q$）",
+        "不变",
+        "变成 4 倍"
+      ],
+      "answer": 1,
+      "explanation": "高 $Q$ 腔体相频斜率更陡、选频更刚性，更难被拉偏，锁定带缩为一半。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.frontier-clocking"]
+}

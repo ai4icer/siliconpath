@@ -1,0 +1,155 @@
+[
+  {
+    "id": "foundations.thermal-noise-ktc",
+    "title_zh": "热噪声与 kT/C 采样噪声",
+    "title_en": "Thermal Noise and kT/C",
+    "minutes": 5,
+    "intuition": "只要温度高于绝对零度，电阻和沟道里的电子就在永不停歇地乱撞。有意思的是：把电阻和电容接在一起，无论电阻多大，最终“冻结”在电容上的总噪声能量只取决于温度和电容大小。",
+    "model": "电阻单边热噪声电压谱密度 $S_v(f) = 4kTR$（$\\text{V}^2/\\text{Hz}$）。经一阶 RC 低通带宽 $\\text{NBW} = \\frac{1}{4RC}$ 积分后，总均方噪声电压为 $\\overline{v_n^2} = 4kTR \\cdot \\frac{1}{4RC} = \\frac{kT}{C}$。室温 $300\\text{ K}$ 下 $kT \\approx 4.14\\times 10^{-21}\\text{ J}$。",
+    "example": "采样电容 $C = 1\\text{ pF}$ 在 $300\\text{ K}$ 下的 RMS 热噪声电压为 $\\sqrt{kT/C} \\approx 64\\ \\mu\\text{V}$；若想把噪声压低一半，电容必须增大 **4 倍**到 4 pF！",
+    "misconception": "以为“把开关电阻做小就能压低 $kT/C$ 采样噪声”。其实电阻变小同时让噪声带宽变宽，两者精确抵消——唯一降噪法是增大电容 $C$。",
+    "where_it_bites": "高精度 ADC 采样电容面积/功耗、电荷泵/VCO 噪声下限全受 $kT$ 物理底线约束。",
+    "quiz": {
+      "type": "numeric",
+      "prompt": "室温（$300\\text{ K}$）下，采样电容从 $1\\text{ pF}$ 增大到 $4\\text{ pF}$，其 RMS 热噪声电压（约 64 μV）会降到多少 μV？（允许误差 ±3）",
+      "answer": 32,
+      "tolerance": 3,
+      "unit": "μV",
+      "explanation": "$v_{n,\\text{rms}} = \\sqrt{kT/C}$，电容增大 4 倍，RMS 噪声电压降为原来的 $1/\\sqrt{4} = 1/2$，约 $32\\ \\mu\\text{V}$。"
+    }
+  },
+  {
+    "id": "foundations.flicker-noise-corner",
+    "title_zh": "闪烁噪声与 1/f 转折",
+    "title_en": "Flicker Noise Corner",
+    "minutes": 5,
+    "intuition": "除了均匀沙沙声（白噪声），MOS 晶体管表面缺陷还会像接触不良的老式收音机一样发出低沉的“噼啪”慢漂——频率越低噪声越凶，这就是闪烁噪声（$1/f$ 噪声）。",
+    "model": "栅等效闪烁噪声谱密度 $S_{vg}(f) = \\frac{K}{C_{\\text{ox}} W L f}$。它与平坦的白噪声底交汇的频率称为 **$1/f$ 转折角频率** $f_c$：高于 $f_c$ 由热噪声主导，低于 $f_c$ 由闪烁噪声主导。增大器件面积 $WL$ 可直接压低 $1/f$ 噪声。",
+    "example": "在 LC-VCO 中，器件低频 $1/f$ 噪声会被开关波形不对称性（ISF 直流分量 $c_0 \\neq 0$）上变频至载波近端，形成斜率 $-30\\text{ dB/dec}$ 的 $1/f^3$ 相位噪声区。",
+    "misconception": "把“$1/f$ 转折频率”和“PLL 环路带宽”混为一谈。前者是器件自身的噪声特性，后者是整个反馈系统的控制频率。",
+    "where_it_bites": "VCO 近端相噪、电荷泵低频噪声与精密带隙基准低频漂移都离不开对 $1/f$ 噪声面积与对称性的控制。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "在保持偏置电流与工艺不变的前提下，为了压低 MOS 管的闪烁噪声（$1/f$ 噪声），最有效的版图/尺寸措施是什么？",
+      "options": [
+        "尽量缩小晶体管面积 $WL$",
+        "增大晶体管栅极面积 $WL$（如选用更长 $L$ 和更大 $W$）",
+        "把金属连线画细",
+        "去掉衬底接触"
+      ],
+      "answer": 1,
+      "explanation": "$S_{vg,1/f} \\propto 1/(C_{\\text{ox}} W L f)$，更大的沟道面积能平均掉更多界面陷阱随机涨落。"
+    }
+  },
+  {
+    "id": "foundations.oscillation-barkhausen-startup",
+    "title_zh": "振荡起振条件",
+    "title_en": "Oscillation Startup",
+    "minutes": 6,
+    "intuition": "荡秋千想从静止荡起来，每次推的力必须**大于**摩擦阻力（才能越荡越高）；等荡到满意的高度后，推力刚好等于摩擦，才稳定维持等幅摆动。",
+    "model": "巴克豪森稳态准则：$|H(j\\omega_0)| = 1$ 且 $\\angle H(j\\omega_0) = 0^\\circ\\pmod{360^\\circ}$。但芯片上电起振需要初始极点位于右半平面，即小信号环路增益严格大于 1（负阻 $|{-R_N}| < R_p$）；工程通常留安全裕量 $\\alpha = \\frac{g_m R_p}{2} \\ge 2.5 \\sim 3$。摆幅增大后非线性限幅将增益压回 1，稳定在极限环。",
+    "example": "若 $R_p = 270\\ \\Omega$，临界起振需差分对单管 $g_{m,\\min} = 2/R_p = 7.41\\text{ mS}$；留出 3 倍裕量则设计 $g_m \\ge 22.2\\text{ mS}$。",
+    "misconception": "死板按 $|H| = 1.00$ 设计起振点——一旦工艺偏慢或温度升高，实际增益掉到 0.98 就会彻底停振。",
+    "where_it_bites": "所有 LC-VCO、晶体振荡器与环形振荡器的流片可靠性第一关就是全 PVT 角起振裕量。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "为什么真实 LC-VCO 的小信号起振负阻裕量通常要求 $\\alpha = G_{\\text{active}}/G_p \\ge 2.5 \\sim 3$，而不是刚好等于 1？",
+      "options": [
+        "为了把输出频率翻三倍",
+        "确保在全工艺/电压/温度最差角下初始极点仍处于右半平面，能从微弱热噪声中可靠并快速起振",
+        "为了让谐振腔不用电感",
+        "为了降低直流功耗"
+      ],
+      "answer": 1,
+      "explanation": "$\\alpha = 1$ 既无法保证快速起振，又毫无抗 PVT 波动的余量；起振后大信号非线性会自动把有效增益压回 1。"
+    }
+  },
+  {
+    "id": "foundations.ring-oscillator-delay",
+    "title_zh": "环形振荡器单级延迟",
+    "title_en": "Ring Oscillator Delay",
+    "minutes": 5,
+    "intuition": "一排人手拉手传接力棒（奇数个反相器围成一圈），跑完两圈才回到最初的高低状态——每级跑得越快，振荡频率越高。",
+    "model": "$M$ 级（单端奇数）相同反相器组成的环形振荡器，每级延迟为 $t_d$，则振荡周期 $T_0 = 2 M t_d$，频率 $f_0 = \\frac{1}{2 M t_d}$。单级延迟近似正比于 $C_L V_{\\text{DD}} / I_{\\text{drive}}$。",
+    "example": "28 nm 工艺下若 $t_d = 20\\text{ ps}$，5 级环振的周期为 $2 \\times 5 \\times 20 = 200\\text{ ps}$，对应振荡频率 $5\\text{ GHz}$。",
+    "misconception": "把周期误算成 $M t_d$（漏了因子 2！）。上升沿传一圈只完成半个周期（变成下降沿），要传满两圈才完成一个完整周期。",
+    "where_it_bites": "环振不仅用作宽调谐低成本 VCO，它的单级延迟 $t_{\\text{inv}}$ 更是最基础反相器链 TDC 的时间量化步长。",
+    "quiz": {
+      "type": "numeric",
+      "prompt": "一个 5 级单端环形振荡器，每级反相器延迟 $t_d = 25\\text{ ps}$，其振荡频率是多少 GHz？",
+      "answer": 4,
+      "tolerance": 0.1,
+      "unit": "GHz",
+      "explanation": "$T_0 = 2 \\times 5 \\times 25\\text{ ps} = 250\\text{ ps}$，$f_0 = 1/250\\text{ ps} = 4.0\\text{ GHz}$。"
+    }
+  },
+  {
+    "id": "foundations.varactor-tuning-cv",
+    "title_zh": "变容管 C-V 调谐",
+    "title_en": "Varactor Tuning",
+    "minutes": 5,
+    "intuition": "变容管是一只“听话的可变电容”：拧动控制电压 $V_{\\text{ctrl}}$，它里面的电荷层或耗尽层厚薄跟着变，电容值就连续平滑地增减。",
+    "model": "LC-VCO 中将变容管 $C_{\\text{var}}(V_{\\text{ctrl}})$ 与固定电容、开关电容阵列并联，谐振频率 $\\omega_0 = 1/\\sqrt{LC_{\\text{tot}}}$。局域压控增益为 $K_{\\text{VCO}} = \\frac{\\omega_0^3 L}{2}\\left|\\frac{\\mathrm{d}C_{\\text{var}}}{\\mathrm{d}V_{\\text{ctrl}}}\\right|$（单位 $\\text{rad/(s}\\cdot\\text{V)}$）。MOS 变容管呈 S 形 $C\\text{-}V$ 曲线。",
+    "example": "若变容管斜率过大，不仅放大控制节点纹波噪声，且 S 形曲线中间陡、两端平会让不同偏置电压下的 $K_{\\text{VCO}}$ 相差 4–5 倍。",
+    "misconception": "为了省事只用一颗大变容管覆盖 ±20% 宽调谐范围——那样 $K_{\\text{VCO}}$ 会飙升到几 GHz/V，控制线微弱电阻热噪声就能毁掉相位噪声。",
+    "where_it_bites": "现代宽带 VCO 普遍采用“开关电容阵列粗调 + 小变容管细调”并配合 AFC 校准，把局域 $K_{\\text{VCO}}$ 压低一个数量级。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "为什么宽带射频 LC-VCO 不推荐只靠一颗大变容管实现全频段连续调谐？",
+      "options": [
+        "变容管不能工作在 1 GHz 以上",
+        "会导致 $K_{\\text{VCO}}$ 过大（剧烈放大控制线噪声与纹波）且 S 形曲线严重非线性破坏环路稳定",
+        "变容管需要负电源",
+        "变容管会改变电感值"
+      ],
+      "answer": 1,
+      "explanation": "粗调开关电容阵列切分频段后，小变容管只负责细调，既降低 $K_{\\text{VCO}}$ 噪声灵敏度，又提升线性度。"
+    }
+  },
+  {
+    "id": "foundations.pn-junction",
+    "title_zh": "PN 结基础",
+    "title_en": "PN Junction Basics",
+    "minutes": 5,
+    "intuition": "把 P 型和 N 型半导体贴在一起，交界处自然形成一片“无人区”（耗尽层）。反偏电压越大，无人区越宽，等效电容越小，同时漏电微乎其微。",
+    "model": "反偏 PN 结呈现电压相关的结电容 $C_j(V_R) = \\frac{C_{j0}}{(1 + V_R/\\phi_B)^m}$（$m \\approx 0.3 \\sim 0.5$）。正偏则指数导通，在硅片里所有源/漏扩散区与衬底/阱之间都天生藏着寄生 PN 结电容。",
+    "example": "反偏二极管结电容随温度与电压漂移，既是早期变容二极管的原理，也是 MOS 开关管漏极寄生电容与泄漏电流的来源。",
+    "misconception": "忘记片上所有晶体管源漏极与体端（Bulk）之间都有寄生结——一旦信号过冲使结正偏导通，电流会直接灌入衬底引发锁存或失真。",
+    "where_it_bites": "VCO 变容调谐、ESD 保护结构与高速开关节点寄生电容估算都会用到 PN 结。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "增大反偏 PN 结上的反向偏置电压 $V_R$，其耗尽层宽度与结电容分别如何变化？",
+      "options": [
+        "耗尽层变宽，结电容减小",
+        "耗尽层变窄，结电容增大",
+        "两者都不变",
+        "耗尽层消失，结电容归零"
+      ],
+      "answer": 0,
+      "explanation": "反偏电压越大，耗尽层（相当于平板电容极板间距）越宽，因此 $C_j \\propto 1/d$ 减小。"
+    }
+  },
+  {
+    "id": "foundations.mos-threshold-capacitance",
+    "title_zh": "MOS 阈值与电容",
+    "title_en": "MOS Threshold and Capacitance",
+    "minutes": 6,
+    "intuition": "MOS 管的栅极像一片金属板，隔着极薄的二氧化硅绝缘层控制下方沟道的通断。栅电压越过阈值电压 $V_{\\text{th}}$ 才把电子吸引上来形成导电沟道。",
+    "model": "栅氧单位面积电容 $C_{\\text{ox}} = \\varepsilon_{\\text{ox}}/t_{\\text{ox}}$。饱和区栅源总电容约为 $C_{gs} \\approx \\frac{2}{3} W L C_{\\text{ox}} + C_{gs,\\text{ov}}$；栅漏交叠电容 $C_{gd}$ 在放大器中会因米勒效应被放大 $(1 + |A_v|)$ 倍。",
+    "example": "在 2.4 GHz LC-VCO 中，晶体管本身寄生电容可能占到总谐振电容 4.4 pF 的很大比例，直接压缩了开关电容阵列的可调比例与调谐范围。",
+    "misconception": "把 $V_{\\text{th}}$ 当成工艺缩放后同比例缩小的常数——实际上为了压制关断漏电流，$V_{\\text{th}}$ 几乎停在 0.3–0.4 V 附近，而 $V_{\\text{DD}}$ 却一路跌到 0.7–0.9 V，严重挤压模拟裕量。",
+    "where_it_bites": "这正是先进工艺下传统 CP-PLL 越来越难设计、迫使架构向 ADPLL 演进的底层器件原因。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "随着 CMOS 工艺进入深亚微米/FinFET 节点，为什么模拟电路的电压裕量（Headroom）越来越紧张？",
+      "options": [
+        "电源电压不断升高",
+        "$V_{\\text{DD}}$ 持续下降，但受漏电流限制阈值电压 $V_{\\text{th}}$ 未能同比例缩小",
+        "氧化层电容变为 0",
+        "硅片不再导电"
+      ],
+      "answer": 1,
+      "explanation": "$V_{\\text{DD}}$ 下降速度快于 $V_{\\text{th}}$，留给晶体管保持饱和区工作的可用摆幅 $V_{\\text{DD}} - V_{\\text{th}}$ 被急剧压缩。"
+    }
+  }
+]

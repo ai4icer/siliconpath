@@ -1,0 +1,137 @@
+{
+  "id": "pll.vco-phase-noise",
+  "domain": "pll",
+  "stage": 10,
+  "title_zh": "VCO 相位噪声机制",
+  "title_en": "VCO Phase Noise Mechanisms",
+  "reading_minutes": 14,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 3 章 §3.1–3.4 VCO 与相位噪声",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 12
+  },
+  "micro_ids": [
+    "foundations.lc-tank-resonance-q",
+    "foundations.oscillation-barkhausen-startup",
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.thermal-noise-ktc",
+    "foundations.flicker-noise-corner",
+    "foundations.supply-noise-coupling",
+    "foundations.temperature-coefficient"
+  ],
+  "symbols": [
+    { "symbol": "L(Δf)", "meaning": "VCO 单边带相位噪声", "unit": "dBc/Hz" },
+    { "symbol": "Q", "meaning": "LC 谐振腔有载品质因数", "unit": "无量纲" },
+    { "symbol": "R_p", "meaning": "谐振腔等效并联损耗电阻", "unit": "Ω" },
+    { "symbol": "K_VCO", "meaning": "VCO 调谐增益", "unit": "rad/(s·V)" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. LC 振荡器如何从热噪声里自行“长”出正弦波",
+      "body": [
+        "现实片上电感都有金属与衬底损耗（等效并联电阻 $R_p$），单靠 $L, C$ 会指数衰减。我们在两端并联差分交叉耦合 MOS 对提供等效负电导 $-g_m/2$ 来补充能量。为确保全 PVT 角下能从微弱热噪声中可靠起振，起振安全裕量必须满足：$$\\alpha = \\frac{g_m R_p}{2} \\ge 2.5 \\sim 3$$",
+        "摆幅增大后，晶体管进入开关截断或深线性区，大信号等效跨导自动收缩直至 $G_m(A_0)R_p = 1$，极点退回虚轴锚定在稳定的周期极限环上。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig12-vco-startup.svg",
+          "caption": "图 1 · LC 振荡器等效负阻模型与起振至极限环稳态包络"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. Leeson 模型与三段式相位噪声裙边",
+      "body": [
+        "Leeson 经验模型直观展示了谐振腔如何塑形噪声：$$\\mathcal{L}(\\Delta\\omega) = 10\\log_{10}\\left[\\frac{2 F k T}{P_{\\text{sig}}}\\left(1 + \\left(\\frac{\\omega_0}{2 Q \\Delta\\omega}\\right)^2\\right)\\left(1 + \\frac{\\Delta\\omega_{1/f^3}}{|\\Delta\\omega|}\\right)\\right]$$",
+        "其中 $P_{\\text{sig}} = V_{\\text{rms}}^2 / R_p$ 为腔内基波损耗功率，$F \\ge 1$ 为噪声因子。频谱呈现三段特征：① 近端 **$1/f^3$ 区**（$-30\\text{ dB/dec}$，闪烁噪声上变频）；② 中频偏 **$1/f^2$ 区**（$-20\\text{ dB/dec}$，热噪声积分）；③ 远端**平坦噪声底**（输出缓冲器热噪声）。提高 $Q$ 值会让 $1/f^2$ 区噪声按 **$1/Q^2$** 大幅压低！"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig8-leeson.svg",
+          "caption": "图 2 · 振荡器相位噪声典型三段渐近特征（1/f³、1/f² 与宽带噪声底）"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "3. 冲激灵敏度函数 ISF 与互补对称设计",
+      "body": [
+        "Hajimiri 的 ISF 理论（$\\Gamma(\\omega_0 t)$）揭示了一个惊人的微观事实：**在波峰注入噪声电荷几乎只改幅度（$\\Delta\\phi \\approx 0$），在过零点注入才造成最大相位偏移！** 更关键的是，若振荡波形具有半波奇对称性 $v(t+T_0/2)=-v(t)$，ISF 的直流傅里叶系数 $c_0 \\equiv 0$，低频 $1/f$ 噪声上变频通路被直接切断——这正是互补型 NMOS-PMOS 交叉耦合结构比纯 NMOS 结构 $1/f^3$ 拐角低得多的物理原因。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig13-isf.svg",
+          "caption": "图 3 · 脉冲注入时刻与冲激灵敏度函数 ISF 的相位对齐关系"
+        }
+      ],
+      "worked_example": {
+        "title": "例题 3.1 · LC vs 环形振荡器 FoM 硬核对比（仿真估算）",
+        "problem": "同为 2.4 GHz、$V_{\\text{DD}} = 1.2\\text{ V}$、$I_{\\text{core}} = 2.5\\text{ mA}$（$P = 3.0\\text{ mW}$）：LC-VCO 在 1 MHz 处相噪 $-120\\text{ dBc/Hz}$；四级差分环振为 $-92\\text{ dBc/Hz}$。计算优值 FoM。",
+        "solution": "$20\\log_{10}(2400) \\approx 67.60\\text{ dB}$，$10\\log_{10}(3.0) \\approx 4.77\\text{ dB}$。LC：$\\text{FoM}_A = 120 + 67.60 - 4.77 = \\mathbf{182.8\\text{ dBc/Hz}}$；环振：$\\text{FoM}_B = \\mathbf{154.8\\text{ dBc/Hz}}$。",
+        "remark": "LC 领先整整 **28 dB**（源自 $Q \\approx 12$ vs $Q \\approx 1$），虽然环振省了 98% 面积，但在需要低带外相噪的射频本振中无法替代 LC-VCO。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "4. 钓鱼时刻：电压受限区陷阱",
+      "items": [
+        {
+          "bait": "“Leeson 公式说相噪和 $P_{\\text{sig}}$ 成反比，那把尾电流翻倍，相噪就一定再降 3 dB 吗？”",
+          "truth": "不一定！一旦摆幅撞上电源轨进入**电压受限区**，尾电流管掉进线性区、开关管拖低等效 $Q$ 值，电流翻倍往往换来相噪停滞甚至恶化。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "根据 Hajimiri 的 ISF 理论，向 LC 振荡器谐振电容注入同一束瞬时噪声电荷 $\\Delta q$，在哪个时刻造成的**相位偏移**最大？",
+      "options": [
+        "电压波峰处（dv/dt = 0）",
+        "电压波谷处（dv/dt = 0）",
+        "电压过零点处（|dv/dt| 最大）",
+        "任意时刻完全相同"
+      ],
+      "answer": 2,
+      "explanation": "波峰处注入只改变幅度；过零点处注入直接推动波形横向平移，相位灵敏度 $|\\Gamma|$ 最大。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "与纯 NMOS 交叉耦合对相比，互补型 NMOS-PMOS LC-VCO 为什么能显著降低载波近端的 $1/f^3$ 相位噪声？",
+      "options": [
+        "互补结构没有电容",
+        "推挽对称充放电提升波形半波奇对称性，压低 ISF 直流系数 $c_0$",
+        "互补结构不需要电感",
+        "振荡频率自动翻倍"
+      ],
+      "answer": 1,
+      "explanation": "$\\mathcal{L}_{1/f^3} \\propto (c_0/\\Delta\\omega)^2 S_{i,1/f}$，对称波形压低 $c_0$ 可切断低频 $1/f$ 噪声上变频。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "在 $1/f^2$ 热噪声区内，若频率、信号功率 $P_{\\text{sig}}$ 与噪声因子 $F$ 不变，仅把谐振腔 $Q$ 值从 10 提升至 15，相位噪声理论上改善多少 dB？（允许误差 ±0.3）",
+      "answer": 3.52,
+      "tolerance": 0.3,
+      "unit": "dB",
+      "explanation": "$\\mathcal{L} \\propto 1/Q^2$，改善量 $20\\log_{10}(15/10) \\approx 3.52\\text{ dB}$。"
+    },
+    {
+      "id": "q4",
+      "type": "numeric",
+      "prompt": "已知 2.4 GHz 差分 LC 谐振腔 $R_p = 270\\ \\Omega$，为满足 $\\alpha = g_m R_p / 2 = 3$ 的起振安全裕量，单管跨导 $g_m$ 至少需要多少 mS？（允许误差 ±0.5）",
+      "answer": 22.2,
+      "tolerance": 0.5,
+      "unit": "mS",
+      "explanation": "临界起振需 $g_{m,\\min} = 2/270 \\approx 7.41\\text{ mS}$，乘以 3 倍安全裕量得 $22.2\\text{ mS}$。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.dco-design", "pll.loop-bandwidth-tradeoff"]
+}

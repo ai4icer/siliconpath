@@ -1,0 +1,127 @@
+{
+  "id": "pll.adpll-architecture",
+  "domain": "pll",
+  "stage": 50,
+  "title_zh": "全数字 PLL 架构",
+  "title_en": "All-Digital PLL Architecture",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 5 章 §5.1 & §5.5 全数字锁相环",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 21
+  },
+  "micro_ids": [
+    "foundations.mos-threshold-capacitance",
+    "foundations.z-transform-delay-intuition",
+    "foundations.fixed-point-arithmetic",
+    "foundations.finite-state-machine",
+    "foundations.quantization-noise-floor",
+    "foundations.noise-shaping-intuition",
+    "foundations.comparator-regeneration",
+    "foundations.flip-flops",
+    "foundations.setup-hold-time",
+    "foundations.clock-skew"
+  ],
+  "symbols": [
+    { "symbol": "phi_e[k]", "meaning": "离散数字相位误差", "unit": "LSB 或 rad" },
+    { "symbol": "K_p", "meaning": "数字环路滤波器比例增益（对应 α）", "unit": "无量纲" },
+    { "symbol": "K_i", "meaning": "数字环路滤波器积分增益（对应 ρ）", "unit": "无量纲" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 为什么先进工艺逼着 PLL 彻底“数字化”？",
+      "body": [
+        "进入 28 nm 及以下 FinFET 节点后，电源电压一路跌至 0.7–0.9 V，而阈值电压 $V_{\\text{th}}$ 却卡在 0.3–0.4 V 降不下去——模拟电压裕量严重缩水。更头疼的是传统 CP-PLL 的数百皮法至纳法级积分电容 $C_1$：用薄栅氧 MOS 电容会严重漏电，用低漏电 MIM/MOM 电容（典型密度 $1 \\sim 2\\ \\text{fF}\\cdot\\mu\\text{m}^{-2}$）则要吞噬近 $1\\text{ mm}^2$ 昂贵面积！",
+        "于是架构师把整条反馈环路彻底搬进数字域，打造出**全数字锁相环（ADPLL）**。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 从 CP-PLL 到 ADPLL 的四模块一一映射",
+      "body": [
+        "- **PFD + 电荷泵 → TDC（时间数字转换器）**：把参考沿与反馈沿的时间差 $\\Delta t$ 变成数字码字；",
+        "- **无源 RC 滤波器 → DLF（数字环路滤波器）**：几行比例-积分算术 + 数字 IIR，零漏电、极小面积、参数实时可重构；",
+        "- **模拟 VCO → DCO（数控振荡器）**：用开关电容阵列与数字控制字直接调频；",
+        "- **÷N 分频器 → 数字反馈 / 相位累加预测**。",
+        "ADPLL 换来了极佳的工艺缩放红利与片上自校准能力，但也请进了两位全新的“噪声主角”：**TDC 时间量化噪声**与 **DCO 频率量化噪声**。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig15-adpll-arch.svg",
+          "caption": "图 1 · 从模拟 CP-PLL 到全数字 ADPLL 的核心模块映射与收益/瓶颈对比"
+        }
+      ],
+      "worked_example": {
+        "title": "例题 · 估算一颗 1 nF 无源滤波电容的面积代价",
+        "problem": "某工艺 MIM/MOM 电容密度为 $1.5\\ \\text{fF}\\cdot\\mu\\text{m}^{-2}$，一颗 1 nF 的主积分电容占用多大面积？",
+        "solution": "$\\text{Area} = \\frac{1000\\text{ pF}}{1.5\\text{ fF}/\\mu\\text{m}^2} = \\frac{10^6\\text{ fF}}{1.5\\text{ fF}/\\mu\\text{m}^2} \\approx 0.67\\text{ mm}^2$。",
+        "remark": "在现代先进工艺 SoC 里，这比一整颗 CPU 小核还大；而 ADPLL 的数字积分累加器只需几百个触发器，面积缩小数十倍！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：ADPLL 真的一点模拟电路都没有吗？",
+      "items": [
+        {
+          "bait": "“既然叫全数字 PLL，是不是连版图都可以全自动综合不用画模拟版图了？”",
+          "truth": "并不是。它的振荡核心 DCO 依然是高度敏感的射频 LC 谐振腔，TDC 的延迟链和采样时刻也受 PVT 与电源噪声直接支配——“全数字”指的是**控制接口与环路信号域数字化**。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "在全数字 PLL（ADPLL）中，分别替代传统“PFD+CP”、“无源 RC 滤波器”、“VCO”的三个核心模块是什么？",
+      "options": [
+        "TDC、DLF、DCO",
+        "ADC、OPA、LNA",
+        "PA、Mixer、Filter",
+        "LDO、BGR、ESD"
+      ],
+      "answer": 0,
+      "explanation": "TDC 量化相位差，DLF 执行离散滤波，DCO 用数字控制字调频。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "ADPLL 消除传统 CP-PLL 的大面积无源滤波电容与漏电后，引入的哪两项核心新噪声瓶颈最受关注？",
+      "options": [
+        "天线热噪声与光纤色散",
+        "TDC 时间量化噪声与 DCO 频率量化噪声",
+        "晶振厚度噪声与焊接电阻",
+        "电池自放电噪声"
+      ],
+      "answer": 1,
+      "explanation": "离散化同时在相位检测端（TDC）与频率执行端（DCO）引入了量化误差，需要亚皮秒 TDC 与高速 ΣΔ 抖动压制。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "若 MIM 电容密度为 $2\\ \\text{fF}\\cdot\\mu\\text{m}^{-2}$，一颗 500 pF 无源积分电容约占多少 $\\text{mm}^2$ 硅片面积？（允许误差 ±0.03）",
+      "answer": 0.25,
+      "tolerance": 0.03,
+      "unit": "mm²",
+      "explanation": "$500\\times 10^{-12} / (2\\times 10^{-15}) = 2.5\\times 10^5\\ \\mu\\text{m}^2 = 0.25\\text{ mm}^2$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "为什么 ADPLL 的“全数字”仍需要极其谨慎的射频/模拟验证？",
+      "options": [
+        "因为数字加法器不稳定",
+        "因为 DCO 谐振腔与 TDC 物理时间步长仍工作在连续模拟物理世界，受 PVT 与电源噪声影响",
+        "因为触发器需要交流电",
+        "不需要任何模拟验证"
+      ],
+      "answer": 1,
+      "explanation": "ADPLL 是混合信号系统，只把环路控制变量变成了数字码，物理定时与振荡纯度仍高度模拟。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.tdc-fundamentals", "pll.dco-design", "pll.digital-loop-filter"]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "pll.digital-loop-filter",
+  "domain": "pll",
+  "stage": 50,
+  "title_zh": "数字环路滤波器设计",
+  "title_en": "Digital Loop Filter Design",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 5 章 §5.4 数字环路滤波器（DLF）",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 23
+  },
+  "micro_ids": [
+    "foundations.z-transform-delay-intuition",
+    "foundations.fixed-point-arithmetic",
+    "foundations.ideal-opamp-integrator",
+    "foundations.laplace-poles-zeros",
+    "foundations.noise-shaping-intuition",
+    "foundations.sampling-aliasing-fold"
+  ],
+  "symbols": [
+    { "symbol": "alpha", "meaning": "比例路径增益（对应模拟 R1）", "unit": "无量纲" },
+    { "symbol": "rho", "meaning": "积分路径增益（对应模拟 1/C1）", "unit": "无量纲" },
+    { "symbol": "H_DLF(z)", "meaning": "数字环路滤波器 z 域传递函数", "unit": "无量纲" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 把几十万平方微米的电容，缩成几行加法器",
+      "body": [
+        "传统 CP-PLL 的二型滤波靠大电容 $C_1$ 和电阻 $R_1$ 实现比例-积分控制；在 ADPLL 中，这套模拟网络被几行极简的定点数字算术彻底取代：$$H_{\\text{DLF}}(z) = \\alpha + \\frac{\\rho}{1 - z^{-1}}$$",
+        "其中比例增益 $\\alpha$ 对应 $R_1$（决定交越带宽与相位裕度），积分增益 $\\rho$ 对应 $1/C_1$（在直流 $z=1$ 处提供无穷大增益，彻底消除静态相位误差）。再在后级串接一到多级可编程一阶数字 IIR 低通，就能充当模拟 $C_2$ 的高频噪声滚降极点。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig15-adpll-arch.svg",
+          "caption": "图 1 · DLF（α, ρ + IIR）在 ADPLL 中无缝替代了无源 R1, C1, C2"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 齿轮变速（Gear Shifting）：打破速度与噪声的两难",
+      "body": [
+        "模拟 RC 焊死在硅片上不能随便改，但 $\\alpha$ 和 $\\rho$ 只是数字寄存器里的系数！因此在跳频捕获的最初几十个参考周期里，可以把 $\\alpha, \\rho$ 瞬间放大，用**宽带宽高速拉锁**；进入稳态锁定后，再平滑切回小系数进入**窄带宽超低噪声跟踪**——这一杀手锏被称为“齿轮变速（Gear Shifting）”。"
+      ],
+      "worked_example": {
+        "title": "例题 · 理解 α 与 ρ 的零点映射",
+        "problem": "对比模拟零点 $\\omega_z = 1/(R_1 C_1)$，数字 PI 滤波器 $H_{\\text{DLF}}(z) = \\alpha + \\frac{\\rho}{1 - z^{-1}}$ 在低频近似（$1 - z^{-1} \\approx s T_{\\text{ref}}$）下的等效零点频率是多少？",
+        "solution": "$H_{\\text{DLF}}(s) \\approx \\alpha + \\frac{\\rho}{s T_{\\text{ref}}} = \\alpha\\left(1 + \\frac{\\rho/(\\alpha T_{\\text{ref}})}{s}\\right)$，因此等效零点为：$$\\omega_z \\approx \\frac{\\rho}{\\alpha T_{\\text{ref}}} = \\frac{\\rho}{\\alpha} f_{\\text{ref}}$$",
+        "remark": "想切换带宽而不毁掉相位裕度，通常保持 $\\rho/\\alpha$ 按新带宽同比例缩放（同时移位 $\\alpha$ 和 $\\rho$ 往往用 2 的幂次实现，硬件连乘法器都省了！）。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：小数位宽不足引发极限环杂散",
+      "items": [
+        {
+          "bait": "“数字滤波器既然没有电容漏电，那小数位宽随便留 4 比特应该够用了吧？”",
+          "truth": "大错特错！位宽太窄会让量化死区在零误差点附近形成**数字极限环杂散（Limit-Cycle Spurs）**——控制字在相邻两码之间周期来回蹦跳，在频谱上打出跟模拟纹波一模一样的离散尖刺。通常积分累加器须留足小数保护位并配高速 ΣΔ 截断。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "在数字环路滤波器 $H_{\\text{DLF}}(z) = \\alpha + \\frac{\\rho}{1 - z^{-1}}$ 中，哪一项负责在直流处提供无穷大增益以消除静态相位误差？",
+      "options": [
+        "比例项 $\\alpha$",
+        "积分项 $\\frac{\\rho}{1 - z^{-1}}$（在 $z = 1$ 处有极点）",
+        "时钟树缓冲器",
+        "输入反相器"
+      ],
+      "answer": 1,
+      "explanation": "$f = 0$ 对应 $z = 1$，分母 $1 - z^{-1} = 0$ 带来无穷大直流增益，等价于模拟积分电容 $C_1$。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "ADPLL 的“齿轮变速（Gear Shifting）”功能是怎样同时赢得快锁定与低稳态相噪的？",
+      "options": [
+        "物理更换芯片上的电容",
+        "在频跳初期动态切换大 (α, ρ) 宽带宽快速拉锁，稳态后平滑切回小 (α, ρ) 窄带宽抑噪",
+        "关闭 DCO 振荡",
+        "提高电源电压"
+      ],
+      "answer": 1,
+      "explanation": "系数纯数字存储，无源 RC 无法实现的实时无扰动带宽切换在 DLF 里只需改写寄存器。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "如果 DLF 积分路径的定点小数位宽留得过窄，最典型的故障现象是什么？",
+      "options": [
+        "片上电感短路",
+        "控制字在相邻两码间周期来回跳变，产生离散数字极限环杂散",
+        "晶振频率翻倍",
+        "功耗变为 0"
+      ],
+      "answer": 1,
+      "explanation": "定点截断过粗会产生非线性周期极限环振荡，表现为带内或近端杂散。"
+    },
+    {
+      "id": "q4",
+      "type": "numeric",
+      "prompt": "当 $f_{\\text{ref}} = 40\\text{ MHz}$、比例增益 $\\alpha = 2^{-4}$、积分增益 $\\rho = 2^{-10}$ 时，按低频近似 $f_z \\approx \\frac{\\rho}{2\\pi\\alpha} f_{\\text{ref}}$ 估算的等效零点频率约多少 kHz？（允许误差 ±10）",
+      "answer": 99.5,
+      "tolerance": 10,
+      "unit": "kHz",
+      "explanation": "$\\rho/\\alpha = 2^{-6} = 1/64$，$f_z \\approx \\frac{40\\times 10^6}{2\\pi \\times 64} \\approx 99.5\\text{ kHz}$。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.background-calibration"]
+}

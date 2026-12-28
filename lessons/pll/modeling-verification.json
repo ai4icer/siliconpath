@@ -1,0 +1,122 @@
+{
+  "id": "pll.modeling-verification",
+  "domain": "pll",
+  "stage": 100,
+  "title_zh": "行为级建模与验证",
+  "title_en": "Behavioral Modeling and Verification",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 6 章 §6.3 建模、噪声仿真与测量陷阱",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 27
+  },
+  "micro_ids": [
+    "foundations.phasor-rotation",
+    "foundations.layout-parasitics-intuition",
+    "foundations.noise-psd-filtering",
+    "foundations.variance-psd-integral"
+  ],
+  "symbols": [
+    { "symbol": "L(f)", "meaning": "闭环输出单边带相位噪声", "unit": "dBc/Hz" },
+    { "symbol": "S_i,CP", "meaning": "电荷泵单边电流噪声功率谱密度", "unit": "A²/Hz" },
+    { "symbol": "sigma_t", "meaning": "积分均方根时间抖动（须注明带宽）", "unit": "s" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 为什么不能全程跑 SPICE 瞬态仿真？",
+      "body": [
+        "一颗 5 GHz、参考 50 MHz、带宽 1 MHz 的 CP-PLL，载波周期仅 200 ps，而锁定建立长达约 5 μs。若用晶体管级 SPICE 按 5 ps 步长全程硬算，光是单次锁定就得跑 **100 万个非线性时间步**！因此工业界依赖**分层建模 + 分块噪声叠加**。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 三层建模与闭环噪声合成",
+      "body": [
+        "- **相位域线性模型**（Python / MATLAB）：秒级核对带宽、相位裕度与环路噪声传递函数（无法建模死区与周期滑脱）。",
+        "- **事件驱动行为模型**（SystemVerilog / Verilog-A `@(cross)`）：用 $\\phi[k] = \\phi[k-1] + 2\\pi f_{\\text{VCO}}(V_{\\text{ctrl}})\\Delta t_k$ 只在时钟沿触发更新，速度比 SPICE 快 **$10^3 \\sim 10^4$ 倍**，同时完整保留 CP 失配、复位死区与 ΣΔ 序列。",
+        "- **PSS + PNOISE 分块叠加**：振荡器无直流工作点，不能直接跑 AC 噪声；需对各模块分别用 PSS/PNOISE 提取本征噪声（电荷泵使用**单边电流噪声谱 $S_{i,\\text{CP}}$**），再经闭环 NTF 功率叠加：$$\\mathcal{L}_{\\text{out}}(f) = \\mathcal{L}_{\\text{VCO}}|H_{\\text{HP}}|^2 + N^2\\left[\\mathcal{L}_{\\text{ref}} + \\frac{1}{2}S_{i,\\text{CP}}\\left(\\frac{2\\pi}{I_{\\text{CP}}}\\right)^2\\right]|H_{\\text{LP,u}}|^2$$"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig4-noise.svg",
+          "caption": "图 1 · 分块噪声建模叠加示意图：实测/仿真各模块曲线按 NTF 合成"
+        }
+      ],
+      "worked_example": {
+        "title": "例题 · 10 dB 衰减器瞬间抓出测量仪表假杂散",
+        "problem": "流片实测时载波旁出现一根 −45 dBc 杂散。接入一只 10 dB 外部衰减器后，载波绝对功率降 10 dB，杂散**相对载波**骤降了 20 dB（绝对功率降 30 dB）。它是真杂散还是仪器假象？",
+        "solution": "绝对功率按 **3:1** 规律骤降，完全符合仪表前端混频器过载引发的**三阶互调失真（IM3）**特征——因此这是测量仪器制造的假杂散！",
+        "remark": "真实芯片杂散随载波 **1:1 同比例下降**，接入衰减器后相对载波的 dBc 读数应保持不变。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：实验室测相噪三大陷阱",
+      "items": [
+        {
+          "bait": "“用普通频谱仪直接读 10 kHz 处的功率比载波低多少 dBc/Hz 就完事了！”",
+          "truth": "频谱仪读的是 AM + FM 噪声之和，幅度波动会严重污染近端读数；精密测量必须使用双通道互相关解调的信号源分析仪（SSA）。同时警惕测试板去耦谐振引起的输出缓冲器 AM-to-PM 恶化！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "为什么不能用常规交流小信号噪声分析（AC Noise）直接仿真自由振荡 VCO 的相位噪声？",
+      "options": [
+        "因为 VCO 是强非线性周期自激系统，不存在稳恒直流工作点，必须采用 PSS + PNOISE 等周期时变方法",
+        "因为 AC 分析只支持直流",
+        "因为电感无法放进 SPICE",
+        "因为频率超过 1 MHz"
+      ],
+      "answer": 0,
+      "explanation": "晶体管开关大信号使噪声注入效率随周期剧烈变化（ISF 效应），必须用 PSS/PNOISE 处理。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "在分块叠加法计算闭环输出相噪时，若已知电荷泵**单边电流**噪声谱 $S_{i,\\text{CP}}(f)$（$\\text{A}^2/\\text{Hz}$），它折算为输入单边带相噪 $\\mathcal{L}_{\\text{CP}}(f)$ 时应当乘以什么系数？",
+      "options": [
+        "$(I_{\\text{CP}}/2\\pi)^2$",
+        "$\\frac{1}{2}\\left(\\frac{2\\pi}{I_{\\text{CP}}}\\right)^2$",
+        "$1/N^2$",
+        "$K_{\\text{VCO}}^2$"
+      ],
+      "answer": 1,
+      "explanation": "先除 $K_{\\text{PD}}^2 = (I_{\\text{CP}}/2\\pi)^2$ 转为单边相位谱 $S_{\\phi,\\text{1s}}$，再乘 $1/2$ 转为 IEEE 单边带相噪 $\\mathcal{L}$；带内输出端再乘 $N^2$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "实测发现一根 −45 dBc 杂散，在仪表输入端加一只 10 dB 衰减器后，杂散相对载波的 dBc 读数**又骤降了 20 dB**（绝对功率降 30 dB）。这说明什么？",
+      "options": [
+        "芯片真实杂散被神奇消除了",
+        "属于测量仪表前端混频器过载产生的三阶互调（IM3）假杂散",
+        "参考晶振断电了",
+        "PCB 线断了"
+      ],
+      "answer": 1,
+      "explanation": "真实杂散按 1:1 衰减（dBc 不变）；IM3 假杂散按 3:1 衰减（10 dB 衰减让相对 dBc 再降 20 dB）。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "为什么高精度事件驱动 PLL 行为模型（SystemVerilog / Verilog-A `@(cross)`）比全晶体管 SPICE 瞬态快 3–4 个数量级？",
+      "options": [
+        "它省略了参考频率",
+        "只在时钟过零沿触发大步长事件更新，免去了每个载波周期内成千上万次器件雅可比矩阵求解",
+        "它把模拟电路改成了纯直流",
+        "它只算 1 个时钟周期"
+      ],
+      "answer": 1,
+      "explanation": "跳变点之间大步长推进既保留非线性边沿动力学，又彻底回避 GHz 载波级晶体管矩阵求逆。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.frontier-clocking"]
+}

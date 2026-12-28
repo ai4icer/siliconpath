@@ -121,7 +121,7 @@
       </div>
 
       <div class="honest-strip">
-        <span><b>当前进度（M1 轻量骨架）：</b>${stats.full_lesson_count} 节完整中文互动详课 + ${stats.zh_micro_count} 片精修中文微切片 + ${stats.concept_count} 个站内节点卡 + ${stats.micro_count} 个站内微切片卡</span>
+        <span><b>当前进度（${stats.full_lesson_count >= 18 && stats.zh_micro_count >= 52 ? "M1 完成" : "M1 骨架"}）：</b>${stats.full_lesson_count} 节 PLL 中文互动详课 + ${stats.zh_micro_count} 片精修中文微切片 + 18 个 ADC 站内节点卡</span>
         <span>·</span>
         <span>诚实标注：草稿未经人工终审</span>
       </div>

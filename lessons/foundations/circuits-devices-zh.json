@@ -1,0 +1,262 @@
+[
+  {
+    "id": "foundations.kcl-kvl-node-loop",
+    "title_zh": "基尔霍夫定律与节点方程",
+    "title_en": "KCL and KVL",
+    "minutes": 4,
+    "intuition": "水流进三通管多少就要流出多少（电荷守恒，KCL）；沿着山路绕一圈回到起点，净海拔变化为零（能量守恒，KVL）。",
+    "model": "KCL：任一节点流入电流代数和为 0，$\\sum I_{\\text{in}} = \\sum I_{\\text{out}}$。KVL：任一闭合回路电压升降代数和为 0，$\\sum V = 0$。结合元件伏安关系（$I_R=V/R, I_C = s C V, V_L = s L I$）即可列写任意环路滤波器阻抗。",
+    "example": "求 PLL 常用的 $R_1\\text{-}C_1$ 与 $C_2$ 并联滤波器导纳：由 KCL 两支路电流相加得 $Y_F(s) = sC_2 + \\frac{1}{R_1 + 1/(sC_1)} = \\frac{s^2 R_1 C_1 C_2 + s(C_1+C_2)}{s R_1 C_1 + 1}$，取倒数即得 $Z_F(s)$。",
+    "misconception": "把“高阻节点”的微小漏电流忽略掉：在 PLL 积分节点上，pA 级漏电持续积分也能在数千周期后拉偏控制电压。",
+    "where_it_bites": "推导任何无源滤波器、跨导级和反馈网络传递函数的第一步永远是 KCL。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "节点 A 连接一条支路流入 $100\\ \\mu\\text{A}$，一条支路流出 $35\\ \\mu\\text{A}$，其余仅接一只电容，则流入电容的电流是多少？",
+      "options": [
+        "$135\\ \\mu\\text{A}$",
+        "$65\\ \\mu\\text{A}$",
+        "$35\\ \\mu\\text{A}$",
+        "无法确定"
+      ],
+      "answer": 1,
+      "explanation": "由 KCL 守恒，流入电容的净电流为 $100 - 35 = 65\\ \\mu\\text{A}$。"
+    }
+  },
+  {
+    "id": "foundations.rc-transient-response",
+    "title_zh": "RC 阶跃响应与建立时间",
+    "title_en": "RC Step Transient",
+    "minutes": 5,
+    "intuition": "给水桶接根细管放水，水位差越大流得越快、越接近满水位流得越慢，永远按“剩余差值每过一个时间常数缩到 37%”的节奏逼近。",
+    "model": "一阶 RC 网络对阶跃输入 $V_{\\text{step}}$ 的响应为 $v(t) = V_{\\text{step}}(1 - e^{-t/\\tau})$，时间常数 $\\tau = RC$。记忆锚点：$1\\tau \\to 63\\%$，$3\\tau \\to 95\\%$，$4.6\\tau \\to 99\\%$，$6.9\\tau \\to 99.9\\%$（误差 $<0.1\\%$，相当于 10 bit 精度）。",
+    "example": "若 $R = 1\\text{ k}\\Omega, C = 1\\text{ pF}$，则 $\\tau = 1\\text{ ns}$。想要电压稳定到目标值 1% 以内，至少需要等待 $4.6\\text{ ns}$。",
+    "misconception": "把 $1\\tau$ 误当成“已经充饱”。对于 12 bit ADC 采样保持电路（误差 $<0.024\\%$），通常需要留出超过 $8.3\\tau$ 的建立时间。",
+    "where_it_bites": "采样保持开关电阻过大、或滤波节点寄生电容过大时，建立不充分会直接引发增益误差与谐波失真。",
+    "quiz": {
+      "type": "numeric",
+      "prompt": "一阶 RC 电路时间常数 $\\tau = 2\\text{ ns}$，要求阶跃响应误差衰减到 1% 以下（$e^{-t/\\tau} \\le 0.01$），至少需要多少 ns？（允许误差 ±0.3）",
+      "answer": 9.2,
+      "tolerance": 0.3,
+      "unit": "ns",
+      "explanation": "$t = \\tau\\ln(100) \\approx 2 \\times 4.605 \\approx 9.21\\text{ ns}$。"
+    }
+  },
+  {
+    "id": "foundations.capacitor-impedance-pole",
+    "title_zh": "电容阻抗与单极点",
+    "title_en": "Capacitor Impedance and Pole",
+    "minutes": 4,
+    "intuition": "电容是频率的“偏心闸门”：直流完全关死（断路），频率越高放行越痛快（短路）。",
+    "model": "复阻抗 $Z_C(s) = \\frac{1}{sC} = \\frac{1}{j\\omega C}$，模值 $|Z_C| = \\frac{1}{2\\pi f C}$，相位恒为 $-90^\\circ$。当 $R$ 与 $C$ 构成低通分压时，产生极点 $f_p = \\frac{1}{2\\pi RC}$（增益掉 3 dB、相移 $-45^\\circ$）。",
+    "example": "当 $C = 10\\text{ pF}$ 时，在 $f = 1\\text{ MHz}$ 处阻抗模值约 $15.9\\text{ k}\\Omega$，在 $f = 100\\text{ MHz}$ 处骤降至约 $159\\ \\Omega$——这正是高频纹波优先流进并联小电容 $C_2$ 的物理原因。",
+    "misconception": "计算极点频率时漏掉 $2\\pi$，把 $\\omega_p = 1/(RC)$ 直接标成 Hz。",
+    "where_it_bites": "PLL 环路滤波器的零点 $\\omega_z = 1/(R_1C_1)$ 与纹波极点 $\\omega_{p3} \\approx 1/(R_1C_2)$ 全靠电容阻抗随频率分流实现。",
+    "quiz": {
+      "type": "numeric",
+      "prompt": "电阻 $R = 10\\text{ k}\\Omega$ 与电容 $C = 10\\text{ pF}$ 构成一阶 RC 低通滤波器，其 $-3\\text{ dB}$ 截止频率约是多少 MHz？（允许误差 ±0.1）",
+      "answer": 1.59,
+      "tolerance": 0.1,
+      "unit": "MHz",
+      "explanation": "$f_p = \\frac{1}{2\\pi R C} = \\frac{1}{2\\pi \\times 10^4 \\times 10^{-11}} \\approx 1.59\\text{ MHz}$。"
+    }
+  },
+  {
+    "id": "foundations.thevenin-equivalent",
+    "title_zh": "戴维南等效",
+    "title_en": "Thevenin Equivalent",
+    "minutes": 4,
+    "intuition": "不管黑盒子里有多少电阻和电源，从外面两个端子看进去，它总能等效成“一只理想电压源串一只电阻”——极大简化级联分析。",
+    "model": "等效电压 $V_{\\text{th}}$ 等于输出端开路时的电压；等效内阻 $R_{\\text{th}}$ 等于把独立电源置零（电压源短路、电流源开路）后看进去的电阻。若接负载 $R_L$，输出分压为 $V_L = V_{\\text{th}}\\frac{R_L}{R_{\\text{th}} + R_L}$。",
+    "example": "电荷泵电流源并联有限输出阻抗 $r_o$ 时，用诺顿-戴维南互换可把并联 $I_{\\text{CP}} \\parallel r_o$ 看作带内阻的驱动源，立刻算出直流泄漏与有限直流增益对相位误差的影响。",
+    "misconception": "求 $R_{\\text{th}}$ 时忘记把电流源开路（误把它当成短路），或对含受控源的电路漏掉加测试电压求比值。",
+    "where_it_bites": "快速估算偏置分压带载跌落、参考缓冲器输出阻抗与采样开关等效时间常数全靠它。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "用戴维南定理求一个电阻网络从端口看进去的等效电阻 $R_{\\text{th}}$ 时，应如何处理网络内部的理想独立电压源？",
+      "options": [
+        "保持不变",
+        "断开（开路）",
+        "短接（置零）",
+        "换成 1 Ω 电阻"
+      ],
+      "answer": 2,
+      "explanation": "电压源置零（$V = 0$）等价于理想短路；电流源置零（$I = 0$）等价于开路。"
+    }
+  },
+  {
+    "id": "foundations.ideal-opamp-integrator",
+    "title_zh": "理想运放积分器",
+    "title_en": "Ideal Op-Amp Integrator",
+    "minutes": 5,
+    "intuition": "运放把输入节点死死钉在“虚地”上，逼着流过输入电阻的电流 100% 灌进反馈电容里累加起来——于是输出就是输入电压的时间积分。",
+    "model": "理想运放满足虚短（$V_+ = V_-$）与虚断（$I_{\\text{in}} = 0$）。反相端接电阻 $R$、反馈跨接电容 $C$ 时，$H(s) = -\\frac{1}{sRC}$。若在电容上再串联电阻 $R_f$，即得带零点的有源环路滤波器 $H(s) = -\\frac{R_f + 1/(sC)}{R}$。",
+    "example": "有源电荷泵 PLL 常把无源 $R_1, C_1, C_2$ 放进运放反馈环路，使电荷泵输出端始终钳在固定电压 $V_{\\text{DD}}/2$，彻底缓解电流源随 $V_{\\text{ctrl}}$ 变化造成的 UP/DN 失配。",
+    "misconception": "忽略真实运放的有限带宽与输出噪声：有源滤波虽然消除了电荷泵摆幅失配，却引入了额外的功耗与运放自身噪声。",
+    "where_it_bites": "广泛用于有源环路滤波 PLL、连续时间 $\\Sigma\\Delta$ ADC 与精密积分器。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "反相运放积分器中，输入电阻 $R$ 接输入信号、电容 $C$ 接反馈支路，当输入一个恒定正直流电压时，理想输出电压将如何变化？",
+      "options": [
+        "保持恒定负电压",
+        "随时间线性向下斜坡下降（直至饱和）",
+        "随时间线性向上斜坡上升",
+        "立即变成 0 V"
+      ],
+      "answer": 1,
+      "explanation": "输入电流 $I = V_{\\text{in}}/R > 0$ 持续流向反馈电容右侧，$V_{\\text{out}}(t) = -\\frac{1}{RC}\\int V_{\\text{in}}\\,\\mathrm{d}t$ 线性下降。"
+    }
+  },
+  {
+    "id": "foundations.mos-small-signal-gm-ro",
+    "title_zh": "MOS 小信号 gm 与 ro",
+    "title_en": "MOS Small-Signal gm and ro",
+    "minutes": 6,
+    "intuition": "$g_m$ 是栅极电压能撬动多少漏极电流的“杠杆率”，$r_o$ 是沟道长度调制留下的“漏水小缝”——两者乘积 $g_m r_o$ 就是单管能榨出的最大本征电压增益。",
+    "model": "长沟道饱和区近似：$g_m = \\frac{2 I_D}{V_{\\text{ov}}} = \\sqrt{2\\mu C_{\\text{ox}}(W/L)I_D}$，输出阻抗 $r_o \\approx \\frac{1}{\\lambda I_D}$，本征增益 $A_0 = g_m r_o$。现代短沟道工艺常用 $g_m/I_D$ 方法论精确选型。",
+    "example": "若 $I_D = 100\\ \\mu\\text{A}$、过驱动电压 $V_{\\text{ov}} = 0.2\\text{ V}$，则 $g_m \\approx \\frac{2\\times 100\\ \\mu\\text{A}}{0.2\\text{ V}} = 1\\text{ mS}$；若 $r_o = 50\\text{ k}\\Omega$，则单管本征增益为 $g_m r_o = 50$（约 34 dB）。",
+    "misconception": "盲目套用平方律公式到 28 nm 以下短沟道器件，或误以为加大电流就能无限提高 $g_m r_o$（其实 $I_D$ 越大 $r_o \\propto 1/I_D$ 反而跌得更快）。",
+    "where_it_bites": "VCO 起振负阻（$g_m R_p / 2 \\ge 2.5$）、电荷泵输出阻抗、放大器增益与比较器速度都围绕 $g_m$ 和 $r_o$ 展开。",
+    "quiz": {
+      "type": "numeric",
+      "prompt": "按平方律近似，某饱和区 MOS 管工作电流 $I_D = 200\\ \\mu\\text{A}$、过驱动电压 $V_{\\text{ov}} = 0.2\\text{ V}$，其跨导 $g_m$ 约为多少 mS？",
+      "answer": 2,
+      "tolerance": 0.1,
+      "unit": "mS",
+      "explanation": "$g_m = \\frac{2 I_D}{V_{\\text{ov}}} = \\frac{400\\ \\mu\\text{A}}{0.2\\text{ V}} = 2.0\\text{ mS}$。"
+    }
+  },
+  {
+    "id": "foundations.current-mirror-matching",
+    "title_zh": "电流镜与失配",
+    "title_en": "Current Mirror and Mismatch",
+    "minutes": 5,
+    "intuition": "两只共享同一栅压、尺寸成比例的晶体管，就像两个水龙头拧到同一刻度，按管宽比例精确复制电流。",
+    "model": "忽略沟道长度调制与失配时，$I_{\\text{out}} = \\frac{(W/L)_2}{(W/L)_1} I_{\\text{ref}}$。实际失配来自阈值电压失配 $\\Delta V_{\\text{th}}$ 与漏源电压不等 $\\Delta V_{DS}$（有限 $r_o$），增大面积 $WL$ 和过驱动电压 $V_{\\text{ov}}$ 可显著改善匹配。",
+    "example": "电荷泵中 PMOS（UP）与 NMOS（DN）电流镜哪怕仅差 2%（$100\\ \\mu\\text{A}$ vs $98\\ \\mu\\text{A}$），在小数分频 PLL 中也会在零相位差附近形成增益拐点，引发 $\\Sigma\\Delta$ 高频量化噪声折叠。",
+    "misconception": "把 $V_{\\text{ov}}$ 做得很小以为能省电、还能保持好匹配——实际上电流失配比例 $\\frac{\\Delta I}{I} \\approx \\frac{g_m}{I_D}\\Delta V_{\\text{th}} = \\frac{2\\Delta V_{\\text{th}}}{V_{\\text{ov}}}$，**$V_{\\text{ov}}$ 越小失配越严重**。",
+    "where_it_bites": "电荷泵参考杂散、带隙基准、DAC 电流舵阵列精度全依赖电流镜匹配。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "在面积与 $\\Delta V_{\\text{th}}$ 固定时，为了让电流镜的输出电流相对失配更小，应当如何调整过驱动电压 $V_{\\text{ov}}$？",
+      "options": [
+        "尽量压低 $V_{\\text{ov}}$",
+        "适度增大 $V_{\\text{ov}}$（在电压裕量允许内）",
+        "把管长 $L$ 缩到最小",
+        "与 $V_{\\text{ov}}$ 无关"
+      ],
+      "answer": 1,
+      "explanation": "$\\sigma(\\Delta I / I) \\propto \\sigma(\\Delta V_{\\text{th}})/V_{\\text{ov}}$，适度增大 $V_{\\text{ov}}$ 与增大器件面积 $WL$ 都能压低电流失配。"
+    }
+  },
+  {
+    "id": "foundations.differential-pair-gain",
+    "title_zh": "差分对增益与共模抑制",
+    "title_en": "Differential Pair Gain",
+    "minutes": 6,
+    "intuition": "两人拉一根共用绳子（尾电流源）：如果风同时吹两人（共模噪声），绳子总长度不变、两人都不动；如果一人推一人拉（差分信号），变化被完全放大。",
+    "model": "对称差分对小信号差模增益 $|A_d| = g_m (r_o \\parallel R_D)$；共模增益受高阻尾电流源 $R_{\\text{tail}}$ 压制，$|A_{\\text{cm}}| \\approx \\frac{R_D}{2 R_{\\text{tail}}}$，共模抑制比 $\\text{CMRR} = |A_d / A_{\\text{cm}}|$。",
+    "example": "LC-VCO 的交叉耦合差分对不仅提供负阻 $-g_m/2$，差分输出还天然抵消了一阶共模电源与衬底干扰。",
+    "misconception": "以为“只要画成对称差分电路，共模抑制比就无穷大”。实际上只要两只输入管存在微小的 $\\Delta V_{\\text{th}}$ 或负载不对称，共模噪声就会被转成差模杂散。",
+    "where_it_bites": "射频 PLL、高速分频器、比较器前端与运放输入级几乎一律采用差分结构来抗击数字开关衬底噪声。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "对称差分对能够有效抑制电源或衬底上的共模噪声，最关键依赖什么器件特性？",
+      "options": [
+        "极小的负载电阻",
+        "高输出阻抗的尾电流源与良好对称性",
+        "更高的输入频率",
+        "把尾电流源短接到地"
+      ],
+      "answer": 1,
+      "explanation": "高输出阻抗尾电流源阻止总电流随共模电压起伏，对称结构则让共模变化在两输出端等幅抵消。"
+    }
+  },
+  {
+    "id": "foundations.cascode-output-resistance",
+    "title_zh": "共源共栅增阻",
+    "title_en": "Cascode Output Resistance",
+    "minutes": 5,
+    "intuition": "在主电流源头上再叠一只“盾牌管”，它把外面剧烈晃动的输出电压挡住，让下面主电流管的漏极电压几乎纹丝不动——输出电流稳如磐石。",
+    "model": "在单管 $M_1$ 上叠共栅管 $M_2$ 后，小信号输出阻抗从 $r_{o1}$ 飙升至 $R_{\\text{out}} \\approx g_{m2} r_{o2} r_{o1}$（放大了约一个本征增益 $g_m r_o$ 倍）。代价是至少多吃掉一个过驱动电压 $V_{\\text{ov2}}$ 的电源裕量。",
+    "example": "单管 $r_o = 30\\text{ k}\\Omega$、盾牌管 $g_{m2}r_{o2} = 40$ 时，Cascode 输出阻抗高达 $1.2\\text{ M}\\Omega$，电荷泵在不同 $V_{\\text{ctrl}}$ 下的电流偏移骤减 40 倍。",
+    "misconception": "在 $0.7\\text{ V}$ 先进 FinFET 工艺里无脑叠多层 Cascode——电源电压根本不够分配那么多 $V_{DS,\\text{sat}}$，反而把管子挤进线性区失效。",
+    "where_it_bites": "电荷泵输出阻抗、高增益运放与精密偏置电流源的核心增阻技巧。",
+    "quiz": {
+      "type": "numeric",
+      "prompt": "单管输出阻抗 $r_{o1} = 20\\text{ k}\\Omega$，上方 Cascode 盾牌管本征增益 $g_{m2}r_{o2} = 30$，近似等效输出阻抗 $R_{\\text{out}}$ 是多少 kΩ？",
+      "answer": 600,
+      "tolerance": 20,
+      "unit": "kΩ",
+      "explanation": "$R_{\\text{out}} \\approx g_{m2} r_{o2} r_{o1} = 30 \\times 20\\text{ k}\\Omega = 600\\text{ k}\\Omega$。"
+    }
+  },
+  {
+    "id": "foundations.comparator-regeneration",
+    "title_zh": "比较器判决与再生",
+    "title_en": "Comparator Regeneration",
+    "minutes": 5,
+    "intuition": "就像把铅笔竖立在桌面上，哪怕极轻微的一丝偏斜，重力正反馈也会让它按指数越来越快地倒向其中一边——这就是交叉耦合锁存器的高速判决。",
+    "model": "动态锁存比较器采用正反馈交叉耦合对，初始差分电压 $\\Delta V_0$ 按 $\\Delta V(t) = \\Delta V_0 \\exp(t/\\tau_{\\text{reg}})$ 指数放大，其中再生时间常数 $\\tau_{\\text{reg}} \\approx C_L / g_{m,\\text{latch}}$。判决到逻辑摆幅所需时间 $t_{\\text{dec}} = \\tau_{\\text{reg}}\\ln(V_{\\text{DD}}/\\Delta V_0)$。",
+    "example": "当 $\\Delta V_0$ 小到微伏量级时，$\\ln(V_{\\text{DD}}/\\Delta V_0)$ 急剧增大，比较器可能来不及在时钟周期内倒向任何一边——进入亚稳态。",
+    "misconception": "以为比较器只靠增大尾电流就能无代价提速。功耗越大同时带来越大的输入踢回噪声（Kickback Noise），反过来污染前级采样电压。",
+    "where_it_bites": "SAR/Flash ADC、Bang-Bang PLL 的一位鉴相器以及 TDC 末尾采样触发器都会遇到再生速度与踢回噪声的权衡。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "动态锁存比较器在输入差分电压极接近 0 V 时，判决时间会显著变长，根本原因是什么？",
+      "options": [
+        "电容突然变大了 10 倍",
+        "正反馈指数放大的起点 $\\Delta V_0$ 极小，需更多再生时间常数 $\\tau_{\\text{reg}}$ 才能放大到满摆幅",
+        "时钟频率自动降频了",
+        "输出电阻变为 0"
+      ],
+      "answer": 1,
+      "explanation": "$t_{\\text{dec}} = \\tau_{\\text{reg}}\\ln(V_{\\text{DD}}/\\Delta V_0)$，当 $\\Delta V_0 \\to 0$ 时所需时间按对数趋向无穷大。"
+    }
+  },
+  {
+    "id": "foundations.switch-charge-injection",
+    "title_zh": "开关电荷注入与时钟馈通",
+    "title_en": "Switch Charge Injection",
+    "minutes": 6,
+    "intuition": "管子导通时沟道里积了一滩电子；当你突然关掉开关时，这滩电子必须逃向源漏两端，再加上栅极跳变通过寄生电容“顺手踢一脚”，采样电容上的电压就悄悄偏了。",
+    "model": "沟道电荷 $Q_{\\text{ch}} = W L C_{\\text{ox}}(V_{GS} - V_{\\text{th}})$ 在关断瞬间按阻抗分流进采样电容，引入压降 $\\Delta V_{\\text{inj}} \\propto Q_{\\text{ch}}/C_s$（与信号电压有关，引发非线性失真！）；栅漏交叠电容 $C_{gd}$ 引入时钟馈通 $\\Delta V_{\\text{ft}} = V_{\\text{clk}}\\frac{C_{gd}}{C_{gd}+C_s}$。",
+    "example": "电荷泵开关每周期都在关断，哪怕注入仅几飞库仑的净残余电荷到 $C_2$ 上，都会周期性拉动 $V_{\\text{ctrl}}$ 产生参考杂散。",
+    "misconception": "把 MOS 开关当成理想机械开关，以为只要把尺寸做大导通电阻低就更好——尺寸越大沟道电荷越多，电荷注入与馈通反而越恶化。",
+    "where_it_bites": "采样保持电路、电荷泵开关与开关电容滤波器普遍采用互补传输门、伪开关（Dummy）抵消或下极板采样来抑制。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "MOS 开关关断引起的“电荷注入误差”除了带来固定直流失调外，为什么还会产生谐波失真？",
+      "options": [
+        "因为沟道电荷正比于 $V_{GS} - V_{\\text{th}} = V_{\\text{DD}} - V_{\\text{in}} - V_{\\text{th}}$，注入误差随输入信号电压变化（非线性）",
+        "因为采样电容会随频率消失",
+        "因为电阻热噪声是正弦波",
+        "因为电源没有接地"
+      ],
+      "answer": 0,
+      "explanation": "输入相关电荷注入会产生非线性失真；工程上常用自举开关（Bootstrapped Switch）保持 $V_{GS}$ 恒定或用底极板采样解决。"
+    }
+  },
+  {
+    "id": "foundations.capacitor-array-dac",
+    "title_zh": "电容阵列 DAC 权重",
+    "title_en": "Capacitor Array DAC",
+    "minutes": 6,
+    "intuition": "把一排按 1、2、4、8… 倍增的电容像天平砝码一样接在同一个节点上：想调出任意权重，只需把对应的几只电容拨到高电平或低电平。",
+    "model": "二进制加权电容阵列中，第 $k$ 位电容为 $2^k C_u$，总电容 $C_{\\text{tot}} = 2^N C_u$。节点电压按电容分压精准变化 $\\Delta V = V_{\\text{ref}}\\frac{C_{\\text{on}}}{C_{\\text{tot}}}$。DCO 的开关电容阵列也是同一原理，改变总电容 $\\Delta C$ 实现频率调节 $\\Delta f \\approx -\\frac{f_0}{2C_{\\text{tot}}}\\Delta C$。",
+    "example": "8 位二进制电容阵列若用 10 fF 单元电容，最大电容为 $128 C_u = 1.28\\text{ pF}$；一旦单元失配 1%，最高位（MSB）切换误差就可能超过 1 LSB，引发 DNL/INL 恶化或调频单调性破损。",
+    "misconception": "高比特全用二进制权重：一旦 MSB 翻码，所有电容同时反向切换，哪怕 0.5% 失配都会造成严重跳码或频率回折。",
+    "where_it_bites": "DCO 跟踪阵列与精密 DAC 高位常改用**温度计码（Unit-element）**，既保证严格单调性又降低毛刺。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "为什么 DCO 精细跟踪电容阵列与高位 DAC 通常优先采用温度计码单元阵列，而不是纯二进制加权？",
+      "options": [
+        "温度计码占面积最小",
+        "每次控制字加 1 仅翻转一只单位电容，天然保证单调性且大大减小失配跳变与毛刺",
+        "温度计码不需要译码电路",
+        "二进制电容无法并联"
+      ],
+      "answer": 1,
+      "explanation": "温度计码每次仅增减一个单位电容 $C_u$，不会发生二进制全位翻转带来的失配毛刺与非单调跳变。"
+    }
+  }
+]

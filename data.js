@@ -742,8 +742,13 @@ const SILICONPATH_DATA = {
     "q": "Why does the integral term in a digital loop filter remain non-zero even when the current phase error sample is zero? What sets the maximum stable loop bandwidth relative to f_ref?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 5 章 §5.1 & §5.5 全数字锁相环",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 21
+   }
   },
   {
    "id": "pll.background-calibration",
@@ -783,8 +788,13 @@ const SILICONPATH_DATA = {
     "q": "If the dither amplitude is doubled, how does the variance of the gain estimate change for a fixed measurement time? What spur risk does the dither itself introduce?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 6 章 §6.1 背景校准与 AFC",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 25
+   }
   },
   {
    "id": "pll.cp-pll-architecture",
@@ -821,8 +831,13 @@ const SILICONPATH_DATA = {
     "q": "How does the resistor R_p help stabilize a charge-pump PLL that includes a main integrating capacitor C_p? What happens to reference spurs when UP and DN currents are mismatched?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 2 章 §2.4–2.6 三阶环路与设计流程",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 9
+   }
   },
   {
    "id": "pll.dco-design",
@@ -863,8 +878,13 @@ const SILICONPATH_DATA = {
     "q": "Why do DCO designs typically separate coarse and fine switched-capacitor banks instead of using a single uniform bank? What happens to loop dynamics when the fine-bank step size drifts over temperature?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 5 章 §5.3 数控振荡器（DCO）",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 22
+   }
   },
   {
    "id": "pll.digital-loop-filter",
@@ -901,8 +921,13 @@ const SILICONPATH_DATA = {
     "q": "Derive the phase margin penalty if omega_z is moved to omega_c/3 instead of omega_c/10. How does reference-rate sampling delay further erode that margin?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 5 章 §5.4 数字环路滤波器（DLF）",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 23
+   }
   },
   {
    "id": "pll.divider-and-pfd",
@@ -939,8 +964,13 @@ const SILICONPATH_DATA = {
     "q": "How do UP and DN pulse widths behave when the reference edge arrives earlier than the divided feedback edge? Why does divider noise scale with N when referred to the VCO output?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 2 章 §2.1 从鉴相器到电荷泵",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 8
+   }
   },
   {
    "id": "pll.fractional-n-sigma-delta",
@@ -981,8 +1011,13 @@ const SILICONPATH_DATA = {
     "q": "How does increasing the sigma-delta modulator order alter the trade-off between in-band noise and high-frequency quantization noise? Why can alpha = 0.5 be a worst case for fractional spurs?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 4 章 小数分频与 Sigma-Delta 调制",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 17
+   }
   },
   {
    "id": "pll.frontier-clocking",
@@ -1018,8 +1053,13 @@ const SILICONPATH_DATA = {
     "q": "Estimate the jitter penalty if one injection-locked stage in a distribution chain operates near its lock-range edge. Why does sub-sampling still need a divider somewhere in the system?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 6 章 §6.4 前沿时钟综合架构",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 27
+   }
   },
   {
    "id": "pll.injection-locking",
@@ -1055,8 +1095,13 @@ const SILICONPATH_DATA = {
     "q": "Compute the injection current ratio needed to double the lock range at fixed Q. What happens to output phase noise as the operating point approaches the lock-range edge?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 6 章 §6.2 注入锁定与 Adler 方程",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 26
+   }
   },
   {
    "id": "pll.landscape",
@@ -1088,8 +1133,13 @@ const SILICONPATH_DATA = {
     "q": "Which loop would you pick to multiply a 25 MHz crystal to 2.4 GHz, which to deskew a clock across a die, and which to recover timing from a serial data stream? How does increasing N in an integer-N loop affect step resolution and in-band reference noise?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 1 章 为什么需要锁相环（导图）",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 3
+   }
   },
   {
    "id": "pll.loop-bandwidth-tradeoff",
@@ -1120,8 +1170,13 @@ const SILICONPATH_DATA = {
     "q": "1. Sketch both shaped spectra and mark the optimum region. 2. Name two constraints that can force f_BW away from the noise optimum.",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 3 章 §3.5 环路带宽的噪声最优",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 15
+   }
   },
   {
    "id": "pll.loop-dynamics-stability",
@@ -1158,8 +1213,13 @@ const SILICONPATH_DATA = {
     "q": "How does reducing phase margin from 60 degrees to 35 degrees change step response ringing and peaking? Why do parasitic poles above the crossover frequency require careful placement?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 2 章 §2.2–2.3 线性模型与稳定性",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 8
+   }
   },
   {
    "id": "pll.modeling-verification",
@@ -1195,8 +1255,13 @@ const SILICONPATH_DATA = {
     "q": "Why does the oscillator's own noise appear high-pass filtered at the output? Which model ingredients must be added before fractional spurs can appear in simulation?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 6 章 §6.3 建模、噪声仿真与测量陷阱",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 27
+   }
   },
   {
    "id": "pll.phase-noise-and-jitter",
@@ -1233,8 +1298,13 @@ const SILICONPATH_DATA = {
     "q": "1. Recompute the example with integration to 100 MHz. What changes? 2. Why the factor of 2 in the integral?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 1 章 §1.5 & 第 3 章 §3.5",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 6
+   }
   },
   {
    "id": "pll.reference-spurs",
@@ -1276,8 +1346,13 @@ const SILICONPATH_DATA = {
     "q": "Why does a larger loop filter capacitor lower reference-spur amplitude for a given charge mismatch per cycle? Which other periodic disturbance paths create spurs at f_ref?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 2 章 §2.4 & 第 1 章习题 1.2/1.3",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 9
+   }
   },
   {
    "id": "pll.tdc-fundamentals",
@@ -1314,8 +1389,13 @@ const SILICONPATH_DATA = {
     "q": "How does halving the TDC time resolution change the in-band quantization phase noise variance? Why does TDC range need to cover the worst-case phase error during acquisition?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 5 章 §5.2 时间数字转换器（TDC）",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 21
+   }
   },
   {
    "id": "pll.vco-phase-noise",
@@ -1352,8 +1432,13 @@ const SILICONPATH_DATA = {
     "q": "Why does a 1/delta_f^2 region change by 20 dB per decade of offset frequency? How does raising K_vco affect both tuning range and sensitivity to control-node noise?",
     "a": null
    },
-   "has_full_lesson": false,
-   "book_anchor": null
+   "has_full_lesson": true,
+   "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 3 章 §3.1–3.4 VCO 与相位噪声",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 12
+   }
   },
   {
    "id": "pll.what-is-a-pll",
@@ -1486,7 +1571,7 @@ const SILICONPATH_DATA = {
     "q": "f_c = 50 MHz, f_m = 1 MHz. First sidebands?",
     "a": "49 and 51 MHz."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.laplace-poles-zeros",
@@ -1504,7 +1589,7 @@ const SILICONPATH_DATA = {
     "q": "H(s) = 6/(s+3), unit step. Steady-state y?",
     "a": "6/3 = 2."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.transfer-function-blocks",
@@ -1522,7 +1607,7 @@ const SILICONPATH_DATA = {
     "q": "G = 8, H = 0.25, negative feedback. T?",
     "a": "8/3 ≈ 2.67."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.negative-feedback-loop",
@@ -1559,7 +1644,7 @@ const SILICONPATH_DATA = {
     "q": "Single pole corner 2 Mrad/s, crossover 20 Mrad/s. Phase margin?",
     "a": "180 - arctan(10) ≈ 95.7°."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.noise-psd-filtering",
@@ -1578,7 +1663,7 @@ const SILICONPATH_DATA = {
     "q": "S_x = 8e-10 V^2/Hz, |H| = 2. S_y?",
     "a": "3.2e-9 V^2/Hz."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.variance-psd-integral",
@@ -1597,7 +1682,7 @@ const SILICONPATH_DATA = {
     "q": "S_phi = 4e-11 rad^2/Hz flat from 10 kHz to 210 kHz. Phase variance?",
     "a": "4e-11 * 2e5 = 8e-6 rad^2."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.sampling-aliasing-fold",
@@ -1617,7 +1702,7 @@ const SILICONPATH_DATA = {
     "q": "f_s = 80 MHz, f_in = 50 MHz. Alias in [0, 40 MHz]?",
     "a": "30 MHz."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.quantization-noise-floor",
@@ -1637,7 +1722,7 @@ const SILICONPATH_DATA = {
     "q": "6-bit quantizer SNR?",
     "a": "6.02*6 + 1.76 ≈ 37.9 dB."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.noise-shaping-intuition",
@@ -1657,7 +1742,7 @@ const SILICONPATH_DATA = {
     "q": "|NTF|^2 at f = 0.5?",
     "a": "4."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.z-transform-delay-intuition",
@@ -1677,7 +1762,7 @@ const SILICONPATH_DATA = {
     "q": "H(z) = 1 + z^-1 at z = 4?",
     "a": "1.25."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.small-signal-linearization",
@@ -1695,7 +1780,7 @@ const SILICONPATH_DATA = {
     "q": "f(x) = x^3 + 2x at X_0 = 2: slope?",
     "a": "14."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.phase-detector-characteristic",
@@ -1732,7 +1817,7 @@ const SILICONPATH_DATA = {
     "q": "Ripple period T = 0.05 us: fundamental frequency?",
     "a": "20 MHz."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.kcl-kvl-node-loop",
@@ -1749,7 +1834,7 @@ const SILICONPATH_DATA = {
     "q": "Node tied via 1 kohm to 2.0 V and via 1 kohm to 0 V, no other current. Node voltage?",
     "a": "1.0 V."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.rc-transient-response",
@@ -1766,7 +1851,7 @@ const SILICONPATH_DATA = {
     "q": "R = 4 kohm, C = 25 pF. Tau, and time to 0.5% error?",
     "a": "tau = 100 ns, t = 100*ln(200) ≈ 530 ns."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.capacitor-impedance-pole",
@@ -1784,7 +1869,7 @@ const SILICONPATH_DATA = {
     "q": "R = 1 kohm, C = 1 pF. omega_p?",
     "a": "1e9 rad/s."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.thevenin-equivalent",
@@ -1801,7 +1886,7 @@ const SILICONPATH_DATA = {
     "q": "V_th = 3.0 V, R_th = 300 ohm, R_L = 300 ohm. V_L?",
     "a": "1.5 V."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.ideal-opamp-integrator",
@@ -1818,7 +1903,7 @@ const SILICONPATH_DATA = {
     "q": "V_in = 1 V, R = 5 kohm, C = 1 uF, V_out(0)=0. V_out after 0.02 s?",
     "a": "-4.0 V."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.mos-small-signal-gm-ro",
@@ -1837,7 +1922,7 @@ const SILICONPATH_DATA = {
     "q": "I_D = 200 uA, V_OV = 0.25 V, lambda = 0.1 /V. g_m and r_o?",
     "a": "1.6 mS, 50 kohm."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.current-mirror-matching",
@@ -1855,7 +1940,7 @@ const SILICONPATH_DATA = {
     "q": "m=1, I_ref=200 uA, V_OV=0.4 V, lambda=0.02 /V, V_DS1=0.7 V, V_DS2=1.2 V, delta_V_TH=-4 mV. Percent change in I_out?",
     "a": "+3%."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.differential-pair-gain",
@@ -1873,7 +1958,7 @@ const SILICONPATH_DATA = {
     "q": "g_m = 2 mS, R_L = 5 kohm. A_d?",
     "a": "10 V/V."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.cascode-output-resistance",
@@ -1891,7 +1976,7 @@ const SILICONPATH_DATA = {
     "q": "r_o = 20 kohm, g_m = 5 mS. R_out?",
     "a": "2000 kohm = 2 Mohm."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.comparator-regeneration",
@@ -1910,7 +1995,7 @@ const SILICONPATH_DATA = {
     "q": "V_0 = 5 mV, t/tau_reg = 1, exp(1) ≈ 2.72. V_out?",
     "a": "13.6 mV."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.switch-charge-injection",
@@ -1928,7 +2013,7 @@ const SILICONPATH_DATA = {
     "q": "Q = 0.5 pC, C_H = 250 pF. |dV|?",
     "a": "2 mV."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.capacitor-array-dac",
@@ -1947,7 +2032,7 @@ const SILICONPATH_DATA = {
     "q": "3-bit array, V_ref = 8 V, code 011. V_out?",
     "a": "3 V."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.thermal-noise-ktc",
@@ -1966,7 +2051,7 @@ const SILICONPATH_DATA = {
     "q": "k*T = 4e-21 J, C = 10 pF. v_n^2?",
     "a": "4e-10 V^2, RMS 20 uV."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.flicker-noise-corner",
@@ -1984,7 +2069,7 @@ const SILICONPATH_DATA = {
     "q": "Flicker 600 nV^2/Hz at 1 Hz, white 30 nV^2/Hz. f_c?",
     "a": "20 Hz."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.lc-tank-resonance-q",
@@ -2018,7 +2103,7 @@ const SILICONPATH_DATA = {
     "q": "Phase -360° at 50 MHz, loop gain 0.8. Starts?",
     "a": "No — gain below 1, signals decay."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.ring-oscillator-delay",
@@ -2035,7 +2120,7 @@ const SILICONPATH_DATA = {
     "q": "5 stages, t_d = 100 ps. Period?",
     "a": "1 ns."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.varactor-tuning-cv",
@@ -2052,7 +2137,7 @@ const SILICONPATH_DATA = {
     "q": "V_R increases: C_V up or down?",
     "a": "Down — depletion widens."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.charge-current-voltage-energy",
@@ -2086,7 +2171,7 @@ const SILICONPATH_DATA = {
     "q": "Same diode at V_D = 0.66 V: I_D roughly?",
     "a": "~2.65 mA, 10x larger."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.mos-threshold-capacitance",
@@ -2103,7 +2188,7 @@ const SILICONPATH_DATA = {
     "q": "V_GS = 0.3 V, V_TH = 0.4 V: on or off?",
     "a": "Off, below threshold — only subthreshold leakage."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.flip-flops",
@@ -2120,7 +2205,7 @@ const SILICONPATH_DATA = {
     "q": "Edge at 500 ps, t_c2q = 35 ps. Q updates at?",
     "a": "535 ps."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.counter-divider",
@@ -2138,7 +2223,7 @@ const SILICONPATH_DATA = {
     "q": "f_in = 1.6 GHz, N = 4. f_out?",
     "a": "400 MHz."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.finite-state-machine",
@@ -2156,7 +2241,7 @@ const SILICONPATH_DATA = {
     "q": "In the example, S1 with input 0 goes to?",
     "a": "S0."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.fixed-point-arithmetic",
@@ -2175,7 +2260,7 @@ const SILICONPATH_DATA = {
     "q": "Q4.2 (step 0.25), code 11: value?",
     "a": "2.75."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.adc-dac-basics",
@@ -2194,7 +2279,7 @@ const SILICONPATH_DATA = {
     "q": "V_ref = 8 V, N = 3: LSB?",
     "a": "1.0 V."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.setup-hold-time",
@@ -2212,7 +2297,7 @@ const SILICONPATH_DATA = {
     "q": "T_clk = 600 ps, t_su = 120 ps: max combinational delay?",
     "a": "480 ps."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.metastability",
@@ -2230,7 +2315,7 @@ const SILICONPATH_DATA = {
     "q": "P = 0.01 at t_res; doubling t_res gives?",
     "a": "0.0001."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.clock-skew",
@@ -2249,7 +2334,7 @@ const SILICONPATH_DATA = {
     "q": "t_clk1 = 210 ps, t_clk2 = 175 ps: skew?",
     "a": "-35 ps."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.supply-noise-coupling",
@@ -2269,7 +2354,7 @@ const SILICONPATH_DATA = {
     "q": "I_sw = 10 mA, Z_p = 3 ohm, alpha = 0.5. Coupled noise?",
     "a": "15 mV."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.pvt-variation",
@@ -2288,7 +2373,7 @@ const SILICONPATH_DATA = {
     "q": "80 ps delay, PVT adds 15%: new delay?",
     "a": "92 ps."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.device-mismatch",
@@ -2307,7 +2392,7 @@ const SILICONPATH_DATA = {
     "q": "I_D = 100 uA, mismatch 3%: current difference?",
     "a": "3 uA."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.temperature-coefficient",
@@ -2325,7 +2410,7 @@ const SILICONPATH_DATA = {
     "q": "2000 ohm, TC = -500 ppm/K, dT = +30 K: new R?",
     "a": "1970 ohm."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   },
   {
    "id": "foundations.layout-parasitics-intuition",
@@ -2344,14 +2429,14 @@ const SILICONPATH_DATA = {
     "q": "R_w = 25 ohm, C_p = 400 fF. tau?",
     "a": "10 ps."
    },
-   "has_zh_micro": false
+   "has_zh_micro": true
   }
  ],
  "meta_stats": {
   "concept_count": 36,
   "micro_count": 52,
-  "full_lesson_count": 1,
-  "zh_micro_count": 8,
+  "full_lesson_count": 18,
+  "zh_micro_count": 52,
   "pll_pdf_pages": 28
  }
 };

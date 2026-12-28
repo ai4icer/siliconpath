@@ -1,0 +1,118 @@
+{
+  "id": "pll.frontier-clocking",
+  "domain": "pll",
+  "stage": 100,
+  "title_zh": "前沿时钟架构",
+  "title_en": "Frontier Clocking Architectures",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 6 章 §6.4 前沿时钟综合架构",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 27
+  },
+  "micro_ids": [
+    "foundations.supply-noise-coupling",
+    "foundations.layout-parasitics-intuition",
+    "foundations.pvt-variation"
+  ],
+  "symbols": [
+    { "symbol": "N_sub", "meaning": "亚采样等效倍频比", "unit": "无量纲" },
+    { "symbol": "P_diss", "meaning": "PLL 核心总直流功耗", "unit": "mW" },
+    { "symbol": "FoM_jitter", "meaning": "抖动-功耗综合优值（越负越优）", "unit": "dB" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 一眼看懂顶会论文都在攻击哪一块天花板",
+      "body": [
+        "走到 PLL 知识图谱的第 100 阶，你已经拥有一张清晰的“病根对照表”——近十余年 ISSCC / JSSC 几乎每一篇超低抖动前沿时钟论文，都在精准打击前面学过的某一项经典瓶颈："
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 三大前沿分支与抖动-功耗优值 FoM",
+      "body": [
+        "- **亚采样 PLL（SSPLL）**：跳过分频器，直接用高压摆率参考边沿去采样 VCO 高频正弦波过零点，把鉴相增益抬高数个数量级，**彻底消除 PFD/CP 噪声被放大 $N^2$ 倍的噩梦**！代价是线性捕获窗口只有半个 VCO 周期，必须并联一路辅助锁频环（FLL）负责拉锁。",
+        "- **砰砰 PLL（BBPLL）**：用一位判决触发器替代高功耗多比特 TDC，面积与功耗极低；代价是强非线性，需依赖自动增益控制与数字校准维持稳健锁定。",
+        "- **注入锁定倍频器（ILCM）与毫米波综合**：借助周期脉冲直接注入 LC-VCO 提供等效超宽带抑制，大幅压低带内抖动，成为 5G/6G 毫米波与超高速 SerDes 时钟的主力方案。",
+        "横向对标不同架构时，业界通用**抖动-功耗综合优值**（必须注明积分带宽，且严格区分仿真估算与硅测数据！）：$$\\text{FoM}_{\\text{jitter}} = 10\\log_{10}\\left[\\left(\\frac{\\sigma_t}{1\\text{ s}}\\right)^2\\left(\\frac{P_{\\text{diss}}}{1\\text{ mW}}\\right)\\right]\\quad (\\text{dB，越负越优})$$"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig15-adpll-arch.svg",
+          "caption": "图 1 · 从经典反馈框架出发，看前沿架构如何替换鉴相、分频与振荡环节"
+        }
+      ],
+      "worked_example": {
+        "title": "例题 · 计算抖动-功耗优值 FoM_jitter（仿真估算示例）",
+        "problem": "某 PLL 仿真估算在 12 kHz–20 MHz 积分带内均方根抖动 $\\sigma_t = 150\\text{ fs}$，总功耗 $P_{\\text{diss}} = 8\\text{ mW}$。求其 $\\text{FoM}_{\\text{jitter}}$。",
+        "solution": "$$\\text{FoM}_{\\text{jitter}} = 10\\log_{10}\\left[(150\\times 10^{-15})^2 \\times 8\\right] \\approx \\mathbf{-247.5\\text{ dB}}$$",
+        "remark": "注：该数为仿真估算示例，非硅测数据。在公开的千余条硅测 PLL 调研统计中，前沿超低抖动架构已推进至 −250 dB 以下（视积分带与架构而异）。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：只比 FoM 数字的盲区",
+      "items": [
+        {
+          "bait": "“A 论文 FoM 是 −254 dB，B 论文是 −248 dB，所以 A 肯定全面碾压 B！”",
+          "truth": "先查三件事：① 两者积分带宽是否一致（如 10 kHz–10 MHz vs 1 kHz–100 MHz）；② 分数杂散与参考杂散是否达标；③ 统计功耗是否漏掉了外部参考倍频器、校准引擎或输出缓冲器！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "亚采样 PLL（SSPLL）为什么能大幅压低带内相位噪声，同时为什么必须并联一路辅助锁频环（FLL）？",
+      "options": [
+        "它去掉了 VCO，所以需要 FLL 帮忙振荡",
+        "它从相位路径移除分频器并提高鉴相增益避免 $N^2$ 放大；但线性捕获窗口仅约半个高频周期，易锁错谐波，需 FLL 先拉近频率",
+        "只是为了多占芯片面积",
+        "为了让抖动变成正数"
+      ],
+      "answer": 1,
+      "explanation": "直接采样消除了分频器噪声折算，却牺牲了鉴频能力与捕获范围，因此必须配 FLL。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "某 PLL 仿真在 12 kHz–20 MHz 内均方根抖动 $\\sigma_t = 100\\text{ fs}$，核心功耗 $P_{\\text{diss}} = 10\\text{ mW}$，求其 $\\text{FoM}_{\\text{jitter}}$（dB，允许误差 ±0.5）。",
+      "answer": -250,
+      "tolerance": 0.5,
+      "unit": "dB",
+      "explanation": "$10\\log_{10}[(10^{-13})^2 \\times 10] = 10\\log_{10}(10^{-25}) = -250.0\\text{ dB}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "在 $\\text{FoM}_{\\text{jitter}}$ 定义中，假设功耗不变，把均方根抖动 $\\sigma_t$ 压低一半（×0.5），优值会改善多少 dB？",
+      "options": [
+        "改善 3 dB（变为 −3 dB）",
+        "改善 6 dB（变为 −6 dB）",
+        "恶化 6 dB",
+        "不变"
+      ],
+      "answer": 1,
+      "explanation": "抖动以平方 $\\sigma_t^2$ 进入公式，减半使乘积变为 $1/4$，对应 $10\\log_{10}(1/4) \\approx -6.02\\text{ dB}$（更负即更优）。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "横向对比两篇顶会 PLL 论文的 $\\text{FoM}_{\\text{jitter}}$ 时，最先必须核对的公平性条件不包括哪一项？",
+      "options": [
+        "抖动积分带宽 $[f_1, f_2]$ 是否一致",
+        "功耗是否按同一边界统计（是否含参考缓冲与校准）",
+        "是否注明仿真数 vs 硅测数",
+        "论文第一作者的姓氏首字母"
+      ],
+      "answer": 3,
+      "explanation": "积分带、功耗口径、杂散指标与硅测/仿真来源都是公平对标不可或缺的假设条件。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": []
+}

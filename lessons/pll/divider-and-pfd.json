@@ -1,0 +1,128 @@
+{
+  "id": "pll.divider-and-pfd",
+  "domain": "pll",
+  "stage": 10,
+  "title_zh": "分频器与鉴频鉴相器基础",
+  "title_en": "Frequency Dividers and PFD Basics",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 2 章 §2.1 从鉴相器到电荷泵",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 8
+  },
+  "micro_ids": [
+    "foundations.flip-flops",
+    "foundations.counter-divider",
+    "foundations.phase-detector-characteristic",
+    "foundations.differential-pair-gain",
+    "foundations.metastability"
+  ],
+  "symbols": [
+    { "symbol": "f_vco", "meaning": "VCO 输出频率", "unit": "Hz" },
+    { "symbol": "f_div", "meaning": "分频器输出频率", "unit": "Hz" },
+    { "symbol": "delta_phi", "meaning": "参考与反馈沿之间的相位差", "unit": "rad" },
+    { "symbol": "K_PD", "meaning": "PFD+CP 鉴相增益 I_CP/(2π)", "unit": "A/rad" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 简单异或门鉴相器的两个死穴",
+      "body": [
+        "第一章里，我们暂且把鉴相器当成一个黑盒（例如最简单的异或门 XOR 或模拟乘法器）。真正搭电路时很快会撞上两堵墙：",
+        "- **静态相位误差**：为了维持 0.8 V 的锁定控制电压，RC 滤波器必须收到非零平均值——逼着参考沿与反馈沿永远错开一个固定相位差。",
+        "- **捕获范围极窄**：上电瞬间如果分频频率与参考频率差了 20%，异或门吐出的高频拍频直接被低通滤波器拦死，$V_{\\text{ctrl}}$ 纹丝不动，环路永远拉不到锁定点。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 三态 PFD：同时记住相位差与频率差",
+      "body": [
+        "破局思路非常优雅：改用两组**边沿触发的 D 触发器**构成三态鉴频鉴相器（Phase-Frequency Detector, PFD），只盯参考与反馈的**上升沿**，完全不管占空比。",
+        "- 参考上升沿先到 → `UP` 变高，注入电荷加速 VCO；",
+        "- 反馈上升沿先到 → `DN` 变高，抽取电荷减速 VCO；",
+        "- 两者都变高 → 与门立刻同时复位清零，回到空闲态。",
+        "于是，哪怕最初频差高达 50%，高频那一方的上升沿会不断“超车”，持续输出净 UP 或净 DN 脉冲把 VCO 死死推向目标频点——**捕获范围仅受限于 VCO 自身调谐范围**！而配合电荷泵时，平均输出电流满足：$$\\overline{I_{\\text{out}}} = \\frac{I_{\\text{CP}}}{2\\pi}\\,\\Delta\\phi, \\qquad K_{\\text{PD}} = \\frac{I_{\\text{CP}}}{2\\pi}\\ (\\text{A/rad})$$"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig5-pfd.svg",
+          "caption": "图 1 · PFD 时序：参考沿领先反馈沿时，输出宽度正比于相位差的 UP 脉冲"
+        }
+      ],
+      "worked_example": {
+        "title": "例题 · 消除死区（Dead Zone）的最小复位脉宽",
+        "problem": "若 PFD 复位延迟几乎为零，当相位差小到 ±5 ps 时 `UP/DN` 脉冲窄到电荷泵开关来不及打开，会出现什么现象？",
+        "solution": "鉴相曲线在零点附近出现一段增益几乎为 0 的平坦“死区（Dead Zone）”。锁定后相位可以在死区内自由游走而不受纠偏，输出近端抖动急剧飙升！",
+        "remark": "经典修法是在复位路径上刻意串入一段约 0.5–1 ns 的小延迟，让两沿对齐时 `UP` 和 `DN` 依然同时开启一小瞬间——牺牲微小的参考杂散换取绝对消除死区。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：复位延迟与分频器的误区",
+      "items": [
+        {
+          "bait": "“复位路径延迟越短越好，最好做成零延迟理想复位！”",
+          "truth": "错。零延迟复位会制造零点死区，让 PLL 在锁定点附近变成“失明状态”，抖动剧增；适度复位延迟（反盲区脉冲）是工业界标准技巧。"
+        },
+        {
+          "bait": "“只要分频器输出频率对了，它自己的噪声和延迟无关紧要。”",
+          "truth": "错。分频器处于反馈路径中，其附加相位噪声会像参考噪声一样被放大 $N^2$ 倍直达输出端！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "与简单的异或门（XOR）鉴相器相比，边沿触发三态 PFD 的最大优势是什么？",
+      "options": [
+        "只能工作在 50% 占空比下",
+        "同时感知相位差和频率差，大幅拓宽环路捕获范围且对输入占空比不敏感",
+        "不需要反馈分频器",
+        "完全没有电路延迟"
+      ],
+      "answer": 1,
+      "explanation": "三态 PFD 通过边沿触发记忆实现鉴频 + 鉴相，锁定范围几乎只受 VCO 调谐范围限制。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "若电荷泵电流 $I_{\\text{CP}} = 100\\ \\mu\\text{A}$，相位差 $\\Delta\\phi = \\pi/2\\text{ rad}$（90°），则一个参考周期内平均注入电荷泵输出电流是多少 μA？",
+      "answer": 25,
+      "tolerance": 0.5,
+      "unit": "μA",
+      "explanation": "$\\overline{I_{\\text{out}}} = \\frac{I_{\\text{CP}}}{2\\pi}\\cdot\\frac{\\pi}{2} = \\frac{I_{\\text{CP}}}{4} = 25\\ \\mu\\text{A}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "为什么工程中特意在 PFD 复位路径里加入一小段延迟（Anti-Backlash 脉冲）？",
+      "options": [
+        "增大功耗",
+        "确保零相位差附近 UP/DN 开关仍能充分开启，彻底消除鉴相死区",
+        "降低参考频率",
+        "提高分频比"
+      ],
+      "answer": 1,
+      "explanation": "最小共开脉宽防止电荷泵开关在小相位差下打不开，消除死区并抑制近端抖动。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "反馈分频器自身产生的随机时间抖动折算到 PLL 带内输出端时，其功率谱密度会被如何处理？",
+      "options": [
+        "完全被滤除",
+        "与参考噪声一样被放大 $N^2$ 倍（+$20\\log_{10}N$ dB）",
+        "缩小 $N^2$ 倍",
+        "与 $N$ 无关"
+      ],
+      "answer": 1,
+      "explanation": "分频器与参考源处于同一鉴相比较点之前，带内噪声功率同样按 $N^2$ 放大传递至输出。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.loop-dynamics-stability", "pll.fractional-n-sigma-delta"]
+}

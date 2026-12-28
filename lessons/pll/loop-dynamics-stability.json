@@ -1,0 +1,134 @@
+{
+  "id": "pll.loop-dynamics-stability",
+  "domain": "pll",
+  "stage": 10,
+  "title_zh": "环路动力学与稳定性",
+  "title_en": "Loop Dynamics and Stability",
+  "reading_minutes": 14,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 2 章 §2.2–2.3 线性模型与稳定性",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 8
+  },
+  "micro_ids": [
+    "foundations.laplace-poles-zeros",
+    "foundations.transfer-function-blocks",
+    "foundations.bode-magnitude-phase",
+    "foundations.rc-transient-response",
+    "foundations.capacitor-impedance-pole",
+    "foundations.kcl-kvl-node-loop",
+    "foundations.negative-feedback-loop"
+  ],
+  "symbols": [
+    { "symbol": "ω_n", "meaning": "自然角频率", "unit": "rad/s" },
+    { "symbol": "ζ", "meaning": "阻尼因子", "unit": "无量纲" },
+    { "symbol": "ω_c", "meaning": "开环单位增益交越角频率", "unit": "rad/s" },
+    { "symbol": "ω_z", "meaning": "环路滤波器稳定零点 1/(R1·C1)", "unit": "rad/s" },
+    { "symbol": "K_VCO", "meaning": "VCO 调谐增益", "unit": "rad/(s·V)" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 为什么接了纯积分电容后，PLL 自己振荡起来了？",
+      "body": [
+        "为了消除静态相位误差，我们兴冲冲地给 PFD+CP 接了一只纯电容 $C_1$（直流阻抗无穷大，能“记住”任意锁定电压）。然而上电一看，$V_{\\text{ctrl}}$ 根本停不下来，反而像秋千一样无休止地来回摆动！",
+        "罪魁祸首很简单：VCO 本身在相位域是一个理想积分器 $\\frac{K_{\\text{VCO}}}{s}$（$-90^\\circ$），电荷泵加纯电容又是第二个积分器 $\\frac{I_{\\text{CP}}}{2\\pi C_1 s}$（再 $-90^\\circ$）。开环传递函数：$$H_{\\text{open}}(s) = \\frac{I_{\\text{CP}} K_{\\text{VCO}}}{2\\pi N C_1 s^2}$$相位死死钉在 $-180^\\circ$，阻尼系数 $\\zeta = 0$，**相位裕度恰好为 $0^\\circ$**——锁相环退化成了调制振荡器。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 串联电阻零点：把相位从 −180° 拉回来",
+      "body": [
+        "第一直觉是在电容两端**并联**电阻加阻尼——但并联电阻会在直流漏掉电流，逼出静态相位误差，前功尽弃！",
+        "正确的手法是在主电容 $C_1$ 上**串联**电阻 $R_1$：低频直流电容依然开路（保持零静态相位误差），高频过零点 $\\omega_z = \\frac{1}{R_1 C_1}$ 后电阻接管阻抗，幅频斜率从 $-40\\text{ dB/dec}$ 放缓到 $-20\\text{ dB/dec}$，相位从 $-180^\\circ$ 大幅抬升！开环传递函数变为：$$H_{\\text{open}}(s) = \\frac{I_{\\text{CP}} K_{\\text{VCO}}}{2\\pi N C_1}\\cdot\\frac{R_1 C_1 s + 1}{s^2}$$",
+        "只要令 $\\omega_z \\approx \\omega_c/3 \\sim \\omega_c/4$，交越频率处就能稳获 **$60^\\circ$ 以上相位裕度**。这就是工业界绝对主力——**二型二阶锁相环**（两个原点极点 = 二型；闭环分母二次 = 二阶）。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig6-bode.svg",
+          "caption": "图 1 · 串联电阻引入左半平面零点，将开环相位从 −180° 拉回安全裕度区间"
+        }
+      ],
+      "anim_slot": {
+        "id": "pll-lock",
+        "milestone": "M2",
+        "title": "交互示意动画预留位：PLL 锁定动态（调阻尼 ζ / 带宽 f_c）",
+        "description": "M2 将上线实时 Canvas/SVG 阶跃响应仿真：拖动 ω_c 与 ζ（从欠阻尼 0.2 到临界/过阻尼 1.2），直观看到控制电压 V_ctrl 与相位误差如何振铃、收敛与锁定。"
+      },
+      "worked_example": {
+        "title": "例题 2.1 · 估算环路自然频率量级与电容面积",
+        "problem": "2.4 GHz PLL，$N = 60$（$f_{\\text{ref}} = 40\\text{ MHz}$），$I_{\\text{CP}} = 100\\ \\mu\\text{A}$，$K_{\\text{VCO}} = 2\\pi \\times 200\\text{ MHz/V}$，$C_1 = 100\\text{ pF}$。估算 $\\omega_n$、$f_n$ 与电容面积。",
+        "solution": "$$\\omega_n = \\sqrt{\\frac{I_{\\text{CP}} K_{\\text{VCO}}}{2\\pi N C_1}} = \\sqrt{\\frac{10^{-4} \\times 2\\pi\\times 2\\times 10^8}{2\\pi \\times 60 \\times 10^{-10}}} \\approx 1.83\\times 10^6\\text{ rad/s} \\implies f_n \\approx 291\\text{ kHz}$$",
+        "remark": "291 kHz 远低于 40 MHz（约 1/137），连续时间近似成立。按 MIM/MOM 电容典型密度约 $2\\text{ fF}\\cdot\\mu\\text{m}^{-2}$ 估算，仅 100 pF 电容就占约 $50{,}000\\ \\mu\\text{m}^2$——环路滤波器往往是面积大户！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：常见稳定性陷阱",
+      "items": [
+        {
+          "bait": "“既然想引入阻尼，在滤波电容两端并联一只电阻最省事！”",
+          "truth": "错。并联电阻会把直流阻抗拉成有限值 $R$，锁定电压持续泄放电流，迫使 PFD 每周期张开静态相位差窗口补电，参考杂散与静态误差齐飞。"
+        },
+        {
+          "bait": "“只要算准 $K_{\\text{VCO}} = 200\\text{ MHz/V}$ 代进公式就行。”",
+          "truth": "量纲炸弹！相位域公式里的 $K_{\\text{VCO}}$ 必须用 **$\\text{rad/(s}\\cdot\\text{V)}$**；工艺文档若给 Hz/V，务必先乘 $2\\pi$！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "电荷泵驱动纯电容 $C_1$ 时，为什么开环相位死死钉在 $-180^\\circ$（零相位裕度）？",
+      "options": [
+        "因为分频器贡献了 $-180^\\circ$",
+        "因为电荷泵+纯电容与 VCO 在相位域各是一个理想积分器（各贡献 $-90^\\circ$），合计 $-180^\\circ$",
+        "因为晶振反相了",
+        "因为电阻太大"
+      ],
+      "answer": 1,
+      "explanation": "两个原点极点 $1/s^2$ 带来 $-180^\\circ$ 恒定相移，阻尼因子 $\\zeta = 0$，必须串联零点电阻拉回相位。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "要同时“保持直流零静态相位误差”和“为环路提供正相移稳定裕度”，阻尼电阻 $R_1$ 应当怎么接？",
+      "options": [
+        "与 $C_1$ 并联",
+        "与 $C_1$ 串联（产生左半平面零点 $\\omega_z = 1/(R_1 C_1)$）",
+        "接到电源 $V_{\\text{DD}}$ 上",
+        "直接替换掉 $C_1$"
+      ],
+      "answer": 1,
+      "explanation": "串联电阻在直流下被电容阻断（保留无穷大直流阻抗），在交越频率附近接管阻抗提供正相位超前。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "按连续时间近似的 Gardner 经验极限，当参考频率 $f_{\\text{ref}} = 40\\text{ MHz}$ 时，环路带宽 $f_c$ 一般不超过多少 MHz？",
+      "answer": 4,
+      "tolerance": 0.1,
+      "unit": "MHz",
+      "explanation": "通常限制 $f_c \\le f_{\\text{ref}}/10 = 40 / 10 = 4.0\\text{ MHz}$ 以保障离散采样稳定性。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "“二型二阶 PLL”中的“型（Type）”和“阶（Order）”分别指什么？",
+      "options": [
+        "“型”指芯片管脚数，“阶”指金属层数",
+        "“型”指开环原点极点（积分器）个数，“阶”指闭环特征方程（分母）最高次数",
+        "两者都指滤波器电阻个数",
+        "“型”指电源电压等级"
+      ],
+      "answer": 1,
+      "explanation": "Type-II 意味着开环有两个原点极点（零稳态频差与零稳态相差）；Order-2 意味着闭环分母为二次多项式。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.cp-pll-architecture", "pll.adpll-architecture"]
+}

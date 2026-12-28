@@ -1,0 +1,121 @@
+{
+  "id": "pll.tdc-fundamentals",
+  "domain": "pll",
+  "stage": 50,
+  "title_zh": "时间数字转换器",
+  "title_en": "Time-to-Digital Converter",
+  "reading_minutes": 12,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 5 章 §5.2 时间数字转换器（TDC）",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 21
+  },
+  "micro_ids": [
+    "foundations.ring-oscillator-delay",
+    "foundations.quantization-noise-floor",
+    "foundations.adc-dac-basics",
+    "foundations.comparator-regeneration",
+    "foundations.metastability",
+    "foundations.setup-hold-time"
+  ],
+  "symbols": [
+    { "symbol": "dt_res", "meaning": "TDC 时间量化分辨率（最小步长）", "unit": "s" },
+    { "symbol": "dt_in", "meaning": "参考与反馈沿之间的时间差", "unit": "s" },
+    { "symbol": "D_out", "meaning": "TDC 数字输出码字", "unit": "LSB" },
+    { "symbol": "L_TDC", "meaning": "TDC 带内单边带等效相噪基底", "unit": "dBc/Hz" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 把“时间差”切成一格一格的尺子",
+      "body": [
+        "在 ADPLL 里，没有电压脉冲和模拟电荷泵，参考与反馈沿之间的时间差 $\\Delta t_{\\text{in}}$ 必须由**时间数字转换器（TDC）**翻译成数字码字。",
+        "最朴素的 Flash 型 TDC 是一条反相器延迟链 + 一排并行 DFF：参考信号沿链传播，反馈沿按下快门同时采样各节点状态，输出的温度计码译成二进制。最小时间步长即为单级反相器延迟 $\\Delta t_{\\text{res}} = t_{\\text{inv}}$（28 nm 下约 15–25 ps）。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig15-adpll-arch.svg",
+          "caption": "图 1 · TDC 在 ADPLL 中的位置：把时间差转化为数字相位误差码字"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. TDC 量化噪声公式（谨防经典 3 dB 陷阱！）",
+      "body": [
+        "时间量化误差近似在 $[-\\Delta t_{\\text{res}}/2, +\\Delta t_{\\text{res}}/2]$ 均匀分布，方差为 $\\sigma_t^2 = \\Delta t_{\\text{res}}^2/12$；折算至 DCO 输出端（$\\omega_0 = 2\\pi f_0$）的相位方差为：$$\\sigma_\\phi^2 = \\frac{(2\\pi f_0)^2 \\Delta t_{\\text{res}}^2}{12}$$",
+        "每个参考周期 $1/f_{\\text{ref}}$ 采样一次并均匀白化在 $[-f_{\\text{ref}}/2, +f_{\\text{ref}}/2]$ 上时，双边带谱密度 $S_{\\phi,\\text{2s}} = \\sigma_\\phi^2/f_{\\text{ref}}$，单边带总谱密度 $S_{\\phi,\\text{1s}} = 2\\sigma_\\phi^2/f_{\\text{ref}}$，而 **IEEE 标准单边带相位噪声 $\\mathcal{L} \\equiv S_{\\phi,\\text{1s}}/2 = S_{\\phi,\\text{2s}}$**，因此：$$\\mathcal{L}_{\\text{TDC}}(f) = 10\\log_{10}\\left[\\frac{(2\\pi f_0)^2 \\Delta t_{\\text{res}}^2}{12 f_{\\text{ref}}}\\right]$$"
+      ],
+      "callout": {
+        "title": "常见 3 dB 陷阱：分母是 12 f_ref，绝不是 24 f_ref！",
+        "text": "不少资料误把双边带谱密度 $\\sigma_\\phi^2/f_{\\text{ref}}$ 又除以了一次 2（写成 $24 f_{\\text{ref}}$），让估算出的带内相噪凭空乐观 3 dB！做预算表时务必核对分母为 **$12 f_{\\text{ref}}$**。"
+      },
+      "worked_example": {
+        "title": "例题 5.1 · 20 ps 反相器链 TDC 够不够用？",
+        "problem": "$f_0 = 2.4\\text{ GHz}, f_{\\text{ref}} = 40\\text{ MHz}, \\Delta t_{\\text{res}} = 20\\text{ ps}$。求带内相噪基底，以及想压到 $-108\\text{ dBc/Hz}$ 需要多细的分辨率（理论估算值）。",
+        "solution": "$\\sigma_\\phi^2 = \\frac{(2\\pi\\times 2.4\\times 10^9)^2 (20\\times 10^{-12})^2}{12} \\approx 7.580\\times 10^{-3}\\text{ rad}^2$。代入正确分母 $12 f_{\\text{ref}}$：$$\\mathcal{L}_{\\text{TDC}} = 10\\log_{10}\\left(\\frac{7.580\\times 10^{-3}}{40\\times 10^6}\\right) \\approx \\mathbf{-97.2\\text{ dBc/Hz}}$$想达到 $-108\\text{ dBc/Hz}$ 需再压 10.8 dB，反推 $\\Delta t_{\\text{res}} \\le \\mathbf{5.78\\text{ ps}}$。",
+        "remark": "−97.2 dBc/Hz 远不够蜂窝通信与高阶 Wi-Fi 使用。因此高性能 ADPLL 必须采用游标（Vernier）延迟链、时间放大器或噪声整形 TDC，将等效步进推进到皮秒甚至亚皮秒级。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：TDC 非线性与亚稳态",
+      "items": [
+        {
+          "bait": "“只要把 TDC 平均步长做到 2 ps，带内性能就一定稳稳达标！”",
+          "truth": "不一定！延迟链各单元受器件失配影响会有 DNL/INL，在小数分频下会触发杂散与噪声折叠；同时 DFF 采样必有亚稳态风险，需要泡码纠错与后台增益归一化校准。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "按 IEEE 标准定义，均匀白化 TDC 量化噪声的带内单边带相位噪声基底公式，分母应当是？",
+      "options": [
+        "$24 f_{\\text{ref}}$",
+        "$12 f_{\\text{ref}}$",
+        "$6 f_{\\text{ref}}$",
+        "$2 f_{\\text{ref}}$"
+      ],
+      "answer": 1,
+      "explanation": "$\\mathcal{L}_{\\text{TDC}} = S_{\\phi,\\text{1s}}/2 = S_{\\phi,\\text{2s}} = \\sigma_\\phi^2/f_{\\text{ref}} = \\frac{(2\\pi f_0)^2\\Delta t_{\\text{res}}^2}{12 f_{\\text{ref}}}$；用 $24 f_{\\text{ref}}$ 会错少 3 dB。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "在 $f_0 = 2.4\\text{ GHz}, f_{\\text{ref}} = 40\\text{ MHz}$ 下，分辨率 $\\Delta t_{\\text{res}} = 20\\text{ ps}$ 的 TDC 带内相噪基底约为多少 dBc/Hz？（允许误差 ±0.5）",
+      "answer": -97.2,
+      "tolerance": 0.5,
+      "unit": "dBc/Hz",
+      "explanation": "用正确公式 $10\\log_{10}[(2\\pi f_0)^2\\Delta t_{\\text{res}}^2/(12 f_{\\text{ref}})]$ 得 $-97.2\\text{ dBc/Hz}$。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "若把目标频率提高到 $f_0 = 5\\text{ GHz}$、$f_{\\text{ref}} = 50\\text{ MHz}$，要求 TDC 带内基底 $\\le -112\\text{ dBc/Hz}$，允许的最大时间分辨率约是多少 ps？（允许误差 ±0.2）",
+      "answer": 1.96,
+      "tolerance": 0.2,
+      "unit": "ps",
+      "explanation": "$\\Delta t_{\\text{res}} \\le \\frac{\\sqrt{12\\times 50\\times 10^6\\times 10^{-11.2}}}{2\\pi\\times 5\\times 10^9} \\approx 1.96\\text{ ps}$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "为了把 TDC 的等效时间分辨率突破单级反相器门延迟（15–25 ps）的限制，工业界常用哪种技术？",
+      "options": [
+        "去掉采样触发器",
+        "游标延迟链（Vernier）、时间放大器（TA）或噪声整形 ΣΔ TDC",
+        "把电感加粗",
+        "降低参考频率"
+      ],
+      "answer": 1,
+      "explanation": "Vernier 利用两条延迟链之差 $(t_1 - t_2)$ 实现亚门延迟步长；TA 放大残差时间后再量化。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.background-calibration"]
+}

@@ -1,0 +1,124 @@
+{
+  "id": "pll.loop-bandwidth-tradeoff",
+  "domain": "pll",
+  "stage": 50,
+  "title_zh": "环路带宽的权衡",
+  "title_en": "The Loop-Bandwidth Tradeoff",
+  "reading_minutes": 12,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 3 章 §3.5 环路带宽的噪声最优",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 15
+  },
+  "micro_ids": [
+    "foundations.noise-psd-filtering",
+    "foundations.variance-psd-integral",
+    "foundations.bode-magnitude-phase",
+    "foundations.transfer-function-blocks"
+  ],
+  "symbols": [
+    { "symbol": "f_BW", "meaning": "PLL 闭环环路带宽", "unit": "Hz" },
+    { "symbol": "L_in,eq", "meaning": "折算至参考输入端的等效相噪底", "unit": "dBc/Hz" },
+    { "symbol": "σ_t", "meaning": "积分均方根时间抖动（须注明带宽）", "unit": "s" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 带宽既不能太窄，也不能太宽",
+      "body": [
+        "环路带宽 $f_{\\text{BW}}$ 是 PLL 架构师手里最重要的“调音旋钮”。把它拧大，跳频锁定更快、VCO 低频噪声压得更狠，但带内参考/PFD/CP 噪声和参考杂散会大举涌入；把它拧小，杂散干净了、参考噪声滤掉了，但 VCO 近端噪声失控、锁定变慢。",
+        "如果暂时只看随机抖动最小化，最优带宽其实有一个极其漂亮的解析锚点：**恰好对准“折算后带内噪底”与“自由振荡 VCO 相噪”两条曲线的交点。**"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 噪声最优交点与四维权衡",
+      "body": [
+        "闭环输出相位噪声可写成两股噪声的加权叠加：$$\\mathcal{L}_{\\text{out}}(\\Delta f) = N^2\\mathcal{L}_{\\text{in,eq}}(\\Delta f)\\left|H_{\\text{LP,u}}\\right|^2 + \\mathcal{L}_{\\text{VCO}}(\\Delta f)\\left|H_{\\text{HP}}\\right|^2$$当带内平坦、VCO 按 $-20\\text{ dB/dec}$ 滚降时，在交点 $f_{\\text{BW,opt}}$ 满足：$$N^2\\mathcal{L}_{\\text{in,eq}}(f_{\\text{BW,opt}}) = \\mathcal{L}_{\\text{VCO}}(f_{\\text{BW,opt}})$$此时任意偏离交点都会用较高的一条噪声曲线去替换较低的一条，总积分抖动必然上升！",
+        "工程实践中还须同时复核另外三大约束：① **稳定性**（Gardner 极限 $f_{\\text{BW}} \\le f_{\\text{ref}}/10$）；② **参考/分数杂散衰减**（带宽越窄衰减越深）；③ **跳频锁定时间**（$t_{\\text{lock}} \\propto 1/f_{\\text{BW}}$）。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig4-noise.svg",
+          "caption": "图 1 · 两条噪声曲线交点即为总积分抖动最小的最优环路带宽"
+        }
+      ],
+      "anim_slot": {
+        "id": "phase-noise-bw",
+        "milestone": "M2",
+        "title": "交互示意动画预留位：拖动 f_BW 寻找最小抖动谷底",
+        "description": "M2 将上线实时拖动 f_BW 的交互图：同步显示参考低通、VCO 高通合成曲谱以及 10 kHz–20 MHz 积分抖动（fs）的实时数值。"
+      },
+      "worked_example": {
+        "title": "例题 3.2 · 寻找 2.4 GHz PLL 最优带宽（10 kHz–20 MHz 积分）",
+        "problem": "$f_{\\text{ref}} = 40\\text{ MHz}, N = 60$，综合输入等效噪底 $-150\\text{ dBc/Hz}$；VCO 在 $1\\text{ MHz}$ 处为 $-120\\text{ dBc/Hz}$（$-20\\text{ dB/dec}$）。求最优带宽与三种带宽下的抖动对比（理想砖墙近似估算）。",
+        "solution": "带内折算至输出为 $-150 + 20\\log_{10}(60) \\approx -114.44\\text{ dBc/Hz}$。令 VCO 等于该值解得：$$f_{\\text{BW,opt}} = 1\\text{ MHz}\\times 10^{-5.56/20} \\approx \\mathbf{527\\text{ kHz}}$$在 **10 kHz–20 MHz** 积分带内：100 kHz → **300.6 fs**；527 kHz（最优）→ **180.6 fs**；2 MHz → **258.8 fs**。",
+        "remark": "对准交点比偏窄或偏宽降低了 30%–40% 的总抖动！实际三阶环路在交越附近有轻微隆起（Peaking），工程上常略低于交点 10%–20% 选型。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：带宽盲目求宽",
+      "items": [
+        {
+          "bait": "“既然环路能压制 VCO 噪声，那把带宽做得越宽总抖动一定越低！”",
+          "truth": "错！越过交点后，参考源/PFD/CP 被 $N^2$ 放大后的噪底已经高于干净的 VCO，再展宽带宽等于把更吵的噪声放进输出频谱，抖动不降反升。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "仅从最小化总积分抖动的角度看，最优环路带宽 $f_{\\text{BW,opt}}$ 应该放在哪里？",
+      "options": [
+        "尽可能接近 $f_{\\text{ref}}$",
+        "尽可能接近 0 Hz",
+        "折算至输出端的带内参考/PFD 噪声曲线与 VCO 自由相噪曲线的交点处",
+        "任意 1 MHz"
+      ],
+      "answer": 2,
+      "explanation": "在交点处低频选用较低的参考折算噪声、高频选用较低的 VCO 噪声，总积分面积最小。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "某 PLL 带内折算噪底为 $-116.4\\text{ dBc/Hz}$，VCO 在 1 MHz 处为 $-110\\text{ dBc/Hz}$ 并按 $-20\\text{ dB/dec}$ 滚降。交点带宽 $f_{\\text{BW,opt}}$ 约为多少 MHz？（允许误差 ±0.15）",
+      "answer": 2.09,
+      "tolerance": 0.15,
+      "unit": "MHz",
+      "explanation": "$-110 - 20\\log_{10}(f/1\\text{ MHz}) = -116.4 \\implies f = 10^{6.4/20} \\approx 2.09\\text{ MHz}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "若为了加快跳频锁定时间，把环路带宽从最优值 $527\\text{ kHz}$ 强行拉宽到 $2\\text{ MHz}$，下面哪两项通常会同时恶化？",
+      "options": [
+        "总积分抖动与参考/分数杂散抑制",
+        "晶振厚度与芯片面积",
+        "分频比 $N$ 与直流电源电压",
+        "电阻热噪声温度"
+      ],
+      "answer": 0,
+      "explanation": "过宽的带宽不仅放大更多带内参考/CP 噪声，还削弱了对高频杂散与 $\\Sigma\\Delta$ 量化噪声的滤波衰减。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "为什么在例题 3.2 的最优带宽基础上，实际工程里常把 $f_{\\text{BW}}$ 设在略低于交点的位置？",
+      "options": [
+        "因为交越频率附近存在闭环噪声隆起（Peaking），且收窄一点还能改善杂散与 ΣΔ 抑制",
+        "因为电阻买不到精确值",
+        "因为 VCO 会停振",
+        "只是习惯"
+      ],
+      "answer": 0,
+      "explanation": "真实三阶/四阶环路并非理想砖墙，交越区有数 dB 隆起，略偏下通常能得到更稳健的总抖动与杂散。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.injection-locking", "pll.modeling-verification"]
+}

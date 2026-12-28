@@ -1,0 +1,116 @@
+{
+  "id": "pll.background-calibration",
+  "domain": "pll",
+  "stage": 100,
+  "title_zh": "后台校准",
+  "title_en": "Background Calibration",
+  "reading_minutes": 12,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 6 章 §6.1 背景校准与 AFC",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 25
+  },
+  "micro_ids": [
+    "foundations.pvt-variation",
+    "foundations.temperature-coefficient",
+    "foundations.finite-state-machine",
+    "foundations.varactor-tuning-cv",
+    "foundations.capacitor-array-dac",
+    "foundations.stochastic-averaging-spur"
+  ],
+  "symbols": [
+    { "symbol": "K_VCO", "meaning": "局域压控振荡器增益", "unit": "rad/(s·V)" },
+    { "symbol": "C_SCA", "meaning": "开关电容阵列总电容", "unit": "F" },
+    { "symbol": "T_win", "meaning": "AFC 频率测量计数窗口", "unit": "s" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 宽调谐范围与低 K_VCO 为什么天生水火不容？",
+      "body": [
+        "一颗 5 GHz 射频 LC-VCO 为了覆盖工艺偏差与 $-40^\\circ\\text{C} \\sim 125^\\circ\\text{C}$ 温漂，至少需要覆盖 4.0–6.0 GHz（±20%）。如果只靠一颗大变容管在 0.8 V 摆幅内硬调，所需增益高达 $K_{\\text{VCO}} = 2\\pi\\times 2.5\\text{ GHz/V}$！",
+        "后果极其惨烈：控制线上哪怕只有 $10\\text{ nV}/\\sqrt{\\text{Hz}}$ 的白噪声（约等于 300 K 下 6 kΩ 电阻热噪声），在 1 MHz 频偏处就会激起 **−95.1 dBc/Hz** 的恶劣相噪；若把局域 $K_{\\text{VCO}}$ 降到 $2\\pi\\times 100\\text{ MHz/V}$，则骤降至 **−123.0 dBc/Hz**（直接改善 **28 dB**！）。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. AFC 自动频带校准与 K_VCO 线性化",
+      "body": [
+        "标准解法是拆成“开关电容阵列粗调 + 小变容管细调”：上电或切信道瞬间，**自动频率校准（AFC）**状态机断开模拟闭环、钳位 $V_{\\text{ctrl}} = V_{\\text{DD}}/2$，用固定窗口测频计数器做二分搜索（SAR），在 $M$ 步内选出最贴近目标频率的子频带编码，再重新闭合模拟环路。",
+        "此外，对 LC 谐振频率求导得：$$K_{\\text{VCO}} = \\frac{\\omega_0^3 L}{2}\\left|\\frac{\\mathrm{d}C_{\\text{var}}}{\\mathrm{d}V_{\\text{ctrl}}}\\right|$$**$K_{\\text{VCO}}$ 与振荡频率三次方成正比**！因此全频段内常需用查找表（LUT）联动调节 $I_{\\text{CP}}$（或 ADPLL 的 TDC/DCO 归一化增益），维持环路带宽恒定。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig16-afc-bands.svg",
+          "caption": "图 1 · 开关电容阵列多频带重叠与高温 100°C 下移后的锁定余量"
+        }
+      ],
+      "worked_example": {
+        "title": "例题 · 4 GHz → 6 GHz 的 K_VCO 三次方漂移",
+        "problem": "同一组变容管与固定电感下，假定 $\\mathrm{d}C_{\\text{var}}/\\mathrm{d}V_{\\text{ctrl}}$ 近似不变，从 4 GHz 切到 6 GHz 时 $K_{\\text{VCO}}$ 理论增大几倍？",
+        "solution": "$$\\frac{K_{\\text{VCO}}(6\\text{ GHz})}{K_{\\text{VCO}}(4\\text{ GHz})} = \\left(\\frac{6}{4}\\right)^3 = 1.5^3 = \\mathbf{3.375\\text{ 倍}}$$",
+        "remark": "若不做 $K_{\\text{VCO}}$ 与 $I_{\\text{CP}}$ 的联动校准，高端信道的环路带宽会直接膨大三倍多，轻易侵蚀相位裕度甚至失稳。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：相邻子频带只重叠 5% 够吗？",
+      "items": [
+        {
+          "bait": "“64 条子频带只要首尾勉强搭上 5%，全频段就一定不会有空洞！”",
+          "truth": "绝对不行！若芯片在 −40°C 完成 AFC 选带锁定，全速运行升温到 100°C 后寄生电容变化会把整条曲线拉低上百 MHz，5% 重叠瞬间被耗尽导致 $V_{\\text{ctrl}}$ 撞轨失锁。业界普遍要求相邻子频带至少预留 **30%–50%** 重叠度！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "为什么 AFC 粗调开关电容阵列通常要求相邻子频带之间预留 **30%–50%** 的频率重叠度？",
+      "options": [
+        "为了节省芯片面积",
+        "防止芯片校准锁定后因工作温度或电源电压实时漂移而耗尽细调变容管范围、撞轨失锁",
+        "为了增大 $K_{\\text{VCO}}$",
+        "为了让电感谐振更快"
+      ],
+      "answer": 1,
+      "explanation": "AFC 仅在切信道瞬间执行，后续温漂需由细调变容管扛住，充足重叠度是全温区不失锁的硬保证。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "在固定变容管与电感下，$K_{\\text{VCO}} \\propto \\omega_0^3$。频率从 4 GHz 升到 6 GHz 时，$K_{\\text{VCO}}$ 理论增大为原来的多少倍？（允许误差 ±0.1）",
+      "answer": 3.375,
+      "tolerance": 0.1,
+      "unit": "倍",
+      "explanation": "$(6/4)^3 = 1.5^3 = 3.375$ 倍。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "控制节点存在 $10\\text{ nV}/\\sqrt{\\text{Hz}}$ 白噪声密度，在 $\\Delta f = 1\\text{ MHz}$ 处若将 $K_{\\text{VCO}}$ 从 $2\\pi\\times 2.5\\text{ GHz/V}$ 降至 $2\\pi\\times 100\\text{ MHz/V}$，单边带相位噪声改善多少 dB？（允许误差 ±0.5）",
+      "answer": 28,
+      "tolerance": 0.5,
+      "unit": "dB",
+      "explanation": "$\\mathcal{L} \\propto K_{\\text{VCO}}^2$，改善 $20\\log_{10}(2500/100) = 20\\log_{10}(25) \\approx 27.96\\text{ dB}$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在宽带 CP-PLL 中，为了抵消 $K_{\\text{VCO}}$ 随频段变化对环路带宽的影响，工程上最常采用哪项措施？",
+      "options": [
+        "根据频段编码通过 LUT 动态调节电荷泵电流 $I_{\\text{CP}}$，使乘积 $I_{\\text{CP}}\\cdot K_{\\text{VCO}}$ 近似恒定",
+        "把参考频率随意改掉",
+        "去掉环路滤波器",
+        "只用最高频段"
+      ],
+      "answer": 0,
+      "explanation": "环路增益与交越频率正比于 $I_{\\text{CP}} K_{\\text{VCO}}$，联动校准可让带宽与阻尼全频段一致。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.frontier-clocking"]
+}

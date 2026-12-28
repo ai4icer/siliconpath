@@ -1,0 +1,120 @@
+{
+  "id": "pll.reference-spurs",
+  "domain": "pll",
+  "stage": 50,
+  "title_zh": "参考杂散与非理想效应",
+  "title_en": "Reference Spurs and Non-Idealities",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 2 章 §2.4 & 第 1 章习题 1.2/1.3",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 9
+  },
+  "micro_ids": [
+    "foundations.fourier-spectrum-tones",
+    "foundations.stochastic-averaging-spur",
+    "foundations.current-mirror-matching",
+    "foundations.switch-charge-injection",
+    "foundations.supply-noise-coupling"
+  ],
+  "symbols": [
+    { "symbol": "f_ref", "meaning": "参考频率（杂散出现于 f_out ± k·f_ref）", "unit": "Hz" },
+    { "symbol": "delta_I", "meaning": "电荷泵 UP/DN 电流失配", "unit": "A" },
+    { "symbol": "t_on", "meaning": "PFD 反盲区共开脉宽", "unit": "s" },
+    { "symbol": "K_VCO", "meaning": "VCO 调谐增益", "unit": "rad/(s·V)" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 锁相环明明锁住了，为什么频谱两侧还长着尖刺？",
+      "body": [
+        "在理想的连续时间相位模型里，锁定后控制电压是一条绝对平坦的直线，输出频谱干净无比。但真实芯片每过一个参考周期 $T_{\\text{ref}}$ 都要做一次鉴相比较——只要存在一丁点周期性扰动，$V_{\\text{ctrl}}$ 就会按 $f_{\\text{ref}}$ 上下抖动，经 VCO 调频在载波两侧 $f_{\\text{out}} \\pm k f_{\\text{ref}}$ 处长出对称尖刺，这就是**参考杂散（Reference Spurs）**。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 四大元凶与窄带调频估算",
+      "body": [
+        "控制线上出现周期纹波的四大常见根源：① **电荷泵 UP/DN 电流失配**（$\\Delta I$）；② **开关时序偏移 / 电荷注入与时钟馈通**；③ **滤波节点直流漏电**（栅极隧穿漏电迫使 CP 每周期补电）；④ **电源/衬底耦合**。",
+        "假设 $V_{\\text{ctrl}}$ 上最终残留频率为 $f_m$、幅度为 $V_m$ 的基波正弦纹波，在窄带调频近似（$\\beta = \\frac{K_{\\text{VCO}}V_m}{\\omega_m} \\ll 1$）下，单边带杂散电平为：$$\\text{Spur}_{\\text{dBc}} = 20\\log_{10}\\left(\\frac{K_{\\text{VCO}} V_m}{2 \\omega_m}\\right) = 20\\log_{10}\\left(\\frac{K_{\\text{VCO}} V_m}{4\\pi f_m}\\right)$$",
+        "这直接指出了抑制杂散的三板斧：① 降低 $K_{\\text{VCO}}$（用开关电容阵列粗调）；② 用并联小电容 $C_2$ 或额外极点在 $f_{\\text{ref}}$ 处重度衰减纹波；③ 校准/匹配电荷泵并减小反盲区脉宽 $t_{\\text{on}}$。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig7-ripple.svg",
+          "caption": "图 1 · 周期性电荷泵电流脉冲在滤波阻抗上产生纹波，加 C2 后显著平滑"
+        }
+      ],
+      "worked_example": {
+        "title": "例题 1.3 · K_VCO 增大对电源纹波杂散的恶化",
+        "problem": "1.2 V 供电下 $V_{\\text{ctrl}}$ 有效线性摆幅 0.8 V，需覆盖 ±120 MHz 漂移。若把 $K_{\\text{VCO}}$ 从最小必需值贸然增大至 $2\\pi\\times 800\\text{ MHz/V}$，当 $V_{\\text{ctrl}}$ 上耦合 $V_m = 0.5\\ \\mu\\text{V}, f_m = 1\\text{ MHz}$ 正弦纹波时，杂散恶化多少 dB？",
+        "solution": "最小必需增益 $K_{\\text{VCO,min}} = 2\\pi\\times \\frac{240\\text{ MHz}}{0.8\\text{ V}} = 2\\pi\\times 300\\text{ MHz/V}$。代入窄带调频式（$\\beta \\le 4\\times 10^{-4} \\ll 1$）：$2\\pi\\times 300\\text{ MHz/V}$ 下为 **−82.5 dBc**；$2\\pi\\times 800\\text{ MHz/V}$ 下升至 **−74.0 dBc**，恶化 **$20\\log_{10}(800/300) \\approx 8.5\\text{ dB}$**。",
+        "remark": "切记：在 $V_m = 0.5\\text{ mV}$ 时边带已高达 −22.5 dBc 且不再满足窄带近似，实际做杂散预算时务必先核对 $\\beta \\ll 1$！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：占空比与双沿鉴相",
+      "items": [
+        {
+          "bait": "“为了把比较速率翻倍，我让 PFD 在参考时钟的上升沿和下降沿同时鉴相！”",
+          "truth": "小心大坑！只要参考时钟占空比偏离 50%（比如变成 45%），下降沿就会提前 $0.05 T_{\\text{ref}}$，每半周期交替制造强烈不对称纹波，反而把 $f_{\\text{out}} \\pm f_{\\text{ref}}$ 杂散拉得更高！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "整数分频 PLL 锁定后，由电荷泵电流失配与漏电引起的“参考杂散”出现在频谱的什么位置？",
+      "options": [
+        "仅出现在 0 Hz 直流处",
+        "主载波两侧 $f_{\\text{out}} \\pm k f_{\\text{ref}}$ 处（$k = 1,2,\\dots$）",
+        "随机游走没有固定位置",
+        "仅出现在 $f_{\\text{out}}/2$ 处"
+      ],
+      "answer": 1,
+      "explanation": "鉴相与开关每周期按 $f_{\\text{ref}}$ 重复一次，因此产生基频 $f_{\\text{ref}}$ 及其谐波边带。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "若将 VCO 调谐增益 $K_{\\text{VCO}}$ 从 $2\\pi\\times 300\\text{ MHz/V}$ 提高到 $2\\pi\\times 600\\text{ MHz/V}$，其余条件不变，窄带调频纹波杂散会恶化多少 dB？（允许误差 ±0.2）",
+      "answer": 6,
+      "tolerance": 0.2,
+      "unit": "dB",
+      "explanation": "杂散幅度正比于 $K_{\\text{VCO}}$，翻倍对应 $20\\log_{10}(2) \\approx +6.0\\text{ dB}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "为什么在先进薄栅氧 CMOS 工艺中，用 MOS 管当 PLL 环路积分电容会严重恶化参考杂散？",
+      "options": [
+        "MOS 电容栅极隧穿漏电流较大，迫使电荷泵每周期补充电荷，产生周期性纹波",
+        "MOS 电容电感太大",
+        "MOS 电容不能接金属",
+        "MOS 电容会降低参考频率"
+      ],
+      "answer": 0,
+      "explanation": "直流漏电需要 PFD 每周期额外开启 UP/DN 脉冲补偿，直接调制 $V_{\\text{ctrl}}$ 产生参考杂散。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "下面哪项措施**无法**有效压低参考杂散？",
+      "options": [
+        "降低局域 $K_{\\text{VCO}}$（拆分粗/细调）",
+        "加大滤波电容 $C_2$ 或增加一级高阶低通极点",
+        "提高 UP/DN 电流匹配度并减小反盲区脉宽 $t_{\\text{on}}$",
+        "直接移除并行小电容 $C_2$ 以节省面积"
+      ],
+      "answer": 3,
+      "explanation": "移除 $C_2$ 会恢复 $I_{\\text{CP}} R_1$ 矩形硬跳变纹波，使参考杂散剧烈恶化。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.fractional-n-sigma-delta", "pll.modeling-verification"]
+}

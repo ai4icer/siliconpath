@@ -1,0 +1,118 @@
+{
+  "id": "pll.landscape",
+  "domain": "pll",
+  "stage": 0,
+  "title_zh": "PLL 全景与时钟分类",
+  "title_en": "PLL Landscape and Clocking Taxonomy",
+  "reading_minutes": 8,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 1 章 为什么需要锁相环（导图）",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 3
+  },
+  "micro_ids": ["foundations.phase-frequency-integral"],
+  "symbols": [
+    { "symbol": "f_ref", "meaning": "参考时钟频率", "unit": "Hz" },
+    { "symbol": "f_out", "meaning": "输出时钟或本振频率", "unit": "Hz" },
+    { "symbol": "N", "meaning": "等效频率倍增/分频比", "unit": "无量纲" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 一张地图看懂锁相环大家族",
+      "body": [
+        "在扎进公式与晶体管之前，先退后一步俯瞰整个时钟综合世界。几乎每一颗无线射频芯片、CPU、FPGA 和高速 SerDes 内部，都藏着至少一颗**锁相环（PLL）**：它负责把一颗便宜稳健的低频石英晶振（常见 26–50 MHz），精准放大成数百 MHz 乃至数十 GHz 的低抖动高频时钟。",
+        "不同应用逼出了不同分支——你不需要一次背下所有缩写，只需记住它们各自在解决哪一对矛盾："
+      ],
+      "callout": {
+        "title": "三条主线贯通全卷（18 节）",
+        "text": "① **经典模拟主线**：整数 CP-PLL → 稳定性 → 参考杂散 → 小数分频 ΣΔ；② **先进数字主线**：ADPLL → TDC → DCO → DLF；③ **高性能前沿主线**：后台校准 → 注入锁定 → 亚采样 / 砰砰 / 毫米波综合。"
+      }
+    },
+    {
+      "kind": "section",
+      "heading": "2. 两大核心分类维度",
+      "body": [
+        "- **按分频比分类**：① **整数分频（Integer-N）**——$f_{\\text{out}} = N f_{\\text{ref}}$，结构简单但步进等于 $f_{\\text{ref}}$；② **小数分频（Fractional-N）**——通过多周期交替分频与 $\\Sigma\\Delta$ 整形突破步进限制，兼顾高 $f_{\\text{ref}}$、低带内噪声与细分辨率。",
+        "- **按实现域分类**：① **电荷泵模拟 PLL（CP-PLL）**——用电流脉冲和无源 RC 滤波器控制 VCO，成熟工艺下超低抖动表现极佳；② **全数字 PLL（ADPLL）**——用 TDC / DLF / DCO 取代模拟电压与大电容，在 28 nm 以下先进工艺中面积小、易校准、可重构。",
+        "- **按前沿增强技术分类**：**亚采样 PLL（SSPLL）**消除分频器噪声放大，**注入锁定倍频器（ILCM）**提供超宽带噪声抑制，**砰砰 PLL（BBPLL）**以 1 bit 判决极致省电。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig3-pll.svg",
+          "caption": "图 1 · 所有 PLL 分支的共同骨架：参考基准 + 相位比较 + 滤波 + 受控振荡器 + 反馈"
+        }
+      ],
+      "worked_example": {
+        "title": "例题 · 选对架构的第一步：估算倍频比 N",
+        "problem": "若晶振基准 $f_{\\text{ref}} = 40\\text{ MHz}$，分别需要合成 2.4 GHz Wi-Fi 本振与 28 GHz 5G 毫米波本振，等效倍频比 $N$ 与带内参考噪声放大倍数 $20\\log_{10}N$ 各是多少？",
+        "solution": "2.4 GHz：$N = 60$，抬升 $20\\log_{10}(60) \\approx 35.6\\text{ dB}$；28 GHz：$N = 700$，抬升 $20\\log_{10}(700) \\approx 56.9\\text{ dB}$。",
+        "remark": "倍率越高，带内噪声惩罚越狠——这就是为什么 28 GHz 毫米波系统往往采用级联倍频、注入锁定或亚采样架构来绕开巨额 $N^2$ 放大。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：新手学习路线误区",
+      "items": [
+        {
+          "bait": "“我想直接做前沿论文里的亚采样分数 PLL，能不能跳过整数 CP-PLL？”",
+          "truth": "几乎不行。亚采样消除的是分频器带来的 $N^2$ 放大，数字校准对付的是 VCO 漂移与 TDC 失配——不先吃透经典二型三阶环路与噪声分工，看任何前沿论文都只剩堆叠缩写。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "在无线射频芯片中，引入小数分频（Fractional-N）架构最核心的动机是什么？",
+      "options": [
+        "让芯片不需要电源供电",
+        "打破频率步进与参考频率 $f_{\\text{ref}}$ 的捆绑，实现细步进的同时保持高 $f_{\\text{ref}}$ 与低带内噪声",
+        "彻底去掉 VCO",
+        "只用于低于 1 MHz 的电路"
+      ],
+      "answer": 1,
+      "explanation": "整数分频步进等于 $f_{\\text{ref}}$，小数分频通过平均分频比与 $\\Sigma\\Delta$ 整形同时赢得细步进与高参考频率。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "下面哪类 PLL 主要用于解决 28 nm 以下先进 CMOS 工艺中“电压裕量低、大滤波电容面积贵且易漏电”的痛点？",
+      "options": [
+        "全数字 PLL（ADPLL）",
+        "纯 RC 模拟鉴频环",
+        "机械石英谐振器",
+        "开环倍频器"
+      ],
+      "answer": 0,
+      "explanation": "ADPLL 用 TDC、数字环路滤波器（DLF）和 DCO 取代模拟大电容与电流源，随工艺缩放显著受益。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "若参考晶振 $f_{\\text{ref}} = 40\\text{ MHz}$，合成 $f_{\\text{out}} = 2.4\\text{ GHz}$ 本振时，等效倍频比 $N$ 是多少？",
+      "answer": 60,
+      "tolerance": 0.1,
+      "unit": "倍",
+      "explanation": "$N = f_{\\text{out}}/f_{\\text{ref}} = 2400 / 40 = 60$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "哪一项前沿技术通过在相位路径上移除分频器并提高鉴相增益，专门攻击 PFD/CP 噪声被放大 $N^2$ 倍的瓶颈？",
+      "options": [
+        "增大滤波电阻",
+        "亚采样 PLL（SSPLL）",
+        "去掉晶振参考",
+        "把电感换成碳膜电阻"
+      ],
+      "answer": 1,
+      "explanation": "SSPLL 用高压摆率参考沿直接采样 VCO 过零点，从相位检测路径拿掉分频器，大幅抑制带内 CP 噪声放大。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.what-is-a-pll"]
+}

@@ -1,0 +1,125 @@
+{
+  "id": "pll.phase-noise-and-jitter",
+  "domain": "pll",
+  "stage": 10,
+  "title_zh": "相位噪声与抖动",
+  "title_en": "Phase Noise and Jitter",
+  "reading_minutes": 12,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 1 章 §1.5 & 第 3 章 §3.5",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 6
+  },
+  "micro_ids": [
+    "foundations.db-voltage-power",
+    "foundations.dbc-hz-psd",
+    "foundations.variance-psd-integral",
+    "foundations.noise-psd-filtering"
+  ],
+  "symbols": [
+    { "symbol": "L(Δf)", "meaning": "单边带相位噪声", "unit": "dBc/Hz" },
+    { "symbol": "σ_φ", "meaning": "均方根相位误差", "unit": "rad 或 °" },
+    { "symbol": "σ_t", "meaning": "均方根时间抖动（须注明积分带）", "unit": "s" },
+    { "symbol": "f_0", "meaning": "载波频率", "unit": "Hz" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 时域抖动与频域裙边：同一枚硬币的两面",
+      "body": [
+        "现实中的振荡波形永远不是教科书上的理想正弦波。在示波器余辉模式下，波形的过零点会在理想时刻前后随机晃动，这就是**抖动（Jitter，$\\sigma_t$）**；切到频谱仪上，同一份随机相位起伏会把尖锐的载波谱线涂抹成两侧对称的连续“噪声裙边”，即**相位噪声（$\\mathcal{L}(\\Delta f)$，单位 dBc/Hz）**。",
+        "两者之间只有一条精确桥梁——在指定积分频偏带 $[f_1, f_2]$ 内把噪声功率密度积分起来："
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 积分公式与带宽分工",
+      "body": [
+        "单边带相位噪声 $\\mathcal{L}(\\Delta f)$ 只刻画了载波右侧 1 Hz 带宽内的相对噪声功率。计入上、下两个边带（因子 **2**）后，总相位方差与均方根时间抖动分别为：$$\\sigma_\\phi^2 = 2\\int_{f_1}^{f_2} 10^{\\mathcal{L}(\\Delta f)/10}\\,\\mathrm{d}(\\Delta f), \\qquad \\sigma_t = \\frac{\\sigma_\\phi}{2\\pi f_0}$$",
+        "工程红线：**脱离积分带宽 $[f_1, f_2]$ 报出的“多少 fs 抖动”毫无物理意义**（例如通信常用 12 kHz–20 MHz 或 10 kHz–20 MHz）。在闭环 PLL 中，带内（$\\Delta f < f_{\\text{BW}}$）由晶振与 PFD/CP 主导，带外（$\\Delta f > f_{\\text{BW}}$）由 VCO 自由噪声主导。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig4-noise.svg",
+          "caption": "图 1 · 相位噪声裙边与环路带宽分工：积分抖动即曲线下面积"
+        }
+      ],
+      "anim_slot": {
+        "id": "phase-noise-bw",
+        "milestone": "M2",
+        "title": "交互示意动画预留位：相位噪声带宽分工与实时积分抖动",
+        "description": "M2 将上线实时拖动环路带宽 f_BW 的 SVG/Canvas 图：观察参考低通、VCO 高通合成总相噪曲线，以及积分抖动（fs）随 f_BW 呈现“先降后升”的 U 形谷底。"
+      },
+      "worked_example": {
+        "title": "例题 · 5 GHz 收发机 EVM 反推抖动上限",
+        "problem": "某 5.0 GHz 无线收发机要求总 EVM 不劣于 $-38\\text{ dB}$（1.26%），架构师将总误差功率的一半分配给本振相位噪声（注意需在全信道带宽内积分）。求允许的最大 $\\sigma_\\phi$ 与 $\\sigma_t$。",
+        "solution": "相位噪声分配功率为总 EVM 功率的一半，故 $\\sigma_\\phi = \\frac{10^{-38/20}}{\\sqrt{2}} \\approx 0.0089\\text{ rad} \\approx 0.51^\\circ$。5.0 GHz 周期 $T_0 = 200\\text{ ps}$，故允许最大均方根时间抖动为：$$\\sigma_t = \\frac{\\sigma_\\phi}{2\\pi f_0} \\approx \\frac{0.0089}{2\\pi \\times 5\\times 10^9} \\approx 283\\text{ fs}$$",
+        "remark": "仅仅 283 fs（不到一皮秒的三分之一！）就是 5 GHz 高阶调制通信留给本振的总抖动预算。理解数量级才能在噪声预算表里对症下药。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：抖动换算的两大坑",
+      "items": [
+        {
+          "bait": "“我只看频谱仪 1 MHz 处的相噪点就够了，不用关心积分带宽！”",
+          "truth": "错。1 MHz 处再漂亮，如果 100 kHz 处存在巨大隆起或带外噪底平铺到 20 MHz，积分抖动依然会直接爆表。"
+        },
+        {
+          "bait": "“对单边带相噪 $\\mathcal{L}(\\Delta f)$ 积分求 $\\sigma_\\phi^2$ 时，直接积分就行！”",
+          "truth": "漏掉了因子 2！$\\mathcal{L}(\\Delta f)$ 是单边带定义，上、下两个边带共同贡献相位方差，务必乘 2 再开方。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "为什么任何时钟均方根抖动（RMS Jitter）指标都必须同时注明积分带宽 $[f_1, f_2]$？",
+      "options": [
+        "只是行业礼节",
+        "抖动由相位噪声谱密度在 $[f_1, f_2]$ 内积分得到，换一个积分区间算出的 fs 数值会完全不同",
+        "晶振频率会随带宽改变",
+        "高频没有抖动"
+      ],
+      "answer": 1,
+      "explanation": "不同区间包含的噪声能量面积差异巨大，脱离积分上下限无法横向比较任何 PLL 的抖动性能。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "已知载波频率 $f_0 = 2.4\\text{ GHz}$，均方根时间抖动 $\\sigma_t = 1\\text{ ps}$，对应的均方根相位误差约是多少度？（允许误差 ±0.05）",
+      "answer": 0.86,
+      "tolerance": 0.05,
+      "unit": "°",
+      "explanation": "$\\sigma_\\phi = 360^\\circ \\times f_0 \\sigma_t = 360 \\times 2.4\\times 10^9 \\times 10^{-12} \\approx 0.864^\\circ$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "将单边带相位噪声曲线 $\\mathcal{L}(\\Delta f)$ 积分得到总相位方差 $\\sigma_\\phi^2$ 时，为什么要乘以因子 2？",
+      "options": [
+        "为了留 3 dB 保险余量",
+        "因为载波上、下两个对称边带共同贡献相位起伏功率",
+        "因为有两个电源引脚",
+        "因为频率是正数"
+      ],
+      "answer": 1,
+      "explanation": "$\\mathcal{L}(\\Delta f)$ 定义在单侧正频偏上，双边总相位方差等于 $2\\int_{f_1}^{f_2}\\mathcal{L}(\\Delta f)\\,\\mathrm{d}(\\Delta f)$。"
+    },
+    {
+      "id": "q4",
+      "type": "numeric",
+      "prompt": "在 $100\\text{ kHz}$ 平坦带宽内，相位噪声为 $-110\\text{ dBc/Hz}$，其单边积分噪声功率相对载波为多少 dBc？（允许误差 ±0.5）",
+      "answer": -60,
+      "tolerance": 0.5,
+      "unit": "dBc",
+      "explanation": "$-110 + 10\\log_{10}(10^5) = -110 + 50 = -60\\text{ dBc}$。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.vco-phase-noise", "pll.loop-bandwidth-tradeoff"]
+}

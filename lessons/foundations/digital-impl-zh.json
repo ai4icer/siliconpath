@@ -1,0 +1,293 @@
+[
+  {
+    "id": "foundations.flip-flops",
+    "title_zh": "触发器",
+    "title_en": "Flip-Flops",
+    "minutes": 5,
+    "intuition": "D 触发器就是数字世界里的“快门相机”：只在时钟上升沿那一刹那给输入拍张照，然后死死保持这张照片直到下次快门按下。",
+    "model": "边沿触发 DFF 在时钟有效沿锁存 $D$ 端逻辑值输出至 $Q$ 端，实现同步状态记忆与时间域离散化。PLL 中的鉴频鉴相器（PFD）就是两只复位反馈的触发器；TDC 末尾则用一排并行 DFF 给延迟链拍快照。",
+    "example": "把一只 DFF 的反相输出 $\\overline{Q}$ 接回自身 $D$ 端，每来两个输入上升沿输出翻转一次，就得到了最简二分频器（÷2）。",
+    "misconception": "把“电平敏感锁存器（Latch）”和“边沿触发器（DFF）”混淆——锁存器透明期内输入波动会直接透传过去。",
+    "where_it_bites": "分频器、PFD、TDC 采样排与数字环路滤波器的寄存器全靠它稳健工作。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "将理想上升沿 D 触发器的反相输出 $\\overline{Q}$ 直接连回输入端 $D$，输出 $Q$ 的频率等于输入时钟频率的多少？",
+      "options": [
+        "相等（1 倍）",
+        "一半（÷2 二分频）",
+        "两倍（×2 倍频）",
+        "恒为 0"
+      ],
+      "answer": 1,
+      "explanation": "每个输入上升沿 $Q$ 翻转一次（0→1→0），完整周期需要两个上升沿，即精确二分频。"
+    }
+  },
+  {
+    "id": "foundations.counter-divider",
+    "title_zh": "计数器与分频器",
+    "title_en": "Counters and Dividers",
+    "minutes": 6,
+    "intuition": "就像计圈器：高频时钟每跑 $N$ 圈，分频器才挥一次小旗通知低频参考时钟“到了”。",
+    "model": "整数分频器输出频率 $f_{\\text{div}} = f_{\\text{vco}}/N$。小数分频中采用**双模/多模分频器（MMD）**在整数 $N$ 与 $N+1$（或 MASH 的 $N-3 \\sim N+4$）间逐周期切换，以获得精确的长期平均小数分频比 $N_{\\text{avg}}$。",
+    "example": "在 2.4 GHz PLL 中，把 60 个 417 ps 的 VCO 周期数满后输出一个 40 MHz 脉冲，即 $N = 60$。",
+    "misconception": "以为数字分频器能“直接在一个周期里数 60.05 圈”——它只能数整数个边沿，小数只能靠多周期交替平均。",
+    "where_it_bites": "分频器第一级必须跑在最高 GHz 载波上，是功耗与速度最紧张的模块之一；同时它引入的延迟与电源抖动也会折算进带内相位噪声。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "为什么三阶 MASH 1-1-1 小数分频 PLL 不能只使用仅支持 $N$ 和 $N+1$ 两种分频比的双模分频器？",
+      "options": [
+        "双模分频器只能工作在低频",
+        "三阶 MASH 差分整形网络的输出是跨多个整数的多电平序列（如 $N-3$ 至 $N+4$ 共 8 档）",
+        "为了节省寄存器",
+        "双模分频器无法分频偶数"
+      ],
+      "answer": 1,
+      "explanation": "三阶 MASH 输出跳变范围涵盖 $[-3, +4]$，反馈必须配支持相应整数跨度的多模分频器（MMD）。"
+    }
+  },
+  {
+    "id": "foundations.finite-state-machine",
+    "title_zh": "有限状态机",
+    "title_en": "Finite State Machines",
+    "minutes": 5,
+    "intuition": "把芯片里的自动校准流程写成一张清晰的“地铁换乘图”：在哪个状态、满足什么条件、下一步跳去哪一格，绝不含糊。",
+    "model": "FSM 由有限状态集合、转移条件与输出逻辑组成，同步时钟驱动状态寄存器更新。典型的三态 PFD（UP / 空闲 / DN，外加瞬态复位）与 VCO 自动频率校准（AFC）的二分搜索流程都是经典状态机。",
+    "example": "AFC 状态机流程：断开模拟环路→钳位 $V_{\\text{ctrl}}=V_{\\text{DD}}/2$→计频比较→二分更新 SCA 编码→循环 $M$ 次→冻结编码并重新闭合模拟环路。",
+    "misconception": "漏画异常/上电默认复位状态，导致芯片偶尔上电就卡死在非法状态里（锁死）。",
+    "where_it_bites": "所有混合信号校准引擎、SAR ADC 逻辑与 PLL 上电自动锁定序列都由 FSM 掌控。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "VCO 自动频率校准（AFC）使用二分搜索（SAR）在 $64$ 条离散子频带中找到最接近目标频率的一档，最多需要几次测频比较？",
+      "options": [
+        "$64$ 次",
+        "$32$ 次",
+        "$6$ 次",
+        "$1$ 次"
+      ],
+      "answer": 2,
+      "explanation": "$\\log_2(64) = 6$ 位开关电容阵列，二分搜索只需 6 次比较就能锁定目标子频带，速度远快于逐档扫描。"
+    }
+  },
+  {
+    "id": "foundations.fixed-point-arithmetic",
+    "title_zh": "定点数运算",
+    "title_en": "Fixed-Point Arithmetic",
+    "minutes": 6,
+    "intuition": "硬件里没有“无限精度小数”，只有整数比特和约定好的小数点位置。比特位宽留少了就会四舍五入卡顿，留多了白烧面积功耗。",
+    "model": "定点数格式 `Qm.n` 表示 $m$ 位整数与 $n$ 位小数，最小分辨率（量化步长）为 $2^{-n}$。截断或舍入都会引入量化噪声，反馈环路中位宽不足还可能触发周期性**极限环振荡（Limit Cycle）**。",
+    "example": "ADPLL 的数字环路滤波器若把积分累加器小数位宽截得太粗，稳态时 DCO 控制字会在相邻两码间来回蹦跳，长出离散杂散。",
+    "misconception": "在 MATLAB/Python 浮点仿真里跑出完美指标就以为大功告成，流片前没验证定点截断与溢出保护。",
+    "where_it_bites": "DLF 滤波系数、分数分频累加器（常见 24–32 bit）和校准查找表全部依赖精细的定点位宽预算。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "在全数字 PLL 的数字环路滤波器（DLF）中，若积分路径的小数位宽留得过窄，最容易引发什么问题？",
+      "options": [
+        "晶振频率改变",
+        "数字极限环杂散（控制字在相邻码值间周期性来回跳变）",
+        "片上电感烧毁",
+        "模拟电源短路"
+      ],
+      "answer": 1,
+      "explanation": "量化步长过粗会让环路无法精确停在零误差点上，形成离散极限环杂散；需保留充足小数位并配合抖动整形。"
+    }
+  },
+  {
+    "id": "foundations.adc-dac-basics",
+    "title_zh": "ADC/DAC 基础",
+    "title_en": "ADC/DAC Basics",
+    "minutes": 6,
+    "intuition": "ADC 是把连续物理世界翻译成数字的“翻译官”，DAC 则是把数字变回连续电压/电容/时间的“执行官”。",
+    "model": "最小可分辨步长 $\\text{LSB} = V_{\\text{FS}}/2^N$（满量程除以总码数）。在 ADPLL 里，TDC 本质上是“时间域 ADC”（把 $\\Delta t$ 编成码），DCO 的开关电容阵列则是“电容/频率域 DAC”。",
+    "example": "10 bit ADC 满量程 1.0 V 时，LSB $= 1/1024 \\approx 0.98\\text{ mV}$；类似地，TDC 的 LSB 就是时间分辨率 $\\Delta t_{\\text{res}}$。",
+    "misconception": "把数字码值直接当电压——还原物理量必须乘以 LSB，且不要混淆分辨率（位数）与实际精度（受噪声/失配制约的 ENOB）。",
+    "where_it_bites": "理解 TDC 量化噪声与 DCO 步进抖动，完全可以复用 ADC/DAC 的量化与 DNL/INL 思路。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "在全数字锁相环（ADPLL）里，下面哪一组类比最准确？",
+      "options": [
+        "TDC 类似时间域 ADC，DCO 类似频率域 DAC",
+        "TDC 类似模拟电容，DCO 类似电阻",
+        "DLF 类似天线，DCO 类似混频器",
+        "两者都与数据转换无关"
+      ],
+      "answer": 0,
+      "explanation": "TDC 将连续时间差量化为数字码字（ADC），DCO 将数字控制字转换为连续振荡频率（DAC）。"
+    }
+  },
+  {
+    "id": "foundations.setup-hold-time",
+    "title_zh": "建立与保持时间",
+    "title_en": "Setup and Hold Time",
+    "minutes": 5,
+    "intuition": "相机按快门（时钟边沿）时，前面的人必须提前站好（建立时间 $t_{\\text{su}}$），拍完后还得稳一会儿别急着跑（保持时间 $t_h$），否则照片就拍糊了。",
+    "model": "同步路径不违例的两个铁律：① 建立约束：$T_{\\text{clk}} + t_{\\text{skew}} \\ge t_{cq} + t_{\\text{comb,max}} + t_{\\text{su}}$；② 保持约束：$t_{cq} + t_{\\text{comb,min}} \\ge t_h + t_{\\text{skew}}$。",
+    "example": "降频能救建立违例（把 $T_{\\text{clk}}$ 拉长），却**永远救不了保持违例**——因为保持时间与时钟周期无关，只能靠插延迟或修时钟偏斜解决！",
+    "misconception": "以为遇到任何时序报错，把时钟跑慢一点就能通过测试。",
+    "where_it_bites": "高速分频器、数字环路滤波器与 TDC 采样排必须同时卡死 Setup 和 Hold。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "芯片测试发现某条数字路径出现**保持时间违例（Hold Violation）**，降低系统时钟频率能否修复它？",
+      "options": [
+        "能，降频一倍就能修复",
+        "不能，因为保持时间约束与时钟周期无关",
+        "只要同时升高电压就能确定修复",
+        "只有提高时钟频率才能修复"
+      ],
+      "answer": 1,
+      "explanation": "保持违例发生在同一个时钟边沿附近（数据跑太快顶掉了旧值），与周期 $T_{\\text{clk}}$ 无关。"
+    }
+  },
+  {
+    "id": "foundations.metastability",
+    "title_zh": "亚稳态",
+    "title_en": "Metastability",
+    "minutes": 6,
+    "intuition": "就像把一枚硬币精准立在桌沿上，它既不是正面也不是反面，会卡在半空晃一阵才随机倒下——如果下游电路等不及读取，系统逻辑就会错乱。",
+    "model": "当异步信号恰在触发器建立/保持窗口内跳变时，输出停留在中间电平需要等待再生时间才能解析。双级同步器通过串联 2 只触发器把平均无故障时间（MTBF）呈指数级拉长：$\\text{MTBF} \\propto \\exp(T_{\\text{settle}}/\\tau_{\\text{reg}})$。",
+    "example": "TDC 采样反相器延迟链的瞬间，反馈时钟与链上某一级翻转沿必然随机重合，因此 TDC 后端译码前通常需要额外重定时寄存器防止亚稳态泡泡码。",
+    "misconception": "以为“亚稳态可以通过某款神奇触发器 100% 根除”。物理上只能把出错概率压到比宇宙寿命还长，无法绝对归零。",
+    "where_it_bites": "跨时钟域信号、异步分频复位、TDC 采样排与 Bang-Bang 鉴相器都是亚稳态重灾区。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "工程上应对异步信号跨时钟域引发的亚稳态，最经典且低成本的做法是什么？",
+      "options": [
+        "把信号直接连到组合逻辑门",
+        "使用两级或多级串联触发器同步（Synchronizer），给予足够指数恢复时间",
+        "去掉电源去耦电容",
+        "把时钟变成方波"
+      ],
+      "answer": 1,
+      "explanation": "增加一级同步触发器将亚稳态未解析概率按 $\\exp(-T_{\\text{clk}}/\\tau_{\\text{reg}})$ 指数压低。"
+    }
+  },
+  {
+    "id": "foundations.clock-skew",
+    "title_zh": "时钟偏斜",
+    "title_en": "Clock Skew",
+    "minutes": 5,
+    "intuition": "同一支乐队看指挥打拍子，如果坐在后排的乐手总比前排晚听到半拍，大家合奏就会错乱——芯片里时钟抵达不同触发器的时间差就是偏斜。",
+    "model": "时钟偏斜 $t_{\\text{skew}} = t_{\\text{clk,capture}} - t_{\\text{clk,launch}}$。它来自金属走线长度/寄生 RC 不等、缓冲器驱动失配与局部电源压降（IR Drop）。在多相时钟与时间交织 ADC 中，周期性偏斜直接转化成相位误差或杂散。",
+    "example": "在 2.4 GHz 多相本振或 20 GHz ILFD 中，哪怕 2 ps 的静态偏斜就相当于 $1.7^\\circ \\sim 14.4^\\circ$ 的相位偏差！",
+    "misconception": "只追求低随机抖动（Jitter），忘了确定性的静态偏斜（Skew）同样会吃干抹净时序余量。",
+    "where_it_bites": "高速时钟树、多通道交织 ADC 和正交本振分配网络必须靠对称 H 树布线与校准来控偏斜。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "在高速同步数字系统中，“时钟偏斜（Skew）”与“时钟抖动（Jitter）”最本质的区别是什么？",
+      "options": [
+        "偏斜是同一拍时钟到达**不同位置**的空间时间差；抖动是同一节点时钟边沿随时间的随机起伏",
+        "两者完全一样",
+        "偏斜只出现在模拟电路里",
+        "抖动只出现在低频电路里"
+      ],
+      "answer": 0,
+      "explanation": "Skew 是空间上的确定性到达差（可由布局和校准改善）；Jitter 是时间上的随机相位波动（受噪声约束）。"
+    }
+  },
+  {
+    "id": "foundations.supply-noise-coupling",
+    "title_zh": "电源噪声耦合",
+    "title_en": "Supply Noise Coupling",
+    "minutes": 6,
+    "intuition": "如果把芯片电源当成一栋大楼的公共自来水管，楼下数字逻辑一齐猛冲水时，楼上精密 VCO 的水压跟着晃动——频率就会被“抖”歪。",
+    "model": "电源纹波 $v_{dd}(t)$ 通过供电灵敏度 $K_{\\text{VDD}}$（$\\text{rad/(s}\\cdot\\text{V)}$）对振荡器产生等效调频：若纹波频率为 $f_m$，在载波两侧产生边带幅度 $\\frac{K_{\\text{VDD}} v_{dd}}{2\\omega_m}$。工程上用电源抑制比（PSRR）量化抑制能力，并给 PLL 核心配独立 LDO。",
+    "example": "环形振荡器的频率几乎直接跟随电源电流摆动，其供电灵敏度比 LC-VCO 恶劣数倍；即便 LC-VCO 的缓冲器若受供电纹波调制，也会经 AM-to-PM 转换把噪声写进相位。",
+    "misconception": "把所有电源问题都怪到 PLL 核心头上，忽略了输出驱动缓冲器（Buffer）与测试板去耦谐振引入的二次调制。",
+    "where_it_bites": "片上 SoC 集成时，数字核与 RF PLL 之间的电源隔离、去耦电容与 LDO 设计往往决定流片成败。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "在集成有大型数字逻辑核的 SoC 芯片上，保护射频 PLL 免受数字开关电源纹波干扰最常用的措施是什么？",
+      "options": [
+        "让 PLL 与数字核共用同一根细电源线",
+        "为 PLL 分配独立低噪声电源域与片上 LDO 稳压，并配合本地去耦电容",
+        "去掉所有接地焊盘",
+        "增大环路带宽至参考频率"
+      ],
+      "answer": 1,
+      "explanation": "独立电源域 + 片上高 PSRR LDO + 低电感去耦电容能切断数字开关纹波通过 $K_{\\text{VDD}}$ 或 AM-PM 调制时钟的路径。"
+    }
+  },
+  {
+    "id": "foundations.pvt-variation",
+    "title_zh": "PVT 漂移",
+    "title_en": "PVT Variation",
+    "minutes": 6,
+    "intuition": "同一张菜谱在不同厨师（工艺角 P）、不同火力（电压 V）和不同室温（温度 T）下做出来，味道都会跑偏。芯片量产必须扛住所有组合。",
+    "model": "工艺角常见五角（TT / SS / FF / SF / FS），电压常波动 $\\pm 10\\%$，工业/车载温度覆盖 $-40^\\circ\\text{C} \\sim 125^\\circ\\text{C}$。典型无校准 LC-VCO 在全 PVT 下频率可能漂移 $\\pm 15\\% \\sim \\pm 20\\%$，而 $I_{\\text{CP}}, K_{\\text{VCO}}$ 与电阻电容也常漂移 $\\pm 20\\% \\sim \\pm 40\\%$。",
+    "example": "若仅在 TT/25°C 下仿真起振裕量 $\\alpha = 1.8$，到了 SS/125°C/低压角就可能跌破 1 导致整批芯片冬夏交替时停振。",
+    "misconception": "把典型角（TT）仿真通过误报为“全 PVT 签核通过”。只有覆盖全部极值角并留足裕量才能谈量产。",
+    "where_it_bites": "VCO 调谐频段重叠度（30%–50%）、TDC 分辨率归一化校准与电荷泵电流标定都是专门对抗 PVT 漂移的。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "对于 CMOS 模拟电路验证，仅在典型角 TT、25°C、标称 $V_{\\text{DD}}$ 下仿真全部达标，能否保证量产芯片正常？",
+      "options": [
+        "完全可以，TT 代表全部情况",
+        "不能，必须遍历工艺角（SS/FF/SF/FS）、电压上下限与极值温度（如 $-40^\\circ\\text{C} \\sim 125^\\circ\\text{C}$）",
+        "只要多跑一次 TT 瞬态就行",
+        "只有数字电路需要看 PVT"
+      ],
+      "answer": 1,
+      "explanation": "极端慢角/高温/低压（SS/125°C）最易暴露速度与起振不足，快角/低温/高压（FF/-40°C）最易暴露过压与功耗/稳定问题。"
+    }
+  },
+  {
+    "id": "foundations.device-mismatch",
+    "title_zh": "器件失配",
+    "title_en": "Device Mismatch",
+    "minutes": 6,
+    "intuition": "就算用同一把模具在同一块硅片上挨着刻出两只“一模一样”的晶体管，放大到原子尺度看，掺杂原子个数仍会随机差几颗。",
+    "model": "Pelgrom 定律指出相邻器件随机失配标准差与面积平方根成反比：$\\sigma(\\Delta V_{\\text{th}}) = \\frac{A_{V_{\\text{th}}}}{\\sqrt{W L}}$。面积增大 4 倍，失配标准差才减半。通常用蒙特卡洛（Monte Carlo）仿真评估良率与 $C_{pk}$。",
+    "example": "电荷泵电流镜若尺寸太小，UP/DN 随机失配可达 5%–10%，在小数分频 PLL 中直接导致严重的噪声折叠与杂散。",
+    "misconception": "以为“只要两只管子画在同一角、尺寸相同，仿真就绝对对称”。普通角仿真不含随机局部失配，必须跑蒙特卡洛才能看见。",
+    "where_it_bites": "匹配对共质心版图、加虚拟管（Dummy）、电荷泵校准与 DAC 单元尺寸下限全由 Pelgrom 定律主导。",
+    "quiz": {
+      "type": "numeric",
+      "prompt": "按 Pelgrom 定律，为了把两只匹配晶体管的阈值失配标准差 $\\sigma(\\Delta V_{\\text{th}})$ 减小到原来的 **1/2**，器件栅极面积 $WL$ 必须增大为原来的多少倍？",
+      "answer": 4,
+      "tolerance": 0.1,
+      "unit": "倍",
+      "explanation": "$\\sigma(\\Delta V_{\\text{th}}) \\propto 1/\\sqrt{WL}$，面积增大 4 倍才能使 $\\sqrt{WL}$ 增大 2 倍、失配减半。"
+    }
+  },
+  {
+    "id": "foundations.temperature-coefficient",
+    "title_zh": "温度系数",
+    "title_en": "Temperature Coefficients",
+    "minutes": 5,
+    "intuition": "热胀冷缩不只是铁轨的事：芯片里的电阻、迁移率和阈值电压都会随温度偏移，把正负温漂凑成一对就能互相抵消。",
+    "model": "温度系数定义为相对变化率 $\\text{TC} = \\frac{1}{X}\\frac{\\mathrm{d}X}{\\mathrm{d}T}$（常用 $\\text{ppm}/^\\circ\\text{C}$）。如 $-50\\text{ ppm}/^\\circ\\text{C}$ 在温升 $\\Delta T = 60^\\circ\\text{C}$ 时相对变化 $-3000\\text{ ppm} = -0.3\\%$。",
+    "example": "对 2.4 GHz 自由振荡器，若综合温度系数为 $-50\\text{ ppm}/^\\circ\\text{C}$，从 25°C 升至 85°C 频率就漂移 $2.4\\times 10^9 \\times (-0.003) = -7.2\\text{ MHz}$，超过 5 MHz 单信道宽度。",
+    "misconception": "以为“室温出厂校准一次就能一劳永逸”。一次性校准只能消除工艺误差（P），挡不住实时温度漂移（T）。",
+    "where_it_bites": "带隙基准（PTAT+CTAT 抵消）、晶振温补（TCXO）与 VCO 多频带重叠余量都直接受温度系数支配。",
+    "quiz": {
+      "type": "numeric",
+      "prompt": "某自由振荡器标称频率 2.4 GHz，温度系数为 $-50\\text{ ppm}/^\\circ\\text{C}$。当芯片温度升高 $60^\\circ\\text{C}$ 时，频率偏移绝对值是多少 MHz？（允许误差 ±0.2）",
+      "answer": 7.2,
+      "tolerance": 0.2,
+      "unit": "MHz",
+      "explanation": "$|\\Delta f| = 2400\\text{ MHz} \\times 50\\times 10^{-6} \\times 60 = 7.2\\text{ MHz}$。"
+    }
+  },
+  {
+    "id": "foundations.layout-parasitics-intuition",
+    "title_zh": "版图寄生直觉",
+    "title_en": "Layout Parasitics",
+    "minutes": 6,
+    "intuition": "原理图里的一根“理想导线”，到了真实硅片版图上是一段既带电阻、又对地和邻线长着电容、高频下甚至自带电感的小金属条。",
+    "model": "长互连金属存在串联电阻 $R_s$（消耗功率与电压降 IR Drop）、对地/线间耦合电容 $C_p$（拖慢边沿、拉偏谐振频率）和寄生电感 $L_p$。GHz 级 RF 与高速时钟必须靠 PEX 寄生提取后做后仿（Post-Sim）闭环。",
+    "example": "在 2.4 GHz LC-VCO 里，哪怕多出 0.2 pF 的走线寄生电容，就会把标称 4.4 pF 谐振腔中心频率拉偏约 $-2.2\\%$（$-53\\text{ MHz}$），直接吞掉大半调谐裕量。",
+    "misconception": "原理图前仿指标擦边通过就以为流片稳妥——实际经版图寄生提取后，频偏、带宽与相位裕度往往退化 10%–30%。",
+    "where_it_bites": "VCO 槽路对称布线、屏蔽差分时钟、缩短关键路径与匹配保护环都是模拟版图的核心功夫。",
+    "quiz": {
+      "type": "mcq",
+      "prompt": "为什么射频 LC-VCO 与高精度模拟模块在流片前必须执行寄生参数提取（PEX）并重跑后仿真？",
+      "options": [
+        "原理图画不出颜色",
+        "金属走线和过孔的寄生电阻/电容/电感会拉偏谐振频率、降低 Q 值并恶化匹配与相位裕度",
+        "PEX 可以自动增大晶振频率",
+        "为了省略 DRC 检查"
+      ],
+      "answer": 1,
+      "explanation": "原理图不含版图几何寄生，只有通过 DRC/LVS 干净后的 PEX 后仿才能真实暴露频偏、带宽与噪声退化。"
+    }
+  }
+]

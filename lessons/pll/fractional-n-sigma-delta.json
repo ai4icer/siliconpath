@@ -1,0 +1,131 @@
+{
+  "id": "pll.fractional-n-sigma-delta",
+  "domain": "pll",
+  "stage": 50,
+  "title_zh": "分数分频与 ΣΔ 调制",
+  "title_en": "Fractional-N and Sigma-Delta Modulation",
+  "reading_minutes": 15,
+  "status": "draft",
+  "book_anchor": {
+    "volume": "PLL 卷（M0 精修草稿）",
+    "chapter": "第 4 章 小数分频与 Sigma-Delta 调制",
+    "pdf": "book/siliconpath-pll-book.pdf",
+    "page": 17
+  },
+  "micro_ids": [
+    "foundations.counter-divider",
+    "foundations.stochastic-averaging-spur",
+    "foundations.noise-shaping-intuition",
+    "foundations.quantization-noise-floor",
+    "foundations.sampling-aliasing-fold",
+    "foundations.fourier-spectrum-tones"
+  ],
+  "symbols": [
+    { "symbol": "N_avg", "meaning": "平均小数分频比 N + K/M", "unit": "无量纲" },
+    { "symbol": "alpha", "meaning": "小数部分 K/M（0 ≤ α < 1）", "unit": "无量纲" },
+    { "symbol": "L", "meaning": "ΣΔ 调制器阶数（如 MASH 1-1-1 为 L=3）", "unit": "无量纲" },
+    { "symbol": "f_spur", "meaning": "基波分数杂散频偏 α·f_ref", "unit": "Hz" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 整数分频的死锁：BLE 2 MHz 步进 vs 低噪宽带",
+      "body": [
+        "以 2.4 GHz BLE（信道间隔 2 MHz）为例：如果坚持整数分频，$f_{\\text{ref}}$ 最高只能取 2 MHz，合成 2402 MHz 需要 $N = 1201$——带内噪声被暴拉 $20\\log_{10}(1201) \\approx 61.6\\text{ dB}$（$-152\\text{ dBc/Hz}$ 输入底噪骤升至 $-90.4\\text{ dBc/Hz}$！），且 Gardner 极限将带宽压死在 $\\le 200\\text{ kHz}$。",
+        "若把 $f_{\\text{ref}}$ 提到 40 MHz（$N \\approx 60$），带内直接赚回 **26 dB**（降至 $-116.4\\text{ dBc/Hz}$），唯一问题是：数字计数器怎么“除以 60.05”？"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 平均出小数与锯齿波分数杂散",
+      "body": [
+        "解法是**多周期交替平均**：在 20 个参考周期里做 19 次 $\\div 60$、1 次 $\\div 61$，总吞吐 $19\\times 60 + 61 = 1201$ 个 VCO 周期，平均分频比精确等于 $60.05$。用 $m$ 位累加器（模数 $M=2^m$）即可实现步进 $\\Delta f = f_{\\text{ref}}/M$（$m=24$ 时约 $2.38\\text{ Hz}$）。",
+        "但瞬时边沿的累积误差形成锯齿波，在 $f_{\\text{spur}} = \\alpha f_{\\text{ref}}$ 处产生强烈离散**分数杂散**（当 $\\alpha$ 很小时更会直接落在通带内，形成难缠的边界杂散）。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig9-fracn.svg",
+          "caption": "图 1 · 小数分频示意（以平均 60.2 为例）：交替切换 60 与 61 平均出小数"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "3. ΣΔ 噪声整形与环路阶数配合",
+      "body": [
+        "用 $L$ 阶 $\\Sigma\\Delta$ 调制器（如三阶 MASH 1-1-1，瞬时分频比覆盖 $N-3 \\sim N+4$ 共 8 档）取代简单累加器，把低频量化噪声推向高频带外。折算至 **PLL 输出端（经环路滤波前）**的单边带量化相噪为：$$\\mathcal{L}_{\\Sigma\\Delta,\\text{open}}(f) = \\frac{(2\\pi)^2}{12 f_{\\text{ref}}}\\left[2\\sin\\left(\\frac{\\pi f}{f_{\\text{ref}}}\\right)\\right]^{2(L-1)}\\ (\\text{rad}^2/\\text{Hz})$$",
+        "**切记不要重复乘 $N^2$**：计算闭环输出相噪时，只需乘以**直流增益为 1 的归一化低通函数** $|H_{\\text{LP,u}}(j2\\pi f)|^2$。因为量化相噪按每十倍频程 $+20(L-1)\\text{ dB}$ 抬升，环路总阶数必须至少为 **$L+1$**（$L=3$ 配至少 $-60\\text{ dB/dec}$ 的四阶 PLL）。"
+      ],
+      "figures": [
+        {
+          "src": "book/figs/fig14-sdm-shaping.svg",
+          "caption": "图 2 · ΣΔ 量化噪声整形（L=1,2,3）与三阶/四阶环路滤波配合对比"
+        }
+      ],
+      "worked_example": {
+        "title": "例题 4.1 · 三阶 MASH 必须配四阶环路的铁证",
+        "problem": "$f_{\\text{ref}} = 40\\text{ MHz}, L = 3, f_c = 300\\text{ kHz}$。按渐近线估算 $f = 500\\text{ kHz}$ 与 $5\\text{ MHz}$ 处开环及三阶（$-40\\text{ dB/dec}$）/ 四阶（$-60\\text{ dB/dec}$）闭环量化相噪。",
+        "solution": "500 kHz 处开环 **−115.1 dBc/Hz**（三阶后 −123.9、四阶后 −128.4）。5 MHz 处开环骤升至 **−75.5 dBc/Hz**：三阶环路衰减 −48.9 dB → **−124.4 dBc/Hz**（全带外平顶危险！）；四阶环路衰减 −73.3 dB → **−148.8 dBc/Hz**（迅速压低）。",
+        "remark": "三阶环路的 $-40\\text{ dB/dec}$ 刚好被 $+40\\text{ dB/dec}$ 量化斜率抵消，因此工业界 $L=3$ MASH 几乎必配四阶及以上 PLL！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "4. 钓鱼时刻：电荷泵非线性折叠",
+      "items": [
+        {
+          "bait": "“MASH 已经把低频量化噪声清零、四阶环路又压住了高频，实测带内一定超级干净！”",
+          "truth": "最经典的流片翻车点！只要电荷泵 UP/DN 存在哪怕 2% 失配，零点拐点（Kink）就会像整流器一样把高频 $\\Sigma\\Delta$ 噪声**拍频折叠**回带内！工程破解：加微小静态偏置电流（Bleed Current）避开零点拐点 + LSB 伪随机抖动（Dithering）。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "采用三阶（$L=3$）MASH 1-1-1 调制器时，为什么通常要求 PLL 至少为四阶环路（高频滚降 $\\le -60\\text{ dB/dec}$）？",
+      "options": [
+        "因为三阶环路无法稳定锁定",
+        "因为 $L=3$ 量化相噪在带外按 $+40\\text{ dB/dec}$ 上升，三阶环路 $-40\\text{ dB/dec}$ 刚好抵消形成危险高噪声平台",
+        "为了把分频比缩小",
+        "四阶环路不用电容"
+      ],
+      "answer": 1,
+      "explanation": "闭环低通衰减斜率必须严格大于 $+20(L-1)\\text{ dB/dec}$，才能确保高频端积分抖动收敛。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "参考频率 $f_{\\text{ref}} = 40\\text{ MHz}$，用 24 位累加器（$M = 2^{24}$）做小数分频，最小频率步进约是多少 Hz？（允许误差 ±0.1）",
+      "answer": 2.38,
+      "tolerance": 0.1,
+      "unit": "Hz",
+      "explanation": "$\\Delta f = 40\\times 10^6 / 2^{24} \\approx 2.38\\text{ Hz}$。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "用无抖动的简单累加器在 $f_{\\text{ref}} = 40\\text{ MHz}$ 下合成 $2402\\text{ MHz}$（$N_{\\text{avg}} = 60.05$），最靠近载波的基波分数杂散频偏是多少 MHz？",
+      "answer": 2,
+      "tolerance": 0.05,
+      "unit": "MHz",
+      "explanation": "$f_{\\text{spur}} = \\alpha f_{\\text{ref}} = 0.05 \\times 40\\text{ MHz} = 2.0\\text{ MHz}$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在小数分频 CP-PLL 中，刻意加入几微安的静态偏置电流（Bleed Current）的主要目的是什么？",
+      "options": [
+        "让芯片更省电",
+        "把 PFD/CP 稳态工作点移出零相位差处的 UP/DN 失配拐点，防止高频 ΣΔ 量化噪声非线性折叠回带内",
+        "增大环路带宽",
+        "取代多模分频器"
+      ],
+      "answer": 1,
+      "explanation": "让稳态落在单侧线性斜率区内，切断二次非线性整流导致的噪声折叠与分数杂散。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["pll.background-calibration"]
+}

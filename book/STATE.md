@@ -4,14 +4,14 @@
   - **教材层（M0 + 排版微调）**：
     - PLL Ch1–Ch6 精修完成（草稿待人工终审；Ch1–2 统一 $K_{\text{VCO}}$ 为 $\text{rad/(s}\cdot\text{V)}$ 并修习题 1.3/2.5；Ch3–6 修复 TDC 3 dB 误差、SDM $N^2$ 重复计算、Adler 相位误述、Ch6 噪声单位与单边电流谱、截断/笔误/ASCII 残留，补齐例题、钓鱼纠偏与 24 道梯度练习及答案要点）。
     - 配图：16 张代码生成 SVG 全量嵌入（新增 `fig12`–`fig16` 纯 Python+numpy 矢量图）。
-    - 排版微调：每章首图 `placement: bottom`（修复 Ch3/Ch5 开篇图浮到章标题上方）；钓鱼纠偏框 `breakable: false`（修复 Ch6 跨页拆分）；仍保持 28 页均衡排版。
-  - **网页层（M1 轻量骨架）**：
-    - 三入口极简首屏（零基础直进第一课 / 选领域 / 实时查知识点，不展示全景图吓退新手）。
-    - 可缩放/拖拽/点击的概念图谱（PLL 18 / ADC 18 / 全景 36，三态掌握色，悬停高亮上下游）。
-    - 首节 PLL 中文互动详课（`pll.what-is-a-pll`，与 M0 Ch1 同源数字 + 4 张 SVG + M2 动画预留槽 + 4 题即时判分过关解锁）+ 8 片精修中文微切片侧栏抽屉。
-    - 全部 36 概念节点 + 52 微切片均支持站内卡片直读（零跳 GitHub）；路径编译器、诊断跳级、1/3/7/21 天间隔复习全部保留并接入站内路由。
-- 协同留言：按 `docs/COLLAB.md` 第 2/6 条，M0 跨界修复与 M1 骨架均由 Antigravity 推 `main`；`content/*.md` 保持未改，`tools/validate.py` PASS。
+    - 排版微调：每章首图 `placement: bottom`、钓鱼纠偏框 `breakable: false`，保持 28 页均衡排版。
+  - **网页层（M1 完成）**：
+    - 三入口极简首屏 + 可缩放/拖拽/点击概念图谱（PLL 18 节点全亮 `详课` 徽章 / ADC 18 / 全景 36）。
+    - **18/18 PLL 中文互动详课**（`lessons/pll/*.json`，72 道即时判分题 + 24 处矢量配图挂载 + PDF 精确页码锚点 + 证据锚点展示）。
+    - **52/52 中文微切片**（`lessons/foundations/*.json`，52 道即测即判微自测，课内抽屉直读）。
+    - 全站 **0 处外跳 GitHub**；保留并接通路径编译器、诊断跳级与 1/3/7/21 天间隔复习。
+- 协同留言：按 `docs/COLLAB.md` 第 2/6 条，M0 与 M1 全量均由 Antigravity 推 `main`；`content/*.md` 保持未改，`tools/validate.py` PASS。
 - 下一节：
-  - Antigravity：待维护者审核 M1 骨架后，分批灌入其余 17 节 PLL 中文互动详课与 44 片中文微切片，随后进入 M2 三大 Canvas/SVG 物理示意动画。
+  - Antigravity：**M2 三大纯 Canvas/SVG 交互示意动画**（PLL 锁定过程、相位噪声带宽分工与实时积分抖动、采样量化与混叠，同步升级 `adc.sampling-quantization` 详课）。
   - Muse：对 M0 精修后的 Ch3–6 做异模型复审，并按 `book/OUTLINE-1000.md` 推进卷一模拟基础模块第 1 章。
 - 目标：1000+ 页；每日 1 节约 8-15 页（按卷独立输出 PDF，避免卷一扩写影响卷二页码）
