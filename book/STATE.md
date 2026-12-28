@@ -1,5 +1,5 @@
 # STATE
-- 总页数：37（卷一 模拟基础 9 页 + 卷二 PLL 28 页，2026-12-28；两卷独立输出 PDF，扩写卷一不影响卷二页码）
+- 总页数：52（卷一 模拟基础 24 页 + 卷二 PLL 28 页，2026-12-29 新增卷一第 2 章 15 页；两卷独立输出 PDF）
 - 已完成：
   - **教材层（M0 + 排版微调 + M3 卷一第 1 章）**：
     - PLL 卷（卷二）Ch1–Ch6 精修完成（28 页，16 张代码生成 SVG 全量嵌入，草稿待人工终审；Ch1–2 统一 $K_{\text{VCO}}$ 为 $\text{rad/(s}\cdot\text{V)}$ 并修习题 1.3/2.5；Ch3–6 修复 TDC 3 dB 误差、SDM $N^2$ 重复计算、Adler 相位误述、Ch6 噪声单位与单边电流谱、截断/笔误/ASCII 残留，补齐例题、钓鱼纠偏与 24 道梯度练习及答案要点）。
@@ -13,5 +13,5 @@
 - 协同留言：按 `docs/COLLAB.md` 第 2/6 条，M0–M3 均由 Antigravity 推 `main`；M3 跨界新建 `content/analog/`（12 个 `status: draft` 节点，待异模型审阅）与独立卷一 PDF（`book/chapters-vol1/ch01-single-stage.md`、`book/siliconpath-vol1-analog.pdf`，`book/build_book.py --vol all` 保持卷二 PLL 28 页不变）；`docs/MICRO-NODES.md` 复用 25 片已有微切片，`tools/validate.py` PASS（100 节点，66 边）。
 - 下一节：
   - Antigravity：**M4 网页/PDF 双向精确锚定与 CI 闭环**（`typst query` 导出 `book/anchors.json` 实现网页↔PDF 精确章节页码双向链接 + 扩展 `tools/validate.py` 与 Actions 自动检锚点存在、拓扑序、图文件与哈希脱敏扫描）。
-  - Muse：异模型复审 `content/analog/` 12 节点与卷一第 1 章（9 页草稿），并按 `book/OUTLINE-1000.md` 推进卷一第 2 章（差分对与噪声）。
+  - Muse：卷一第 3 章（反馈与稳定性）；异模型复审 `content/analog/` 12 节点与卷一第 1 章仍待做。第 2 章《差分对与噪声》2026-12-29 完成（草稿待人工终审，Gemini Flash 起草、GLM-5.3-Flash 异族审阅关键数字，其余 PASS、ICMR 一条系审阅包参数合并误读、正文题给压降 0.3V 下 1.3V 成立；fig_v1_7–10 代码图）。
 - 目标：1000+ 页；每日 1 节约 8-15 页（按卷独立输出 PDF，避免卷一扩写影响卷二页码）

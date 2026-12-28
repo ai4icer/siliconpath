@@ -979,6 +979,59 @@ def make_fig_v1_6_gmid_tradeoff():
     (FIGS_DIR / "fig_v1_6-gmid-tradeoff.svg").write_text("\n".join(s), encoding="utf-8")
 
 
+def _axes2(s, ox, oy, pw, ph, xlabel, ylabel):
+    s.append(f'<rect x="{ox}" y="{oy}" width="{pw}" height="{ph}" fill="none" stroke="{INK}" stroke-width="1.1"/>')
+    s.append(_text(ox + pw / 2, oy + ph + 30, xlabel, size=10.5))
+    s.append(f'<text x="{ox-38}" y="{oy+ph/2}" font-size="10.5" fill="{INK}" text-anchor="middle" transform="rotate(-90 {ox-38} {oy+ph/2})">{ylabel}</text>')
+
+def make_fig_v1_7_diff_transfer():
+    W,H=680,270; s=_svg_open(W,H,"差分对转移曲线")
+    s.append(_text(W/2,22,"差分对大信号：尾电流在两管间转向（示意）",size=12.5,weight="bold"))
+    ox,oy,pw,ph=80,44,520,178; _axes2(s,ox,oy,pw,ph,"差分输入 vid (V)","支路电流 / ISS")
+    v=np.linspace(-0.6,0.6,160)
+    for sign,col,lab in [(1,ACC,"ID1/ISS"),(-1,BLUE,"ID2/ISS")]:
+        y=0.5*(1+np.tanh(sign*v/0.18))
+        s.append(_polyline([(ox+(x+0.6)/1.2*pw,oy+ph-yy*ph) for x,yy in zip(v,y)],color=col,sw=2.3))
+        s.append(_text(ox+pw-40,oy+30 if sign>0 else oy+ph-16,lab,size=10.5,color=col,weight="bold"))
+    s.append(_text(ox+pw/2,oy+ph-16,"平衡点 vid=0",size=9.5,color=MUT))
+    s.append("</svg>"); (FIGS_DIR/"fig_v1_7-diff-transfer.svg").write_text("\n".join(s),encoding="utf-8")
+
+def make_fig_v1_8_cmrr():
+    W,H=680,270; s=_svg_open(W,H,"差模与共模增益")
+    s.append(_text(W/2,22,"差模被放大、共模被尾阻抗压制（示意，dB）",size=12.5,weight="bold"))
+    ox,oy,pw,ph=80,44,520,178; _axes2(s,ox,oy,pw,ph,"频率（对数，示意）","增益 (dB)")
+    x=np.linspace(0,1,120)
+    s.append(_polyline([(ox+xx*pw,oy+40+90/(1+np.exp(-(xx-0.72)*14))) for xx in x],color=ACC,sw=2.3))
+    s.append(_polyline([(ox+xx*pw,oy+150-70/(1+np.exp(-(xx-0.55)*10))) for xx in x],color=BLUE,sw=2.3))
+    s.append(_text(ox+120,oy+30,"差模增益",size=10.5,color=ACC,weight="bold"))
+    s.append(_text(ox+120,oy+165,"共模增益（低频）",size=10.5,color=BLUE,weight="bold"))
+    s.append(_text(ox+pw-90,oy+80,"尾电容使 CMRR 高频下降",size=9.5,color=MUT))
+    s.append("</svg>"); (FIGS_DIR/"fig_v1_8-cmrr.svg").write_text("\n".join(s),encoding="utf-8")
+
+def make_fig_v1_9_noise_psd():
+    W,H=680,270; s=_svg_open(W,H,"输入等效噪声谱")
+    s.append(_text(W/2,22,"输入等效噪声：闪烁 1/f + 热噪声白底（示意）",size=12.5,weight="bold"))
+    ox,oy,pw,ph=80,44,520,178; _axes2(s,ox,oy,pw,ph,"频率（对数，示意）","噪声密度 (nV/√Hz)")
+    x=np.linspace(0,1,160); y=4.7+30*np.exp(-x*7)
+    s.append(_polyline([(ox+xx*pw,oy+ph-min(yy,38)/40*ph) for xx,yy in zip(x,y)],color=ACC,sw=2.3))
+    s.append(f'<line x1="{ox}" y1="{oy+ph-4.7/40*ph}" x2="{ox+pw}" y2="{oy+ph-4.7/40*ph}" stroke="{BLUE}" stroke-dasharray="5 3"/>')
+    s.append(_text(ox+pw-110,oy+ph-34,"热噪声底 4.7 nV/√Hz（例题 2.4）",size=9.5,color=BLUE))
+    s.append(_text(ox+90,oy+36,"闪烁噪声 1/f",size=10.5,color=ACC,weight="bold"))
+    s.append("</svg>"); (FIGS_DIR/"fig_v1_9-noise-psd.svg").write_text("\n".join(s),encoding="utf-8")
+
+def make_fig_v1_10_pelgrom():
+    W,H=680,270; s=_svg_open(W,H,"Pelgrom 失配")
+    s.append(_text(W/2,22,"Pelgrom 定律：失调随面积平方根下降（示意）",size=12.5,weight="bold"))
+    ox,oy,pw,ph=80,44,520,178; _axes2(s,ox,oy,pw,ph,"器件面积 WL (um^2)","sigma_Vth (mV)")
+    a=np.linspace(1,40,140); y=3/np.sqrt(a)
+    s.append(_polyline([(ox+(xx-1)/39*pw,oy+ph-yy/3.4*ph) for xx,yy in zip(a,y)],color=ACC,sw=2.3))
+    for av in [10]:
+        xx=ox+(av-1)/39*pw; yy=oy+ph-(3/np.sqrt(av))/3.4*ph
+        s.append(f'<circle cx="{xx}" cy="{yy}" r="4" fill="{BLUE}"/>')
+        s.append(_text(xx+8,yy-8,"WL=10, sigma=0.95 mV（例题 2.5）",size=9.5,color=BLUE,anchor="start"))
+    s.append("</svg>"); (FIGS_DIR/"fig_v1_10-pelgrom.svg").write_text("\n".join(s),encoding="utf-8")
+
+
 def main():
     try:
         generate_matplotlib_figs()
@@ -997,7 +1050,8 @@ def main():
     make_fig_v1_4_three_topologies()
     make_fig_v1_5_current_mirror()
     make_fig_v1_6_gmid_tradeoff()
-    print("fig_v1_1-fig_v1_6 generated as pure vector SVGs")
+    make_fig_v1_7_diff_transfer(); make_fig_v1_8_cmrr(); make_fig_v1_9_noise_psd(); make_fig_v1_10_pelgrom()
+    print("fig_v1_1-fig_v1_10 generated as pure vector SVGs")
 
 
 if __name__ == "__main__":

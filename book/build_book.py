@@ -41,6 +41,10 @@ FIGS_VOL1 = {
     "4": ("fig_v1_4-three-topologies", "三大单级放大拓扑对比：共源 / 共栅 / 源极跟随器"),
     "5": ("fig_v1_5-current-mirror", "基本电流镜与宽摆幅共源共栅电流镜精度对比"),
     "6": ("fig_v1_6-gmid-tradeoff", "gm/Id 方法学：本征增益与特征频率权衡（趋势示意）"),
+    "7": ("fig_v1_7-diff-transfer", "差分对大信号电流转向（示意）"),
+    "8": ("fig_v1_8-cmrr", "差模与共模增益及 CMRR 频率特性（示意）"),
+    "9": ("fig_v1_9-noise-psd", "输入等效噪声谱：闪烁噪声与热噪声底（示意）"),
+    "10": ("fig_v1_10-pelgrom", "Pelgrom 失配定律（示意）"),
 }
 
 
@@ -599,7 +603,7 @@ def main():
             header_title="模拟集成电路基础：从器件到核心模块",
             vol_tag="SILICONPATH TEXTBOOK · VOLUME I",
             title="模拟集成电路基础：从器件到核心模块",
-            subtitle="SiliconPath 教材 · 卷一 第 1 章（M3 草稿，未经人工终审）",
+            subtitle="SiliconPath 教材 · 卷一 第 1–2 章（草稿，未经人工终审）",
         )
 
 
