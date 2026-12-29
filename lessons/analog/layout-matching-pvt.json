@@ -35,6 +35,12 @@
         "3. **Monte Carlo 良率**：快筛 `N=30`、签核 `N≥200`，关注 $C_{pk} \\ge 1.33$。",
         "4. **DRC/LVS/PEX 闭环**：必须对**同一保存版本**的 GDS 跑过干净 DRC 与 LVS 后，再提取 `rcc`/`rc` DSPF 寄生网表并重放冻结的测试台，核对 `pre_vs_post` 偏差。"
       ],
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_10-pelgrom.svg",
+          "caption": "图 1 · Pelgrom 失配定律：σ(ΔV_th) 随 1/√(W·L) 缩放（与卷一第 2 章同源）"
+        }
+      ],
       "worked_example": {
         "title": "例题 · 差分对失调 C_pk 验算与面积扩增",
         "problem": "差分输入对单管 $\\sigma(V_{\\text{th}}) = 2.26\\text{ mV}$，产品规范要求输入失调 $|V_{\\text{os}}| \\le 10\\text{ mV}$ 且 $C_{pk} \\ge 1.33$。当前设计是否达标？若不达标，面积需扩大几倍？",

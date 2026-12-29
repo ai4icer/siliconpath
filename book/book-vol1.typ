@@ -48,6 +48,10 @@
 = 第 1 章 从一根 MOS 管到单级放大器与电流镜
 
 
+#context [#metadata((id: "analog.landscape", vol: "vol1", volume: "卷一 模拟基础（草稿）", chapter: "第 1 章 从一根 MOS 管到单级放大器与电流镜", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "analog.mos-physics-biasing", vol: "vol1", volume: "卷一 模拟基础（草稿）", chapter: "第 1 章 从一根 MOS 管到单级放大器与电流镜", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/analog.landscape")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[analog.landscape ↗]]] #h(3pt) #link("https://ai4icer.github.io/siliconpath/#lesson/analog.mos-physics-biasing")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[analog.mos-physics-biasing ↗]]]]
 一颗 MEMS 麦克风在安静房间里输出的电信号，幅值往往只有 $1 "mV"$；一根蓝牙天线接到的远端射频电压，甚至只有几十微伏。而芯片里的模数转换器（ADC）满摆幅却是 $1 "V"$——如果直接把微弱信号扔进数字化链路，它会连量化器的半格刻度（LSB）都掀不动，彻底淹没在底噪里。
 
 模拟集成电路（Analog IC）的使命，就是在噪声、功耗、速度、线性度和有限电源电压（如 $V_( "DD" ) = 1.2 "V"$）构成的六角形约束里，把信号*干净地放大、稳定地偏置、精确地传递*。在真正搭出运算放大器、带隙基准和锁相环之前，我们只需要吃透一块最基础的乐高积木：*一根工作在饱和区的 MOS 晶体管*。
@@ -96,6 +100,9 @@ $ g_m r_o approx frac(2, lambda V_( "ov" )) $
 
 
 == 1.2 共源放大器（CS）：把电流变回电压
+#context [#metadata((id: "analog.single-stage-amplifiers", vol: "vol1", volume: "卷一 模拟基础（草稿）", chapter: "1.2 共源放大器（CS）：把电流变回电压", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/analog.single-stage-amplifiers")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[analog.single-stage-amplifiers ↗]]]]
 
 单靠 MOSFET 本身只能输出电流 $i_d = g_m v_( "gs" )$。想获得电压增益，最直觉的办法是在漏极与电源 $V_( "DD" )$ 之间串接一只负载电阻 $R_D$——这就是*共源放大器（Common-Source, CS）*。源极接地，输入接栅极，输出从漏极取出。
 
@@ -225,6 +232,9 @@ $ A_(v, "load" ) = frac(g_m (R_L || r_o), 1 + g_m (1 + chi )(R_L || r_o)) = frac
 
 
 == 1.5 电流镜与偏置网络：怎么精准“复印”电流？
+#context [#metadata((id: "analog.current-mirrors", vol: "vol1", volume: "卷一 模拟基础（草稿）", chapter: "1.5 电流镜与偏置网络：怎么精准“复印”电流？", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/analog.current-mirrors")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[analog.current-mirrors ↗]]]]
 
 放大器离不开精准的偏置电流 $I_D$。如果给芯片里几百个晶体管各配一只独立电阻去分压定流，既占面积又会随电源电压剧烈漂移。聪明的做法是*集中生产一份黄金基准电流 $I_( "REF" )$*，让它流进一只漏栅短接的二极管连接管 $M_1$——$M_1$ 会自动“自洽”出一个恰好维持该电流的栅压 $V_( "GS" )$；再把这根栅压总线连到任意多只尺寸按比例排布的 $M_2, M_3, dots$ 上，就能把电流干净地复印到全芯片各处。
 
@@ -265,6 +275,9 @@ $ sigma ( frac( Delta I, I) ) = 10 "V" ^(-1) times 2.26 "mV" = 2.26% $
 
 
 == 1.6 超越平方律：gm/ID 方法学与噪声效率
+#context [#metadata((id: "analog.gmid-methodology", vol: "vol1", volume: "卷一 模拟基础（草稿）", chapter: "1.6 超越平方律：gm/ID 方法学与噪声效率", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/analog.gmid-methodology")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[analog.gmid-methodology ↗]]]]
 
 前面我们一直用平方律公式培养物理直觉。但到了 28 nm、7 nm 甚至 FinFET 时代，速度饱和、DIBL 和短沟道效应会把公式里的常数扭曲得面目全非。工业界真正依赖的武器是 *gm/ID 设计方法学*：与其猜一个 $W/L$ 去套失效的公式，不如先在仿真器里把单管按沟长 $L$ 扫一遍，画出一组无量纲查找表——以*跨导效率 gm/ID* 为横轴，直接读出：
 
@@ -332,6 +345,9 @@ $ v_(n, "in" ) = sqrt( frac(4 times 4.142 times 10^(-21) times (2/3), 2.00 times
 #pagebreak()
 
 = 第 2 章 差分对与噪声：拒绝共模，听见微伏
+#context [#metadata((id: "analog.differential-pairs", vol: "vol1", volume: "卷一 模拟基础（草稿）", chapter: "第 2 章 差分对与噪声：拒绝共模，听见微伏", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/analog.differential-pairs")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[analog.differential-pairs ↗]]]]
 
 在第 1 章中，我们研究了单管共源极放大器。它的拓扑结构简洁明了：一个输入栅极，一个漏极负载电阻，一个接地的源极。如果在纸面上分析，只要给出足够大的负载电阻 $R_D$ 和跨导 $g_m$，就能获得看似令人满意的电压增益。
 
@@ -700,6 +716,9 @@ $ omega _(p,"mirror") approx frac(g_("m3"), C_("GS3") + C_("GS4") + C_("DB1") + 
 这在放大器的频率响应中产生了一对极其致命的“零极点对”（Pole-Zero Doublet），会急剧蚕食运放负反馈闭环系统的高频相位裕度（Phase Margin），极易引发闭环阶跃响应振铃乃至高频自激振荡。因此，电流镜负载对管的沟道长度 $L$ 通常不宜取得过大，以在输出阻抗（增益）与镜像极点寄生电容（速度与稳定性）之间取得审慎的工程折中。
 
 == 2.5 噪声：热噪声与闪烁噪声
+#context [#metadata((id: "analog.noise-in-analog", vol: "vol1", volume: "卷一 模拟基础（草稿）", chapter: "2.5 噪声：热噪声与闪烁噪声", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/analog.noise-in-analog")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[analog.noise-in-analog ↗]]]]
 
 在前面的分析中，电路对微弱信号的处理能力似乎仅受限于晶体管的本征增益与供电电压。然而，若将一个微伏级的射频信号或生物电信号送入共源极放大器，输出端往往会被一层随机起伏的“毛刺”完全淹没。这种限制电路检测极限的物理现象即为噪声。与可以通过屏蔽和良好布局消除的外部干扰（如衬底耦合、电源纹波）不同，器件内部的电噪声源自载流子的微观随机热运动以及半导体晶格界面的随机俘获效应，属于不可消除但可被工程优化的随机过程。
 
@@ -1000,13 +1019,13 @@ $ "CMRR" = | frac(A_("dm","se"), A_("cm","se")) | = frac(2.5, 0.1) = 25 $
 - 转换为分贝：$20 log _(10)(25) approx 28 "dB"$。
 
 *2.4*
-- 单个 NMOS 沟道热噪声电流谱密度为 $overline(i_(n)^2) / Delta f = 4k T gamma g_m$。
+- 单个 NMOS 沟道热噪声电流谱密度为 $frac( overline(i_n^2) , Delta f) = 4k T gamma g_m$。
 - 两个无关的输入管噪声折合至输入端，噪声功率直接相加：
-$ overline(v_(n,in)^2) / Delta f = frac(2 times (4k T gamma g_m), g_m^2) = frac(8k T gamma , g_m) $
+$ frac( overline(v_(n, "in" )^2) , Delta f) = frac(2 times (4k T gamma g_m), g_m^2) = frac(8k T gamma , g_m) $
 - 代入数值：
-$ overline(v_(n,in)^2) / Delta f = frac(2 times (1.66 times 10^(-20) "J" ) times (2/3), 2 times 10^(-3) "S" ) = frac(2.213 times 10^(-20), 2 times 10^(-3)) approx 1.107 times 10^(-17) "V" ^2/ "Hz" $
+$ frac( overline(v_(n, "in" )^2) , Delta f) = frac(2 times (1.66 times 10^(-20) "J" ) times (2/3), 2 times 10^(-3) "S" ) = frac(2.213 times 10^(-20), 2 times 10^(-3)) approx 1.107 times 10^(-17) frac( "V" ^2, "Hz" ) $
 - 开方得到输入等效电压谱密度：
-$ v_(n,in) = sqrt(1.107 times 10^(-17)) approx 3.32 times 10^(-9) "V" / sqrt( "Hz" ) = 3.32 "nV" / sqrt( "Hz" ) $
+$ v_(n, "in" ) = sqrt(1.107 times 10^(-17)) approx 3.32 times 10^(-9) frac( "V" , sqrt( "Hz" ) ) = 3.32 frac( "nV" , sqrt( "Hz" ) ) $
 
 *2.5*
 - 当 $W L = 4 mu "m" ^2$ 时：
@@ -1017,9 +1036,10 @@ $ sigma ( Delta V_("th")) = frac(4 "mV" dot mu "m" , sqrt(16 mu "m" ^2) ) = frac
 *2.6*
 - 输入共模下限：必须保证尾电流管处于饱和区，且输入管自身满足开启偏置：
 $ V_("ic", min ) = V_("tail","sat") + V_("GS1") = V_("dsat") + V_("th") + V_("ov") = 0.2 "V" + 0.4 "V" + 0.2 "V" = 0.8 "V" $
-- 输入共模上限：要求输入管漏源电压满足 $V_("DS1") >= V_("ov")$，即 $V_D - V_(in) >= -V_("th") => V_(in) <= V_D + V_("th")$。
+- 输入共模上限：要求输入管漏源电压满足 $V_("DS1") >= V_("ov")$，即 $V_D - V_( "in" ) >= -V_("th") => V_( "in" ) <= V_D + V_("th")$。
 已知输出端直流电平为 $V_D = V_("DD") - I_D R_D = 1.2 "V" - 0.3 "V" = 0.9 "V"$。
 根据饱和条件计算的理论上限为：
 $ V_("ic", max ) = V_D + V_("th") = 0.9 "V" + 0.4 "V" = 1.3 "V" $
 但因为整个电路的物理供电电源轨为 $V_("DD") = 1.2 "V"$，输入信号电压不可能超出电源轨自身，因此输入共模上限受到电源轨的硬截断限制为 $1.2 "V"$。
 结论：$V_("ic", min ) = 0.8 "V"$，理论上限为 $1.3 "V"$（受电源轨限制为 $1.2 "V"$）。
+#context [#metadata((vol: "vol1", pages: counter(page).final().first(), pdf: "book/siliconpath-vol1-analog.pdf", volume: "卷一 模拟基础（草稿）")) <sp-vol-meta>]

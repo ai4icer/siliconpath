@@ -48,21 +48,34 @@ def checkpoint(text):
     return {"q": body, "a": None}
 
 
-def read_pdf_pages():
+def load_anchors():
+    af = ROOT / "book" / "anchors.json"
+    if not af.exists():
+        return {"schema_version": 1, "volumes": {}, "anchors": {}}
+    return json.loads(af.read_text(encoding="utf-8"))
+
+
+def read_pdf_pages(anchors_data):
+    vols = (anchors_data or {}).get("volumes") or {}
+    if "pll" in vols or "vol1" in vols:
+        pll = int(vols.get("pll", {}).get("pages", 0))
+        vol1 = int(vols.get("vol1", {}).get("pages", 0))
+        total = sum(int(v.get("pages", 0)) for v in vols.values())
+        return {"pll": pll, "vol1": vol1, "total": total}
     state = ROOT / "book" / "STATE.md"
     if not state.exists():
-        return {"pll": 28, "vol1": 0, "total": 28}
+        return {"pll": 29, "vol1": 0, "total": 29}
     txt = state.read_text(encoding="utf-8")
     m_pll = re.search(r"卷二\s*PLL\s*(\d+)\s*页", txt)
     m_vol1 = re.search(r"卷一\s*模拟基础\s*(\d+)\s*页", txt)
     m_tot = re.search(r"总页数[：:]\s*(\d+)", txt)
-    pll = int(m_pll.group(1)) if m_pll else 28
+    pll = int(m_pll.group(1)) if m_pll else 29
     vol1 = int(m_vol1.group(1)) if m_vol1 else 0
     total = int(m_tot.group(1)) if m_tot else (pll + vol1)
     return {"pll": pll, "vol1": vol1, "total": total}
 
 
-def load_full_lessons():
+def load_full_lessons(anchors_map):
     lessons = {}
     ldir = ROOT / "lessons"
     if not ldir.exists():
@@ -72,7 +85,16 @@ def load_full_lessons():
             continue
         for f in sorted(d.glob("*.json")):
             obj = json.loads(f.read_text(encoding="utf-8"))
-            lessons[obj["id"]] = obj
+            nid = obj["id"]
+            if nid in anchors_map:
+                a = anchors_map[nid]
+                obj["book_anchor"] = {
+                    "volume": a["volume"],
+                    "chapter": a["chapter"],
+                    "pdf": a["pdf"],
+                    "page": int(a["page"]),
+                }
+            lessons[nid] = obj
     return lessons
 
 
@@ -89,7 +111,7 @@ def load_zh_micro():
     return zh
 
 
-def load_nodes(full_lessons):
+def load_nodes(full_lessons, anchors_map):
     nodes = []
     node_cards = {}
     for f in sorted(p for d in (ROOT / "content").iterdir()
@@ -99,6 +121,11 @@ def load_nodes(full_lessons):
         meta, body = split_frontmatter(text)
         nid = meta["id"]
         lesson = full_lessons.get(nid)
+        a = anchors_map.get(nid)
+        anchor = (
+            {"volume": a["volume"], "chapter": a["chapter"], "pdf": a["pdf"], "page": int(a["page"])}
+            if a else (lesson.get("book_anchor") if lesson else None)
+        )
         nodes.append({
             "id": nid,
             "domain": meta.get("domain", f.parent.name),
@@ -111,7 +138,7 @@ def load_nodes(full_lessons):
             "symbols": meta.get("symbols") or [],
             "checkpoint": checkpoint(text),
             "has_full_lesson": lesson is not None,
-            "book_anchor": lesson.get("book_anchor") if lesson else None,
+            "book_anchor": anchor,
         })
         node_cards[nid] = {
             "id": nid,
@@ -174,12 +201,14 @@ def load_micro(zh_micro):
 
 
 def main():
-    full_lessons = load_full_lessons()
+    anchors_data = load_anchors()
+    anchors_map = anchors_data.get("anchors") or {}
+    full_lessons = load_full_lessons(anchors_map)
     zh_micro = load_zh_micro()
-    nodes, node_cards = load_nodes(full_lessons)
+    nodes, node_cards = load_nodes(full_lessons, anchors_map)
     micro, micro_cards = load_micro(zh_micro)
 
-    pdf_pages = read_pdf_pages()
+    pdf_pages = read_pdf_pages(anchors_data)
     data = {
         "nodes": nodes,
         "micro": micro,
@@ -191,6 +220,7 @@ def main():
             "pll_pdf_pages": pdf_pages["pll"],
             "vol1_pdf_pages": pdf_pages["vol1"],
             "total_pdf_pages": pdf_pages["total"],
+            "anchored_node_count": len(anchors_map),
         },
     }
     out = ROOT / "data.js"
@@ -209,6 +239,7 @@ def main():
         "zhMicro": zh_micro,
         "nodeCards": node_cards,
         "microCards": micro_cards,
+        "anchors": anchors_data,
     }
     lout = site_dir / "site-lessons.js"
     lout.write_text(
@@ -222,8 +253,9 @@ def main():
         f"wrote {out.name}: {len(nodes)} nodes, {len(micro)} micro-nodes; "
         f"wrote site/{lout.name}: {len(full_lessons)} full lesson(s), "
         f"{len(zh_micro)} zh micro-slice(s), {len(node_cards)} node cards, "
-        f"{len(micro_cards)} micro cards, pll_pdf_pages={pdf_pages['pll']}, "
-        f"vol1_pdf_pages={pdf_pages['vol1']}, total_pdf_pages={pdf_pages['total']}"
+        f"{len(micro_cards)} micro cards, anchors={len(anchors_map)}, "
+        f"pll_pdf_pages={pdf_pages['pll']}, vol1_pdf_pages={pdf_pages['vol1']}, "
+        f"total_pdf_pages={pdf_pages['total']}"
     )
 
 

@@ -130,7 +130,7 @@
       </div>
 
       <div class="honest-strip">
-        <span><b>当前进度（${analogFullCount >= 12 ? "M3 完成" : (animCount >= 3 && adcFullCount >= 1 ? "M2 完成" : "M1 完成")}）：</b>${pllFullCount} 节 PLL + ${analogFullCount} 节模拟基础 + ${adcFullCount} 节 ADC 详课 · ${stats.zh_micro_count} 片微切片 · ${animCount} 个动画</span>
+        <span><b>当前进度（${(stats.anchored_node_count || 0) >= 25 ? "M4 闭环完成" : (analogFullCount >= 12 ? "M3 完成" : "M2 完成")}）：</b>${pllFullCount + analogFullCount + adcFullCount} 节中文互动详课 · ${stats.zh_micro_count} 片微切片 · ${animCount} 个实时动画 · ${stats.anchored_node_count || 0} 处网页↔PDF 双向精确锚点</span>
         <span>·</span>
         <span>诚实标注：草稿未经人工终审</span>
       </div>

@@ -6,6 +6,7 @@ Supports either the `typst` Python package or the `typst` CLI binary
 """
 import argparse
 import glob
+import json
 import os
 import pathlib
 import re
@@ -354,16 +355,69 @@ def render_table(rows):
     return out
 
 
-def convert_markdown(md, figs_map=FIGS):
+SITE_BASE = "https://ai4icer.github.io/siliconpath/"
+ANCHORS_FILE = ROOT / "anchors.json"
+
+
+def _typ_str(s):
+    return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def _strip_md_label(s):
+    s = re.sub(r"\$([^$]+)\$", r"\1", s)
+    s = s.replace("**", "").replace("`", "").strip()
+    return s
+
+
+def emit_node_block(node_ids, chapter_label, vol_meta):
+    if not node_ids or not vol_meta:
+        return []
+    lines = []
+    vol_key = vol_meta["vol"]
+    vol_label = vol_meta["label"]
+    pdf_rel = vol_meta["pdf"]
+    for nid in node_ids:
+        lines.append(
+            f"#context [#metadata((id: {_typ_str(nid)}, vol: {_typ_str(vol_key)}, "
+            f"volume: {_typ_str(vol_label)}, chapter: {_typ_str(chapter_label)}, "
+            f"pdf: {_typ_str(pdf_rel)}, page: counter(page).get().first())) <sp-node>]"
+        )
+    pills = []
+    for nid in node_ids:
+        url = f"{SITE_BASE}#lesson/{nid}"
+        pills.append(
+            f'#link({_typ_str(url)})[#box(fill: rgb("#fff7ed"), '
+            f'stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)'
+            f'[#text(fill: rgb("#c2410c"), weight: "bold")[{nid} ↗]]]'
+        )
+    lines.append(
+        '#block(above: -0.25em, below: 0.48em, sticky: true)['
+        '#set text(size: 7.4pt)\n'
+        '#text(fill: rgb("#78716c"))[互动课锚点：] '
+        + " #h(3pt) ".join(pills)
+        + "]"
+    )
+    return lines
+
+
+def convert_markdown(md, figs_map=FIGS, vol_meta=None):
     lines = md.splitlines()
     out = []
     i = 0
     ch_fig_idx = 0
+    pending_nodes = []
+    current_h1 = ""
+    current_h2 = ""
     while i < len(lines):
         raw = lines[i]
         stripped = raw.strip()
 
-        # Skip HTML comments & horizontal rules
+        # Parse <!-- @node: domain.id --> markers before skipping generic HTML comments
+        mnode = re.fullmatch(r"<!--\s*@node:\s*([a-z0-9-]+(?:\.[a-z0-9-]+)+)\s*-->", stripped)
+        if mnode:
+            pending_nodes.append(mnode.group(1))
+            i += 1
+            continue
         if stripped.startswith("<!--") and stripped.endswith("-->"):
             i += 1
             continue
@@ -371,6 +425,9 @@ def convert_markdown(md, figs_map=FIGS):
             i += 1
             continue
         if stripped == "#pagebreak()":
+            if pending_nodes:
+                out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
+                pending_nodes = []
             out.append("#pagebreak()")
             i += 1
             continue
@@ -396,6 +453,9 @@ def convert_markdown(md, figs_map=FIGS):
 
         # Display math $$...$$ (single or multi-line)
         if stripped.startswith("$$"):
+            if pending_nodes:
+                out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
+                pending_nodes = []
             if stripped.endswith("$$") and len(stripped) > 4:
                 expr = stripped[2:-2]
                 out.append("$ " + math_to_typst(expr) + " $")
@@ -414,6 +474,9 @@ def convert_markdown(md, figs_map=FIGS):
 
         # Blockquote -> warm Razavi callout box
         if stripped.startswith(">"):
+            if pending_nodes:
+                out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
+                pending_nodes = []
             q_lines = []
             while i < len(lines) and lines[i].strip().startswith(">"):
                 q_lines.append(re.sub(r"^>\s?", "", lines[i].strip()))
@@ -447,21 +510,45 @@ def convert_markdown(md, figs_map=FIGS):
             out.append("==== " + render_inline(stripped[5:]))
         elif stripped.startswith("### "):
             out.append("=== " + render_inline(stripped[4:]))
+            if pending_nodes:
+                lbl = _strip_md_label(stripped[4:])
+                out.extend(emit_node_block(pending_nodes, lbl, vol_meta))
+                pending_nodes = []
         elif stripped.startswith("## "):
+            current_h2 = _strip_md_label(stripped[3:])
             out.append("== " + render_inline(stripped[3:]))
+            if pending_nodes:
+                out.extend(emit_node_block(pending_nodes, current_h2, vol_meta))
+                pending_nodes = []
         elif stripped.startswith("# "):
             ch_fig_idx = 0
+            current_h1 = _strip_md_label(stripped[2:])
+            current_h2 = ""
             out.append("= " + render_inline(stripped[2:]))
+            if pending_nodes:
+                out.extend(emit_node_block(pending_nodes, current_h1, vol_meta))
+                pending_nodes = []
         elif stripped.startswith("- ") or stripped.startswith("* "):
+            if pending_nodes:
+                out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
+                pending_nodes = []
             out.append("- " + render_inline(stripped[2:]))
         elif re.match(r"^\d+\.\s+", stripped):
+            if pending_nodes:
+                out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
+                pending_nodes = []
             m = re.match(r"^(\d+)\.\s+(.*)$", stripped)
             out.append(f"{m.group(1)}. {render_inline(m.group(2))}")
         elif stripped == "":
             out.append("")
         else:
+            if pending_nodes:
+                out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
+                pending_nodes = []
             out.append(render_inline(stripped))
         i += 1
+    if pending_nodes:
+        out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
     return "\n".join(out)
 
 
@@ -507,8 +594,59 @@ def compile_pdf(typ_path, pdf_path):
     subprocess.run([typst_bin, "compile", str(typ_path), str(pdf_path)], check=True)
 
 
-def build_volume(files, figs_map, typ_name, pdf_name, header_label, header_title, vol_tag, title, subtitle):
+def query_typst(typ_path, selector):
+    try:
+        import typst  # type: ignore
+        raw = typst.query(str(typ_path), selector)
+        return json.loads(raw) if isinstance(raw, (str, bytes)) else raw
+    except (ImportError, AttributeError):
+        pass
+    typst_bin = os.environ.get("TYPST_BIN") or shutil.which("typst")
+    if not typst_bin:
+        raise RuntimeError("Neither python `typst` package nor `typst` binary found (set TYPST_BIN).")
+    res = subprocess.run(
+        [typst_bin, "query", str(typ_path), selector],
+        capture_output=True, text=True, check=True,
+    )
+    return json.loads(res.stdout)
+
+
+def merge_anchors_json(vol_key, vol_meta, node_entries, page_count):
+    if ANCHORS_FILE.exists():
+        data = json.loads(ANCHORS_FILE.read_text(encoding="utf-8"))
+    else:
+        data = {"schema_version": 1, "site_base": SITE_BASE, "volumes": {}, "anchors": {}}
+    data["schema_version"] = 1
+    data["site_base"] = SITE_BASE
+    volumes = data.setdefault("volumes", {})
+    volumes[vol_key] = {
+        "label": vol_meta["label"],
+        "pdf": vol_meta["pdf"],
+        "pages": int(page_count),
+    }
+    anchors = data.setdefault("anchors", {})
+    # Remove stale entries for this volume, then write fresh queried entries
+    for k in [k for k, v in anchors.items() if v.get("vol") == vol_key]:
+        del anchors[k]
+    for entry in node_entries:
+        val = entry["value"]
+        anchors[val["id"]] = {
+            "id": val["id"],
+            "vol": val["vol"],
+            "volume": val["volume"],
+            "chapter": val["chapter"],
+            "pdf": val["pdf"],
+            "page": int(val["page"]),
+        }
+    data["volumes"] = {k: volumes[k] for k in sorted(volumes)}
+    data["anchors"] = {k: anchors[k] for k in sorted(anchors)}
+    ANCHORS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return len(node_entries), len(data["anchors"])
+
+
+def build_volume(files, figs_map, typ_name, pdf_name, header_label, header_title, vol_tag, title, subtitle, vol_key, vol_label):
     raw_md = "\n\n#pagebreak()\n\n".join(pathlib.Path(f).read_text(encoding="utf-8") for f in files)
+    vol_meta = {"vol": vol_key, "label": vol_label, "pdf": f"book/{pdf_name}"}
     template = f'''#set page(
   paper: "a4",
   margin: (x: 1.92cm, y: 1.78cm),
@@ -557,15 +695,28 @@ def build_volume(files, figs_map, typ_name, pdf_name, header_label, header_title
 #outline(title: [目录], depth: 2)
 #pagebreak()
 '''
-    body = convert_markdown(raw_md, figs_map=figs_map)
-    src = template + body + "\n"
+    body = convert_markdown(raw_md, figs_map=figs_map, vol_meta=vol_meta)
+    end_meta = (
+        f'\n#context [#metadata((vol: {_typ_str(vol_key)}, '
+        f'pages: counter(page).final().first(), pdf: {_typ_str(vol_meta["pdf"])}, '
+        f'volume: {_typ_str(vol_label)})) <sp-vol-meta>]\n'
+    )
+    src = template + body + end_meta
     self_check(src, raw_md)
 
     typ_path = ROOT / typ_name
     pdf_path = ROOT / pdf_name
     typ_path.write_text(src, encoding="utf-8")
     compile_pdf(typ_path, pdf_path)
-    print(f"OK: compiled {pdf_path.name} ({pdf_path.stat().st_size} bytes)")
+
+    vol_entries = query_typst(typ_path, "<sp-vol-meta>")
+    page_count = vol_entries[0]["value"]["pages"] if vol_entries else 0
+    node_entries = query_typst(typ_path, "<sp-node>")
+    n_vol, n_total = merge_anchors_json(vol_key, vol_meta, node_entries, page_count)
+    print(
+        f"OK: compiled {pdf_path.name} ({pdf_path.stat().st_size} bytes, {page_count} pp); "
+        f"anchors: {n_vol} in {vol_key}, {n_total} total -> {ANCHORS_FILE.name}"
+    )
 
 
 def main():
@@ -588,6 +739,8 @@ def main():
             vol_tag="SILICONPATH TEXTBOOK · VOLUME II",
             title="锁相环：从晶振到前沿",
             subtitle="SiliconPath 教材 · PLL 卷（草稿，M0 精修版，未经人工终审）",
+            vol_key="pll",
+            vol_label="卷二 PLL（草稿）",
         )
 
     if args.vol in ("vol1", "all"):
@@ -604,6 +757,8 @@ def main():
             vol_tag="SILICONPATH TEXTBOOK · VOLUME I",
             title="模拟集成电路基础：从器件到核心模块",
             subtitle="SiliconPath 教材 · 卷一 第 1–2 章（草稿，未经人工终审）",
+            vol_key="vol1",
+            vol_label="卷一 模拟基础（草稿）",
         )
 
 

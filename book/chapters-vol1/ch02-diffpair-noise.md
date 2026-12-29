@@ -1,3 +1,4 @@
+<!-- @node: analog.differential-pairs -->
 # 第 2 章 差分对与噪声：拒绝共模，听见微伏
 
 在第 1 章中，我们研究了单管共源极放大器。它的拓扑结构简洁明了：一个输入栅极，一个漏极负载电阻，一个接地的源极。如果在纸面上分析，只要给出足够大的负载电阻 $R_D$ 和跨导 $g_m$，就能获得看似令人满意的电压增益。
@@ -370,6 +371,7 @@ $$\omega_{p,mirror} \approx \frac{g_{m3}}{C_{GS3} + C_{GS4} + C_{DB1} + C_{DB3}}
 
 这在放大器的频率响应中产生了一对极其致命的“零极点对”（Pole-Zero Doublet），会急剧蚕食运放负反馈闭环系统的高频相位裕度（Phase Margin），极易引发闭环阶跃响应振铃乃至高频自激振荡。因此，电流镜负载对管的沟道长度 $L$ 通常不宜取得过大，以在输出阻抗（增益）与镜像极点寄生电容（速度与稳定性）之间取得审慎的工程折中。
 
+<!-- @node: analog.noise-in-analog -->
 ## 2.5 噪声：热噪声与闪烁噪声
 
 在前面的分析中，电路对微弱信号的处理能力似乎仅受限于晶体管的本征增益与供电电压。然而，若将一个微伏级的射频信号或生物电信号送入共源极放大器，输出端往往会被一层随机起伏的“毛刺”完全淹没。这种限制电路检测极限的物理现象即为噪声。与可以通过屏蔽和良好布局消除的外部干扰（如衬底耦合、电源纹波）不同，器件内部的电噪声源自载流子的微观随机热运动以及半导体晶格界面的随机俘获效应，属于不可消除但可被工程优化的随机过程。
@@ -665,13 +667,13 @@ $$\text{PSRR} = \left| \frac{A_{dm}}{A_{dd-dm}} \right| = \left| \frac{\Delta V_
 * 转换为分贝：$20 \log_{10}(25) \approx 28\text{ dB}$。
 
 **2.4**
-* 单个 NMOS 沟道热噪声电流谱密度为 $\overline{i_{n}^2}/\Delta f = 4k T\gamma g_m$。
+* 单个 NMOS 沟道热噪声电流谱密度为 $\frac{\overline{i_n^2}}{\Delta f} = 4k T\gamma g_m$。
 * 两个无关的输入管噪声折合至输入端，噪声功率直接相加：
-  $$\overline{v_{n,in}^2}/\Delta f = \frac{2 \times (4k T\gamma g_m)}{g_m^2} = \frac{8k T\gamma}{g_m}$$
+  $$\frac{\overline{v_{n,\text{in}}^2}}{\Delta f} = \frac{2 \times (4k T\gamma g_m)}{g_m^2} = \frac{8k T\gamma}{g_m}$$
 * 代入数值：
-  $$\overline{v_{n,in}^2}/\Delta f = \frac{2 \times (1.66 \times 10^{-20}\text{ J}) \times (2/3)}{2 \times 10^{-3}\text{ S}} = \frac{2.213 \times 10^{-20}}{2 \times 10^{-3}} \approx 1.107 \times 10^{-17}\text{ V}^2/\text{Hz}$$
+  $$\frac{\overline{v_{n,\text{in}}^2}}{\Delta f} = \frac{2 \times (1.66 \times 10^{-20}\text{ J}) \times (2/3)}{2 \times 10^{-3}\text{ S}} = \frac{2.213 \times 10^{-20}}{2 \times 10^{-3}} \approx 1.107 \times 10^{-17}\ \frac{\text{V}^2}{\text{Hz}}$$
 * 开方得到输入等效电压谱密度：
-  $$v_{n,in} = \sqrt{1.107 \times 10^{-17}} \approx 3.32 \times 10^{-9}\text{ V}/\sqrt{\text{Hz}} = 3.32\text{ nV}/\sqrt{\text{Hz}}$$
+  $$v_{n,\text{in}} = \sqrt{1.107 \times 10^{-17}} \approx 3.32 \times 10^{-9}\ \frac{\text{V}}{\sqrt{\text{Hz}}} = 3.32\ \frac{\text{nV}}{\sqrt{\text{Hz}}}$$
 
 **2.5**
 * 当 $W L = 4\ \mu\text{m}^2$ 时：
@@ -682,7 +684,7 @@ $$\text{PSRR} = \left| \frac{A_{dm}}{A_{dd-dm}} \right| = \left| \frac{\Delta V_
 **2.6**
 * 输入共模下限：必须保证尾电流管处于饱和区，且输入管自身满足开启偏置：
   $$V_{ic,\min} = V_{tail,sat} + V_{GS1} = V_{dsat} + V_{th} + V_{ov} = 0.2\text{ V} + 0.4\text{ V} + 0.2\text{ V} = 0.8\text{ V}$$
-* 输入共模上限：要求输入管漏源电压满足 $V_{DS1} \ge V_{ov}$，即 $V_D - V_{in} \ge -V_{th} \implies V_{in} \le V_D + V_{th}$。
+* 输入共模上限：要求输入管漏源电压满足 $V_{DS1} \ge V_{ov}$，即 $V_D - V_{\text{in}} \ge -V_{th} \implies V_{\text{in}} \le V_D + V_{th}$。
   已知输出端直流电平为 $V_D = V_{DD} - I_D R_D = 1.2\text{ V} - 0.3\text{ V} = 0.9\text{ V}$。
   根据饱和条件计算的理论上限为：
   $$V_{ic,\max} = V_D + V_{th} = 0.9\text{ V} + 0.4\text{ V} = 1.3\text{ V}$$

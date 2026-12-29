@@ -46,6 +46,10 @@
 #outline(title: [目录], depth: 2)
 #pagebreak()
 = 第一章 为什么需要锁相环
+#context [#metadata((id: "pll.landscape", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "第一章 为什么需要锁相环", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "pll.what-is-a-pll", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "第一章 为什么需要锁相环", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.landscape")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.landscape ↗]]] #h(3pt) #link("https://ai4icer.github.io/siliconpath/#lesson/pll.what-is-a-pll")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.what-is-a-pll ↗]]]]
 
 在现代无线收发机与高速数字系统中，精确且纯净的周期性时钟或本振（Local Oscillator, LO）信号是一切信号处理的基石。无论是在射频前端将微弱的天线信号下变频至基带，还是在每秒数十吉比特的串行链路中判决数据比特，系统都要求振荡信号同时具备极高的绝对频率精度与极低的随机时序抖动。本章将从这一基本系统需求出发，探讨开环频率生成方案在物理实现上的根本局限，从而自然地引出闭环频率综合——即锁相环（Phase-Locked Loop, PLL）——的工程必然性。
 
@@ -122,6 +126,9 @@ $ f_( "out" ) = N dot f_( "ref" ) $
 这一积分反馈机制同时引出了“环路带宽”的直觉概念。环路滤波器的截止频率决定了反馈系统响应外部扰动的快慢：对于温度变化或电源慢漂（通常在数赫兹至数千赫兹量级），环路能够从容追踪并及时修正 $V_( "ctrl" )$；而对于远快于环路响应速度的瞬态扰动，环路滤波器未来得及改变控制电压，扰动便已过去。我们马上就会看到，这一“快慢分界线”在噪声抑制中扮演着决定性角色。
 
 == 1.5 相位噪声与抖动
+#context [#metadata((id: "pll.phase-noise-and-jitter", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "1.5 相位噪声与抖动", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.phase-noise-and-jitter")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.phase-noise-and-jitter ↗]]]]
 
 即便锁相环实现了零平均频差，其输出也绝非教科书上绝对纯净的正弦波。若将 2.4 GHz 振荡器的输出接入一台理想示波器并开启余辉模式，我们会观察到：波形的过零点并非严丝合缝地落在周期 $T_0$ 的整数倍时刻，而是在理想位置附近随机地前后晃动。时域中这种过零点时刻的随机偏差，称为时钟*抖动*（Jitter），通常以其均方根（RMS）值量化。同一物理现象映射到频域，则表现为原本无限尖锐的载波谱线向两侧塌陷出连续的噪声“裙边”。为了与载波绝对功率解耦，工程上在偏离载波频率 $Delta f$ 处取 1 Hz 带宽测量噪声功率，并将其归一化至载波总功率，这一比值定义为*相位噪声*（Phase Noise），记作 $cal(L) ( Delta f)$，单位为 dBc/Hz。
 
@@ -173,6 +180,9 @@ $ f_( "out" ) = N dot f_( "ref" ) $
 在第一章中，我们已经建立起锁相环的基本图像：通过负反馈迫使 VCO 的输出相位追踪参考时钟，并在锁定状态下实现 $f_( "out" ) = N f_( "ref" )$。我们还凭直觉认识到，环路带宽决定了过滤噪声与响应频率跳变的速度。然而，直觉无法替代定量分析。静态相位误差能否彻底消除？环路能容忍多大的初始频差？负反馈会不会演变为失控的振荡器？本章深入锁相环的动态特性，并由此引出当代集成电路中最核心的拓扑结构。
 
 == 2.1 从鉴相器到电荷泵
+#context [#metadata((id: "pll.divider-and-pfd", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "2.1 从鉴相器到电荷泵", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.divider-and-pfd")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.divider-and-pfd ↗]]]]
 
 让我们回到第一章的简单锁相环：异或门（或模拟乘法器）鉴相器、无源一阶 $R C$ 低通滤波器与 VCO。初看之下结构简洁优雅，然而仔细审视便会发现两个严重缺陷。
 
@@ -187,6 +197,9 @@ $ f_( "out" ) = N dot f_( "ref" ) $
 #figure(placement: bottom, image("figs/fig5-pfd.svg", width: 78%), caption: [PFD 时序：相位差变成脉冲宽度])
 
 == 2.2 环路的线性模型
+#context [#metadata((id: "pll.loop-dynamics-stability", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "2.2 环路的线性模型", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.loop-dynamics-stability")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.loop-dynamics-stability ↗]]]]
 
 敏锐的读者可能会质疑：电荷泵每周期仅在极短脉宽内导通，是离散非线性开关过程，凭什么用连续时间拉普拉斯变换分析？答案在于时间尺度分离：只要环路带宽远小于参考频率（工程上低一个数量级以上），便可用每周期平均注入电流替代离散脉冲，这称为连续时间近似。设相位差为 $Delta phi$，脉宽 $Delta t = ( Delta phi /2 pi )T_( "ref" )$，平均电流为：
 
@@ -225,6 +238,10 @@ $ H_( "open" )(s) = frac(I_( "CP" ) K_( "VCO" ), 2 pi N C_1) dot frac(R_1 C_1 s 
 至此界定术语：系统的*“型”*指开环原点极点（积分器）个数，*“阶”*指闭环分母最高次数。第一章的异或门加 $R C$ 环路是一型二阶；本节串联零点电阻后的电荷泵环路开环拥有两个原点极点、闭环分母二次，称为*二型二阶锁相环*。凭借零静态相位误差与 PFD 的宽广捕获范围，它成为现代片上时钟生成与频率综合的绝对主力。然而串联电阻果真毫无副作用吗？观察每周期电荷泵开关瞬间电阻上的电压跳变，新的麻烦即将浮出水面。
 
 == 2.4 三阶环路与控制电压纹波
+#context [#metadata((id: "pll.cp-pll-architecture", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "2.4 三阶环路与控制电压纹波", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "pll.reference-spurs", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "2.4 三阶环路与控制电压纹波", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.cp-pll-architecture")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.cp-pll-architecture ↗]]] #h(3pt) #link("https://ai4icer.github.io/siliconpath/#lesson/pll.reference-spurs")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.reference-spurs ↗]]]]
 
 考察电荷泵注入电流脉冲的瞬态：环路接近锁定时，因失配或泄漏，每周期电荷泵仍开启极短时间注入峰值电流 $I_( "CP" )$。在 $R_1$-$C_1$ 串联支路中，电流突变直接在电阻两端产生瞬时电压跳变 $Delta V_( "ctrl" ) = I_( "CP" ) R_1$，脉冲结束时又瞬间回落。这种周期性矩形纹波直接调制 VCO，在输出频谱载波两侧 $plus.minus f_( "ref" )$ 处产生边带，称为*参考杂散*（Reference Spurs），会混频邻道强干扰、恶化接收机灵敏度。
 
@@ -296,6 +313,9 @@ $ t_( "lock" ) approx frac(2, omega _c) ln ( frac( Delta f_( "step" ), f_( "tol"
 前两章已经把电荷泵锁相环的闭环骨架搭了起来：借助 PFD 与无源滤波器，我们既消除了静态相位误差，又通过串联零点与并联小电容驯服了稳定性与纹波。然而，在 1.5 节我们曾经说过一句颇具分工意味的话——*带内靠参考，带外靠 VCO*。无论环路设计得多么精致，一旦频偏跨过环路带宽，输出时钟的频谱纯度几乎完全取决于 VCO 自身。本章回到这颗高速心脏：LC 振荡器究竟如何从一团热噪声中自行“长”出正弦波？为什么它的频谱不是一根细针而是拖着长长的裙边？又该如何决定环路带宽，让参考源与 VCO 的噪声总和降到最低？
 
 == 3.1 LC 振荡器如何起振
+#context [#metadata((id: "pll.vco-phase-noise", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "3.1 LC 振荡器如何起振", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.vco-phase-noise")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.vco-phase-noise ↗]]]]
 
 考察一个由理想电感 $L$ 和理想电容 $C$ 并联组成的回路。若在 $t=0$ 时刻向电容注入初始电荷，回路将在角频率 $omega _0 = 1/ sqrt(L C)$ 处维持等幅余弦振荡。然而，现实中的片上电感存在不可忽略的金属寄生电阻和衬底欧姆损耗，这些损耗在宏观上等效为一个与 $L$、$C$ 并联的有耗电导 $G_p$（或并联等效电阻 $R_p = 1/G_p$）。一旦初始激励结束，储存在电场与磁场中的能量每周期都将被 $R_p$ 转化为热能，两端电压表现为指数衰减的振荡：
 
@@ -426,6 +446,9 @@ $ "FoM" _B = 92 + 67.60 - 4.77 approx 154.8 "dBc/Hz" $
 ]
 
 == 3.5 环路带宽的噪声最优
+#context [#metadata((id: "pll.loop-bandwidth-tradeoff", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "3.5 环路带宽的噪声最优", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.loop-bandwidth-tradeoff")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.loop-bandwidth-tradeoff ↗]]]]
 
 在闭环 PLL 中，输出相位噪声是多个独立噪声源经过各自噪声传递函数（NTF）塑形后的功率叠加。若把晶振、PFD、电荷泵与分频器的噪声统一折算为参考输入端等效相位噪声功率谱密度 $cal(L) _( "in,eq" )( Delta f)$，再计入 VCO 自身的自由振荡相位噪声 $cal(L) _( "VCO" )( Delta f)$，则闭环输出为（参见第一章图 4）：
 
@@ -498,6 +521,9 @@ $ sigma _ phi ^2 = 2[ cal(L) _( "in,out" )(f_( "BW" ) - f_1) + cal(L) _( "VCO" )
 #pagebreak()
 
 = 第四章 小数分频与 Sigma-Delta 调制
+#context [#metadata((id: "pll.fractional-n-sigma-delta", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "第四章 小数分频与 Sigma-Delta 调制", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.fractional-n-sigma-delta")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.fractional-n-sigma-delta ↗]]]]
 
 在前三章中，锁相环被视为一个纯粹的整数倍频系统：输出频率严格锁定在参考频率的整数倍上，即 $f_( "out" ) = N f_( "ref" )$。这一约束在电路结构上最为直观，却在现代无线通信与高速频率合成中制造了一对尖锐的矛盾：*细频率步进*要求极低的参考频率，而*低相位噪声与快速锁定*却渴望极高的参考频率。本章将正面拆解这一困局，并展示小数分频与 Sigma-Delta（$Sigma Delta$）调制如何打破频率分辨率、环路带宽与相位噪声之间的死锁。
 
@@ -654,6 +680,9 @@ $ 2 sin ( frac( pi times 5, 40) ) approx 0.7654, quad cal(L) _( Sigma Delta , "o
 在过去的几十年里，基于电荷泵和模拟无源环路滤波器的锁相环（CP-PLL）一直是射频与高速时钟生成的主力。然而，随着 CMOS 工艺进入深亚微米乃至 FinFET 节点，模拟电路的设计空间受到越来越严峻的物理挤压。本章将探讨全数字锁相环（All-Digital PLL, ADPLL）：它如何用数字字和离散算法替代电容、电阻与模拟电压，又带来了哪些全新的量化噪声瓶颈。
 
 == 5.1 为什么数字化
+#context [#metadata((id: "pll.adpll-architecture", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "5.1 为什么数字化", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.adpll-architecture")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.adpll-architecture ↗]]]]
 
 当晶体管栅长缩减至数十纳米甚至几纳米时，电源电压 $V_( "DD" )$ 从传统的 $3.3 "V"$、$1.8 "V"$ 降至 $0.9 "V"$ 甚至 $0.7 "V"$，但受漏电流限制，阈值电压 $V_( "th" )$ 并未同比例降低。结果是模拟电压裕量（Headroom）被急剧压缩，电荷泵电流源很难在低电源下维持高输出阻抗与宽摆幅线性区。
 
@@ -664,6 +693,9 @@ $ 2 sin ( frac( pi times 5, 40) ) approx 0.7654, quad cal(L) _( Sigma Delta , "o
 #figure(placement: bottom, image("figs/fig15-adpll-arch.svg", width: 78%), caption: [CP-PLL 与 ADPLL 架构模块映射])
 
 == 5.2 时间数字转换器（TDC）
+#context [#metadata((id: "pll.tdc-fundamentals", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "5.2 时间数字转换器（TDC）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.tdc-fundamentals")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.tdc-fundamentals ↗]]]]
 
 === 5.2.1 相位差的量化与基本架构
 
@@ -713,6 +745,9 @@ $ Delta t_( "res,req" ) = frac( sqrt(12 times 40 times 10^6 times 10^(-10.8)) , 
 *工程点评：* $-97.2 "dBc/Hz"$ 远无法满足蜂窝通信或高阶 Wi-Fi 的带内相噪要求。该数值清楚地证明：*仅靠单级反相器门延迟无法支撑高性能射频 ADPLL*。工程上必须借助游标（Vernier）延迟链、时间放大器（Time Amplifier）或亚采样鉴相/噪声整形 TDC，将等效时间分辨率推至皮秒甚至亚皮秒量级。
 
 == 5.3 数控振荡器（DCO）
+#context [#metadata((id: "pll.dco-design", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "5.3 数控振荡器（DCO）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.dco-design")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.dco-design ↗]]]]
 
 === 5.3.1 开关电容阵列与频段划分
 
@@ -754,6 +789,9 @@ $ cal(L) _( "DCO," Sigma Delta 1) approx -135.9 + 20 log _(10)(0.01047) approx b
 *工程点评：* 借助 $600 "MHz"$ 高速一阶抖动，$1 "MHz"$ 处的 DCO 量化噪声被压至远低于 LC 谐振腔自身热噪声底（约 $-120 "dBc/Hz"$）的水平，几乎不再成为系统瓶颈。代价是数字开关本身消耗动态功耗，且必须警惕高频抖动时钟耦合进敏感模拟节点产生毛刺。
 
 == 5.4 数字环路滤波器（DLF）
+#context [#metadata((id: "pll.digital-loop-filter", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "5.4 数字环路滤波器（DLF）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.digital-loop-filter")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.digital-loop-filter ↗]]]]
 
 在 ADPLL 中，传统由 $R_1$ 与 $C_1$ 构成的二型环路比例-积分网络被几行极简的定点数字算术完全取代：
 
@@ -822,6 +860,9 @@ DLF 的巨大优势在于*无漏电、零面积惩罚且实时可重构*：可�
 前面五章把锁相环从基本反馈结构一路推到了小数分频与全数字架构。但要把一颗芯片真正送到量产测试台上，工程师还必须跨过最后几道现实门槛：宽调谐范围与低 $K_( "VCO" )$ 如何兼得？当外来干扰（或有意注入的时钟）闯进振荡器谐振腔时，会发生什么非线性牵引？面对横跨多个数量级的时间尺度，如何高效仿真并避开实验室测量陷阱？本章将依次拆解自动校准、注入锁定、建模与测量方法论，并在末尾俯瞰前沿时钟综合架构的演进脉络。
 
 == 6.1 背景校准
+#context [#metadata((id: "pll.background-calibration", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "6.1 背景校准", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.background-calibration")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.background-calibration ↗]]]]
 
 === 6.1.1 为什么需要校准：连续调谐的物理极限
 
@@ -864,6 +905,9 @@ $ K_( "VCO" ) = | frac( d omega _0, d V_( "ctrl" )) | = frac( omega _0^3 L, 2) |
 可见在固定变容管下 *$K_( "VCO" )$ 与振荡角频率的三次方成正比*（例如 $4 "GHz" -> 6 "GHz"$ 时理论增幅达 $(6/4)^3 = 3.375$ 倍）。为此，工程上常通过数字查找表（LUT）或片上测频微步激励，动态调节可编程电荷泵电流 $I_( "CP" )$，使乘积 $I_( "CP" ) dot K_( "VCO" )$ 在全频段保持近似恒定，从而稳定环路带宽与阻尼。
 
 == 6.2 注入锁定
+#context [#metadata((id: "pll.injection-locking", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "6.2 注入锁定", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.injection-locking")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.injection-locking ↗]]]]
 
 === 6.2.1 物理直觉与 Adler 方程
 
@@ -904,6 +948,9 @@ $ sin theta _( "ss" ) = frac(-80, 125) = -0.64 => theta _( "ss" ) approx bold(-3
 *工程点评：* ILFD 无需传统 D 触发器的高速开关功耗即可在毫米波频段高效分频，但频偏失谐会直接映射为静态相位差 $theta _( "ss" )$（幅度 $39.8 degree$）；在多相时钟分配网络中，这种随 PVT 变化的相位漂移会演变为通道间偏斜（Skew），通常需配合注入频率校准。
 
 == 6.3 建模与验证
+#context [#metadata((id: "pll.modeling-verification", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "6.3 建模与验证", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.modeling-verification")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.modeling-verification ↗]]]]
 
 === 6.3.1 跨层次行为级建模
 
@@ -929,6 +976,9 @@ $ cal(L) _( "out" )(f) = cal(L) _( "VCO" )(f) dot |H_( "HP" )(f)|^2 + N^2[ cal(L
 - *陷阱 3：混频器输入过载制造假杂散*：强时钟信号未经适当衰减直接进入仪表混频器时，仪器内部的三阶互调失真（IM3）会在载波附近激起虚假杂散。快速鉴别法是在仪表输入端串联一只 $6 tilde.op 10 "dB"$ 外部衰减器：真实杂散随载波 *$1:1$ 同比例下降*，而仪表过载产生的 IM3 假杂散会以 *$3:1$ 的陡峭幅度骤降*。
 
 == 6.4 前沿时钟综合架构
+#context [#metadata((id: "pll.frontier-clocking", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "6.4 前沿时钟综合架构", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
+#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.frontier-clocking")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.frontier-clocking ↗]]]]
 
 理解了经典 CP-PLL、小数分频与 ADPLL 的天花板后，便能一眼看懂近十余年顶会（ISSCC/JSSC 等）前沿架构都在攻击哪一项瓶颈：
 - *亚采样 PLL（Sub-Sampling PLL, SSPLL）*：直接用高压摆率参考边沿去采样 VCO 高频正弦波的过零点，把鉴相增益放大数个数量级并从相位路径上拿掉分频器，从而*根除 PFD/CP 噪声的 $N^2$ 倍放大*。代价是鉴相捕获范围极窄（仅约半个高频周期），必须并联一路辅助锁频环（FLL）负责上电拉锁。
@@ -965,3 +1015,4 @@ $ "FoM" _( "jitter" ) = 10 log _(10)[( frac( sigma _t, 1 "s" ) )^2 ( frac(P_( "d
 6.5 $f_L = frac(28 times 10^9, 2 times 10) times 0.08 = 112.0 "MHz"$；$| theta _( "ss" )| = arcsin (60/112) approx 32.4 degree$。
 
 6.6 $"FoM" _( "jitter" ) = 10 log _(10)[(150 times 10^(-15))^2 times 8] approx -247.5 "dB"$（注：该数为仿真估算示例，非硅测数据）。接入 $10 "dB"$ 衰减器后杂散相对载波再降 $20 "dB"$（绝对功率降 $30 "dB"$），符合三阶互调 $3:1$ 衰减规律，因此属于测量仪表前端混频器过载产生的*假杂散*。
+#context [#metadata((vol: "pll", pages: counter(page).final().first(), pdf: "book/siliconpath-pll-book.pdf", volume: "卷二 PLL（草稿）")) <sp-vol-meta>]

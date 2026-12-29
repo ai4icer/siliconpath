@@ -33,6 +33,16 @@
         "对共模信号，尾电阻 $R_{\\text{SS}}$ 等效为每侧 $2 R_{\\text{SS}}$ 退化电阻，单端输出共模增益 $|A_{\\text{cm}}| \\approx \\frac{R_D}{1/g_m + 2 R_{\\text{SS}}}$。因此：$$\\text{CMRR} = 20\\log_{10}\\!\\left|\\frac{A_{\\text{dm}}}{A_{\\text{cm}}}\\right|$$",
         "切记：全差分结构即使理论共模增益为零，实际器件/电阻失配也会把共模跳动转成差模失调，限制真实 CMRR！"
       ],
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_7-diff-transfer.svg",
+          "caption": "图 1 · 差分对大信号电流转向特性（与卷一第 2 章同源）"
+        },
+        {
+          "src": "book/figs/fig_v1_8-cmrr.svg",
+          "caption": "图 2 · 差模 / 共模增益与 CMRR 频率响应示意（与卷一第 2 章同源）"
+        }
+      ],
       "worked_example": {
         "title": "例题 · 尾电流源从基本镜升级为 Cascode 赚多少 dB？",
         "problem": "差分对每侧 $I_D = 200\\ \\mu\\text{A}, g_m = 2.00\\text{ mS}, r_o = 50\\text{ k}\\Omega, R_D = 3.0\\text{ k}\\Omega$，尾电流源 $R_{\\text{SS}} = 50\\text{ k}\\Omega$。求单端 $|A_{\\text{dm}}|, |A_{\\text{cm}}|$ 与 CMRR；若升级为 Cascode 尾源（$R_{\\text{SS}} = 5.1\\text{ M}\\Omega$），理想 CMRR 提升多少 dB？",

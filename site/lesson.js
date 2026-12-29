@@ -474,6 +474,14 @@
         </section>`
       : "";
 
+    const ba = nodeMeta.book_anchor;
+    const anchorHtml = ba
+      ? `<div class="book-anchor-bar" style="margin-bottom:12px">
+          <span>📖 同源教材锚点：<b>${M.esc(ba.volume)}</b> · ${M.esc(ba.chapter)}（第 ${ba.page} 页）</span>
+          <a class="btn btn-ghost btn-sm" href="${M.esc(ba.pdf)}#page=${ba.page}" target="_blank" rel="noopener">打开对应 PDF</a>
+        </div>`
+      : "";
+
     container.innerHTML = `<div class="lesson-wrap">
       <div class="lesson-crumb">
         <a href="#home">← 首页</a>
@@ -488,6 +496,7 @@
         </div>
         <h1>${M.esc(nodeMeta.title_zh)}</h1>
         <p class="lesson-en">${M.esc(nodeMeta.title_en)}</p>
+        ${anchorHtml}
         <div class="callout" style="margin:0"><b class="ctitle">站内直读（无需跳 GitHub）</b>
           <p style="margin:0;font-size:13.5px">该节点中文互动详课按路线图持续扩充中；你也可以直接翻阅 <a href="book/siliconpath-pll-book.pdf" target="_blank" rel="noopener">PLL 卷 PDF 草稿</a> 对应章节，或先去 <a href="#animations">动画实验室</a> 体验实时物理仿真。</p>
         </div>

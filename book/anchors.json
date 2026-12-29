@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "site_base": "https://ai4icer.github.io/siliconpath/",
+  "volumes": {
+    "pll": {
+      "label": "卷二 PLL（草稿）",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "pages": 29
+    },
+    "vol1": {
+      "label": "卷一 模拟基础（草稿）",
+      "pdf": "book/siliconpath-vol1-analog.pdf",
+      "pages": 24
+    }
+  },
+  "anchors": {
+    "analog.current-mirrors": {
+      "id": "analog.current-mirrors",
+      "vol": "vol1",
+      "volume": "卷一 模拟基础（草稿）",
+      "chapter": "1.5 电流镜与偏置网络：怎么精准“复印”电流？",
+      "pdf": "book/siliconpath-vol1-analog.pdf",
+      "page": 7
+    },
+    "analog.differential-pairs": {
+      "id": "analog.differential-pairs",
+      "vol": "vol1",
+      "volume": "卷一 模拟基础（草稿）",
+      "chapter": "第 2 章 差分对与噪声：拒绝共模，听见微伏",
+      "pdf": "book/siliconpath-vol1-analog.pdf",
+      "page": 10
+    },
+    "analog.gmid-methodology": {
+      "id": "analog.gmid-methodology",
+      "vol": "vol1",
+      "volume": "卷一 模拟基础（草稿）",
+      "chapter": "1.6 超越平方律：gm/ID 方法学与噪声效率",
+      "pdf": "book/siliconpath-vol1-analog.pdf",
+      "page": 8
+    },
+    "analog.landscape": {
+      "id": "analog.landscape",
+      "vol": "vol1",
+      "volume": "卷一 模拟基础（草稿）",
+      "chapter": "第 1 章 从一根 MOS 管到单级放大器与电流镜",
+      "pdf": "book/siliconpath-vol1-analog.pdf",
+      "page": 3
+    },
+    "analog.mos-physics-biasing": {
+      "id": "analog.mos-physics-biasing",
+      "vol": "vol1",
+      "volume": "卷一 模拟基础（草稿）",
+      "chapter": "第 1 章 从一根 MOS 管到单级放大器与电流镜",
+      "pdf": "book/siliconpath-vol1-analog.pdf",
+      "page": 3
+    },
+    "analog.noise-in-analog": {
+      "id": "analog.noise-in-analog",
+      "vol": "vol1",
+      "volume": "卷一 模拟基础（草稿）",
+      "chapter": "2.5 噪声：热噪声与闪烁噪声",
+      "pdf": "book/siliconpath-vol1-analog.pdf",
+      "page": 17
+    },
+    "analog.single-stage-amplifiers": {
+      "id": "analog.single-stage-amplifiers",
+      "vol": "vol1",
+      "volume": "卷一 模拟基础（草稿）",
+      "chapter": "1.2 共源放大器（CS）：把电流变回电压",
+      "pdf": "book/siliconpath-vol1-analog.pdf",
+      "page": 4
+    },
+    "pll.adpll-architecture": {
+      "id": "pll.adpll-architecture",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "5.1 为什么数字化",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 22
+    },
+    "pll.background-calibration": {
+      "id": "pll.background-calibration",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "6.1 背景校准",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 26
+    },
+    "pll.cp-pll-architecture": {
+      "id": "pll.cp-pll-architecture",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "2.4 三阶环路与控制电压纹波",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 11
+    },
+    "pll.dco-design": {
+      "id": "pll.dco-design",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "5.3 数控振荡器（DCO）",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 23
+    },
+    "pll.digital-loop-filter": {
+      "id": "pll.digital-loop-filter",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "5.4 数字环路滤波器（DLF）",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 24
+    },
+    "pll.divider-and-pfd": {
+      "id": "pll.divider-and-pfd",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "2.1 从鉴相器到电荷泵",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 9
+    },
+    "pll.fractional-n-sigma-delta": {
+      "id": "pll.fractional-n-sigma-delta",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "第四章 小数分频与 Sigma-Delta 调制",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 18
+    },
+    "pll.frontier-clocking": {
+      "id": "pll.frontier-clocking",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "6.4 前沿时钟综合架构",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 28
+    },
+    "pll.injection-locking": {
+      "id": "pll.injection-locking",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "6.2 注入锁定",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 27
+    },
+    "pll.landscape": {
+      "id": "pll.landscape",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "第一章 为什么需要锁相环",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 3
+    },
+    "pll.loop-bandwidth-tradeoff": {
+      "id": "pll.loop-bandwidth-tradeoff",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "3.5 环路带宽的噪声最优",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 16
+    },
+    "pll.loop-dynamics-stability": {
+      "id": "pll.loop-dynamics-stability",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "2.2 环路的线性模型",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 9
+    },
+    "pll.modeling-verification": {
+      "id": "pll.modeling-verification",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "6.3 建模与验证",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 28
+    },
+    "pll.phase-noise-and-jitter": {
+      "id": "pll.phase-noise-and-jitter",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "1.5 相位噪声与抖动",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 6
+    },
+    "pll.reference-spurs": {
+      "id": "pll.reference-spurs",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "2.4 三阶环路与控制电压纹波",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 11
+    },
+    "pll.tdc-fundamentals": {
+      "id": "pll.tdc-fundamentals",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "5.2 时间数字转换器（TDC）",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 22
+    },
+    "pll.vco-phase-noise": {
+      "id": "pll.vco-phase-noise",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "3.1 LC 振荡器如何起振",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 13
+    },
+    "pll.what-is-a-pll": {
+      "id": "pll.what-is-a-pll",
+      "vol": "pll",
+      "volume": "卷二 PLL（草稿）",
+      "chapter": "第一章 为什么需要锁相环",
+      "pdf": "book/siliconpath-pll-book.pdf",
+      "page": 3
+    }
+  }
+}

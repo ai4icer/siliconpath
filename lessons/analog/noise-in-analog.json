@@ -36,6 +36,12 @@
         "- MOS $1/f$ 闪烁噪声：$S_{v,f} = \\frac{K}{C_{\\text{ox}} W L f}$（面积越大越安静）。",
         "对带 PMOS 有源负载（$g_{m2}$）的共源放大器，折算至输入的总热噪声功率谱为：$$S_{v,\\text{in}} = 4 k T \\gamma \\left( \\frac{1}{g_{m1}} + \\frac{g_{m2}}{g_{m1}^2} \\right)$$结论直白到残酷：**输入管要大 $g_{m1}$，负载管要小 $g_{m2}$（大 $V_{\\text{ov2}}$）！**"
       ],
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_9-noise-psd.svg",
+          "caption": "图 1 · 输入等效噪声谱：1/f 闪烁噪声区与热噪声底（与卷一第 2 章同源）"
+        }
+      ],
       "worked_example": {
         "title": "例题 · 2 mS 输入管的噪声底有多安静？",
         "problem": "在 $T = 300\\text{ K}, \\gamma = 2/3, g_{m1} = 2.00\\text{ mS}$ 下：(a) 忽略负载求 $v_{n,\\text{in}}$ 与 1 MHz 平坦带宽内的 RMS 噪声；(b) 若有源负载 $g_{m2} = g_{m1}$，输入噪声电压变为多少？",

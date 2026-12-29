@@ -13,10 +13,19 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml
       - run: python3 tools/validate.py content
+      - run: python3 tools/validate.py content --full
       - name: validator must reject a broken node (negative test)
         run: |
           cp -r content /tmp/bad
           sed -i 's/pll.what-is-a-pll/pll.does-not-exist/' /tmp/bad/pll/phase-noise-and-jitter.md
           if python3 tools/validate.py /tmp/bad; then
             echo "validator failed to reject broken input" && exit 1
+          fi
+      - name: validator --full must reject a broken book anchor (negative test)
+        run: |
+          mkdir -p /tmp/bad-anchor
+          cp -r content lessons book docs site index.html /tmp/bad-anchor/
+          sed -i 's/pll.landscape/pll.nonexistent-anchor/' /tmp/bad-anchor/book/chapters/ch01-pll.md
+          if python3 tools/validate.py /tmp/bad-anchor/content --full --root /tmp/bad-anchor; then
+            echo "validator --full failed to reject broken anchor" && exit 1
           fi

@@ -786,8 +786,8 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（M3 草稿）",
-    "chapter": "第 1 章 §1.5 电流镜与偏置网络",
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "1.5 电流镜与偏置网络：怎么精准“复印”电流？",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 7
    }
@@ -832,7 +832,12 @@ const SILICONPATH_DATA = {
     "a": "`20*log10(5.1M / 50k) ≈ 40.2 dB` — though in real silicon, device mismatch caps achievable CMRR far earlier."
    },
    "has_full_lesson": true,
-   "book_anchor": null
+   "book_anchor": {
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "第 2 章 差分对与噪声：拒绝共模，听见微伏",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 10
+   }
   },
   {
    "id": "analog.feedback-stability",
@@ -913,8 +918,8 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（M3 草稿）",
-    "chapter": "第 1 章 §1.6 gm/ID 方法学与噪声效率",
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "1.6 超越平方律：gm/ID 方法学与噪声效率",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 8
    }
@@ -951,8 +956,8 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（M3 草稿）",
-    "chapter": "第 1 章 开篇：从微弱信号到六角形权衡",
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "第 1 章 从一根 MOS 管到单级放大器与电流镜",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 3
    }
@@ -1087,8 +1092,8 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（M3 草稿）",
-    "chapter": "第 1 章 §1.1 MOS 器件物理与工作区",
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "第 1 章 从一根 MOS 管到单级放大器与电流镜",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 3
    }
@@ -1129,7 +1134,12 @@ const SILICONPATH_DATA = {
     "a": "Increase `V_ov2` — lowering `g_m2` for the same bias current `I_D` — because the load contributes `g_m2 / g_m1^2` to `S_v,in`."
    },
    "has_full_lesson": true,
-   "book_anchor": null
+   "book_anchor": {
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "2.5 噪声：热噪声与闪烁噪声",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 17
+   }
   },
   {
    "id": "analog.ota-and-opamp",
@@ -1210,8 +1220,8 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（M3 草稿）",
-    "chapter": "第 1 章 §1.2–1.4 单级放大器全家福",
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "1.2 共源放大器（CS）：把电流变回电压",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 4
    }
@@ -1253,10 +1263,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 5 章 §5.1 & §5.5 全数字锁相环",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "5.1 为什么数字化",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 21
+    "page": 22
    }
   },
   {
@@ -1299,10 +1309,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 6 章 §6.1 背景校准与 AFC",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "6.1 背景校准",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 25
+    "page": 26
    }
   },
   {
@@ -1342,10 +1352,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 2 章 §2.4–2.6 三阶环路与设计流程",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "2.4 三阶环路与控制电压纹波",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 9
+    "page": 11
    }
   },
   {
@@ -1389,10 +1399,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 5 章 §5.3 数控振荡器（DCO）",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "5.3 数控振荡器（DCO）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 22
+    "page": 23
    }
   },
   {
@@ -1432,10 +1442,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 5 章 §5.4 数字环路滤波器（DLF）",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "5.4 数字环路滤波器（DLF）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 23
+    "page": 24
    }
   },
   {
@@ -1475,10 +1485,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 2 章 §2.1 从鉴相器到电荷泵",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "2.1 从鉴相器到电荷泵",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 8
+    "page": 9
    }
   },
   {
@@ -1522,10 +1532,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 4 章 小数分频与 Sigma-Delta 调制",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "第四章 小数分频与 Sigma-Delta 调制",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 17
+    "page": 18
    }
   },
   {
@@ -1564,10 +1574,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 6 章 §6.4 前沿时钟综合架构",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "6.4 前沿时钟综合架构",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 27
+    "page": 28
    }
   },
   {
@@ -1606,10 +1616,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 6 章 §6.2 注入锁定与 Adler 方程",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "6.2 注入锁定",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 26
+    "page": 27
    }
   },
   {
@@ -1644,8 +1654,8 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 1 章 为什么需要锁相环（导图）",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "第一章 为什么需要锁相环",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 3
    }
@@ -1681,10 +1691,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 3 章 §3.5 环路带宽的噪声最优",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "3.5 环路带宽的噪声最优",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 15
+    "page": 16
    }
   },
   {
@@ -1724,10 +1734,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 2 章 §2.2–2.3 线性模型与稳定性",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "2.2 环路的线性模型",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 8
+    "page": 9
    }
   },
   {
@@ -1766,10 +1776,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 6 章 §6.3 建模、噪声仿真与测量陷阱",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "6.3 建模与验证",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 27
+    "page": 28
    }
   },
   {
@@ -1809,8 +1819,8 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 1 章 §1.5 & 第 3 章 §3.5",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "1.5 相位噪声与抖动",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 6
    }
@@ -1857,10 +1867,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 2 章 §2.4 & 第 1 章习题 1.2/1.3",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "2.4 三阶环路与控制电压纹波",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 9
+    "page": 11
    }
   },
   {
@@ -1900,10 +1910,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 5 章 §5.2 时间数字转换器（TDC）",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "5.2 时间数字转换器（TDC）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 21
+    "page": 22
    }
   },
   {
@@ -1943,10 +1953,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 3 章 §3.1–3.4 VCO 与相位噪声",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "3.1 LC 振荡器如何起振",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 12
+    "page": 13
    }
   },
   {
@@ -1981,8 +1991,8 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
-    "chapter": "第 1 章 为什么需要锁相环",
+    "volume": "卷二 PLL（草稿）",
+    "chapter": "第一章 为什么需要锁相环",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 3
    }
@@ -2985,9 +2995,10 @@ const SILICONPATH_DATA = {
   "micro_count": 52,
   "full_lesson_count": 31,
   "zh_micro_count": 52,
-  "pll_pdf_pages": 28,
-  "vol1_pdf_pages": 9,
-  "total_pdf_pages": 37
+  "pll_pdf_pages": 29,
+  "vol1_pdf_pages": 24,
+  "total_pdf_pages": 53,
+  "anchored_node_count": 25
  }
 };
 if (typeof module !== 'undefined') module.exports = SILICONPATH_DATA;
