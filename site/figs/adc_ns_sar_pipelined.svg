@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" width="720" height="276" role="img" aria-label="前沿混合架构 ADC：强强联手的噪声整形 SAR 与流水线 SAR" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" width="720" height="276" role="img" aria-label="前沿混合架构 ADC：强强联手的Noise-Shaping SAR (NS-SAR) 与Pipelined-SAR" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff">
 <defs>
   <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
   <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
@@ -7,11 +7,11 @@
   <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
 </defs>
 <rect x="0.75" y="0.75" width="718.5" height="274.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">前沿混合架构 ADC：强强联手的噪声整形 SAR 与流水线 SAR</text>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">前沿混合架构 ADC：强强联手的Noise-Shaping SAR (NS-SAR) 与Pipelined-SAR</text>
 <text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">当代 ISSCC 高能效纪录几乎全由混合架构包揽：把 SAR 的开关电容高能效嫁接到 ΣΔ 整形或流水线并发上</text>
 <rect x="16" y="54" width="344" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#0d9488"/>
-<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 噪声整形 SAR（NS-SAR）：不丢弃顶板残余误差!</text>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) Noise-Shaping SAR (NS-SAR)（NS-SAR）：不丢弃顶板残余误差!</text>
 <rect x="30.0" y="102.0" width="134.0" height="50.0" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
 <text x="97.0" y="124.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">N-bit CDAC + SAR</text>
 <text x="97.0" y="139.0" text-anchor="middle" font-size="9.4" font-weight="400" fill="#64748b">转换完顶板留残差 V_res</text>
@@ -25,7 +25,7 @@
 <text x="188.0" y="224.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#15803d">既有 SAR 的无静态运放低功耗，又白赚 ΣΔ 的带内噪声整形!</text>
 <rect x="374" y="54" width="330" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="386" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
-<text x="395.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 流水线 SAR（Pipelined-SAR）：两级接力破百 MS/s 高精度</text>
+<text x="395.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) Pipelined-SAR（Pipelined-SAR）：两级接力破百 MS/s 高精度</text>
 <rect x="390.0" y="108.0" width="114.0" height="52.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="447.0" y="131.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">第一级 6-bit SAR</text>
 <text x="447.0" y="146.0" text-anchor="middle" font-size="9.4" font-weight="400" fill="#64748b">粗量化快、电容小</text>

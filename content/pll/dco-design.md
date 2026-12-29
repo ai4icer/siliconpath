@@ -3,7 +3,7 @@ id: pll.dco-design
 domain: pll
 stage: 50
 title_en: Digitally Controlled Oscillator
-title_zh: 数控振荡器
+title_zh: DCO 设计与调谐分辨率
 prereqs:
   - id: pll.adpll-architecture
     type: hard

@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 6
 title_en: Device Mismatch
-title_zh: 器件失配
+title_zh: Pelgrom 器件 Mismatch
 prereqs: []
 symbols:
   - symbol: dV_TH

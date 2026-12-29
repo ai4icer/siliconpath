@@ -2,7 +2,7 @@
   "id": "digital.static-timing-analysis",
   "domain": "digital",
   "stage": 10,
-  "title_zh": "静态时序分析（STA）：建立、保持与裕量方程",
+  "title_zh": "STA 静态时序分析：Setup、Hold 与 Slack",
   "title_en": "Static Timing Analysis: Setup, Hold, and Slack",
   "reading_minutes": 14,
   "status": "draft",
@@ -52,11 +52,11 @@
       "figures": [
         {
           "src": "site/figs/dig_sta_paths.svg",
-          "caption": "图：静态时序分析（STA）的发射/捕获路径与 Setup、Hold 合法时间窗口示意。"
+          "caption": "图：STA（Static Timing Analysis）的发射/捕获路径与 Setup、Hold 合法时间窗口示意。"
         },
         {
           "src": "book/figs/fig_v5_3-sta-setup-hold.svg",
-          "caption": "图：静态时序分析（STA）发射/捕获双路径与下一拍 Setup、同一拍 Hold 时间窗几何对比。"
+          "caption": "图：STA（Static Timing Analysis）发射/捕获双路径与下一拍 Setup、同一拍 Hold 时间窗几何对比。"
         }
       ],
       "worked_example": {

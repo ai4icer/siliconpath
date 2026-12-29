@@ -3,7 +3,7 @@ id: analog.noise-in-analog
 domain: analog
 stage: 10
 title_en: Noise Analysis and Input-Referred Noise
-title_zh: 模拟电路噪声分析与输入折算
+title_zh: 模拟噪声分析与 Input-Referred Noise
 prereqs:
   - id: analog.single-stage-amplifiers
     type: hard

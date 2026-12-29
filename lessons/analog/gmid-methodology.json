@@ -2,7 +2,7 @@
   "id": "analog.gmid-methodology",
   "domain": "analog",
   "stage": 100,
-  "title_zh": "gm/Id 设计方法学与器件定尺",
+  "title_zh": "gm/Id 方法学与 Transistor Sizing",
   "title_en": "The gm/Id Design Methodology",
   "reading_minutes": 14,
   "status": "draft",
@@ -36,7 +36,7 @@
   "sections": [
     {
       "kind": "opening",
-      "heading": "1. 超越平方律：先查表，再两步除法定尺",
+      "heading": "1. 超越平方律：先查表，再两步除法 Sizing",
       "body": [
         "与其在 28 nm/5 nm 工艺里瞎猜 $W/L$ 硬套失效的平方律，**$g_m/I_D$ 方法学**先对单管按沟长 $L$ 扫一次 PDK 仿真建好查找表：选定目标效率 $g_m/I_D$（决定反型程度），立刻读出本征增益 $g_m r_o$、特征频率 $f_T$ 与电流密度 $I_D/W$。",
         "只要噪声或带宽指标敲定了所需 $g_m$，尺寸直接两步得出：$$I_D = \\frac{g_m}{(g_m/I_D)}, \\qquad W = \\frac{I_D}{(I_D/W)}$$**全程无需迭代！**"
@@ -65,7 +65,7 @@
         "remark": "代价是 $I_D/W$ 下降导致 $W$ 和栅电容 $C_{\\text{gg}}$ 明显变大、$f_T$ 下降。真实工程必须核查是否拖累非主极点！"
       },
       "derivation": {
-        "title": "四步 gm/Id 查表定尺流水线（告别失效的 μ·Cox 手算常数）",
+        "title": "四步 gm/Id 查表 Sizing流水线（告别失效的 μ·Cox 手算常数）",
         "steps": [
           "第 1 步（由带宽/噪声定 $g_m$）：例如折叠 OTA 驱动 $C_L$ 要达目标 $\\text{UGBW}$，直接锁死 $g_m = 2\\pi\\,\\text{UGBW}\\cdot C_L$。",
           "第 2 步（选工作区定 $g_m/I_D$ 算电流）：权衡增益 $g_m r_o$ 与速度 $f_T$ 选定甜点（如中反型 $g_m/I_D = 15\\ \\text{V}^{-1}$），立刻解出所需偏置电流 $I_D = \\frac{g_m}{(g_m/I_D)}$！",

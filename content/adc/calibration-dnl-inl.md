@@ -3,7 +3,7 @@ id: adc.calibration-dnl-inl
 domain: adc
 stage: 50
 title_en: Calibration, DNL and INL
-title_zh: 校准、DNL 与 INL
+title_zh: DNL、INL 与数字 Calibration
 prereqs:
   - id: adc.snr-enob-metrics
     type: hard

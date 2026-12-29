@@ -3,7 +3,7 @@ id: rf.link-budget-system
 domain: rf
 stage: 100
 title_en: "RF Link Budget, EVM, and End-to-End Co-Design"
-title_zh: "射频链路预算、EVM 与端到端收发协同"
+title_zh: RF Link Budget、EVM 与系统协同
 prereqs:
   - id: rf.transceiver-architectures
     type: hard

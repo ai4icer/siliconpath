@@ -3,7 +3,7 @@ id: pll.frontier-clocking
 domain: pll
 stage: 100
 title_en: Frontier Clocking Architectures
-title_zh: 前沿时钟架构
+title_zh: "前沿 Clocking：SSPLL 与 BBPLL"
 prereqs:
   - id: pll.injection-locking
     type: hard

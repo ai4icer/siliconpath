@@ -3,7 +3,7 @@ id: rf.lna-design
 domain: rf
 stage: 10
 title_en: "Low-Noise Amplifiers and Inductive Source Degeneration"
-title_zh: "低噪声放大器（LNA）与源极电感退化"
+title_zh: LNA 设计与源极电感 Degeneration
 prereqs:
   - id: rf.noise-figure-friis
     type: hard

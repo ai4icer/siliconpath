@@ -3,7 +3,7 @@ id: adc.low-power-iot
 domain: adc
 stage: 100
 title_en: Ultra-Low-Power Converters
-title_zh: 超低功耗转换器
+title_zh: 超低功耗 SAR 与 kT/C 边界
 prereqs:
   - id: adc.sar-architecture
     type: hard

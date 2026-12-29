@@ -195,8 +195,8 @@ $ "ENOB" _( "meas" ) = frac(64.00 - 1.76, 6.02) = bold(10.34 "bit" ) quad ( "满
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 1.4 采样保持前端（S/H）：$k T\/C$ 热噪声奇迹、自举开关与底板关断
-#context [#metadata((id: "adc.sample-and-hold", vol: "vol3", volume: "卷三 数据转换器", chapter: "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、自举开关与底板关断", pdf: "book/siliconpath-vol3-adc.pdf", page: counter(page).get().first())) <sp-node>]
+== 1.4 采样保持前端（S/H）：$k T\/C$ 热噪声奇迹、Bootstrapped Switch与Bottom-Plate Sampling
+#context [#metadata((id: "adc.sample-and-hold", vol: "vol3", volume: "卷三 数据转换器", chapter: "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、Bootstrapped Switch与Bottom-Plate Sampling", pdf: "book/siliconpath-vol3-adc.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/adc.sample-and-hold")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[adc.sample-and-hold ↗]]]]
 
@@ -212,7 +212,7 @@ $ overline(v_(n, "sample" )^2) = (4 k T R_( "on" )) times frac(1, 4 R_( "on" ) C
 
 *$R_( "on" )$ 分子分母连根抵消！* 开关断开瞬间冻结在电容上的总热噪声均方根值只取决于温度和电容大小（室温 $300 "K"$ 下记住这组救命锚定数：*$C_S = 1 "pF" => sqrt(k T\/C_S) approx 64.3 "μV" _( "rms" )$*；想让热噪声减半、SNR 提升 $+6 "dB"$ 即多拿 $+1 "bit"$，*采样电容 $C_S$ 必须翻 $4$ 倍*！）。
 
-=== 关卡二：栅源恒压自举开关（Bootstrapped Switch）
+=== 关卡二：Bootstrapped Switch（栅源恒压Bootstrapped Switch）
 
 既然 $R_( "on" )$ 不影响总热噪声，是不是随便拿一根单 NMOS 当采样开关就行？绝对不行！因为 $R_( "on" )$ 决定了跟踪建立时间常数 $tau = R_( "on" ) C_S$。更致命的是，单 NMOS 采样开关栅极接高电平 $V_( "DD" )$、源极接动态变化的输入信号 $V_( "in" )(t)$，其导通电阻：
 
@@ -220,22 +220,22 @@ $ R_( "on" )(t) = frac(1, mu _n C_( "ox" ) frac(W, L) (V_( "DD" ) - V_( "in" )(t
 
 当输入正弦波爬向波峰时，$V_( "GS" ) = V_( "DD" ) - V_( "in" )(t)$ 急剧缩水，$R_( "on" )$ 飙升数倍甚至关断，把正弦波波峰生生削歪，炸出灾难性的三次谐波失真（THD）！
 
-工程破局武器是图 3(a) 所示的*栅源恒压自举开关（Bootstrapped Switch）*：在断开保持相，先把一只小飞跨电容 $C_( "boot" )$ 充饱到固定的 $V_( "DD" )$；到了闭合采样相，把这只充饱电的电池下板骑到输入源极 $V_( "in" )(t)$ 上、上板接采样管栅极——于是栅极电位被动态托举到 *$V_G(t) = V_( "in" )(t) + V_( "DD" )$*！无论输入怎么上下翻腾，栅源压差恒定锁死在 $V_( "GS" ) equiv V_( "DD" )$，导通电阻变成一条平坦直线，线性度轻松突破 $80 tilde.op 95 "dB"$！
+工程破局武器是图 3(a) 所示的*Bootstrapped Switch（栅源恒压Bootstrapped Switch）*：在断开保持相，先把一只小Flying Capacitor $C_( "boot" )$ 充饱到固定的 $V_( "DD" )$；到了闭合采样相，把这只充饱电的电池下板骑到输入源极 $V_( "in" )(t)$ 上、上板接采样管栅极——于是栅极电位被动态托举到 *$V_G(t) = V_( "in" )(t) + V_( "DD" )$*！无论输入怎么上下翻腾，栅源压差恒定锁死在 $V_( "GS" ) equiv V_( "DD" )$，导通电阻变成一条平坦直线，线性度轻松突破 $80 tilde.op 95 "dB"$！
 
 #block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
   #figure(
     placement: none,
     image("figs/fig_v3_3-bootstrapped-sh.svg", width: 98%),
-    caption: [底板采样关断时序与栅源恒压自举开关（Bootstrapped Switch）导通电阻线性化]
+    caption: [底板采样关断时序与Bootstrapped Switch（栅源恒压Bootstrapped Switch）导通电阻线性化]
   )
 ]
 
 
-=== 关卡三：底板优先关断（Bottom-Plate Sampling）根除非线性电荷注入
+=== 关卡三：Bottom-Plate Sampling（Bottom-Plate Sampling）根除非线性电荷注入
 
 开关断开瞬间，沟道里反型层积攒的电子包 $Q_( "ch" ) approx -W L C_( "ox" )(V_( "GS" ) - V_( "th" ))$ 必须往源漏两端逃散。如果直接关断输入侧开关，注入采样电容的电荷随 $V_( "in" )$ 非线性变化，再次毁掉 THD。
 
-图 3(b) 展示了模拟开关电容电路最优雅的时序戏法——*底板优先关断*：给电容右端（底板）对虚地/固定共模电平专门配一只接地开关 $S_2$，让控制它的时钟 $Phi _(1 e)$ 比输入侧开关 $S_1$ 的时钟 $Phi _1$ *提前 $100 tilde.op 200 "ps"$ 先断开*！
+图 3(b) 展示了模拟开关电容电路最优雅的时序戏法——*Bottom-Plate Sampling*：给电容右端（底板）对虚地/固定共模电平专门配一只接地开关 $S_2$，让控制它的时钟 $Phi _(1 e)$ 比输入侧开关 $S_1$ 的时钟 $Phi _1$ *提前 $100 tilde.op 200 "ps"$ 先断开*！
 1. $S_2$ 断开瞬间，它两端始终处于固定不变的共模参考电位，吐进右板的沟道电荷是一个*与输入信号 $V_( "in" )$ 毫无关系的固定常数*（仅形成微不足道的固定直流失调，零谐波失真！）；
 2. $150 "ps"$ 后轮到左端输入开关 $S_1$ 断开时，电容右板早已悬空开路——根据基尔霍夫电流定律，没有回路就无法改变电容两板间的净束缚电荷，$S_1$ 吐出的非线性脏电荷全被挡在门外，一粒电子也挤不进采样结果！
 
@@ -243,7 +243,7 @@ $ R_( "on" )(t) = frac(1, mu _n C_( "ox" ) frac(W, L) (V_( "DD" ) - V_( "in" )(t
 #set text(size: 10.2pt)
 #block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 1.2 · 12-bit $100 "MS/s"$ 采样前端的最小电容与最大导通电阻双预算]]
 
-设计一颗满量程差分峰峰值 $V_( "FS,diff" ) = 2.0 "V" _( "pp" )$（正弦信号有效值 $V_( "sig,rms" ) = frac(2.0, 2 sqrt(2) ) = 0.7071 "V" _( "rms" )$）的 12-bit、$f_s = 100 "MS/s"$ 采样保持级，每周期分配一半时间 $T_( "track" ) = frac(T_s, 2) = 5.0 "ns"$ 用于跟踪充电。(a) 要求差分采样 $k T\/C$ 热噪声（双边电容总噪声功率 $overline(v_(n, "diff" )^2) = frac(2 k T, C_S)$，$T = 300 "K" , k T = 4.14 times 10^(-21) "J"$）比理想 12-bit 量化噪声功率再低 $6 "dB"$（即功率仅占 $1\/4$），单边采样电容 $C_S$ 至少取多大？(b) 若选定 $C_S = 2.0 "pF"$，要求 $5.0 "ns"$ 跟踪期末阶跃建立残差小于 $0.25 "LSB"$，自举开关导通电阻 $R_( "on" )$ 必须压在多少欧姆以内？
+设计一颗满量程差分峰峰值 $V_( "FS,diff" ) = 2.0 "V" _( "pp" )$（正弦信号有效值 $V_( "sig,rms" ) = frac(2.0, 2 sqrt(2) ) = 0.7071 "V" _( "rms" )$）的 12-bit、$f_s = 100 "MS/s"$ 采样保持级，每周期分配一半时间 $T_( "track" ) = frac(T_s, 2) = 5.0 "ns"$ 用于跟踪充电。(a) 要求差分采样 $k T\/C$ 热噪声（双边电容总噪声功率 $overline(v_(n, "diff" )^2) = frac(2 k T, C_S)$，$T = 300 "K" , k T = 4.14 times 10^(-21) "J"$）比理想 12-bit 量化噪声功率再低 $6 "dB"$（即功率仅占 $1\/4$），单边采样电容 $C_S$ 至少取多大？(b) 若选定 $C_S = 2.0 "pF"$，要求 $5.0 "ns"$ 跟踪期末阶跃建立残差小于 $0.25 "LSB"$，Bootstrapped Switch导通电阻 $R_( "on" )$ 必须压在多少欧姆以内？
 
 *解：*
 
@@ -274,14 +274,14 @@ $ R_( "on" ) <= frac(515 "ps" , 2.0 "pF" ) = bold(257.5 Omega ) $
 
 - *奈奎斯特边界*：采样把模拟频谱以 $f_s$ 为周期无限延拓；高于 $f_s\/2$ 的成分在开关处折叠成假低频，必须靠采样前的*模拟抗混叠滤波器*拦截。
 - *量化与动态指标*：均匀量化误差方差为 $Delta ^2\/12$，满幅正弦理想上限 $"SQNR" = 6.02 N + 1.76 "dB"$；实测综合成绩单看 $"ENOB" = ( "SNDR" - 1.76)\/6.02$（必须注明 $f_( "in" )$ 与输入幅度）。
-- *采样保持三大柱石*：采样总热噪声 $sqrt(k T\/C_S)$ 与 $R_( "on" )$ 无关；自举开关维持 $V_( "GS" ) = V_( "DD" )$ 恒定消除导通电阻非线性；底板提前关断阻断信号相关电荷注入。
+- *采样保持三大柱石*：采样总热噪声 $sqrt(k T\/C_S)$ 与 $R_( "on" )$ 无关；Bootstrapped Switch维持 $V_( "GS" ) = V_( "DD" )$ 恒定消除导通电阻非线性；底板提前关断阻断信号相关电荷注入。
 
 === 练习
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.1]] #h(5pt) *（直觉：抗混叠滤波器的位置）* 某振动采集板在 $f_s = 10 "kS/s"$ 的 ADC 前未装任何模拟低通滤波器，结果电机上 $9.8 "kHz"$ 的高频啸叫在电脑软件里显示成了多少赫兹的振动峰？此时在电脑软件里加 $1 "kHz"$ 数字低通滤波器能滤掉这个假峰吗？]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.2]] #h(5pt) *（直觉：为什么自举开关不会烧坏薄栅氧管？）* 在 $1.0 "V"$ 薄栅氧工艺中，晶体管任意两极间最大安全耐压为 $1.1 "V"$。当输入到达 $V_( "in" ) = 1.0 "V"$ 时，自举开关把采样管栅极抬到了 $V_G = 2.0 "V"$！请问这根采样管为什么没有发生栅氧击穿？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.2]] #h(5pt) *（直觉：为什么Bootstrapped Switch不会烧坏薄栅氧管？）* 在 $1.0 "V"$ 薄栅氧工艺中，晶体管任意两极间最大安全耐压为 $1.1 "V"$。当输入到达 $V_( "in" ) = 1.0 "V"$ 时，Bootstrapped Switch把采样管栅极抬到了 $V_G = 2.0 "V"$！请问这根采样管为什么没有发生栅氧击穿？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.3]] #h(5pt) *（直觉：SNR 很好但 SNDR 很差意味着什么？）* 某 ADC 测出 $"SNR" = 72.0 "dB"$，但 $"SNDR"$ 却只有 $56.0 "dB"$。请问瓶颈出在随机噪声还是非线性谐波失真？应优先检查前端哪两个模块？]
@@ -345,16 +345,16 @@ $ R_( "on" ) <= frac(515 "ps" , 2.0 "pF" ) = bold(257.5 Omega ) $
   #figure(
     placement: none,
     image("figs/fig_v3_4-flash-strongarm.svg", width: 98%),
-    caption: [Flash 温度计码气泡误码与 StrongARM 动态锁存比较器四相再生过程]
+    caption: [Flash 温度计码Bubble Error与 StrongARM 动态锁存比较器四相再生过程]
   )
 ]
 
 
-=== 温度计码“气泡误码（Bubble Error）”与火花码灾难
+=== 温度计码“Bubble Error（温度计码气泡错误）”与Sparkle Code灾难
 
-正常情况下，一排比较器从下往上输出的是整齐划一的*温度计码（Thermometer Code）*，例如 0001111（就像水银柱升到某格）。但在数 GHz 高速输入下，由于各比较器时钟到达微差或某一颗比较器失调/亚稳态慢了半拍，水银柱顶上会蹦出一颗“空心气泡”，变成 0010111！
+正常情况下，一排比较器从下往上输出的是整齐划一的*Thermometer Code（温度计码）*，例如 0001111（就像水银柱升到某格）。但在数 GHz 高速输入下，由于各比较器时钟到达微差或某一颗比较器失调/亚稳态慢了半拍，水银柱顶上会蹦出一颗“空心气泡”，变成 0010111！
 
-如果简单粗暴地用“找 0→1 边界触发罗马线或或门译码”直接转二进制，两个同时出现的 0→1 边界会把高低码字按位相或，比如正常 0111（7）和 1000（8）撞在一起或出 1111（15）——输出波形上突然炸出一根横跨半个满量程的巨型毛刺，俗称*火花码（Sparkle Code）*！工程防线有两层：① 在温度计码前端加三输入多数表决器（如把夹在两个 1 中间的孤立 0 抹平）；② 先把温度计码译成相邻只翻一位的*格雷码（Gray Code）*，锁存稳定后再转二进制，即便留有单格气泡也顶多偏差 $1 "LSB"$。
+如果简单粗暴地用“找 0→1 边界触发罗马线或或门译码”直接转二进制，两个同时出现的 0→1 边界会把高低码字按位相或，比如正常 0111（7）和 1000（8）撞在一起或出 1111（15）——输出波形上突然炸出一根横跨半个满量程的巨型毛刺，俗称*Sparkle Code（Sparkle Code）*！工程防线有两层：① 在温度计码前端加三输入多数表决器（如把夹在两个 1 中间的孤立 0 抹平）；② 先把温度计码译成相邻只翻一位的*格雷码（Gray Code）*，锁存稳定后再转二进制，即便留有单格气泡也顶多偏差 $1 "LSB"$。
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
@@ -375,12 +375,12 @@ $ Delta V_( "out" )(t) = Delta V_0 dot exp (+ frac(t, tau _( "reg" )) ), wide ta
 
 #block(above: 1.9em, below: 1.9em, fill: rgb("#f4f7ff"), stroke: (left: 3pt + rgb("#2563eb"), top: 0.45pt + rgb("#dbeafe"), right: 0.45pt + rgb("#dbeafe"), bottom: 0.45pt + rgb("#dbeafe")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
 #set text(size: 10.2pt)
-#block(below: 0.65em, sticky: true)[#box(fill: rgb("#2563eb"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[破障慢镜头]] #h(5pt) *为什么比较器永远躲不开“亚稳态（Metastability）”与“踢回噪声（Kickback）”？*]
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#2563eb"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[破障慢镜头]] #h(5pt) *为什么比较器永远躲不开“亚稳态（Metastability）”与“Kickback Noise”？*]
 
 反解上面的指数方程，把初始压差 $Delta V_0$ 放大到满摆幅 $V_( "DD" )$ 所需的判决时间是：
 $ t_( "reg" ) = tau _( "reg" ) ln ( frac(V_( "DD" ), | Delta V_0|) ) $
 - *看对数里面的分母 $| Delta V_0|$*！如果某一拍输入电压极其凑巧，离比较阈值只差 $0.001 "μV"$（$| Delta V_0| -> 0$），$ln (V_( "DD" ) \/ | Delta V_0|) -> infinity$！在留给它的半个时钟周期 $T_( "latch" )$ 结束时，比较器还僵在 $V_( "DD" )\/2$ 半空分不出 0 和 1，这就是*亚稳态误码（BER）*。加快再生唯一靠压小 $tau _( "reg" ) = C_L \/ g_m$（用更先进短沟道工艺提升特征频率 $f_T$）：每多给比较器留 $1$ 个 $tau _( "reg" )$ 的判决时间，误码率就下降 $e approx 2.72$ 倍；多留 $23 thin tau _( "reg" )$，误码率直降 $e^(-23) approx 10^(-10)$！
-- *踢回噪声（Kickback Noise）*：再生瞬间内部节点在几十皮秒内猛跳 $1.0 "V"$，这股陡峭的 $d V\/ d t$ 会顺着输入对管的栅漏寄生电容 $C_("gd")$ 反向把几十毫伏尖峰“踹”回前端高阻采样电容上！防护招数包括在锁存级前垫一级低增益隔离预放大器（Pre-amp）或中和交叉电容。
+- *Kickback Noise（Kickback Noise）*：再生瞬间内部节点在几十皮秒内猛跳 $1.0 "V"$，这股陡峭的 $d V\/ d t$ 会顺着输入对管的栅漏寄生电容 $C_("gd")$ 反向把几十毫伏尖峰“踹”回前端高阻采样电容上！防护招数包括在锁存级前垫一级低增益隔离预放大器（Pre-amp）或中和交叉电容。
 ]
 
 
@@ -478,13 +478,13 @@ $ "DNL" [k] = frac(W[k] - Delta , Delta ) quad ( "单位：LSB" ) $
 $ "INL" [k] = sum _(i=1)^(k) "DNL" [i] $
 哪怕每一格的 DNL 都只有轻微的 $+0.03 "LSB"$，连续正偏累加 $200$ 格也会拱起 $+6 "LSB"$ 的大弓背（图 6(b)），直接把输入正弦波扭出严重的二次、三次谐波失真！
 
-=== 2. 中点大跳变灾难、分段热码 DAC 与数字权重自校准
+=== 2. 中点大跳变灾难、Segmented Thermometer DAC 与数字权重自校准
 
 在纯二进制权重阵列中，最凶险的一刻发生在正中间码字 *0111...1 $->$ 1000...0*（半量程跳变）：原本全开着的低 $N-1$ 位电容同时关断，最高位 $2^(N-1)C$ 单独开启——所有电容的工艺失配在这一格集中总爆发，极易在此处炸出最恶劣的 DNL 尖峰甚至丢码！
 
 现代 12~16 bit SAR 与高速电流舵 DAC 用三板斧彻底驯服它：
 1. *高 $M$ 位温度计码 + 低 $L$ 位二进制分段架构（Segmented DAC）*：把最高 3~5 位拆成等权重的 $2^M - 1$ 路单元电容。码字每加 1 只是*多合上 1 只新单元，绝不关掉已开的旧单元*——从物理拓扑上保证了单调性，狠压中点 DNL 尖峰！
-2. *数字权重校准（Digital Bit-Weight Calibration）*：不再强求最高位物理电容必须精准等于 $2^(N-1) C$！干脆把电容阵列故意设计成略小于 $2$ 的*亚二元冗余基数（Radix $< 2$，如 $1.85$ 倍递减，多加 1~2 拍冗余位防止大失配死区）*，在片上测出每一位的真实电容权重 $w_i$ 存入数字查找表，后端直接按 $D_( "cal" ) = sum b_i w_i$ 实数累加——哪怕电容制造歪了 $2%$，数字加权算出来的线性度照样突破 14~16 bit！
+2. *数字权重校准（Digital Bit-Weight Calibration）*：不再强求最高位物理电容必须精准等于 $2^(N-1) C$！干脆把电容阵列故意设计成略小于 $2$ 的*Sub-radix冗余基数（Radix $< 2$，如 $1.85$ 倍递减，多加 1~2 拍冗余位防止大失配死区）*，在片上测出每一位的真实电容权重 $w_i$ 存入数字查找表，后端直接按 $D_( "cal" ) = sum b_i w_i$ 实数累加——哪怕电容制造歪了 $2%$，数字加权算出来的线性度照样突破 14~16 bit！
 3. *基准电压 $V_( "ref" )$ 当拍回弹死线*：MSB 大电容切换瞬间会像抽水机一样从 $V_( "ref" )$ 抽走一团电荷脉冲。如果驱动 $V_( "ref" )$ 的片上缓冲器太慢（或未挂大储能去耦电容），在当拍比较器拍板锁存之前 $V_( "ref" )$ 还没回弹到 $plus.minus 0.5 "LSB"$ 以内，尺子自己就缩水了，必然造成严重的码间相关失真！
 
 #block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
@@ -508,7 +508,7 @@ $ "DNL" [511] = bold(-1.00 "LSB" quad ( "严重非单调 / 彻底丢码！" )) $
 
 （哪怕最高位只偏小 $-0.15%$ 即 $511.23 C$，台阶也已被挤没！）
 
-*工程点评：* 这道算题让所有初学者冷汗直冒：*在 10-bit 精度下，最高位电容仅仅 $0.25%$ 的微小失配，就足以在中点直接造成丢码！* 若是 14-bit（最高位 $8192 C$），对最高位的裸匹配要求更是严苛到万分之零点六（$0.006%$），任何裸硅工艺不加校准都极难企及。这正是高 4 位改温度计分段 + 亚二元冗余数字权重校准在 12-bit 以上 SAR ADC 中成为标配的根本物理原因。
+*工程点评：* 这道算题让所有初学者冷汗直冒：*在 10-bit 精度下，最高位电容仅仅 $0.25%$ 的微小失配，就足以在中点直接造成丢码！* 若是 14-bit（最高位 $8192 C$），对最高位的裸匹配要求更是严苛到万分之零点六（$0.006%$），任何裸硅工艺不加校准都极难企及。这正是高 4 位改温度计分段 + Sub-radix冗余数字权重校准在 12-bit 以上 SAR ADC 中成为标配的根本物理原因。
 ]
 
 
@@ -516,8 +516,8 @@ $ "DNL" [511] = bold(-1.00 "LSB" quad ( "严重非单调 / 彻底丢码！" )) $
 == 2.5 本章小结与梯度练习
 
 - *Flash vs SAR 两极折中*：Flash 用 $2^N-1$ 个比较器空间并行换 $1$ 拍极速（受限于指数面积/功耗墙，多用于 $<= 6 "bit"$）；SAR 用 $1$ 个比较器加 CDAC 电荷守恒时间串行换极高能效（需 $N$ 个内部比较节拍）。
-- *StrongARM 动态锁存器*：零静态功耗，靠交叉耦合反相器 $exp (t\/ tau _( "reg" ))$ 指数再生；需严控 $tau _( "reg" ) = C_L\/g_m$ 压低亚稳态 BER，并防备 $C_("gd")$ 踢回噪声。
-- *静态指标与分段校准*：$"DNL" > -1 "LSB"$ 确保不丢码，$"INL" = sum "DNL"$ 主导低频谐波失真；高位温度计分段、动态元件匹配（DEM）与亚二元数字权重校准是突破 12-bit 无源匹配极限的铁三角。
+- *StrongARM 动态锁存器*：零静态功耗，靠交叉耦合反相器 $exp (t\/ tau _( "reg" ))$ 指数再生；需严控 $tau _( "reg" ) = C_L\/g_m$ 压低亚稳态 BER，并防备 $C_("gd")$ Kickback Noise。
+- *静态指标与分段校准*：$"DNL" > -1 "LSB"$ 确保不丢码，$"INL" = sum "DNL"$ 主导低频谐波失真；高位温度计分段、动态元件匹配（DEM）与Sub-radix数字权重校准是突破 12-bit 无源匹配极限的铁三角。
 
 === 练习
 
@@ -574,10 +574,10 @@ $ "DNL" [511] = bold(-1.00 "LSB" quad ( "严重非单调 / 彻底丢码！" )) $
 第 2 章给我们留下了一块巨大的空白领地：Flash 虽然一拍出结果，但过了 $6 "bit"$ 比较器数量就炸上天；单通道 SAR 虽然省电又能做到 $12 tilde.op 14 "bit"$，但它必须等同一颗比较器一拍一拍串行比完 $14$ 次，单通道采样率很难轻松跨过数百 $"MS/s"$。
 
 如果雷达、5G 基站接收机或高速示波器同时向你索要 *“$12 tilde.op 14 "bit"$ 高精度”加上“$500 "MS/s"$ 乃至 $20 "GS/s"$ 超高采样率”*，该怎么办？工业界祭出了计算机体系结构里最经典的两大并发武器：
-1. *纵向接力并发——流水线（Pipeline）ADC*：把 12 位拆成多级粗量化车间串联，第一级刚把残余尾数放大交棒给第二级，立刻回头采样下一个新点，实现*每拍吞吐 1 个完整高精度结果*；
-2. *横向分身并发——时间交织（Time-Interleaved, TI）ADC*：雇 $M$ 条子 ADC 通道像左轮手枪一样轮流采样，把总采样率硬生生顶上数十 $"GS/s"$，直面飞秒级*孔径抖动（Aperture Jitter）*的终极物理极限。
+1. *纵向接力并发——Pipeline ADC*：把 12 位拆成多级粗量化车间串联，第一级刚把残余尾数放大交棒给第二级，立刻回头采样下一个新点，实现*每拍吞吐 1 个完整高精度结果*；
+2. *横向分身并发——时间交织（Time-Interleaved, TI）ADC*：雇 $M$ 条子 ADC 通道像左轮手枪一样轮流采样，把总采样率硬生生顶上数十 $"GS/s"$，直面飞秒级*Aperture Jitter（孔径抖动）*的终极物理极限。
 
-== 3.1 流水线（Pipeline）ADC 与 1.5-bit 冗余数字纠错的神来之笔
+== 3.1 Pipeline ADC 与 1.5-bit 冗余数字纠错的神来之笔
 
 想象银行点钞流水线：1 号柜员只数百元整捆大钞（粗 ADC），把剩下的几十块零钱乘以 10 倍放大（残差放大器 MDAC）递给 2 号柜员；当 2 号柜员数这笔零钱时，1 号柜员已经在数下一位顾客的大钞了！虽然第一笔钱走完全部 10 个柜台需要 10 拍延迟（Latency = 10 cycles），但一旦流水线填满，*每个时钟周期出口都会准时吐出一份 12 位点钞结果（Throughput = 1 sample/cycle）*！
 
@@ -585,7 +585,7 @@ $ "DNL" [511] = bold(-1.00 "LSB" quad ( "严重非单调 / 彻底丢码！" )) $
   #figure(
     placement: none,
     image("figs/fig_v3_7-pipeline-1p5bit.svg", width: 98%),
-    caption: [1.5-bit/级流水线子级电路、MDAC 残差放大与 ±Vref/4 比较器失调冗余]
+    caption: [1.5-bit/级Pipeline 子级电路、MDAC 残差放大与 ±Vref/4 比较器失调冗余]
   )
 ]
 
@@ -615,9 +615,9 @@ $ "DNL" [511] = bold(-1.00 "LSB" quad ( "严重非单调 / 彻底丢码！" )) $
 
 #block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
 #set text(size: 10.2pt)
-#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 3.1 · 12-bit 流水线第一级 MDAC 运放的最小开环增益核算]]
+#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 3.1 · 12-bit Pipeline 第一级 MDAC 运放的最小开环增益核算]]
 
-在 12-bit 1.5-bit/级流水线 ADC 中，第一级开关电容 MDAC 负责精确执行 $times 2$ 残差放大（闭环反馈系数 $beta approx frac(1, 2)$）。由于第一级之后还剩 11 bit 待量化，若要求第一级 MDAC 因运放有限开环直流增益 $A_0$ 造成的残差静态增益误差小于后级 11-bit 的 $0.25 "LSB"$，第一级 OTA 的开环直流增益 $A_0$ 至少需要多少 dB？
+在 12-bit 1.5-bit/级Pipeline ADC 中，第一级开关电容 MDAC 负责精确执行 $times 2$ 残差放大（闭环反馈系数 $beta approx frac(1, 2)$）。由于第一级之后还剩 11 bit 待量化，若要求第一级 MDAC 因运放有限开环直流增益 $A_0$ 造成的残差静态增益误差小于后级 11-bit 的 $0.25 "LSB"$，第一级 OTA 的开环直流增益 $A_0$ 至少需要多少 dB？
 
 *解：*
 
@@ -635,9 +635,9 @@ $ A_0 >= frac(8192, 0.5) = 16384 "V/V" => 20 log _(10)(16384) = bold(84.3 "dB" )
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙
-#context [#metadata((id: "adc.interleaving", vol: "vol3", volume: "卷三 数据转换器", chapter: "3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙", pdf: "book/siliconpath-vol3-adc.pdf", page: counter(page).get().first())) <sp-node>]
-#context [#metadata((id: "adc.high-speed-gsps", vol: "vol3", volume: "卷三 数据转换器", chapter: "3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙", pdf: "book/siliconpath-vol3-adc.pdf", page: counter(page).get().first())) <sp-node>]
+== 3.2 Time-Interleaved ADC (TI-ADC)与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙
+#context [#metadata((id: "adc.interleaving", vol: "vol3", volume: "卷三 数据转换器", chapter: "3.2 Time-Interleaved ADC (TI-ADC)与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙", pdf: "book/siliconpath-vol3-adc.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "adc.high-speed-gsps", vol: "vol3", volume: "卷三 数据转换器", chapter: "3.2 Time-Interleaved ADC (TI-ADC)与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙", pdf: "book/siliconpath-vol3-adc.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/adc.interleaving")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[adc.interleaving ↗]]] #h(4pt) #link("https://ai4icer.github.io/siliconpath/#lesson/adc.high-speed-gsps")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[adc.high-speed-gsps ↗]]]]
 
@@ -647,7 +647,7 @@ $ A_0 >= frac(8192, 0.5) = 16384 "V/V" => 20 log _(10)(16384) = bold(84.3 "dB" )
   #figure(
     placement: none,
     image("figs/fig_v3_8-ti-adc-spurs.svg", width: 98%),
-    caption: [M 通道时间交织（TI-ADC）失调、增益与采样时刻偏斜杂散频谱位置]
+    caption: [M 通道Time-Interleaved ADC (TI-ADC)失调、增益与采样时刻偏斜杂散频谱位置]
   )
 ]
 
@@ -661,7 +661,7 @@ $ f_( "spur,gain" ) = plus.minus f_( "in" ) + frac(k, M) f_s quad ( "幅度与" 
 3. *采样时刻偏斜（Timing Skew，$Delta t_m$）——GSPS 最难啃的噩梦！* 第 $m$ 路采样时钟比理想均匀网格早到或晚到了几百飞秒 $Delta t_m$。在波峰平缓处早采一点没啥误差，但在高频正弦波*过零点最陡峭处*（斜率高达 $2 pi f_( "in" ) A$），时间歪一点就会切出巨大的电压误差 $Delta v(t) approx frac( d v, d t) Delta t_m$！它在频域跟增益杂散落在同一套频点 $frac(k, M) f_s plus.minus f_( "in" )$，但*杂散幅度随输入频率 $f_( "in" )$ 线性飙升（$+20 "dB/dec"$）*：
 $ "Spur" _( "skew" ) approx 20 log _(10)( frac( pi f_( "in" ) Delta t_( "pp" ), 2) ) "至" tilde.op 20 log _(10)(2 pi f_( "in" ) sigma _( "skew" )) $
 
-=== 孔径抖动（Aperture Jitter）：锁死所有高速 ADC 的终极物理天花板
+=== Aperture Jitter（孔径抖动）：锁死所有高速 ADC 的终极物理天花板
 
 即便通过片上混合信号校准把各通道的固定时钟偏斜 $Delta t_m$ 修到了零，驱动采样开关的主时钟本身依然带着来自第 2 卷锁相环（PLL）的随机均方根时间抖动 $sigma _t$！
 
@@ -689,7 +689,7 @@ $ f_( "spur,os" ) = bold(1.25 "GHz") , bold( med 2.50 "GHz") , bold( med 3.75 "G
 
 $ sigma _t <= frac(10^(-3), 2 pi times 4.0 times 10^9 "Hz" ) = bold(39.8 "fs" quad ( "不到" 40 "飞秒！" )) $
 
-*工程点评：* *$39.8 "fs"$* 是什么概念？光在真空中跑 $40 "fs"$ 只前进了 *$12 "μm"$（还不到一根头发丝直径的五分之一）*！如果换用一颗抖动 $sigma _t = 1 "ps"$（$1000 "fs"$）的普通数字 PLL 时钟去触发这颗昂贵的 14-bit 高速 ADC，在 $4 "GHz"$ 输入下最高信噪比当场坍塌到 $-20 log _(10)(2 pi times 4 times 10^9 times 10^(-12)) = bold(32.0 "dB" )$（有效位数只剩可怜的 *$5.0 "bit"$*）！这就是为什么我们在《卷二：锁相环》与《卷三：数据转换器》之间画下了不可分割的先修连线——*没有飞秒级超纯 LC-PLL / 亚采样 PLL 时钟，世上就不可能有高有效位数的 GSPS 射频直采 ADC*！
+*工程点评：* *$39.8 "fs"$* 是什么概念？光在真空中跑 $40 "fs"$ 只前进了 *$12 "μm"$（还不到一根头发丝直径的五分之一）*！如果换用一颗抖动 $sigma _t = 1 "ps"$（$1000 "fs"$）的普通数字 PLL 时钟去触发这颗昂贵的 14-bit 高速 ADC，在 $4 "GHz"$ 输入下最高信噪比当场坍塌到 $-20 log _(10)(2 pi times 4 times 10^9 times 10^(-12)) = bold(32.0 "dB" )$（有效位数只剩可怜的 *$5.0 "bit"$*）！这就是为什么我们在《卷二：锁相环》与《卷三：数据转换器》之间画下了不可分割的先修连线——*没有飞秒级超纯 LC-PLL / SSPLL 时钟，世上就不可能有高有效位数的 GSPS 射频直采 ADC*！
 ]
 
 
@@ -697,12 +697,12 @@ $ sigma _t <= frac(10^(-3), 2 pi times 4.0 times 10^9 "Hz" ) = bold(39.8 "fs" qu
 == 3.3 本章小结与梯度练习
 
 - *流水线并发与 1.5-bit 冗余*：用级间延迟换每拍 1 次高吞吐；每级取 3 个区间配 $times 2$ 残差放大留一半摆幅余量，使粗比较器高达 $plus.minus V_( "ref" )\/4$ 的失调在数字错位相加中 $100%$ 抵消。
-- *时间交织（TI-ADC）失配三指纹*：失调杂散钉死在 $frac(k, M) f_s$；增益与采样偏斜杂散落在 $frac(k, M) f_s plus.minus f_( "in" )$，区别是偏斜杂散随 $f_( "in" )$ 按 $+20 "dB/dec"$ 剧烈抬升。
+- *Time-Interleaved ADC (TI-ADC)失配三指纹*：失调杂散钉死在 $frac(k, M) f_s$；增益与采样偏斜杂散落在 $frac(k, M) f_s plus.minus f_( "in" )$，区别是偏斜杂散随 $f_( "in" )$ 按 $+20 "dB/dec"$ 剧烈抬升。
 - *GSPS 孔径抖动硬天花板*：$"SNR" _( "jitter" ) = -20 log _(10)(2 pi f_( "in" ) sigma _t)$，$f_( "in" )$ 每翻 10 倍或 $sigma _t$ 每差 10 倍，最高 SNR 铁定跌落 $20 "dB"$（丢 $3.32 "bit"$）。
 
 === 练习
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.1]] #h(5pt) *（直觉：延迟 Latency vs 吞吐率 Throughput）* 一颗 10 级流水线 ADC 采样率 $f_s = 500 "MS/s"$（每拍 $2 "ns"$），每级处理半拍，总输出延迟为 $5$ 个时钟周期（$10 "ns"$）。请问：① 它适合拿来做每微秒发一帧数据的 5G 通信基带接收吗？② 如果你要把它放进一个要求总环路延迟必须小于 $3 "ns"$ 的高速瞬态数字反馈控制环内部，它还合适吗？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.1]] #h(5pt) *（直觉：延迟 Latency vs 吞吐率 Throughput）* 一颗 10 级Pipeline ADC 采样率 $f_s = 500 "MS/s"$（每拍 $2 "ns"$），每级处理半拍，总输出延迟为 $5$ 个时钟周期（$10 "ns"$）。请问：① 它适合拿来做每微秒发一帧数据的 5G 通信基带接收吗？② 如果你要把它放进一个要求总环路延迟必须小于 $3 "ns"$ 的高速瞬态数字反馈控制环内部，它还合适吗？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.2]] #h(5pt) *（直觉：辨认哪一种交织失配在作怪）* 某 4 通道 $4 "GS/s"$ TI-ADC 输入单音从 $100 "MHz"$ 扫频到 $1.8 "GHz"$。频谱仪显示在 $1 "GHz" - f_( "in" )$ 处始终有一根杂散：在 $f_( "in" ) = 100 "MHz"$ 时它是 $-68 "dBc"$，到了 $f_( "in" ) = 1.0 "GHz"$ 时它飙升到了 $-48 "dBc"$（正好涨了 $20 "dB"$）！请问这根刺是失调失配、增益失配，还是采样时钟偏斜？]
@@ -859,8 +859,8 @@ $ "FoM" _S = "SNDR" _( "dB" ) + 10 log _(10)( frac(f_( "BW" ), P) ) $
 === 强强联手的混合架构（Hybrid ADCs）
 
 既然传统单一架构各有天花板，过去十余年模拟芯片界最火热的创新主线就是*拆掉架构围墙做“杂交嫁接”*：
-- *噪声整形 SAR（Noise-Shaping SAR, NS-SAR）*：普通 SAR 比完 $N$ 拍后，顶板上其实完整留着最后那一点小于 $1 "LSB"$ 的模拟量化残差电压 $V_X[N]$，以前直接复位扔掉了！NS-SAR 用无源电容电荷共享或极简动态放大器把这笔残差存起来注入下一拍采样——*零静态运放功耗，就白赚了一阶甚至二阶 $Sigma Delta$ 噪声整形（直冲 13~15 bit 超高能效）*！
-- *流水线 SAR（Pipelined-SAR）*：用两级 7-bit 高速 SAR 中间夹一颗仅在几百皮秒脉冲内工作的*动态残差放大器（或环形放大器 RingAmp）*，既有 SAR 的高能效，又免掉了 14-bit 单级 SAR 漫长的 14 拍串行等待与巨型电容阵列，轻松拿下一百至数百 $"MS/s"$ 下的 $75 "dB"$ SNDR 甜点区。
+- *Noise-Shaping SAR (NS-SAR)（Noise-Shaping SAR, NS-SAR）*：普通 SAR 比完 $N$ 拍后，顶板上其实完整留着最后那一点小于 $1 "LSB"$ 的模拟量化残差电压 $V_X[N]$，以前直接复位扔掉了！NS-SAR 用无源电容电荷共享或极简动态放大器把这笔残差存起来注入下一拍采样——*零静态运放功耗，就白赚了一阶甚至二阶 $Sigma Delta$ 噪声整形（直冲 13~15 bit 超高能效）*！
+- *Pipelined-SAR（Pipelined-SAR）*：用两级 7-bit 高速 SAR 中间夹一颗仅在几百皮秒脉冲内工作的*动态残差放大器（或环形放大器 RingAmp）*，既有 SAR 的高能效，又免掉了 14-bit 单级 SAR 漫长的 14 拍串行等待与巨型电容阵列，轻松拿下一百至数百 $"MS/s"$ 下的 $75 "dB"$ SNDR 甜点区。
 - *连续时间 ΣΔ（CT-ΣΔ）*：把环路滤波器换成连续时间有源 RC 或 $G_m "-" C$ 积分器，把采样量化推到环路最末端——不仅省去了前端高压摆率开关电容反冲驱动，*环路积分器自身还顺手充当了天然的模拟抗混叠滤波器（Implicit AAF）*，成为现代 5G/Wi-Fi 无线接收机基带的绝对标配！
 
 
@@ -871,7 +871,7 @@ $ "FoM" _S = "SNDR" _( "dB" ) + 10 log _(10)( frac(f_( "BW" ), P) ) $
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/adc.modeling-verification")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[adc.modeling-verification ↗]]] #h(4pt) #link("https://ai4icer.github.io/siliconpath/#lesson/adc.frontier-converters")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[adc.frontier-converters ↗]]]]
 
-=== 1. 为什么不懂“相干采样（Coherent Sampling）”，14-bit 好芯片也会测出 7-bit 假故障？
+=== 1. 为什么不懂“Coherent Sampling（相干采样）”，14-bit 好芯片也会测出 7-bit 假故障？
 
 在仿真器（Verilog-AMS / Spectre 瞬态）或实验室测 ADC FFT 时，新手最常犯的致命错误是：采样率设 $f_s = 100 "MS/s"$，采 $N_( "FFT" ) = 1024$ 个点，随手填一个整数输入频率 $f_( "in" ) = 10.000 "MHz"$！
 
@@ -950,7 +950,7 @@ $ "FoM" _S = 74.0 + 10 log _(10)( frac(40 times 10^6 "Hz" , 12.0 times 10^(-3) "
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.2]] #h(5pt) *连续时间 CT-$Sigma Delta$ 对反馈 DAC 时钟抖动敏感得多*！因为矩形电流脉冲每拍注入的总电荷等于 $Q = I_( "DAC" ) dot (T_s + Delta t_( "jit" ))$，时钟脉宽每抖动一点 $Delta t_( "jit" )$，注入电荷量就正比报错，直接转化为未整形的带内白噪声底；而开关电容 DT-$Sigma Delta$ 只要在半拍结束前指数放电基本抽干（尾端电流趋于零），轻微边沿抖动几乎不改变每拍转移的总电荷包 $C V_( "ref" )$。]
 
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.3]] #h(5pt) ① 电子体温计选 *$Sigma Delta$*（$10 "Hz"$ 极窄带宽允许极高 $"OSR"$，用过采样整形加斩波轻松突破 18 bit 热噪声与 $1\/f$ 极限）；② 心电贴片选 *SAR（或 NS-SAR）*（$11 "bit"$、$10 "kS/s"$ 正落无静态运放开关电容 SAR 零待机功耗黄金区，动态功耗按采样率线性缩至纳瓦/微瓦级）；③ $56 "GS/s"$ 光模块前端选 *多通道时间交织高速 SAR / Flash（TI-ADC）*（单路晶体管不可能单挑 $56 "GS/s"$，$7 "bit"$ 中低精度配 32~64 路异步 SAR 交织兼顾超高速与可接受功耗）。]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.3]] #h(5pt) ① 电子体温计选 *$Sigma Delta$*（$10 "Hz"$ 极窄带宽允许极高 $"OSR"$，用过采样整形加斩波轻松突破 18 bit 热噪声与 $1\/f$ 极限）；② 心电贴片选 *SAR（或 NS-SAR）*（$11 "bit"$、$10 "kS/s"$ 正落无静态运放开关电容 SAR 零待机功耗黄金区，动态功耗按采样率线性缩至纳瓦/微瓦级）；③ $56 "GS/s"$ 光模块前端选 *多通道 Time-Interleaved高速 SAR / Flash（TI-ADC）*（单路晶体管不可能单挑 $56 "GS/s"$，$7 "bit"$ 中低精度配 32~64 路异步 SAR 交织兼顾超高速与可接受功耗）。]
 
 
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.4]] #h(5pt) $"OSR"$ 放大 $4$ 倍（$log _(10) 4 approx 0.6021$，即 $2$ 个倍频程），增量为 $10(2 L+1) log _(10)(4)$：]

@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 6
 title_en: Layout Parasitics
-title_zh: 版图寄生直觉
+title_zh: Layout 寄生 RC 直觉
 prereqs: []
 symbols:
   - symbol: C_p

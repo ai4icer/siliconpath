@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 5
 title_en: Current Mirror and Mismatch
-title_zh: 电流镜与电流失配来源
+title_zh: Current Mirror 与 Mismatch
 prereqs: []
 symbols:
   - symbol: I_ref

@@ -3,7 +3,7 @@ id: pll.landscape
 domain: pll
 stage: 0
 title_en: PLL Landscape and Clocking Taxonomy
-title_zh: PLL 全景与时钟分类
+title_zh: PLL 全景与 Clocking 分类
 prereqs: []
 symbols:
   - symbol: f_ref

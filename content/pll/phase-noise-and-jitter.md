@@ -3,7 +3,7 @@ id: pll.phase-noise-and-jitter
 domain: pll
 stage: 10
 title_en: Phase Noise and Jitter
-title_zh: 相位噪声与抖动
+title_zh: Phase Noise 与 Jitter
 prereqs:
   - id: pll.what-is-a-pll
     type: hard

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="680" height="260" style="font-family:Noto Sans CJK SC, Noto Sans, sans-serif;background:#ffffff;">
-<title>基本电流镜与宽摆幅共源共栅电流镜对比</title>
+<title>基本电流镜与宽摆幅 Cascode Current Mirror对比</title>
 <defs><marker id="arr-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/></marker><marker id="arr-acc" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c2410c"/></marker><marker id="arr-mut" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#78716c"/></marker></defs>
 <text x="340.00" y="22.00" font-size="12" fill="#1c1917" text-anchor="middle" font-weight="bold">电流镜精度：基本结构（CLM 误差 3.77%）vs 宽摆幅 Cascode（0.039%）</text>
 <text x="146.00" y="46.00" font-size="10.2" fill="#78716c" text-anchor="middle" font-weight="bold">基本电流镜（共用 VGS）</text>

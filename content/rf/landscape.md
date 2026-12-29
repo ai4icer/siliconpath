@@ -3,7 +3,7 @@ id: rf.landscape
 domain: rf
 stage: 0
 title_en: "RF Front-End Landscape and Transceiver Metrics"
-title_zh: "RF 前端全景与收发机指标地图"
+title_zh: RF 前端全景与 Transceiver 指标
 prereqs: []
 symbols:
   - symbol: f_c

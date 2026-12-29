@@ -3,7 +3,7 @@ id: adc.sar-architecture
 domain: adc
 stage: 10
 title_en: SAR ADC Architecture
-title_zh: SAR ADC 架构
+title_zh: SAR ADC 与 CDAC 架构
 prereqs:
   - id: adc.sampling-quantization
     type: hard

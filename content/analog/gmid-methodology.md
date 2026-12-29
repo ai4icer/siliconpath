@@ -3,7 +3,7 @@ id: analog.gmid-methodology
 domain: analog
 stage: 100
 title_en: The gm/Id Design Methodology
-title_zh: gm/Id 设计方法学与器件定尺
+title_zh: gm/Id 方法学与 Transistor Sizing
 prereqs:
   - id: analog.single-stage-amplifiers
     type: hard

@@ -2,7 +2,7 @@
   "id": "adc.calibration-dnl-inl",
   "domain": "adc",
   "stage": 50,
-  "title_zh": "校准、DNL 与 INL",
+  "title_zh": "DNL、INL 与数字 Calibration",
   "title_en": "Calibration, DNL and INL",
   "reading_minutes": 13,
   "status": "draft",
@@ -54,7 +54,7 @@
         "remark": "记住一个边界：**校准主要修正静态失配与增益误差**，它救不了随机热噪声、时钟抖动或高频动态建立不足！"
       },
       "derivation": {
-        "title": "亚二元冗余（Sub-Radix < 2）数字权重校准是如何救活失配大电容的？",
+        "title": "Sub-radix 冗余（基数 < 2）数字权重校准是如何救活失配大电容的？",
         "steps": [
           "若坚持严格 2 倍二进制权重，一旦高位电容偏大导致中点跨出不可弥补的宽缝（超量程死区），后端怎么乘系数都救不回丢失的电压区间。",
           "故意把各级电容按小于 2 的基数缩放（如 $1.85$ 倍递减，多走 1~2 拍冗余位让试探区间彼此重叠覆盖死区）。",

@@ -2,7 +2,7 @@
   "id": "analog.single-stage-amplifiers",
   "domain": "analog",
   "stage": 10,
-  "title_zh": "单级放大器：共源、共栅与源随器",
+  "title_zh": "单级放大器：CS、CG 与 Source Follower",
   "title_en": "Single-Stage Amplifiers: CS, CG, and Source Follower",
   "reading_minutes": 14,
   "status": "draft",
@@ -69,13 +69,13 @@
         }
       ],
       "worked_example": {
-        "title": "例题 1.3 & 1.4 · Cascode 增益与源随器体效应",
-        "problem": "同参数参考管（$g_m = 2.00\\text{ mS}, r_o = 50.0\\text{ k}\\Omega$）：(a) 求套筒 Cascode 配匹配 PMOS 负载的增益；(b) 若改搭 NMOS 源极跟随器（体效应比 $\\chi = 0.20$），求空载增益与输出电阻。",
+        "title": "例题 1.3 & 1.4 · Cascode 增益与Source Follower体效应",
+        "problem": "同参数参考管（$g_m = 2.00\\text{ mS}, r_o = 50.0\\text{ k}\\Omega$）：(a) 求套筒 Cascode 配匹配 PMOS 负载的增益；(b) 若改搭 NMOS Source Follower（体效应比 $\\chi = 0.20$），求空载增益与输出电阻。",
         "solution": "(a) $R_{\\text{out,cas}} = 50\\text{k} + 50\\text{k} + 2\\text{m}\\times(50\\text{k})^2 = 5.10\\text{ M}\\Omega$，并联后 $2.55\\text{ M}\\Omega$，$|A_v| = 2\\text{m} \\times 2.55\\text{M} = \\mathbf{5100}$（$\\mathbf{74.2\\text{ dB}}$）。(b) 空载 $A_{v,\\text{nl}} = 1/(1+0.20) = \\mathbf{0.833}$，$R_{\\text{out,sf}} = 1/(2.40\\text{m} + 0.02\\text{m}) = \\mathbf{413.2\\ \\Omega}$。",
-        "remark": "记住一个工程反直觉：即使空载，共享 P 衬底里的 NMOS 源随器也到不了增益 $1.00$，因为它自带体效应电阻分压！"
+        "remark": "记住一个工程反直觉：即使空载，共享 P 衬底里的 NMOS Source Follower也到不了增益 $1.00$，因为它自带体效应电阻分压！"
       },
       "derivation": {
-        "title": "共源共栅（Cascode）为什么能把输出阻抗暴增 gm·ro 倍？",
+        "title": "Cascode（共源共栅）为什么能把输出阻抗暴增 gm·ro 倍？",
         "steps": [
           "在输出端往上施加测试电压 $v_{\\text{test}}$、测流入测试电流 $i_{\\text{test}}$（底部管 $M_1$ 栅极静默，简化为接地电阻 $r_{o1}$）。",
           "全部测试电流必须穿过底部 $r_{o1}$，故中间屏蔽节点电位被垫高为 $v_x = i_{\\text{test}} r_{o1}$，导致上方共栅管 $M_2$ 的栅源小信号压差变为 $v_{gs2} = 0 - v_x = -i_{\\text{test}} r_{o1}$。",
@@ -88,12 +88,12 @@
       "kind": "section",
       "heading": "3. 三大拓扑速查：固定哪一端决定一切",
       "body": [
-        "把源、栅、漏轮流作为交流地，就得到 CS（高阻输入/反相电压放大）、CG（低阻 $1/g_m$ 输入/电流缓冲/抗密勒效应）和 SF（低阻 $1/g_m$ 输出/电压缓冲）。"
+        "把源、栅、漏轮流作为交流地，就得到 CS（高阻输入/反相电压放大）、CG（低阻 $1/g_m$ 输入/电流缓冲/抗Miller 效应）和 SF（低阻 $1/g_m$ 输出/电压缓冲）。"
       ],
       "figures": [
         {
           "src": "book/figs/fig_v1_4-three-topologies.svg",
-          "caption": "图 3 · 单级放大三兄弟：共源（CS）、共栅（CG）、源极跟随器（SF）"
+          "caption": "图 3 · 单级放大三兄弟：共源（CS）、共栅（CG）、Source Follower（SF）"
         }
       ]
     },
@@ -138,11 +138,11 @@
       "options": [
         "共源放大器（CS）",
         "共栅放大器（CG）",
-        "源极跟随器（SF / 共漏 CD）",
+        "Source Follower（SF / 共漏 CD）",
         "套筒式 Cascode"
       ],
       "answer": 2,
-      "explanation": "源极跟随器栅极输入阻抗无穷大，源极输出阻抗仅约 $1/(g_m(1+\\chi))$，天然用于驱动大电容或电阻负载。"
+      "explanation": "Source Follower栅极输入阻抗无穷大，源极输出阻抗仅约 $1/(g_m(1+\\chi))$，天然用于驱动大电容或电阻负载。"
     },
     {
       "id": "q4",

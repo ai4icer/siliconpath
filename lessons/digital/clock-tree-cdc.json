@@ -2,7 +2,7 @@
   "id": "digital.clock-tree-cdc",
   "domain": "digital",
   "stage": 10,
-  "title_zh": "时钟树综合（CTS）、抖动预算与跨时钟域（CDC）",
+  "title_zh": "CTS 时钟树、Skew/Jitter 与 CDC",
   "title_en": "Clock Tree Synthesis, Jitter, and Clock-Domain Crossing",
   "reading_minutes": 14,
   "status": "draft",
@@ -46,7 +46,7 @@
       "body": [
         "单比特异步跨时钟域 2-FF 同步器的平均无故障时间（MTBF）随决议窗口 $T_{\\text{res}}$ 呈**惊人的指数暴涨**：",
         "$$\\text{MTBF} = \\frac{e^{T_{\\text{res}}/\\tau_m}}{T_0 \\cdot f_{\\text{clk}} \\cdot f_{\\text{data}}}$$",
-        "同时时钟树综合（CTS）需将 PLL 输出以低偏斜、陡峭边沿分发至数百万个触发器（常占全芯片动态功耗的 $30\\%\\text{–}40\\%$）。而多位总线跨时钟域绝不能并排塞 2-FF，必须用 **格雷码（Gray Code）指针异步 FIFO** 或握手协议。"
+        "同时CTS（Clock Tree Synthesis）需将 PLL 输出以低偏斜、陡峭边沿分发至数百万个触发器（常占全芯片动态功耗的 $30\\%\\text{–}40\\%$）。而多位总线跨时钟域绝不能并排塞 2-FF，必须用 **格雷码（Gray Code）指针异步 FIFO** 或握手协议。"
       ],
       "figures": [
         {
@@ -55,7 +55,7 @@
         },
         {
           "src": "book/figs/fig_v5_4-cdc-metastability-fifo.svg",
-          "caption": "图：跨时钟域（CDC）亚稳态双稳势垒顶停滞、2-FF 同步器指数增寿与格雷码异步 FIFO。"
+          "caption": "图：CDC（Clock-Domain Crossing）亚稳态双稳势垒顶停滞、2-FF 同步器指数增寿与格雷码异步 FIFO。"
         }
       ],
       "worked_example": {

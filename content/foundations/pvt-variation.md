@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 6
 title_en: PVT Variation
-title_zh: PVT 漂移
+title_zh: PVT 波动（Process/Voltage/Temp）
 prereqs: []
 symbols:
   - symbol: V_DD

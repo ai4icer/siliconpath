@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 5
 title_en: Flicker Noise Corner
-title_zh: 闪烁噪声与 1/f 转折
+title_zh: 1/f Flicker Noise 与 Corner 频率
 prereqs: []
 symbols:
   - symbol: f_c

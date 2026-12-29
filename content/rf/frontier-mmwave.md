@@ -3,7 +3,7 @@ id: rf.frontier-mmwave
 domain: rf
 stage: 100
 title_en: "Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF"
-title_zh: "毫米波相控阵、Doherty 与数字辅助射频前沿"
+title_zh: mmWave Phased Array 与 Doherty PA
 prereqs:
   - id: rf.link-budget-system
     type: hard

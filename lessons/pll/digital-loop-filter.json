@@ -2,13 +2,13 @@
   "id": "pll.digital-loop-filter",
   "domain": "pll",
   "stage": 50,
-  "title_zh": "数字环路滤波器设计",
+  "title_zh": "DLF DLF",
   "title_en": "Digital Loop Filter Design",
   "reading_minutes": 13,
   "status": "draft",
   "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "第 5 章 §5.4 数字环路滤波器（DLF）",
+    "chapter": "第 5 章 §5.4 DLF（Digital Loop Filter）",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 23
   },
@@ -33,7 +33,7 @@
     },
     {
       "symbol": "H_DLF(z)",
-      "meaning": "数字环路滤波器 z 域传递函数",
+      "meaning": "DLF z 域传递函数",
       "unit": "无量纲"
     }
   ],
@@ -58,9 +58,9 @@
     },
     {
       "kind": "section",
-      "heading": "2. 齿轮变速（Gear Shifting）：打破速度与噪声的两难",
+      "heading": "2. Gear-Shifting（带宽动态切换）：打破速度与噪声的两难",
       "body": [
-        "模拟 RC 焊死在硅片上不能随便改，但 $\\alpha$ 和 $\\rho$ 只是数字寄存器里的系数！因此在跳频捕获的最初几十个参考周期里，可以把 $\\alpha, \\rho$ 瞬间放大，用**宽带宽高速拉锁**；进入稳态锁定后，再平滑切回小系数进入**窄带宽超低噪声跟踪**——这一杀手锏被称为“齿轮变速（Gear Shifting）”。"
+        "模拟 RC 焊死在硅片上不能随便改，但 $\\alpha$ 和 $\\rho$ 只是数字寄存器里的系数！因此在跳频捕获的最初几十个参考周期里，可以把 $\\alpha, \\rho$ 瞬间放大，用**宽带宽高速拉锁**；进入稳态锁定后，再平滑切回小系数进入**窄带宽超低噪声跟踪**——这一杀手锏被称为“Gear-Shifting（带宽动态切换）”。"
       ],
       "worked_example": {
         "title": "例题 · 理解 α 与 ρ 的零点映射",
@@ -73,7 +73,7 @@
         "steps": [
           "模拟二型滤波器电压由两部分相加：$V_{\\text{ctrl}} = I_{\\text{CP}} R_1 + \\frac{1}{C_1}\\int I_{\\text{CP}}\\,\\mathrm{d}t$（瞬时比例项 + 历史累积积分项）。",
           "搬进每拍 $T_{\\text{ref}}$ 更新一次的数字域：瞬时误差乘系数 $\\alpha$ 就是比例支路（管阻尼与交越带宽 $\\omega_c$）；",
-          "每拍把误差乘 $\\rho$ 累加进寄存器 $acc[n] = acc[n-1] + \\rho \\cdot e[n]$，取 $z$ 变换即为 $\\frac{\\rho}{1 - z^{-1}}$（直流 $z=1$ 处增益无穷大，彻底消灭静态相位差），动态改写寄存器即可实现“宽带快锁 $\\to$ 窄带低噪”无损齿轮变速！"
+          "每拍把误差乘 $\\rho$ 累加进寄存器 $acc[n] = acc[n-1] + \\rho \\cdot e[n]$，取 $z$ 变换即为 $\\frac{\\rho}{1 - z^{-1}}$（直流 $z=1$ 处增益无穷大，彻底消灭静态相位差），动态改写寄存器即可实现“宽带快锁 $\\to$ 窄带低噪”无损 Gear-Shifting！"
         ],
         "check": "稳定性自检：积分增益与比例增益比值 $\\rho/\\alpha$ 等效于模拟零点角频率 $\\omega_z T_{\\text{ref}}$，若设得过大越过交越带宽，数字环路同样会相位裕度耗尽起振！"
       }
@@ -93,7 +93,7 @@
     {
       "id": "q1",
       "type": "mcq",
-      "prompt": "在数字环路滤波器 $H_{\\text{DLF}}(z) = \\alpha + \\frac{\\rho}{1 - z^{-1}}$ 中，哪一项负责在直流处提供无穷大增益以消除静态相位误差？",
+      "prompt": "在DLF $H_{\\text{DLF}}(z) = \\alpha + \\frac{\\rho}{1 - z^{-1}}$ 中，哪一项负责在直流处提供无穷大增益以消除静态相位误差？",
       "options": [
         "比例项 $\\alpha$",
         "积分项 $\\frac{\\rho}{1 - z^{-1}}$（在 $z = 1$ 处有极点）",
@@ -106,7 +106,7 @@
     {
       "id": "q2",
       "type": "mcq",
-      "prompt": "ADPLL 的“齿轮变速（Gear Shifting）”功能是怎样同时赢得快锁定与低稳态相噪的？",
+      "prompt": "ADPLL 的“Gear-Shifting（带宽动态切换）”功能是怎样同时赢得快锁定与低稳态相噪的？",
       "options": [
         "物理更换芯片上的电容",
         "在频跳初期动态切换大 (α, ρ) 宽带宽快速拉锁，稳态后平滑切回小 (α, ρ) 窄带宽抑噪",

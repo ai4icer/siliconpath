@@ -3,7 +3,7 @@ id: digital.rtl-to-gds-flow
 domain: digital
 stage: 100
 title_en: "Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS"
-title_zh: "物理实现与签核闭环：综合、布局布线、多角 STA 与 DRC/LVS"
+title_zh: "RTL-to-GDSII：Synthesis、P&R、MCMM STA 与 Sign-Off"
 prereqs:
   - id: digital.clock-tree-cdc
     type: hard

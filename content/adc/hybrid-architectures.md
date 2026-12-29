@@ -3,7 +3,7 @@ id: adc.hybrid-architectures
 domain: adc
 stage: 100
 title_en: Hybrid and Noise-Shaping SAR
-title_zh: 混合架构与噪声整形 SAR
+title_zh: Hybrid ADC 与 Noise-Shaping SAR
 prereqs:
   - id: adc.sigma-delta-architecture
     type: hard

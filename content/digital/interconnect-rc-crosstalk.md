@@ -3,7 +3,7 @@ id: digital.interconnect-rc-crosstalk
 domain: digital
 stage: 10
 title_en: "On-Chip Interconnect RC Delay, Crosstalk, and Repeaters"
-title_zh: "片上互连 RC 延迟、串扰与中继器插入"
+title_zh: 互连 RC 延迟、Crosstalk 与 Repeater
 prereqs:
   - id: digital.cmos-inverter-delay
     type: hard

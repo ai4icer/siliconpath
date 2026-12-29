@@ -3,7 +3,7 @@ id: adc.sampling-quantization
 domain: adc
 stage: 10
 title_en: Sampling and Quantization
-title_zh: 采样与量化
+title_zh: Sampling、Aliasing 与 Quantization
 prereqs:
   - id: adc.what-is-an-adc
     type: hard

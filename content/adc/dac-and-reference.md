@@ -3,7 +3,7 @@ id: adc.dac-and-reference
 domain: adc
 stage: 50
 title_en: DAC and Reference Design
-title_zh: DAC 与基准设计
+title_zh: Segmented DAC 与 Reference 驱动
 prereqs:
   - id: adc.sar-architecture
     type: hard

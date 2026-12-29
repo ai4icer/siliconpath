@@ -2,7 +2,7 @@
   "id": "rf.lna-design",
   "domain": "rf",
   "stage": 10,
-  "title_zh": "低噪声放大器（LNA）与源极电感退化",
+  "title_zh": "LNA 设计与源极电感 Degeneration",
   "title_en": "Low-Noise Amplifiers and Inductive Source Degeneration",
   "reading_minutes": 15,
   "status": "draft",
@@ -47,14 +47,14 @@
       "kind": "section",
       "heading": "2. 输入阻抗公式与同时噪声/功率匹配",
       "body": [
-        "借助共栅管（Cascode）屏蔽 $C_{gd}$ 密勒效应后，从输入管栅极看进去的阻抗为：",
+        "借助共栅管（Cascode）屏蔽 $C_{gd}$ Miller 效应后，从输入管栅极看进去的阻抗为：",
         "$$Z_{\\text{in}}(s) = s(L_g + L_s) + \\frac{1}{s C_{gs}} + \\frac{g_m}{C_{gs}} L_s$$",
         "调谐 $L_g$ 令谐振频率 $\\omega_0 = 1/\\sqrt{(L_g + L_s)C_{gs}}$ 抵消虚部，再选 $L_s$ 使实部 $\\omega_T L_s = (g_m/C_{gs})L_s = 50\\ \\Omega$，同时利用串联谐振被动抬高栅源电压，压低沟道热噪声对总 NF 的贡献！"
       ],
       "figures": [
         {
           "src": "site/figs/rf_lna_degen.svg",
-          "caption": "图：源极电感退化共源共栅（Cascode）LNA 拓扑与 5.0 GHz 阻抗匹配速算。"
+          "caption": "图：源极电感退化Cascode（共源共栅）LNA 拓扑与 5.0 GHz 阻抗匹配速算。"
         },
         {
           "src": "book/figs/fig_v4_4-lna-inductive-degen.svg",

@@ -3,7 +3,7 @@ id: rf.noise-figure-friis
 domain: rf
 stage: 10
 title_en: "Noise Figure and Friis Cascade Budget"
-title_zh: "噪声系数与 Friis 级联预算"
+title_zh: Noise Figure 与 Friis 级联预算
 prereqs:
   - id: rf.impedance-matching-smith
     type: hard

@@ -2,7 +2,7 @@
   "id": "adc.sampling-quantization",
   "domain": "adc",
   "stage": 10,
-  "title_zh": "采样与量化",
+  "title_zh": "Sampling、Aliasing 与 Quantization",
   "title_en": "Sampling and Quantization",
   "reading_minutes": 14,
   "status": "draft",

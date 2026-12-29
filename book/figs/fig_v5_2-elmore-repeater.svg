@@ -13,7 +13,7 @@
 <text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">长度翻倍时总电阻与总电容同时翻倍（延迟×4）；把长线切成 M 段缓冲可将平方爆炸驯服为线性增长</text>
 <rect x="16" y="54" width="344" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
-<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 长金属互连延迟 ∝ L² 灾难与插入中继器分段救赎</text>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 长金属互连延迟 ∝ L² 灾难与插入Repeater 分段救赎</text>
 <line x1="58.0" y1="222.0" x2="332.0" y2="222.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
 <line x1="58.0" y1="222.0" x2="58.0" y2="94.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
 <text x="332.0" y="236.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">导线长度 L (mm)</text>

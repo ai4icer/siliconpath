@@ -3,7 +3,7 @@ id: digital.cdr-link-clocking
 domain: digital
 stage: 50
 title_en: "Clock and Data Recovery, Jitter Transfer, and Jitter Tolerance"
-title_zh: "时钟数据恢复（CDR）、抖动传递与抖动容限"
+title_zh: CDR 时钟数据恢复、JTRAN 与 JTOL
 prereqs:
   - id: digital.serdes-equalization
     type: hard

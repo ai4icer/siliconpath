@@ -3,7 +3,7 @@ id: pll.background-calibration
 domain: pll
 stage: 100
 title_en: Background Calibration
-title_zh: 后台校准
+title_zh: Background Calibration 后台校准
 prereqs:
   - id: pll.fractional-n-sigma-delta
     type: hard

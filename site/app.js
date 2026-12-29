@@ -77,11 +77,11 @@
   }
 
   const DOMAINS = [
-    { key: "analog", vol: "卷一", volKey: "vol1", pdf: "book/siliconpath-vol1-analog.pdf", name: "模拟基础", desc: "MOS 器件、单级放大、差分对、反馈稳定、带隙基准与 LDO", start: "analog.landscape" },
-    { key: "pll", vol: "卷二", volKey: "pll", pdf: "book/siliconpath-pll-book.pdf", name: "锁相环 PLL", desc: "相位噪声、环路动力学、小数分频与全数字 PLL", start: "pll.what-is-a-pll" },
-    { key: "adc", vol: "卷三", volKey: "vol3", pdf: "book/siliconpath-vol3-adc.pdf", name: "数据转换器 ADC", desc: "采样量化、SAR / 流水线 / ΣΔ、交织与校准", start: "adc.landscape" },
-    { key: "rf", vol: "卷四", volKey: "vol4", pdf: "book/siliconpath-vol4-rf.pdf", name: "RF 前端", desc: "阻抗匹配、噪声系数、LNA、混频器、PA 与收发架构", start: "rf.landscape" },
-    { key: "digital", vol: "卷五", volKey: "vol5", pdf: "book/siliconpath-vol5-digital.pdf", name: "数字与系统", desc: "时序分析、时钟与跨时钟域、供电完整性、SerDes 与签核", start: "digital.landscape" },
+    { key: "analog", vol: "卷一", volKey: "vol1", pdf: "book/siliconpath-vol1-analog.pdf", name: "模拟基础", desc: "MOS 器件、单级放大、差分对、Phase Margin、Bandgap 与 LDO", start: "analog.landscape" },
+    { key: "pll", vol: "卷二", volKey: "pll", pdf: "book/siliconpath-pll-book.pdf", name: "锁相环 PLL", desc: "Phase Noise、Loop Dynamics、Fractional-N 与 ADPLL", start: "pll.what-is-a-pll" },
+    { key: "adc", vol: "卷三", volKey: "vol3", pdf: "book/siliconpath-vol3-adc.pdf", name: "数据转换器 ADC", desc: "Sampling、SAR / Pipeline / Sigma-Delta、TI-ADC 与 Calibration", start: "adc.landscape" },
+    { key: "rf", vol: "卷四", volKey: "vol4", pdf: "book/siliconpath-vol4-rf.pdf", name: "RF 前端", desc: "Smith Chart、Noise Figure、LNA、Mixer、PA 与 Transceiver", start: "rf.landscape" },
+    { key: "digital", vol: "卷五", volKey: "vol5", pdf: "book/siliconpath-vol5-digital.pdf", name: "数字与系统", desc: "STA、CTS / CDC、PDN / IR Drop、SerDes 与 RTL-to-GDSII Sign-Off", start: "digital.landscape" },
   ];
 
   function heroArtSvg() {
@@ -684,7 +684,7 @@
         description: "切换 0/1/2 阶调制与过采样比 OSR，观察 1-bit 脉冲密度流还原正弦波及 NTF = (1 − z⁻¹)^L 推噪频谱。",
         links: [
           { href: "#lesson/adc.sigma-delta-architecture", label: "Sigma-Delta ADC 架构" },
-          { href: "#lesson/adc.hybrid-architectures", label: "混合架构与噪声整形 SAR" },
+          { href: "#lesson/adc.hybrid-architectures", label: "混合架构与Noise-Shaping SAR (NS-SAR)" },
         ],
       },
       {

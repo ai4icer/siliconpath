@@ -164,7 +164,7 @@ def generate_all():
         box(126, 184, 116, 32, "尾时钟开关管 M_tail (CLK)", "CLK=0 零静态电流!", ORG_BG, ORG, ORG),
         ln(184, 122, 184, 134, INK, 1.6),
         ln(184, 172, 184, 184, INK, 1.6),
-        tx(184, 240, "踢回噪声（Kickback）：再生大摆幅经 C_gd 反踢输入端!", 9.2, RED, "700", "middle"),
+        tx(184, 240, "Kickback Noise：再生大摆幅经 C_gd 反踢输入端!", 9.2, RED, "700", "middle"),
 
         panel(366, 54, 338, 210, "(b) 再生时间与亚稳态概率指数规律", ORG),
         axes(412, 220, 266, 126, "输入压差 lg(|ΔV_in|)", "判决耗时 t_reg"),
@@ -174,7 +174,7 @@ def generate_all():
         tx(464, 104, "亚稳超区!", 9.2, RED, "700"),
         tx(546, 244, "t_reg = (C_L/g_m)·ln(V_DD / |ΔV_in|) → ΔV 越小判决越慢", 9.2, INK, "700", "middle"),
     ]
-    save("adc_strongarm_phases", wrap(720, 276, "高速 ADC 的判决心脏：StrongARM 动态比较器再生动力学与踢回噪声", "输入电压差每缩小 e 倍，正反馈锁存器就需要多花一个再生时间常数 τ_reg = C_L/g_m 才能分出胜负", p))
+    save("adc_strongarm_phases", wrap(720, 276, "高速 ADC 的判决心脏：StrongARM 动态比较器再生动力学与Kickback Noise", "输入电压差每缩小 e 倍，正反馈锁存器就需要多花一个再生时间常数 τ_reg = C_L/g_m 才能分出胜负", p))
 
     # 4. adc_cdac_ref_droop.svg (adc.dac-and-reference)
     p = [
@@ -215,7 +215,7 @@ def generate_all():
         tx(536, 204, "σ_t = 1 ps (普通时钟)", 9.2, RED, "700"),
         tx(546, 244, "f_in 每翻 10 倍，抖动限 SNR 铁定跌落 20 dB (约丢 3.3 bit)!", 9.0, ORG, "700", "middle"),
     ]
-    save("adc_gsps_jitter_aperture", wrap(720, 276, "GSPS 超高速 ADC 的终极天花板：孔径抖动（Aperture Jitter）", "在数 GHz 输入下，哪怕 ADC 本身零热噪声、无限位数，100 fs 时钟抖动也会把 ENOB 锁死在 10 bit 左右", p))
+    save("adc_gsps_jitter_aperture", wrap(720, 276, "GSPS 超高速 ADC 的终极天花板：Aperture Jitter（孔径抖动）", "在数 GHz 输入下，哪怕 ADC 本身零热噪声、无限位数，100 fs 时钟抖动也会把 ENOB 锁死在 10 bit 左右", p))
 
     # 6. adc_ktc_energy_scaling.svg (adc.low-power-iot)
     p = [
@@ -239,7 +239,7 @@ def generate_all():
 
     # 7. adc_ns_sar_pipelined.svg (adc.hybrid-architectures)
     p = [
-        panel(16, 54, 344, 210, "(a) 噪声整形 SAR（NS-SAR）：不丢弃顶板残余误差!", TEAL),
+        panel(16, 54, 344, 210, "(a) Noise-Shaping SAR (NS-SAR)（NS-SAR）：不丢弃顶板残余误差!", TEAL),
         box(30, 102, 134, 50, "N-bit CDAC + SAR", "转换完顶板留残差 V_res", TEAL_BG, TEAL),
         ln(164, 127, 196, 127, TEAL, 1.8, mk="aG"),
         box(198, 102, 146, 50, "无源/动态残差积分器", "下拍注入 z⁻¹ 整形量化噪!", BLUE_BG, BLUE),
@@ -248,7 +248,7 @@ def generate_all():
         ln(96, 192, 96, 152, BLUE, 1.6, mk="aB"),
         tx(188, 224, "既有 SAR 的无静态运放低功耗，又白赚 ΣΔ 的带内噪声整形!", 9.2, GRN, "700", "middle"),
 
-        panel(374, 54, 330, 210, "(b) 流水线 SAR（Pipelined-SAR）：两级接力破百 MS/s 高精度", BLUE),
+        panel(374, 54, 330, 210, "(b) Pipelined-SAR（Pipelined-SAR）：两级接力破百 MS/s 高精度", BLUE),
         box(390, 108, 114, 52, "第一级 6-bit SAR", "粗量化快、电容小", BLUE_BG, BLUE),
         ln(504, 134, 526, 134, ORG, 1.8, mk="aO"),
         box(528, 108, 62, 52, "动态RA", "×16 放大", ORG_BG, ORG),
@@ -257,7 +257,7 @@ def generate_all():
         tx(539, 198, "• 免去 14-bit 单级 SAR 的 16384C 巨型电容阵列与 14 拍串行等待", 9.1, INK2, "600", "middle"),
         tx(539, 220, "• 动态残差放大器（Dynamic Amplifier / 环形放大器）仅在放大窗耗电", 9.1, BLUE, "700", "middle"),
     ]
-    save("adc_ns_sar_pipelined", wrap(720, 276, "前沿混合架构 ADC：强强联手的噪声整形 SAR 与流水线 SAR", "当代 ISSCC 高能效纪录几乎全由混合架构包揽：把 SAR 的开关电容高能效嫁接到 ΣΔ 整形或流水线并发上", p))
+    save("adc_ns_sar_pipelined", wrap(720, 276, "前沿混合架构 ADC：强强联手的Noise-Shaping SAR (NS-SAR) 与Pipelined-SAR", "当代 ISSCC 高能效纪录几乎全由混合架构包揽：把 SAR 的开关电容高能效嫁接到 ΣΔ 整形或流水线并发上", p))
 
     # 8. adc_coherent_fft_leak.svg (adc.modeling-verification)
     p = [
@@ -275,7 +275,7 @@ def generate_all():
         tx(596, 165, "HD3 清晰可见", 9.0, BLUE, "700", "middle"),
         tx(536, 242, "黄金公式：周期数 M 取奇素数（如 M=127, N_FFT=4096），免加窗!", 9.1, INK, "700", "middle"),
     ]
-    save("adc_coherent_fft_leak", wrap(720, 276, "ADC 仿真与测试第一铁律：相干采样（Coherent Sampling）防频谱泄漏", "若采样窗口内未包含互质整数个正弦周期，矩形截断引发的频谱泄漏会让 14-bit 好芯片测出 7-bit 的假烂成绩", p))
+    save("adc_coherent_fft_leak", wrap(720, 276, "ADC 仿真与测试第一铁律：Coherent Sampling（相干采样）防频谱泄漏", "若采样窗口内未包含互质整数个正弦周期，矩形截断引发的频谱泄漏会让 14-bit 好芯片测出 7-bit 的假烂成绩", p))
 
     # 9. adc_vco_tdc_quant.svg (adc.frontier-converters)
     p = [
@@ -311,7 +311,7 @@ def generate_all():
         tx(482, 134, "信号被裙边淹没!", 9.3, RED, "700", "middle"),
         tx(536, 242, "要求公式：L(Δf) ≤ P_sig - P_blocker - SNR_min - 10·lg(BW)", 9.1, INK, "700", "middle"),
     ]
-    save("rf_reciprocal_mixing", wrap(720, 276, "倒易混频（Reciprocal Mixing）定量图解：为什么接收机怕本振远端相噪？", "邻道干扰比目标信号强 60 dB 时，本振在 Δf 频偏处的相噪裙边就会被强干扰原样搬移进目标中频通带", p))
+    save("rf_reciprocal_mixing", wrap(720, 276, "Reciprocal Mixing定量图解：为什么接收机怕本振远端相噪？", "邻道干扰比目标信号强 60 dB 时，本振在 Δf 频偏处的相噪裙边就会被强干扰原样搬移进目标中频通带", p))
 
     # 11. rf_link_waterfall.svg (rf.link-budget-system)
     pts_sig = [(92, 192), (196, 198), (318, 156), (442, 140), (564, 116), (652, 116)]
@@ -354,7 +354,7 @@ def generate_all():
         tx(474, 178, "旁瓣抑制干扰", 8.9, ORG, "700", "middle"),
         tx(540, 242, "N 路发射总 EIRP 提升 N² 倍 (+20·lg N dB)，救活毫米波链路!", 9.0, INK, "700", "middle"),
     ]
-    save("rf_mmwave_beamforming", wrap(720, 276, "毫米波（mmWave）相控阵波束赋形：不转动天线，靠电调相位转动电磁波束", "波长缩至毫米级虽让单天线接收面积骤减，却允许在方寸间排布数十阵元把能量聚成激光般窄波束", p))
+    save("rf_mmwave_beamforming", wrap(720, 276, "mmWave Phased Array（毫米波相控阵）波束赋形：不转动天线，靠电调相位转动电磁波束", "波长缩至毫米级虽让单天线接收面积骤减，却允许在方寸间排布数十阵元把能量聚成激光般窄波束", p))
 
     # 13. dig_channel_isi_pulse.svg (digital.high-speed-io-channels)
     p = [
@@ -375,7 +375,7 @@ def generate_all():
         *[tx(xx, 234, lb, 9.0, col, "700", "middle") for xx, lb, col in [(464, "h_{-1}", PURP), (496, "h_0", GRN), (528, "h_{+1}", RED), (560, "h_{+2}", RED)]],
         tx(584, 152, "最坏码型眼高 = h_0 - Σ|h_{k≠0}|", 9.2, RED, "700", "middle"),
     ]
-    save("dig_channel_isi_pulse", wrap(720, 276, "高速互连信道衰减与码间串扰（ISI）：为什么 28 Gb/s 信号走过铜线会面目全非？", "高频分量被铜线趋肤电阻与板材介质吸收后，单个 '1' 脉冲向前后相邻比特溢出，当 Σ|h_{k≠0}| ≥ h_0 时眼图彻底闭死", p))
+    save("dig_channel_isi_pulse", wrap(720, 276, "高速互连信道衰减与ISI（Inter-Symbol Interference）：为什么 28 Gb/s 信号走过铜线会面目全非？", "高频分量被铜线趋肤电阻与板材介质吸收后，单个 '1' 脉冲向前后相邻比特溢出，当 Σ|h_{k≠0}| ≥ h_0 时眼图彻底闭死", p))
 
 
 if __name__ == "__main__":

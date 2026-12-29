@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 5
 title_en: Setup and Hold Time
-title_zh: 建立与保持时间
+title_zh: Setup Time 与 Hold Time
 prereqs: []
 symbols:
   - symbol: t_su

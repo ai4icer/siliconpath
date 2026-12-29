@@ -73,9 +73,9 @@
       "id": "adc.high-speed-gsps",
       "vol": "vol3",
       "volume": "卷三 数据转换器",
-      "chapter": "3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
+      "chapter": "3.2 Time-Interleaved ADC (TI-ADC)与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
       "pdf": "book/siliconpath-vol3-adc.pdf",
-      "page": 24
+      "page": 23
     },
     "adc.hybrid-architectures": {
       "id": "adc.hybrid-architectures",
@@ -89,9 +89,9 @@
       "id": "adc.interleaving",
       "vol": "vol3",
       "volume": "卷三 数据转换器",
-      "chapter": "3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
+      "chapter": "3.2 Time-Interleaved ADC (TI-ADC)与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
       "pdf": "book/siliconpath-vol3-adc.pdf",
-      "page": 24
+      "page": 23
     },
     "adc.landscape": {
       "id": "adc.landscape",
@@ -129,7 +129,7 @@
       "id": "adc.sample-and-hold",
       "vol": "vol3",
       "volume": "卷三 数据转换器",
-      "chapter": "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、自举开关与底板关断",
+      "chapter": "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、Bootstrapped Switch与Bottom-Plate Sampling",
       "pdf": "book/siliconpath-vol3-adc.pdf",
       "page": 7
     },
@@ -177,7 +177,7 @@
       "id": "analog.bandgap-reference",
       "vol": "vol1",
       "volume": "卷一 模拟基础",
-      "chapter": "第 4 章 带隙基准与低压差稳压器（LDO）：打造芯片里的定海神针",
+      "chapter": "第 4 章 Bandgap 基准与LDO（Low-Dropout Regulator）：打造芯片里的定海神针",
       "pdf": "book/siliconpath-vol1-analog.pdf",
       "page": 51
     },
@@ -211,7 +211,7 @@
       "volume": "卷一 模拟基础",
       "chapter": "1.6 超越平方律：gm/ID 方法学与噪声效率",
       "pdf": "book/siliconpath-vol1-analog.pdf",
-      "page": 11
+      "page": 12
     },
     "analog.landscape": {
       "id": "analog.landscape",
@@ -225,7 +225,7 @@
       "id": "analog.layout-matching-pvt",
       "vol": "vol1",
       "volume": "卷一 模拟基础",
-      "chapter": "第 5 章 模拟版图匹配、寄生提取与全角 PVT 签核",
+      "chapter": "第 5 章 模拟版图匹配、寄生提取与PVT Sign-Off",
       "pdf": "book/siliconpath-vol1-analog.pdf",
       "page": 60
     },
@@ -233,9 +233,9 @@
       "id": "analog.ldo-regulator",
       "vol": "vol1",
       "volume": "卷一 模拟基础",
-      "chapter": "4.3 低压差线性稳压器（LDO）：移动的双极点与中频 PSRR 谷底",
+      "chapter": "4.3 LDO（Low-Dropout Regulator）：移动的双极点与中频 PSRR 谷底",
       "pdf": "book/siliconpath-vol1-analog.pdf",
-      "page": 55
+      "page": 54
     },
     "analog.mos-physics-biasing": {
       "id": "analog.mos-physics-biasing",
@@ -257,7 +257,7 @@
       "id": "analog.ota-and-opamp",
       "vol": "vol1",
       "volume": "卷一 模拟基础",
-      "chapter": "3.3 OTA 与运算放大器：单级折叠 vs 两级米勒怎么选？",
+      "chapter": "3.3 OTA 与运算放大器：Folded-Cascode vs 两级 Miller怎么选？",
       "pdf": "book/siliconpath-vol1-analog.pdf",
       "page": 46
     },
@@ -273,7 +273,7 @@
       "id": "digital.ams-soc-verification",
       "vol": "vol5",
       "volume": "卷五 数字与系统",
-      "chapter": "3.3 数模混合 SoC 顶层协同验证：实数建模（RNM）与五卷知识闭环",
+      "chapter": "3.3 数模混合 SoC 顶层协同验证：SV-RNM与五卷知识闭环",
       "pdf": "book/siliconpath-vol5-digital.pdf",
       "page": 24
     },
@@ -281,7 +281,7 @@
       "id": "digital.cdr-link-clocking",
       "vol": "vol5",
       "volume": "卷五 数字与系统",
-      "chapter": "3.2 时钟数据恢复（CDR）与 10^{-12} 抖动预算：在没有钟的河流里稳踩浪尖",
+      "chapter": "3.2 CDR（Clock and Data Recovery）与 10^{-12} 抖动预算：在没有钟的河流里稳踩浪尖",
       "pdf": "book/siliconpath-vol5-digital.pdf",
       "page": 23
     },
@@ -297,7 +297,7 @@
       "id": "digital.cmos-inverter-delay",
       "vol": "vol5",
       "volume": "卷五 数字与系统",
-      "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与静态时序分析（STA）",
+      "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与STA（Static Timing Analysis）",
       "pdf": "book/siliconpath-vol5-digital.pdf",
       "page": 3
     },
@@ -313,7 +313,7 @@
       "id": "digital.interconnect-rc-crosstalk",
       "vol": "vol5",
       "volume": "卷五 数字与系统",
-      "chapter": "1.2 当导线比晶体管还慢：分布式 RC 平方灾难、中继器分段与邻线串扰",
+      "chapter": "1.2 当导线比晶体管还慢：分布式 RC 平方灾难、Repeater 分段与邻线串扰",
       "pdf": "book/siliconpath-vol5-digital.pdf",
       "page": 5
     },
@@ -321,7 +321,7 @@
       "id": "digital.landscape",
       "vol": "vol5",
       "volume": "卷五 数字与系统",
-      "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与静态时序分析（STA）",
+      "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与STA（Static Timing Analysis）",
       "pdf": "book/siliconpath-vol5-digital.pdf",
       "page": 3
     },
@@ -331,13 +331,13 @@
       "volume": "卷五 数字与系统",
       "chapter": "2.3 片上存储器（6T SRAM）：读稳定与写翻转的蝴蝶曲线拔河",
       "pdf": "book/siliconpath-vol5-digital.pdf",
-      "page": 14
+      "page": 15
     },
     "digital.power-integrity-ir-drop": {
       "id": "digital.power-integrity-ir-drop",
       "vol": "vol5",
       "volume": "卷五 数字与系统",
-      "chapter": "2.2 供电完整性（Power Integrity）：静态 IR 压降、L·di/dt 弹跳与多级去耦目标阻抗",
+      "chapter": "2.2 Power Integrity (PI)：静态 IR 压降、L·di/dt 弹跳与多级去耦目标阻抗",
       "pdf": "book/siliconpath-vol5-digital.pdf",
       "page": 13
     },
@@ -353,7 +353,7 @@
       "id": "digital.serdes-equalization",
       "vol": "vol5",
       "volume": "卷五 数字与系统",
-      "chapter": "3.1 损耗信道、码间串扰（ISI）与 CTLE + DFE 双剑张开闭死眼图",
+      "chapter": "3.1 损耗信道、ISI（Inter-Symbol Interference）与 CTLE + DFE 双剑张开闭死眼图",
       "pdf": "book/siliconpath-vol5-digital.pdf",
       "page": 21
     },
@@ -361,7 +361,7 @@
       "id": "digital.static-timing-analysis",
       "vol": "vol5",
       "volume": "卷五 数字与系统",
-      "chapter": "1.3 静态时序分析（STA）：下一拍赶场的 Setup 与同一拍防窜的 Hold",
+      "chapter": "1.3 STA（Static Timing Analysis）：下一拍赶场的 Setup 与同一拍防窜的 Hold",
       "pdf": "book/siliconpath-vol5-digital.pdf",
       "page": 6
     },
@@ -377,7 +377,7 @@
       "id": "pll.background-calibration",
       "vol": "pll",
       "volume": "卷二 锁相环 PLL",
-      "chapter": "6.1 背景校准",
+      "chapter": "6.1 Background Calibration（后台校准）",
       "pdf": "book/siliconpath-pll-book.pdf",
       "page": 45
     },
@@ -393,7 +393,7 @@
       "id": "pll.dco-design",
       "vol": "pll",
       "volume": "卷二 锁相环 PLL",
-      "chapter": "5.3 数控振荡器（DCO）",
+      "chapter": "5.3 DCO（Digitally Controlled Oscillator）",
       "pdf": "book/siliconpath-pll-book.pdf",
       "page": 41
     },
@@ -401,7 +401,7 @@
       "id": "pll.digital-loop-filter",
       "vol": "pll",
       "volume": "卷二 锁相环 PLL",
-      "chapter": "5.4 数字环路滤波器（DLF）",
+      "chapter": "5.4 DLF（Digital Loop Filter）",
       "pdf": "book/siliconpath-pll-book.pdf",
       "page": 42
     },
@@ -489,7 +489,7 @@
       "id": "pll.tdc-fundamentals",
       "vol": "pll",
       "volume": "卷二 锁相环 PLL",
-      "chapter": "5.2 时间数字转换器（TDC）",
+      "chapter": "5.2 TDC（Time-to-Digital Converter）",
       "pdf": "book/siliconpath-pll-book.pdf",
       "page": 39
     },
@@ -513,7 +513,7 @@
       "id": "rf.frontier-mmwave",
       "vol": "vol4",
       "volume": "卷四 射频前端",
-      "chapter": "3.3 无线系统链路预算与毫米波（mmWave）相控阵突围",
+      "chapter": "3.3 无线系统链路预算与mmWave Phased Array（毫米波相控阵）突围",
       "pdf": "book/siliconpath-vol4-rf.pdf",
       "page": 22
     },
@@ -545,7 +545,7 @@
       "id": "rf.link-budget-system",
       "vol": "vol4",
       "volume": "卷四 射频前端",
-      "chapter": "3.3 无线系统链路预算与毫米波（mmWave）相控阵突围",
+      "chapter": "3.3 无线系统链路预算与mmWave Phased Array（毫米波相控阵）突围",
       "pdf": "book/siliconpath-vol4-rf.pdf",
       "page": 22
     },
@@ -553,7 +553,7 @@
       "id": "rf.lna-design",
       "vol": "vol4",
       "volume": "卷四 射频前端",
-      "chapter": "第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与本振倒易混频",
+      "chapter": "第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与LO Reciprocal Mixing",
       "pdf": "book/siliconpath-vol4-rf.pdf",
       "page": 11
     },
@@ -561,7 +561,7 @@
       "id": "rf.lo-phase-noise-mixing",
       "vol": "vol4",
       "volume": "卷四 射频前端",
-      "chapter": "2.2 下变频混频器与倒易混频（Reciprocal Mixing）：本振裙边如何害死接收机？",
+      "chapter": "2.2 下变频混频器与Reciprocal Mixing：本振裙边如何害死接收机？",
       "pdf": "book/siliconpath-vol4-rf.pdf",
       "page": 14
     },
@@ -569,7 +569,7 @@
       "id": "rf.mixers-downconversion",
       "vol": "vol4",
       "volume": "卷四 射频前端",
-      "chapter": "2.2 下变频混频器与倒易混频（Reciprocal Mixing）：本振裙边如何害死接收机？",
+      "chapter": "2.2 下变频混频器与Reciprocal Mixing：本振裙边如何害死接收机？",
       "pdf": "book/siliconpath-vol4-rf.pdf",
       "page": 14
     },

@@ -2677,7 +2677,7 @@
       kpiEl.innerHTML = [
         ["眼高 (EH)", `${m.eyeHeightMv.toFixed(0)} mV`, m.eyeHeightMv >= 140 ? "ok" : (m.eyeHeightMv < 40 ? "bad" : "warn")],
         ["眼宽 (EW)", `${m.eyeWidthUi.toFixed(2)} UI`, m.eyeWidthUi >= 0.4 ? "ok" : (m.eyeWidthUi < 0.15 ? "bad" : "warn")],
-        ["主游标 h₀", `${m.h0Mv.toFixed(0)} mV`, ""],
+        ["Main-cursor h₀", `${m.h0Mv.toFixed(0)} mV`, ""],
         ["后拖尾 h₁ (原→均)", `${m.hPost1RawMv.toFixed(0)}→${m.hPost1EqMv.toFixed(0)} mV`, Math.abs(m.hPost1EqMv) < Math.abs(m.hPost1RawMv) ? "ok" : "warn"],
         ["眼图状态", m.isOpen ? "✓ 清晰张开" : "⚠ 严重闭合", m.isOpen ? "ok" : "bad"],
       ].map(([k, v, cls]) => `<div class="anim-kpi ${cls}"><span>${k}</span><b>${v}</b></div>`).join("");

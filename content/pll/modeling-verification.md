@@ -3,7 +3,7 @@ id: pll.modeling-verification
 domain: pll
 stage: 100
 title_en: Behavioral Modeling and Verification
-title_zh: 行为级建模与验证
+title_zh: PLL 行为级建模与验证
 prereqs:
   - id: pll.loop-bandwidth-tradeoff
     type: hard

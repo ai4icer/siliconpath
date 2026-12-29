@@ -10,10 +10,10 @@
 </defs>
 <rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">供电完整性（PI）：为什么电源线不是理想一条横线？</text>
-<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">高频突变电流来不及从板级电源赶来，全靠紧贴逻辑门的片上去耦电容（Decap）就近“吐电荷”救急</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">高频突变电流来不及从板级电源赶来，全靠紧贴逻辑门的On-Die Decap就近“吐电荷”救急</text>
 <rect x="16" y="54" width="344" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#c2410c"/>
-<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 供电网络（PDN）：电阻吃静态 IR，电感炸动态 L·di/dt</text>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) PDN（Power Delivery Network）：电阻吃静态 IR，电感炸动态 L·di/dt</text>
 <rect x="24.0" y="114.0" width="58.0" height="44.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="53.0" y="133.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">VRM</text>
 <text x="53.0" y="148.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">片外稳压</text>

@@ -3,7 +3,7 @@ id: adc.sample-and-hold
 domain: adc
 stage: 50
 title_en: Sample-and-Hold and Input Driving
-title_zh: 采样保持与输入驱动
+title_zh: Sample-and-Hold 与 Bootstrapped Switch
 prereqs:
   - id: adc.sampling-quantization
     type: hard

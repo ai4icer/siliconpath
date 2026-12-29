@@ -3,7 +3,7 @@ id: rf.mixers-downconversion
 domain: rf
 stage: 50
 title_en: "Mixers, Image Problem, and LO Drive"
-title_zh: "混频器、镜像干扰与本振驱动"
+title_zh: Mixer、Image 抑制与 LO 驱动
 prereqs:
   - id: rf.lna-design
     type: hard

@@ -2,7 +2,7 @@
   "id": "pll.injection-locking",
   "domain": "pll",
   "stage": 100,
-  "title_zh": "注入锁定时钟",
+  "title_zh": "Injection Locking 注入锁定",
   "title_en": "Injection-Locked Clocking",
   "reading_minutes": 14,
   "status": "draft",

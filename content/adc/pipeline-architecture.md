@@ -3,7 +3,7 @@ id: adc.pipeline-architecture
 domain: adc
 stage: 10
 title_en: Pipeline ADC Architecture
-title_zh: 流水线 ADC 架构
+title_zh: Pipeline ADC 与 1.5-bit MDAC
 prereqs:
   - id: adc.flash-architecture
     type: hard

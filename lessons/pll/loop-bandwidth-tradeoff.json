@@ -2,7 +2,7 @@
   "id": "pll.loop-bandwidth-tradeoff",
   "domain": "pll",
   "stage": 50,
-  "title_zh": "环路带宽的权衡",
+  "title_zh": "Loop Bandwidth 权衡",
   "title_en": "The Loop-Bandwidth Tradeoff",
   "reading_minutes": 15,
   "status": "draft",

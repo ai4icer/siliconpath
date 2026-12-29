@@ -3,7 +3,7 @@ id: pll.tdc-fundamentals
 domain: pll
 stage: 50
 title_en: Time-to-Digital Converter
-title_zh: 时间数字转换器
+title_zh: TDC 时间量化原理
 prereqs:
   - id: pll.adpll-architecture
     type: hard

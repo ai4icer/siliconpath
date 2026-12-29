@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 6
 title_en: Switch Charge Injection
-title_zh: 开关电荷注入与时钟馈通
+title_zh: 开关 Charge Injection 与 Clock Feedthrough
 prereqs: []
 symbols:
   - symbol: Q_ch

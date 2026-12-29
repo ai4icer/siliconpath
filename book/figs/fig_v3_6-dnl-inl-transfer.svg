@@ -33,5 +33,5 @@
 <polyline points="426.0,172.0 434.0,168.0 442.0,164.1 450.0,160.3 458.0,156.5 466.0,153.0 474.0,149.7 482.0,146.6 490.0,143.8 498.0,141.3 506.0,139.1 514.0,137.3 522.0,135.9 530.0,134.8 538.0,134.2 546.0,139.0 554.0,134.2 562.0,134.8 570.0,135.9 578.0,137.3 586.0,139.1 594.0,141.3 602.0,143.8 610.0,146.6 618.0,149.7 626.0,153.0 634.0,156.5 642.0,160.3 650.0,164.1 658.0,168.0 666.0,172.0" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="554.0" y="124.0" text-anchor="middle" font-size="9.4" font-weight="700" fill="#c2410c">弓形弯曲 → 产生 HD2/HD3 谐波失真!</text>
 <rect x="404.0" y="226.0" width="282.0" height="26.0" rx="13.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.1"/>
-<text x="545.0" y="242.6" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2563eb">中点 MSB 跳变 0111→1000 失配最大，分段热码可根治</text>
+<text x="545.0" y="242.6" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2563eb">中点 MSB 跳变 0111→1000 失配最大，Segmented Thermometer Code可根治</text>
 </svg>

@@ -3,7 +3,7 @@ id: analog.feedback-stability
 domain: analog
 stage: 50
 title_en: Negative Feedback, Compensation, and Stability
-title_zh: 负反馈、频率补偿与稳定性
+title_zh: 负反馈、Phase Margin 与稳定性
 prereqs:
   - id: analog.single-stage-amplifiers
     type: hard

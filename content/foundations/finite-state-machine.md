@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 5
 title_en: Finite State Machines
-title_zh: 有限状态机
+title_zh: FSM 有限状态机
 prereqs: []
 symbols:
   - symbol: S

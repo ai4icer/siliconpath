@@ -2,7 +2,7 @@
   "id": "adc.sar-architecture",
   "domain": "adc",
   "stage": 10,
-  "title_zh": "SAR ADC 架构",
+  "title_zh": "SAR ADC 与 CDAC 架构",
   "title_en": "SAR ADC Architecture",
   "reading_minutes": 13,
   "status": "draft",

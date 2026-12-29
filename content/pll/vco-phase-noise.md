@@ -3,7 +3,7 @@ id: pll.vco-phase-noise
 domain: pll
 stage: 10
 title_en: VCO Phase Noise Mechanisms
-title_zh: VCO 相位噪声机制
+title_zh: VCO Phase Noise 机制
 prereqs:
   - id: pll.phase-noise-and-jitter
     type: hard

@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 4
 title_en: Thevenin Equivalent
-title_zh: 戴维南等效
+title_zh: Thevenin 戴维南等效
 prereqs: []
 symbols:
   - symbol: V_th

@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 6
 title_en: Laplace Poles, Zeros, and Time Response
-title_zh: 拉普拉斯极零点与时域响应
+title_zh: "Laplace 极零点（Poles & Zeros）"
 prereqs: []
 symbols:
   - symbol: H(s)

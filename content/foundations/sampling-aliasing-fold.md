@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 5
 title_en: Sampling and Aliasing
-title_zh: 采样定理与混叠折叠
+title_zh: Nyquist 采样与 Aliasing 折叠
 prereqs: []
 symbols:
   - symbol: f_s

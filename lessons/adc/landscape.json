@@ -2,7 +2,7 @@
   "id": "adc.landscape",
   "domain": "adc",
   "stage": 0,
-  "title_zh": "ADC 全景与分类",
+  "title_zh": "ADC 全景与架构分类",
   "title_en": "ADC Landscape and Converter Taxonomy",
   "reading_minutes": 13,
   "status": "draft",
@@ -51,7 +51,7 @@
       "heading": "2. 两大阵营与 Walden 能量优值",
       "body": [
         "- **奈奎斯特率 ADC（采样率约 $2B$）**：Flash（并行比较器最快但费电）、SAR（二分搜索极省电）、Pipeline（流水线逐级放大，兼顾中高速与中高分辨率）。",
-        "- **过采样 ADC（采样率 $\\gg 2B$）**：$\\Sigma\\Delta$（用速度与噪声整形换超高精度）、噪声整形 SAR（混合省电与整形优势）。",
+        "- **过采样 ADC（采样率 $\\gg 2B$）**：$\\Sigma\\Delta$（用速度与噪声整形换超高精度）、Noise-Shaping SAR (NS-SAR)（混合省电与整形优势）。",
         "横向比较不同速率/位数芯片的能效时，常用 **Walden 优值**（越小越优）：$$\\text{FoM}_W = \\frac{P}{2^{\\text{ENOB}} \\cdot f_s} \\quad (\\text{J/conversion-step})$$"
       ],
       "worked_example": {

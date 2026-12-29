@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="680" height="260" style="font-family:Noto Sans CJK SC, Noto Sans, sans-serif;background:#ffffff;">
 <title>源极退化与共源共栅结构及电压裕量</title>
 <defs><marker id="arr-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/></marker><marker id="arr-acc" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c2410c"/></marker><marker id="arr-mut" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#78716c"/></marker></defs>
-<text x="340.00" y="22.00" font-size="12.5" fill="#1c1917" text-anchor="middle" font-weight="bold">提升线性度与增益的两板斧：源极退化 vs 共源共栅（Cascode）</text>
+<text x="340.00" y="22.00" font-size="12.5" fill="#1c1917" text-anchor="middle" font-weight="bold">提升线性度与增益的两板斧：源极退化 vs Cascode（共源共栅）</text>
 <text x="146.00" y="46.00" font-size="10.5" fill="#78716c" text-anchor="middle" font-weight="bold">(a) 源极退化共源放大器</text>
 <line x1="118" y1="60" x2="174" y2="60" stroke="#1c1917" stroke-width="1.5"/>
 <text x="146.00" y="55.00" font-size="9" fill="#c2410c" text-anchor="middle" font-weight="bold">VDD</text>
@@ -32,7 +32,7 @@
 <text x="146.00" y="234.00" font-size="9.0" fill="#0b6bcb" text-anchor="middle" font-weight="normal">Gm = gm / (1 + gmRS) = 1.0 mS</text>
 <text x="146.00" y="249.00" font-size="9.0" fill="#1c1917" text-anchor="middle" font-weight="normal">Rout ≈ ro + (1 + gmro)RS = 100.5 kΩ</text>
 <line x1="286" y1="42" x2="286" y2="248" stroke="#e7e5e4" stroke-width="1.3" stroke-dasharray="4 3"/>
-<text x="398.00" y="46.00" font-size="10.5" fill="#78716c" text-anchor="middle" font-weight="bold">(b) 共源共栅（Cascode）</text>
+<text x="398.00" y="46.00" font-size="10.5" fill="#78716c" text-anchor="middle" font-weight="bold">(b) Cascode（共源共栅）</text>
 <line x1="370" y1="60" x2="426" y2="60" stroke="#1c1917" stroke-width="1.5"/>
 <text x="398.00" y="55.00" font-size="9" fill="#c2410c" text-anchor="middle" font-weight="bold">VDD = 1.2 V</text>
 <line x1="398" y1="60" x2="398" y2="86" stroke="#1c1917" stroke-width="1.5" stroke-dasharray="3 2"/>

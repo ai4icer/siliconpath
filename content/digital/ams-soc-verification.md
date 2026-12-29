@@ -3,7 +3,7 @@ id: digital.ams-soc-verification
 domain: digital
 stage: 100
 title_en: "AMS SoC Co-Verification and DFT Sign-Off"
-title_zh: "数模混合（AMS）全芯片协同验证与 DFT 量产测试"
+title_zh: AMS SoC 协同验证、SV-RNM 与 DFT Sign-Off
 prereqs:
   - id: digital.rtl-to-gds-flow
     type: hard

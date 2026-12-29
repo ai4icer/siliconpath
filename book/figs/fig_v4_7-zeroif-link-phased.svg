@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="零中频正交（I/Q）收发机架构与毫米波相控阵空间合成" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
-<title>零中频正交（I/Q）收发机架构与毫米波相控阵空间合成</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="Zero-IF正交（I/Q）收发机架构与毫米波相控阵空间合成" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>Zero-IF正交（I/Q）收发机架构与毫米波相控阵空间合成</title>
 <defs>
   <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
   <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
@@ -9,11 +9,11 @@
   <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
 </defs>
 <rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">零中频正交（I/Q）收发机架构与毫米波相控阵空间合成</text>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">Zero-IF正交（I/Q）收发机架构与毫米波相控阵空间合成</text>
 <text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">I/Q 两路正交保留正负频率符号区分上下边带；毫米波靠多通道相干合成弥补高频自由空间路径损耗</text>
 <rect x="16" y="54" width="356" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
-<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 现代零中频（Zero-IF）正交 I/Q 直接变频接收链</text>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 现代Zero-IF正交 I/Q 直接变频接收链</text>
 <text x="26.0" y="152.0" text-anchor="start" font-size="9.6" font-weight="700" fill="#0f172a">天线</text>
 <line x1="54.0" y1="148.0" x2="78.0" y2="148.0" stroke="#0f172a" stroke-width="1.7" marker-end="url(#aK)"/>
 <rect x="80.0" y="128.0" width="56.0" height="40.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>

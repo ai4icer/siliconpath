@@ -2,13 +2,13 @@
   "id": "pll.background-calibration",
   "domain": "pll",
   "stage": 100,
-  "title_zh": "后台校准",
+  "title_zh": "Background Calibration 后台校准",
   "title_en": "Background Calibration",
   "reading_minutes": 15,
   "status": "draft",
   "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "第 6 章 §6.1 背景校准与 AFC",
+    "chapter": "第 6 章 §6.1 Background Calibration（后台校准）与 AFC",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 25
   },

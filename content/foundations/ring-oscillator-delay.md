@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 5
 title_en: Ring Oscillator Delay
-title_zh: 环形振荡器单级延迟
+title_zh: Ring Oscillator 环振延迟
 prereqs: []
 symbols:
   - symbol: t_d

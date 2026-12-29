@@ -3,7 +3,7 @@ id: digital.memory-sram-basics
 domain: digital
 stage: 50
 title_en: "6T SRAM Cell, Read/Write Margin, and Sense Amplifiers"
-title_zh: "6T SRAM 单元、读写裕度（SNM）与外围灵敏放大"
+title_zh: 6T SRAM Bitcell、SNM 与 Sense Amp
 prereqs:
   - id: digital.cmos-inverter-delay
     type: hard

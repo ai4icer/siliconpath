@@ -6,7 +6,7 @@
   <marker id="arrK" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#33415f"/></marker>
 </defs>
 <rect x="0.5" y="0.5" width="759" height="319" rx="10" fill="#fbfaf7" stroke="#cfc9ba"/>
-<text x="22" y="28" text-anchor="start" font-size="14.5" font-weight="700" fill="#17203a">高速 SerDes 链路均衡与时钟数据恢复（CDR）架构</text>
+<text x="22" y="28" text-anchor="start" font-size="14.5" font-weight="700" fill="#17203a">高速 SerDes 链路均衡与CDR（Clock and Data Recovery）架构</text>
 <text x="22" y="46" text-anchor="start" font-size="11" font-weight="400" fill="#5b6a8c">TX FFE 预加重 + RX CTLE 高频提升 + 1-Tap DFE 无噪消拖尾 + CDR 自动对齐眼图中心</text>
 <rect x="20" y="64" width="720" height="148" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
 <rect x="36" y="94" width="108" height="56" rx="8" fill="#eaf3fd" stroke="#0b6bcb" stroke-width="1.6"/>

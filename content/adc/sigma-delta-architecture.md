@@ -3,7 +3,7 @@ id: adc.sigma-delta-architecture
 domain: adc
 stage: 50
 title_en: Sigma-Delta ADC Architecture
-title_zh: Sigma-Delta ADC 架构
+title_zh: Sigma-Delta ADC 与 Noise Shaping
 prereqs:
   - id: adc.sampling-quantization
     type: hard

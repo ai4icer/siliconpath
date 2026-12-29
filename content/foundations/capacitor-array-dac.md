@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 6
 title_en: Capacitor Array DAC
-title_zh: 电容阵列 DAC 权重
+title_zh: CDAC 电容阵列权重
 prereqs: []
 symbols:
   - symbol: C_u

@@ -144,8 +144,8 @@ def make_fig12_vco_startup():
 def make_fig13_isf():
     """Aligned oscillation voltage and Hajimiri ISF Gamma(omega_0 t)."""
     W, H = 680, 270
-    s = _svg_open(W, H, "冲激灵敏度函数 ISF 与注入时刻")
-    s.append(_text(W / 2, 22, "脉冲注入时刻与冲激灵敏度函数 ISF（示意）", size=13, weight="bold"))
+    s = _svg_open(W, H, "ISF（Impulse Sensitivity Function） 与注入时刻")
+    s.append(_text(W / 2, 22, "脉冲注入时刻与ISF（Impulse Sensitivity Function）（示意）", size=13, weight="bold"))
 
     ox, pw = 68, 572
     t = np.linspace(0, 2 * np.pi, 400)
@@ -747,7 +747,7 @@ def make_fig_v1_3_cs_degen_cascode():
     """Side-by-side source degeneration CS and telescopic cascode with headroom bars."""
     W, H = 680, 260
     s = _svg_open(W, H, "源极退化与共源共栅结构及电压裕量")
-    s.append(_text(W / 2, 22, "提升线性度与增益的两板斧：源极退化 vs 共源共栅（Cascode）", size=12.5, weight="bold"))
+    s.append(_text(W / 2, 22, "提升线性度与增益的两板斧：源极退化 vs Cascode（共源共栅）", size=12.5, weight="bold"))
 
     # Left: Source-degenerated CS
     s.append(_text(146, 46, "(a) 源极退化共源放大器", size=10.5, color=MUT, weight="bold"))
@@ -767,7 +767,7 @@ def make_fig_v1_3_cs_degen_cascode():
     s.append(f'<line x1="286" y1="42" x2="286" y2="248" stroke="{GRID}" stroke-width="1.3" stroke-dasharray="4 3"/>')
 
     # Middle: Telescopic Cascode
-    s.append(_text(398, 46, "(b) 共源共栅（Cascode）", size=10.5, color=MUT, weight="bold"))
+    s.append(_text(398, 46, "(b) Cascode（共源共栅）", size=10.5, color=MUT, weight="bold"))
     s.append(f'<line x1="370" y1="60" x2="426" y2="60" stroke="{INK}" stroke-width="1.5"/>')
     s.append(_text(398, 55, "VDD = 1.2 V", size=9, color=ACC, weight="bold"))
     s.append(f'<line x1="398" y1="60" x2="398" y2="86" stroke="{INK}" stroke-width="1.5" stroke-dasharray="3 2"/>')
@@ -855,7 +855,7 @@ def make_fig_v1_4_three_topologies():
 def make_fig_v1_5_current_mirror():
     """Basic vs wide-swing cascode current mirror + IOUT vs VOUT compliance."""
     W, H = 680, 260
-    s = _svg_open(W, H, "基本电流镜与宽摆幅共源共栅电流镜对比")
+    s = _svg_open(W, H, "基本电流镜与宽摆幅 Cascode Current Mirror对比")
     s.append(_text(W / 2, 22, "电流镜精度：基本结构（CLM 误差 3.77%）vs 宽摆幅 Cascode（0.039%）", size=12, weight="bold"))
 
     # Left: Basic mirror schematic
@@ -974,7 +974,7 @@ def make_fig_v1_6_gmid_tradeoff():
     s.append(_text(ox2 + pw / 2, oy + 32, "gm / ID (V⁻¹)", size=9.8, color=INK))
     s.append(_text(350, oy - ph / 2, "fT (GHz)", size=9.2, color=ACC, weight="bold"))
 
-    s.append(_text(W / 2, 250, "注：趋势曲线为教学示意；真实定尺须从目标工艺 PDK 仿真查表提取。", size=8.5, color=MUT))
+    s.append(_text(W / 2, 250, "注：趋势曲线为教学示意；真实 Sizing须从目标工艺 PDK 仿真查表提取。", size=8.5, color=MUT))
     s.append("</svg>")
     (FIGS_DIR / "fig_v1_6-gmid-tradeoff.svg").write_text("\n".join(s), encoding="utf-8")
 

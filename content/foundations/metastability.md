@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 6
 title_en: Metastability
-title_zh: 亚稳态
+title_zh: Metastability 亚稳态
 prereqs: []
 symbols:
   - symbol: tau

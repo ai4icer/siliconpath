@@ -62,7 +62,7 @@
   },
   {
     "id": "foundations.thevenin-equivalent",
-    "title_zh": "戴维南等效",
+    "title_zh": "Thevenin 戴维南等效",
     "title_en": "Thevenin Equivalent",
     "minutes": 4,
     "intuition": "不管黑盒子里有多少电阻和电源，从外面两个端子看进去，它总能等效成“一只理想电压源串一只电阻”——极大简化级联分析。",
@@ -127,14 +127,14 @@
   },
   {
     "id": "foundations.current-mirror-matching",
-    "title_zh": "电流镜与失配",
+    "title_zh": "Current Mirror 与 Mismatch",
     "title_en": "Current Mirror and Mismatch",
     "minutes": 5,
     "intuition": "两只共享同一栅压、尺寸成比例的晶体管，就像两个水龙头拧到同一刻度，按管宽比例精确复制电流。",
     "model": "忽略沟道长度调制与失配时，$I_{\\text{out}} = \\frac{(W/L)_2}{(W/L)_1} I_{\\text{ref}}$。实际失配来自阈值电压失配 $\\Delta V_{\\text{th}}$ 与漏源电压不等 $\\Delta V_{DS}$（有限 $r_o$），增大面积 $WL$ 和过驱动电压 $V_{\\text{ov}}$ 可显著改善匹配。",
     "example": "电荷泵中 PMOS（UP）与 NMOS（DN）电流镜哪怕仅差 2%（$100\\ \\mu\\text{A}$ vs $98\\ \\mu\\text{A}$），在小数分频 PLL 中也会在零相位差附近形成增益拐点，引发 $\\Sigma\\Delta$ 高频量化噪声折叠。",
     "misconception": "把 $V_{\\text{ov}}$ 做得很小以为能省电、还能保持好匹配——实际上电流失配比例 $\\frac{\\Delta I}{I} \\approx \\frac{g_m}{I_D}\\Delta V_{\\text{th}} = \\frac{2\\Delta V_{\\text{th}}}{V_{\\text{ov}}}$，**$V_{\\text{ov}}$ 越小失配越严重**。",
-    "where_it_bites": "电荷泵参考杂散、带隙基准、DAC 电流舵阵列精度全依赖电流镜匹配。",
+    "where_it_bites": "电荷泵参考杂散、Bandgap 基准、DAC 电流舵阵列精度全依赖电流镜匹配。",
     "quiz": {
       "type": "mcq",
       "prompt": "在面积与 $\\Delta V_{\\text{th}}$ 固定时，为了让电流镜的输出电流相对失配更小，应当如何调整过驱动电压 $V_{\\text{ov}}$？",
@@ -150,7 +150,7 @@
   },
   {
     "id": "foundations.differential-pair-gain",
-    "title_zh": "差分对增益与共模抑制",
+    "title_zh": "差分对增益与 CMRR",
     "title_en": "Differential Pair Gain",
     "minutes": 6,
     "intuition": "两人拉一根共用绳子（尾电流源）：如果风同时吹两人（共模噪声），绳子总长度不变、两人都不动；如果一人推一人拉（差分信号），变化被完全放大。",
@@ -173,7 +173,7 @@
   },
   {
     "id": "foundations.cascode-output-resistance",
-    "title_zh": "共源共栅增阻",
+    "title_zh": "Cascode 输出阻抗倍增",
     "title_en": "Cascode Output Resistance",
     "minutes": 5,
     "intuition": "在主电流源头上再叠一只“盾牌管”，它把外面剧烈晃动的输出电压挡住，让下面主电流管的漏极电压几乎纹丝不动——输出电流稳如磐石。",
@@ -192,14 +192,14 @@
   },
   {
     "id": "foundations.comparator-regeneration",
-    "title_zh": "比较器判决与再生",
+    "title_zh": "Comparator 正反馈 Regeneration",
     "title_en": "Comparator Regeneration",
     "minutes": 5,
     "intuition": "就像把铅笔竖立在桌面上，哪怕极轻微的一丝偏斜，重力正反馈也会让它按指数越来越快地倒向其中一边——这就是交叉耦合锁存器的高速判决。",
     "model": "动态锁存比较器采用正反馈交叉耦合对，初始差分电压 $\\Delta V_0$ 按 $\\Delta V(t) = \\Delta V_0 \\exp(t/\\tau_{\\text{reg}})$ 指数放大，其中再生时间常数 $\\tau_{\\text{reg}} \\approx C_L / g_{m,\\text{latch}}$。判决到逻辑摆幅所需时间 $t_{\\text{dec}} = \\tau_{\\text{reg}}\\ln(V_{\\text{DD}}/\\Delta V_0)$。",
     "example": "当 $\\Delta V_0$ 小到微伏量级时，$\\ln(V_{\\text{DD}}/\\Delta V_0)$ 急剧增大，比较器可能来不及在时钟周期内倒向任何一边——进入亚稳态。",
-    "misconception": "以为比较器只靠增大尾电流就能无代价提速。功耗越大同时带来越大的输入踢回噪声（Kickback Noise），反过来污染前级采样电压。",
-    "where_it_bites": "SAR/Flash ADC、Bang-Bang PLL 的一位鉴相器以及 TDC 末尾采样触发器都会遇到再生速度与踢回噪声的权衡。",
+    "misconception": "以为比较器只靠增大尾电流就能无代价提速。功耗越大同时带来越大的输入 Kickback Noise，反过来污染前级采样电压。",
+    "where_it_bites": "SAR/Flash ADC、Bang-Bang PLL 的一位鉴相器以及 TDC 末尾采样触发器都会遇到再生速度与Kickback Noise的权衡。",
     "quiz": {
       "type": "mcq",
       "prompt": "动态锁存比较器在输入差分电压极接近 0 V 时，判决时间会显著变长，根本原因是什么？",
@@ -215,14 +215,14 @@
   },
   {
     "id": "foundations.switch-charge-injection",
-    "title_zh": "开关电荷注入与时钟馈通",
+    "title_zh": "开关 Charge Injection 与 Clock Feedthrough",
     "title_en": "Switch Charge Injection",
     "minutes": 6,
     "intuition": "管子导通时沟道里积了一滩电子；当你突然关掉开关时，这滩电子必须逃向源漏两端，再加上栅极跳变通过寄生电容“顺手踢一脚”，采样电容上的电压就悄悄偏了。",
     "model": "沟道电荷 $Q_{\\text{ch}} = W L C_{\\text{ox}}(V_{GS} - V_{\\text{th}})$ 在关断瞬间按阻抗分流进采样电容，引入压降 $\\Delta V_{\\text{inj}} \\propto Q_{\\text{ch}}/C_s$（与信号电压有关，引发非线性失真！）；栅漏交叠电容 $C_{gd}$ 引入时钟馈通 $\\Delta V_{\\text{ft}} = V_{\\text{clk}}\\frac{C_{gd}}{C_{gd}+C_s}$。",
     "example": "电荷泵开关每周期都在关断，哪怕注入仅几飞库仑的净残余电荷到 $C_2$ 上，都会周期性拉动 $V_{\\text{ctrl}}$ 产生参考杂散。",
     "misconception": "把 MOS 开关当成理想机械开关，以为只要把尺寸做大导通电阻低就更好——尺寸越大沟道电荷越多，电荷注入与馈通反而越恶化。",
-    "where_it_bites": "采样保持电路、电荷泵开关与开关电容滤波器普遍采用互补传输门、伪开关（Dummy）抵消或下极板采样来抑制。",
+    "where_it_bites": "采样保持电路、电荷泵开关与开关电容滤波器普遍采用互补传输门、Dummy Switch抵消或下极板采样来抑制。",
     "quiz": {
       "type": "mcq",
       "prompt": "MOS 开关关断引起的“电荷注入误差”除了带来固定直流失调外，为什么还会产生谐波失真？",
@@ -233,12 +233,12 @@
         "因为电源没有接地"
       ],
       "answer": 0,
-      "explanation": "输入相关电荷注入会产生非线性失真；工程上常用自举开关（Bootstrapped Switch）保持 $V_{GS}$ 恒定或用底极板采样解决。"
+      "explanation": "输入相关电荷注入会产生非线性失真；工程上常用Bootstrapped Switch（Bootstrapped Switch）保持 $V_{GS}$ 恒定或用底极板采样解决。"
     }
   },
   {
     "id": "foundations.capacitor-array-dac",
-    "title_zh": "电容阵列 DAC 权重",
+    "title_zh": "CDAC 电容阵列权重",
     "title_en": "Capacitor Array DAC",
     "minutes": 6,
     "intuition": "把一排按 1、2、4、8… 倍增的电容像天平砝码一样接在同一个节点上：想调出任意权重，只需把对应的几只电容拨到高电平或低电平。",

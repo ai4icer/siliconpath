@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="米勒频率补偿为什么能让两个极点“反向分家”？" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
-<title>米勒频率补偿为什么能让两个极点“反向分家”？</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="Miller 频率补偿为什么能让两个极点“反向分家”？" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>Miller 频率补偿为什么能让两个极点“反向分家”？</title>
 <defs>
   <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
   <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
@@ -9,11 +9,11 @@
   <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
 </defs>
 <rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">米勒频率补偿为什么能让两个极点“反向分家”？</text>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">Miller 频率补偿为什么能让两个极点“反向分家”？</text>
 <text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">一只小电容 C_c 同时完成两件事：借米勒倍增压低 fp1，高频把第二级变二极管连接推高 fp2</text>
 <rect x="16" y="54" width="336" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
-<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 两级运放跨接 C_c + R_z 消除前馈右半平面零点</text>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 两级运放跨接 C_c + R_z 消除前馈RHP Zero</text>
 <rect x="32.0" y="114.0" width="86.0" height="52.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="75.0" y="137.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">第一级 gm1</text>
 <text x="75.0" y="152.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">高阻 R1, C1</text>

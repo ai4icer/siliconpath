@@ -3,7 +3,7 @@ id: pll.reference-spurs
 domain: pll
 stage: 50
 title_en: Reference Spurs and Non-Idealities
-title_zh: 参考杂散与非理想效应
+title_zh: Reference Spur 与非理想效应
 prereqs:
   - id: pll.cp-pll-architecture
     type: hard

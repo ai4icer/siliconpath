@@ -3,7 +3,7 @@ id: pll.adpll-architecture
 domain: pll
 stage: 50
 title_en: All-Digital PLL Architecture
-title_zh: 全数字 PLL 架构
+title_zh: ADPLL 架构
 prereqs:
   - id: pll.loop-dynamics-stability
     type: hard

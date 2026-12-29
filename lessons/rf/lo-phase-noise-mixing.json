@@ -2,7 +2,7 @@
   "id": "rf.lo-phase-noise-mixing",
   "domain": "rf",
   "stage": 50,
-  "title_zh": "倒易混频、阻塞与本振相位噪声预算",
+  "title_zh": "Reciprocal Mixing、Blocker 与 LO 相噪",
   "title_en": "Reciprocal Mixing, Blockers, and LO Phase Noise Budget",
   "reading_minutes": 14,
   "status": "draft",
@@ -34,20 +34,20 @@
       "kind": "opening",
       "heading": "1. 铜管乐队在隔壁狂吹，你的本振“毛边”把鼓声全溅到了耳朵里",
       "body": [
-        "哪怕邻道干扰 $P_{\\text{blk}}$ 乖乖站在偏离你 $\\Delta f = 3\\text{ MHz}$ 的频点上，只要本地振荡器（LO）不是一根无限细的数学谱线、而带着相位噪声裙边，**混频（频域卷积）就会把干扰的能量乘着本振毛边直接泼进你的有用信道**！这就是串联 RF 接收机与 PLL/VCO 的核心桥梁——**倒易混频（Reciprocal Mixing）**。"
+        "哪怕邻道干扰 $P_{\\text{blk}}$ 乖乖站在偏离你 $\\Delta f = 3\\text{ MHz}$ 的频点上，只要本地振荡器（LO）不是一根无限细的数学谱线、而带着相位噪声裙边，**混频（频域卷积）就会把干扰的能量乘着本振毛边直接泼进你的有用信道**！这就是串联 RF 接收机与 PLL/VCO 的核心桥梁——**Reciprocal Mixing**。"
       ],
       "obstacle": {
-        "q": "我的锁相环已经把本振中心频率锁得一赫兹都不差，为什么旁边信道开了一台大功率电台后，我自己的信道底噪突然暴涨了 15 dB（倒易混频）？",
+        "q": "我的锁相环已经把本振中心频率锁得一赫兹都不差，为什么旁边信道开了一台大功率电台后，我自己的信道底噪突然暴涨了 15 dB（Reciprocal Mixing）？",
         "a": "因为混频在频域是**整条本振频谱的平移卷积**！你的本振不是一根无限细的针，底下拖着一片宽阔的相位噪声裙边。没有强邻道干扰时裙边低在噪底以下看不见；一旦隔着 $\\Delta f$ 站着一个强 $60\\text{ dB}$ 的大嗓门阻塞台，混频器就会把整条本振裙边原封不动地挂在这个强阻塞台脚下——裙边伸向一旁 $\\Delta f$ 处的尾巴刚好一脚踩进你的中频通带，把微弱有用信号活活盖死！"
       }
     },
     {
       "kind": "section",
-      "heading": "2. 倒易混频噪底与定点相噪反推公式",
+      "heading": "2. Reciprocal Mixing噪底与定点相噪反推公式",
       "body": [
-        "阻塞干扰经倒易混频落入信道带宽 $\\text{BW}$ 内的等效噪声功率为：",
+        "阻塞干扰经Reciprocal Mixing落入信道带宽 $\\text{BW}$ 内的等效噪声功率为：",
         "$$P_{\\text{noise,rm}} = P_{\\text{blk}} + \\mathcal{L}(\\Delta f) + 10\\log_{10}(\\text{BW})$$",
-        "为守住最低解调信噪比 $\\text{SNR}_{\\text{req}}$（单算倒易混频项，工程上还须再留 $3\\text{–}6\\text{ dB}$ 热噪声裕量），LO 在频偏 $\\Delta f$ 处的单边带相噪必须满足：",
+        "为守住最低解调信噪比 $\\text{SNR}_{\\text{req}}$（单算Reciprocal Mixing项，工程上还须再留 $3\\text{–}6\\text{ dB}$ 热噪声裕量），LO 在频偏 $\\Delta f$ 处的单边带相噪必须满足：",
         "$$\\mathcal{L}(\\Delta f) \\le P_{\\text{sig}} - P_{\\text{blk}} - \\text{SNR}_{\\text{req}} - 10\\log_{10}(\\text{BW})$$"
       ],
       "worked_example": {
@@ -68,7 +68,7 @@
       "figures": [
         {
           "src": "site/figs/rf_reciprocal_mixing.svg",
-          "caption": "图：倒易混频前后频谱对照——60 dB 强邻道阻塞台如何原样复制本振相噪裙边淹没目标弱信号。"
+          "caption": "图：Reciprocal Mixing前后频谱对照——60 dB 强邻道阻塞台如何原样复制本振相噪裙边淹没目标弱信号。"
         }
       ]
     },
@@ -78,7 +78,7 @@
       "items": [
         {
           "bait": "“我给 PLL 签了总积分抖动 < 200 fs（10 kHz–20 MHz），射频阻塞测试肯定能过！”",
-          "truth": "错！积分抖动主要决定带内调制 EVM，而**特定阻塞频偏处的定点单边带相噪 $\\mathcal{L}(\\Delta f)$**（例如 1 MHz / 3 MHz / 20 MHz）才决定倒易混频能不能顶住强邻道干扰；而且一旦泼进带内，数字滤波器永远无法把它再剔除。"
+          "truth": "错！积分抖动主要决定带内调制 EVM，而**特定阻塞频偏处的定点单边带相噪 $\\mathcal{L}(\\Delta f)$**（例如 1 MHz / 3 MHz / 20 MHz）才决定Reciprocal Mixing能不能顶住强邻道干扰；而且一旦泼进带内，数字滤波器永远无法把它再剔除。"
         }
       ]
     }
@@ -96,7 +96,7 @@
     {
       "id": "q2",
       "type": "numeric",
-      "prompt": "在例题条件（$\\text{BW} = 200\\text{ kHz}$）下，若本振在 $3\\text{ MHz}$ 处 $\\mathcal{L} = -125\\text{ dBc/Hz}$ 且阻塞 $P_{\\text{blk}} = -25\\text{ dBm}$，落入带内的倒易混频噪声总功率是多少 dBm？",
+      "prompt": "在例题条件（$\\text{BW} = 200\\text{ kHz}$）下，若本振在 $3\\text{ MHz}$ 处 $\\mathcal{L} = -125\\text{ dBc/Hz}$ 且阻塞 $P_{\\text{blk}} = -25\\text{ dBm}$，落入带内的Reciprocal Mixing噪声总功率是多少 dBm？",
       "answer": -97,
       "tolerance": 0.4,
       "unit": "dBm",
@@ -105,7 +105,7 @@
     {
       "id": "q3",
       "type": "mcq",
-      "prompt": "为什么后端的超高阶数字低通滤波器无法消除已经发生的倒易混频噪声？",
+      "prompt": "为什么后端的超高阶数字低通滤波器无法消除已经发生的Reciprocal Mixing噪声？",
       "options": [
         "因为数字滤波器太慢",
         "因为在混频卷积阶段，阻塞能量已经乘着本振相噪裙边落到了与有用信号完全重叠的频带内部",

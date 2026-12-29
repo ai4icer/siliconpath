@@ -3,7 +3,7 @@ id: analog.layout-matching-pvt
 domain: analog
 stage: 100
 title_en: Analog Layout Matching, Parasitics, and PVT Sign-Off
-title_zh: 模拟版图匹配、寄生与 PVT 签核
+title_zh: 模拟 Layout 匹配、PEX 与 PVT Sign-Off
 prereqs:
   - id: analog.differential-pairs
     type: hard

@@ -6,7 +6,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 50,
    "title_en": "Calibration, DNL and INL",
-   "title_zh": "校准、DNL 与 INL",
+   "title_zh": "DNL、INL 与数字 Calibration",
    "status": "reviewed",
    "file": "content/adc/calibration-dnl-inl.md",
    "prereqs": [
@@ -53,7 +53,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 50,
    "title_en": "Comparator Design",
-   "title_zh": "比较器设计",
+   "title_zh": "StrongARM 动态 Comparator 设计",
    "status": "reviewed",
    "file": "content/adc/comparator-design.md",
    "prereqs": [
@@ -96,7 +96,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 50,
    "title_en": "DAC and Reference Design",
-   "title_zh": "DAC 与基准设计",
+   "title_zh": "Segmented DAC 与 Reference 驱动",
    "status": "reviewed",
    "file": "content/adc/dac-and-reference.md",
    "prereqs": [
@@ -182,7 +182,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 100,
    "title_en": "Frontier Data Converters",
-   "title_zh": "前沿数据转换器",
+   "title_zh": "前沿 ADC：FoM 边界与 VCO-Based ADC",
    "status": "reviewed",
    "file": "content/adc/frontier-converters.md",
    "prereqs": [
@@ -229,7 +229,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 100,
    "title_en": "GS/s High-Speed Converters",
-   "title_zh": "GS/s 高速转换器",
+   "title_zh": "GS/s 高速 ADC 与 Aperture Jitter",
    "status": "reviewed",
    "file": "content/adc/high-speed-gsps.md",
    "prereqs": [
@@ -266,9 +266,9 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷三 数据转换器",
-    "chapter": "3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
+    "chapter": "3.2 Time-Interleaved ADC (TI-ADC)与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 24
+    "page": 23
    }
   },
   {
@@ -276,7 +276,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 100,
    "title_en": "Hybrid and Noise-Shaping SAR",
-   "title_zh": "混合架构与噪声整形 SAR",
+   "title_zh": "Hybrid ADC 与 Noise-Shaping SAR",
    "status": "reviewed",
    "file": "content/adc/hybrid-architectures.md",
    "prereqs": [
@@ -323,7 +323,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 50,
    "title_en": "Time Interleaving",
-   "title_zh": "时间交织",
+   "title_zh": "Time-Interleaved ADC (TI-ADC)",
    "status": "reviewed",
    "file": "content/adc/interleaving.md",
    "prereqs": [
@@ -360,9 +360,9 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷三 数据转换器",
-    "chapter": "3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
+    "chapter": "3.2 Time-Interleaved ADC (TI-ADC)与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 24
+    "page": 23
    }
   },
   {
@@ -370,7 +370,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 0,
    "title_en": "ADC Landscape and Converter Taxonomy",
-   "title_zh": "ADC 全景与分类",
+   "title_zh": "ADC 全景与架构分类",
    "status": "reviewed",
    "file": "content/adc/landscape.md",
    "prereqs": [],
@@ -408,7 +408,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 100,
    "title_en": "Ultra-Low-Power Converters",
-   "title_zh": "超低功耗转换器",
+   "title_zh": "超低功耗 SAR 与 kT/C 边界",
    "status": "reviewed",
    "file": "content/adc/low-power-iot.md",
    "prereqs": [
@@ -455,7 +455,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 100,
    "title_en": "Behavioral Modeling and Verification",
-   "title_zh": "行为建模与验证",
+   "title_zh": "Coherent Sampling 与 ADC 建模验证",
    "status": "reviewed",
    "file": "content/adc/modeling-verification.md",
    "prereqs": [
@@ -502,7 +502,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 10,
    "title_en": "Pipeline ADC Architecture",
-   "title_zh": "流水线 ADC 架构",
+   "title_zh": "Pipeline ADC 与 1.5-bit MDAC",
    "status": "reviewed",
    "file": "content/adc/pipeline-architecture.md",
    "prereqs": [
@@ -545,7 +545,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 50,
    "title_en": "Sample-and-Hold and Input Driving",
-   "title_zh": "采样保持与输入驱动",
+   "title_zh": "Sample-and-Hold 与 Bootstrapped Switch",
    "status": "reviewed",
    "file": "content/adc/sample-and-hold.md",
    "prereqs": [
@@ -578,7 +578,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷三 数据转换器",
-    "chapter": "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、自举开关与底板关断",
+    "chapter": "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、Bootstrapped Switch与Bottom-Plate Sampling",
     "pdf": "book/siliconpath-vol3-adc.pdf",
     "page": 7
    }
@@ -588,7 +588,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 10,
    "title_en": "Sampling and Quantization",
-   "title_zh": "采样与量化",
+   "title_zh": "Sampling、Aliasing 与 Quantization",
    "status": "reviewed",
    "file": "content/adc/sampling-quantization.md",
    "prereqs": [
@@ -631,7 +631,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 10,
    "title_en": "SAR ADC Architecture",
-   "title_zh": "SAR ADC 架构",
+   "title_zh": "SAR ADC 与 CDAC 架构",
    "status": "reviewed",
    "file": "content/adc/sar-architecture.md",
    "prereqs": [
@@ -674,7 +674,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 50,
    "title_en": "Sigma-Delta ADC Architecture",
-   "title_zh": "Sigma-Delta ADC 架构",
+   "title_zh": "Sigma-Delta ADC 与 Noise Shaping",
    "status": "reviewed",
    "file": "content/adc/sigma-delta-architecture.md",
    "prereqs": [
@@ -721,7 +721,7 @@ const SILICONPATH_DATA = {
    "domain": "adc",
    "stage": 10,
    "title_en": "SNR, SNDR and ENOB",
-   "title_zh": "SNR、SNDR 与 ENOB",
+   "title_zh": "SNR、SNDR、SFDR 与 ENOB",
    "status": "reviewed",
    "file": "content/adc/snr-enob-metrics.md",
    "prereqs": [
@@ -802,7 +802,7 @@ const SILICONPATH_DATA = {
    "domain": "analog",
    "stage": 50,
    "title_en": "Bandgap Voltage References",
-   "title_zh": "带隙基准源与温度补偿",
+   "title_zh": "Bandgap 基准源与温度补偿",
    "status": "draft",
    "file": "content/analog/bandgap-reference.md",
    "prereqs": [
@@ -839,7 +839,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷一 模拟基础",
-    "chapter": "第 4 章 带隙基准与低压差稳压器（LDO）：打造芯片里的定海神针",
+    "chapter": "第 4 章 Bandgap 基准与LDO（Low-Dropout Regulator）：打造芯片里的定海神针",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 51
    }
@@ -849,7 +849,7 @@ const SILICONPATH_DATA = {
    "domain": "analog",
    "stage": 10,
    "title_en": "Current Mirrors and Biasing Networks",
-   "title_zh": "电流镜与偏置网络",
+   "title_zh": "Current Mirror 与偏置网络",
    "status": "draft",
    "file": "content/analog/current-mirrors.md",
    "prereqs": [
@@ -892,7 +892,7 @@ const SILICONPATH_DATA = {
    "domain": "analog",
    "stage": 10,
    "title_en": "Differential Pairs and Common-Mode Rejection",
-   "title_zh": "差分对与共模抑制",
+   "title_zh": "差分对与 CMRR",
    "status": "draft",
    "file": "content/analog/differential-pairs.md",
    "prereqs": [
@@ -939,7 +939,7 @@ const SILICONPATH_DATA = {
    "domain": "analog",
    "stage": 50,
    "title_en": "Negative Feedback, Compensation, and Stability",
-   "title_zh": "负反馈、频率补偿与稳定性",
+   "title_zh": "负反馈、Phase Margin 与稳定性",
    "status": "draft",
    "file": "content/analog/feedback-stability.md",
    "prereqs": [
@@ -982,7 +982,7 @@ const SILICONPATH_DATA = {
    "domain": "analog",
    "stage": 100,
    "title_en": "The gm/Id Design Methodology",
-   "title_zh": "gm/Id 设计方法学与器件定尺",
+   "title_zh": "gm/Id 方法学与 Transistor Sizing",
    "status": "draft",
    "file": "content/analog/gmid-methodology.md",
    "prereqs": [
@@ -1021,7 +1021,7 @@ const SILICONPATH_DATA = {
     "volume": "卷一 模拟基础",
     "chapter": "1.6 超越平方律：gm/ID 方法学与噪声效率",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "page": 11
+    "page": 12
    }
   },
   {
@@ -1029,7 +1029,7 @@ const SILICONPATH_DATA = {
    "domain": "analog",
    "stage": 0,
    "title_en": "Analog IC Landscape and Design Methodology",
-   "title_zh": "模拟集成电路全景与设计方法",
+   "title_zh": "模拟 IC 全景与设计方法",
    "status": "draft",
    "file": "content/analog/landscape.md",
    "prereqs": [],
@@ -1067,7 +1067,7 @@ const SILICONPATH_DATA = {
    "domain": "analog",
    "stage": 100,
    "title_en": "Analog Layout Matching, Parasitics, and PVT Sign-Off",
-   "title_zh": "模拟版图匹配、寄生与 PVT 签核",
+   "title_zh": "模拟 Layout 匹配、PEX 与 PVT Sign-Off",
    "status": "draft",
    "file": "content/analog/layout-matching-pvt.md",
    "prereqs": [
@@ -1108,7 +1108,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷一 模拟基础",
-    "chapter": "第 5 章 模拟版图匹配、寄生提取与全角 PVT 签核",
+    "chapter": "第 5 章 模拟版图匹配、寄生提取与PVT Sign-Off",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 60
    }
@@ -1118,7 +1118,7 @@ const SILICONPATH_DATA = {
    "domain": "analog",
    "stage": 50,
    "title_en": "Low-Dropout Regulators and PSRR",
-   "title_zh": "低压差线性稳压器与 PSRR",
+   "title_zh": "LDO 稳压器与 PSRR",
    "status": "draft",
    "file": "content/analog/ldo-regulator.md",
    "prereqs": [
@@ -1155,9 +1155,9 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷一 模拟基础",
-    "chapter": "4.3 低压差线性稳压器（LDO）：移动的双极点与中频 PSRR 谷底",
+    "chapter": "4.3 LDO（Low-Dropout Regulator）：移动的双极点与中频 PSRR 谷底",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "page": 55
+    "page": 54
    }
   },
   {
@@ -1165,7 +1165,7 @@ const SILICONPATH_DATA = {
    "domain": "analog",
    "stage": 1,
    "title_en": "MOS Device Physics and Operating Regions",
-   "title_zh": "MOS 器件物理与工作区直觉",
+   "title_zh": "MOS 器件物理与工作区",
    "status": "draft",
    "file": "content/analog/mos-physics-biasing.md",
    "prereqs": [
@@ -1213,7 +1213,7 @@ const SILICONPATH_DATA = {
    "domain": "analog",
    "stage": 10,
    "title_en": "Noise Analysis and Input-Referred Noise",
-   "title_zh": "模拟电路噪声分析与输入折算",
+   "title_zh": "模拟噪声分析与 Input-Referred Noise",
    "status": "draft",
    "file": "content/analog/noise-in-analog.md",
    "prereqs": [
@@ -1256,7 +1256,7 @@ const SILICONPATH_DATA = {
    "domain": "analog",
    "stage": 50,
    "title_en": "Operational Transconductance Amplifiers and Two-Stage Op-Amps",
-   "title_zh": "跨导运放与两级米勒运放",
+   "title_zh": "OTA 与两级 Miller Op-Amp",
    "status": "draft",
    "file": "content/analog/ota-and-opamp.md",
    "prereqs": [
@@ -1293,7 +1293,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷一 模拟基础",
-    "chapter": "3.3 OTA 与运算放大器：单级折叠 vs 两级米勒怎么选？",
+    "chapter": "3.3 OTA 与运算放大器：Folded-Cascode vs 两级 Miller怎么选？",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 46
    }
@@ -1303,7 +1303,7 @@ const SILICONPATH_DATA = {
    "domain": "analog",
    "stage": 10,
    "title_en": "Single-Stage Amplifiers: CS, CG, and Source Follower",
-   "title_zh": "单级放大器：共源、共栅与源随器",
+   "title_zh": "单级放大器：CS、CG 与 Source Follower",
    "status": "draft",
    "file": "content/analog/single-stage-amplifiers.md",
    "prereqs": [
@@ -1346,7 +1346,7 @@ const SILICONPATH_DATA = {
    "domain": "digital",
    "stage": 100,
    "title_en": "AMS SoC Co-Verification and DFT Sign-Off",
-   "title_zh": "数模混合（AMS）全芯片协同验证与 DFT 量产测试",
+   "title_zh": "AMS SoC 协同验证、SV-RNM 与 DFT Sign-Off",
    "status": "draft",
    "file": "content/digital/ams-soc-verification.md",
    "prereqs": [
@@ -1391,7 +1391,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷五 数字与系统",
-    "chapter": "3.3 数模混合 SoC 顶层协同验证：实数建模（RNM）与五卷知识闭环",
+    "chapter": "3.3 数模混合 SoC 顶层协同验证：SV-RNM与五卷知识闭环",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 24
    }
@@ -1401,7 +1401,7 @@ const SILICONPATH_DATA = {
    "domain": "digital",
    "stage": 50,
    "title_en": "Clock and Data Recovery, Jitter Transfer, and Jitter Tolerance",
-   "title_zh": "时钟数据恢复（CDR）、抖动传递与抖动容限",
+   "title_zh": "CDR 时钟数据恢复、JTRAN 与 JTOL",
    "status": "draft",
    "file": "content/digital/cdr-link-clocking.md",
    "prereqs": [
@@ -1442,7 +1442,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷五 数字与系统",
-    "chapter": "3.2 时钟数据恢复（CDR）与 10^{-12} 抖动预算：在没有钟的河流里稳踩浪尖",
+    "chapter": "3.2 CDR（Clock and Data Recovery）与 10^{-12} 抖动预算：在没有钟的河流里稳踩浪尖",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 23
    }
@@ -1452,7 +1452,7 @@ const SILICONPATH_DATA = {
    "domain": "digital",
    "stage": 10,
    "title_en": "Clock Tree Synthesis, Jitter, and Clock-Domain Crossing",
-   "title_zh": "时钟树综合（CTS）、抖动预算与跨时钟域（CDC）",
+   "title_zh": "CTS 时钟树、Skew/Jitter 与 CDC",
    "status": "draft",
    "file": "content/digital/clock-tree-cdc.md",
    "prereqs": [
@@ -1499,7 +1499,7 @@ const SILICONPATH_DATA = {
    "domain": "digital",
    "stage": 1,
    "title_en": "CMOS Gate Delay, Logical Effort, and Dynamic Power",
-   "title_zh": "CMOS 逻辑门延时、逻辑努力与动态功耗",
+   "title_zh": "CMOS 门延迟、Logical Effort 与功耗",
    "status": "draft",
    "file": "content/digital/cmos-inverter-delay.md",
    "prereqs": [
@@ -1536,7 +1536,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷五 数字与系统",
-    "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与静态时序分析（STA）",
+    "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与STA（Static Timing Analysis）",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 3
    }
@@ -1546,7 +1546,7 @@ const SILICONPATH_DATA = {
    "domain": "digital",
    "stage": 50,
    "title_en": "High-Speed Channel Loss, ISI, and Pulse Response",
-   "title_zh": "高速信道损耗、码间串扰（ISI）与脉冲响应",
+   "title_zh": "高速 Channel 损耗、ISI 与 Pulse Response",
    "status": "draft",
    "file": "content/digital/high-speed-io-channels.md",
    "prereqs": [
@@ -1589,7 +1589,7 @@ const SILICONPATH_DATA = {
    "domain": "digital",
    "stage": 10,
    "title_en": "On-Chip Interconnect RC Delay, Crosstalk, and Repeaters",
-   "title_zh": "片上互连 RC 延迟、串扰与中继器插入",
+   "title_zh": "互连 RC 延迟、Crosstalk 与 Repeater",
    "status": "draft",
    "file": "content/digital/interconnect-rc-crosstalk.md",
    "prereqs": [
@@ -1622,7 +1622,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷五 数字与系统",
-    "chapter": "1.2 当导线比晶体管还慢：分布式 RC 平方灾难、中继器分段与邻线串扰",
+    "chapter": "1.2 当导线比晶体管还慢：分布式 RC 平方灾难、Repeater 分段与邻线串扰",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 5
    }
@@ -1632,7 +1632,7 @@ const SILICONPATH_DATA = {
    "domain": "digital",
    "stage": 0,
    "title_en": "Digital and SoC Landscape: PPA and RTL-to-GDSII",
-   "title_zh": "数字与系统集成全景：PPA 与 RTL-to-GDSII",
+   "title_zh": "数字 SoC 全景：PPA 与 RTL-to-GDSII",
    "status": "draft",
    "file": "content/digital/landscape.md",
    "prereqs": [],
@@ -1660,7 +1660,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷五 数字与系统",
-    "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与静态时序分析（STA）",
+    "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与STA（Static Timing Analysis）",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 3
    }
@@ -1670,7 +1670,7 @@ const SILICONPATH_DATA = {
    "domain": "digital",
    "stage": 50,
    "title_en": "6T SRAM Cell, Read/Write Margin, and Sense Amplifiers",
-   "title_zh": "6T SRAM 单元、读写裕度（SNM）与外围灵敏放大",
+   "title_zh": "6T SRAM Bitcell、SNM 与 Sense Amp",
    "status": "draft",
    "file": "content/digital/memory-sram-basics.md",
    "prereqs": [
@@ -1709,7 +1709,7 @@ const SILICONPATH_DATA = {
     "volume": "卷五 数字与系统",
     "chapter": "2.3 片上存储器（6T SRAM）：读稳定与写翻转的蝴蝶曲线拔河",
     "pdf": "book/siliconpath-vol5-digital.pdf",
-    "page": 14
+    "page": 15
    }
   },
   {
@@ -1717,7 +1717,7 @@ const SILICONPATH_DATA = {
    "domain": "digital",
    "stage": 10,
    "title_en": "Power Delivery Network, IR Drop, L di/dt Bounce, and Decap",
-   "title_zh": "供电网络（PDN）、IR 压降、L·di/dt 地弹与去耦",
+   "title_zh": "PDN 供电完整性：IR Drop、L·di/dt 与 Decap",
    "status": "draft",
    "file": "content/digital/power-integrity-ir-drop.md",
    "prereqs": [
@@ -1754,7 +1754,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷五 数字与系统",
-    "chapter": "2.2 供电完整性（Power Integrity）：静态 IR 压降、L·di/dt 弹跳与多级去耦目标阻抗",
+    "chapter": "2.2 Power Integrity (PI)：静态 IR 压降、L·di/dt 弹跳与多级去耦目标阻抗",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 13
    }
@@ -1764,7 +1764,7 @@ const SILICONPATH_DATA = {
    "domain": "digital",
    "stage": 100,
    "title_en": "Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS",
-   "title_zh": "物理实现与签核闭环：综合、布局布线、多角 STA 与 DRC/LVS",
+   "title_zh": "RTL-to-GDSII：Synthesis、P&R、MCMM STA 与 Sign-Off",
    "status": "draft",
    "file": "content/digital/rtl-to-gds-flow.md",
    "prereqs": [
@@ -1815,7 +1815,7 @@ const SILICONPATH_DATA = {
    "domain": "digital",
    "stage": 50,
    "title_en": "SerDes Equalization: TX FFE, RX CTLE, and DFE",
-   "title_zh": "SerDes 均衡：TX FFE、RX CTLE 与判决反馈均衡（DFE）",
+   "title_zh": "SerDes 均衡：TX FFE、RX CTLE 与 DFE",
    "status": "draft",
    "file": "content/digital/serdes-equalization.md",
    "prereqs": [
@@ -1856,7 +1856,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷五 数字与系统",
-    "chapter": "3.1 损耗信道、码间串扰（ISI）与 CTLE + DFE 双剑张开闭死眼图",
+    "chapter": "3.1 损耗信道、ISI（Inter-Symbol Interference）与 CTLE + DFE 双剑张开闭死眼图",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 21
    }
@@ -1866,7 +1866,7 @@ const SILICONPATH_DATA = {
    "domain": "digital",
    "stage": 10,
    "title_en": "Static Timing Analysis: Setup, Hold, and Slack",
-   "title_zh": "静态时序分析（STA）：建立、保持与裕量方程",
+   "title_zh": "STA 静态时序分析：Setup、Hold 与 Slack",
    "status": "draft",
    "file": "content/digital/static-timing-analysis.md",
    "prereqs": [
@@ -1899,7 +1899,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷五 数字与系统",
-    "chapter": "1.3 静态时序分析（STA）：下一拍赶场的 Setup 与同一拍防窜的 Hold",
+    "chapter": "1.3 STA（Static Timing Analysis）：下一拍赶场的 Setup 与同一拍防窜的 Hold",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 6
    }
@@ -1909,7 +1909,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 50,
    "title_en": "All-Digital PLL Architecture",
-   "title_zh": "全数字 PLL 架构",
+   "title_zh": "ADPLL 架构",
    "status": "reviewed",
    "file": "content/pll/adpll-architecture.md",
    "prereqs": [
@@ -1952,7 +1952,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 100,
    "title_en": "Background Calibration",
-   "title_zh": "后台校准",
+   "title_zh": "Background Calibration 后台校准",
    "status": "reviewed",
    "file": "content/pll/background-calibration.md",
    "prereqs": [
@@ -1988,7 +1988,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "6.1 背景校准",
+    "chapter": "6.1 Background Calibration（后台校准）",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 45
    }
@@ -1998,7 +1998,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 10,
    "title_en": "Charge-Pump PLL Architecture",
-   "title_zh": "电荷泵 PLL 架构",
+   "title_zh": "Charge-Pump PLL (CP-PLL) 架构",
    "status": "reviewed",
    "file": "content/pll/cp-pll-architecture.md",
    "prereqs": [
@@ -2041,7 +2041,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 50,
    "title_en": "Digitally Controlled Oscillator",
-   "title_zh": "数控振荡器",
+   "title_zh": "DCO 设计与调谐分辨率",
    "status": "reviewed",
    "file": "content/pll/dco-design.md",
    "prereqs": [
@@ -2078,7 +2078,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "5.3 数控振荡器（DCO）",
+    "chapter": "5.3 DCO（Digitally Controlled Oscillator）",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 41
    }
@@ -2088,7 +2088,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 50,
    "title_en": "Digital Loop Filter Design",
-   "title_zh": "数字环路滤波器设计",
+   "title_zh": "DLF 数字环路滤波器",
    "status": "reviewed",
    "file": "content/pll/digital-loop-filter.md",
    "prereqs": [
@@ -2121,7 +2121,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "5.4 数字环路滤波器（DLF）",
+    "chapter": "5.4 DLF（Digital Loop Filter）",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 42
    }
@@ -2131,7 +2131,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 10,
    "title_en": "Frequency Dividers and PFD Basics",
-   "title_zh": "分频器与鉴频鉴相器基础",
+   "title_zh": "Divider 与 PFD 基础",
    "status": "reviewed",
    "file": "content/pll/divider-and-pfd.md",
    "prereqs": [
@@ -2174,7 +2174,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 50,
    "title_en": "Fractional-N and Sigma-Delta Modulation",
-   "title_zh": "分数分频与 ΣΔ 调制",
+   "title_zh": "Fractional-N 与 Sigma-Delta 调制",
    "status": "reviewed",
    "file": "content/pll/fractional-n-sigma-delta.md",
    "prereqs": [
@@ -2221,7 +2221,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 100,
    "title_en": "Frontier Clocking Architectures",
-   "title_zh": "前沿时钟架构",
+   "title_zh": "前沿 Clocking：SSPLL 与 BBPLL",
    "status": "reviewed",
    "file": "content/pll/frontier-clocking.md",
    "prereqs": [
@@ -2263,7 +2263,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 100,
    "title_en": "Injection-Locked Clocking",
-   "title_zh": "注入锁定时钟",
+   "title_zh": "Injection Locking 注入锁定",
    "status": "reviewed",
    "file": "content/pll/injection-locking.md",
    "prereqs": [
@@ -2305,7 +2305,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 0,
    "title_en": "PLL Landscape and Clocking Taxonomy",
-   "title_zh": "PLL 全景与时钟分类",
+   "title_zh": "PLL 全景与 Clocking 分类",
    "status": "reviewed",
    "file": "content/pll/landscape.md",
    "prereqs": [],
@@ -2343,7 +2343,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 50,
    "title_en": "The Loop-Bandwidth Tradeoff",
-   "title_zh": "环路带宽的权衡",
+   "title_zh": "Loop Bandwidth 权衡",
    "status": "reviewed",
    "file": "content/pll/loop-bandwidth-tradeoff.md",
    "prereqs": [
@@ -2380,7 +2380,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 10,
    "title_en": "Loop Dynamics and Stability",
-   "title_zh": "环路动力学与稳定性",
+   "title_zh": "Loop Dynamics 与稳定性",
    "status": "reviewed",
    "file": "content/pll/loop-dynamics-stability.md",
    "prereqs": [
@@ -2423,7 +2423,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 100,
    "title_en": "Behavioral Modeling and Verification",
-   "title_zh": "行为级建模与验证",
+   "title_zh": "PLL 行为级建模与验证",
    "status": "reviewed",
    "file": "content/pll/modeling-verification.md",
    "prereqs": [
@@ -2465,7 +2465,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 10,
    "title_en": "Phase Noise and Jitter",
-   "title_zh": "相位噪声与抖动",
+   "title_zh": "Phase Noise 与 Jitter",
    "status": "reviewed",
    "file": "content/pll/phase-noise-and-jitter.md",
    "prereqs": [
@@ -2508,7 +2508,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 50,
    "title_en": "Reference Spurs and Non-Idealities",
-   "title_zh": "参考杂散与非理想效应",
+   "title_zh": "Reference Spur 与非理想效应",
    "status": "reviewed",
    "file": "content/pll/reference-spurs.md",
    "prereqs": [
@@ -2556,7 +2556,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 50,
    "title_en": "Time-to-Digital Converter",
-   "title_zh": "时间数字转换器",
+   "title_zh": "TDC 时间量化原理",
    "status": "reviewed",
    "file": "content/pll/tdc-fundamentals.md",
    "prereqs": [
@@ -2589,7 +2589,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "5.2 时间数字转换器（TDC）",
+    "chapter": "5.2 TDC（Time-to-Digital Converter）",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 39
    }
@@ -2599,7 +2599,7 @@ const SILICONPATH_DATA = {
    "domain": "pll",
    "stage": 10,
    "title_en": "VCO Phase Noise Mechanisms",
-   "title_zh": "VCO 相位噪声机制",
+   "title_zh": "VCO Phase Noise 机制",
    "status": "reviewed",
    "file": "content/pll/vco-phase-noise.md",
    "prereqs": [
@@ -2680,7 +2680,7 @@ const SILICONPATH_DATA = {
    "domain": "rf",
    "stage": 100,
    "title_en": "Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF",
-   "title_zh": "毫米波相控阵、Doherty 与数字辅助射频前沿",
+   "title_zh": "mmWave Phased Array 与 Doherty PA",
    "status": "draft",
    "file": "content/rf/frontier-mmwave.md",
    "prereqs": [
@@ -2721,7 +2721,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷四 射频前端",
-    "chapter": "3.3 无线系统链路预算与毫米波（mmWave）相控阵突围",
+    "chapter": "3.3 无线系统链路预算与mmWave Phased Array（毫米波相控阵）突围",
     "pdf": "book/siliconpath-vol4-rf.pdf",
     "page": 22
    }
@@ -2731,7 +2731,7 @@ const SILICONPATH_DATA = {
    "domain": "rf",
    "stage": 1,
    "title_en": "Impedance Matching, S-Parameters, and the Smith Chart",
-   "title_zh": "阻抗匹配、S 参数与史密斯圆图",
+   "title_zh": "阻抗匹配、S 参数与 Smith Chart",
    "status": "draft",
    "file": "content/rf/impedance-matching-smith.md",
    "prereqs": [
@@ -2778,7 +2778,7 @@ const SILICONPATH_DATA = {
    "domain": "rf",
    "stage": 0,
    "title_en": "RF Front-End Landscape and Transceiver Metrics",
-   "title_zh": "RF 前端全景与收发机指标地图",
+   "title_zh": "RF 前端全景与 Transceiver 指标",
    "status": "draft",
    "file": "content/rf/landscape.md",
    "prereqs": [],
@@ -2816,7 +2816,7 @@ const SILICONPATH_DATA = {
    "domain": "rf",
    "stage": 10,
    "title_en": "Nonlinearity, P1dB, and IIP3",
-   "title_zh": "非线性、1 dB 压缩点与三阶交调 IIP3",
+   "title_zh": "非线性、P1dB 与 IIP3",
    "status": "draft",
    "file": "content/rf/linearity-hd-iip3.md",
    "prereqs": [
@@ -2863,7 +2863,7 @@ const SILICONPATH_DATA = {
    "domain": "rf",
    "stage": 100,
    "title_en": "RF Link Budget, EVM, and End-to-End Co-Design",
-   "title_zh": "射频链路预算、EVM 与端到端收发协同",
+   "title_zh": "RF Link Budget、EVM 与系统协同",
    "status": "draft",
    "file": "content/rf/link-budget-system.md",
    "prereqs": [
@@ -2900,7 +2900,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷四 射频前端",
-    "chapter": "3.3 无线系统链路预算与毫米波（mmWave）相控阵突围",
+    "chapter": "3.3 无线系统链路预算与mmWave Phased Array（毫米波相控阵）突围",
     "pdf": "book/siliconpath-vol4-rf.pdf",
     "page": 22
    }
@@ -2910,7 +2910,7 @@ const SILICONPATH_DATA = {
    "domain": "rf",
    "stage": 10,
    "title_en": "Low-Noise Amplifiers and Inductive Source Degeneration",
-   "title_zh": "低噪声放大器（LNA）与源极电感退化",
+   "title_zh": "LNA 设计与源极电感 Degeneration",
    "status": "draft",
    "file": "content/rf/lna-design.md",
    "prereqs": [
@@ -2951,7 +2951,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷四 射频前端",
-    "chapter": "第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与本振倒易混频",
+    "chapter": "第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与LO Reciprocal Mixing",
     "pdf": "book/siliconpath-vol4-rf.pdf",
     "page": 11
    }
@@ -2961,7 +2961,7 @@ const SILICONPATH_DATA = {
    "domain": "rf",
    "stage": 50,
    "title_en": "Reciprocal Mixing, Blockers, and LO Phase Noise Budget",
-   "title_zh": "倒易混频、阻塞与本振相位噪声预算",
+   "title_zh": "Reciprocal Mixing、Blocker 与 LO 相噪",
    "status": "draft",
    "file": "content/rf/lo-phase-noise-mixing.md",
    "prereqs": [
@@ -3002,7 +3002,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷四 射频前端",
-    "chapter": "2.2 下变频混频器与倒易混频（Reciprocal Mixing）：本振裙边如何害死接收机？",
+    "chapter": "2.2 下变频混频器与Reciprocal Mixing：本振裙边如何害死接收机？",
     "pdf": "book/siliconpath-vol4-rf.pdf",
     "page": 14
    }
@@ -3012,7 +3012,7 @@ const SILICONPATH_DATA = {
    "domain": "rf",
    "stage": 50,
    "title_en": "Mixers, Image Problem, and LO Drive",
-   "title_zh": "混频器、镜像干扰与本振驱动",
+   "title_zh": "Mixer、Image 抑制与 LO 驱动",
    "status": "draft",
    "file": "content/rf/mixers-downconversion.md",
    "prereqs": [
@@ -3053,7 +3053,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷四 射频前端",
-    "chapter": "2.2 下变频混频器与倒易混频（Reciprocal Mixing）：本振裙边如何害死接收机？",
+    "chapter": "2.2 下变频混频器与Reciprocal Mixing：本振裙边如何害死接收机？",
     "pdf": "book/siliconpath-vol4-rf.pdf",
     "page": 14
    }
@@ -3063,7 +3063,7 @@ const SILICONPATH_DATA = {
    "domain": "rf",
    "stage": 10,
    "title_en": "Noise Figure and Friis Cascade Budget",
-   "title_zh": "噪声系数与 Friis 级联预算",
+   "title_zh": "Noise Figure 与 Friis 级联预算",
    "status": "draft",
    "file": "content/rf/noise-figure-friis.md",
    "prereqs": [
@@ -3110,7 +3110,7 @@ const SILICONPATH_DATA = {
    "domain": "rf",
    "stage": 10,
    "title_en": "On-Chip Spiral Inductors, Transformers, and Q",
-   "title_zh": "片上螺旋电感、变压器与无源品质因数 Q",
+   "title_zh": "片上 Spiral Inductor、Transformer 与 Q 值",
    "status": "draft",
    "file": "content/rf/passive-rlc-onchip.md",
    "prereqs": [
@@ -3153,7 +3153,7 @@ const SILICONPATH_DATA = {
    "domain": "rf",
    "stage": 50,
    "title_en": "RF Power Amplifiers: Classes, Efficiency, and Load-Pull",
-   "title_zh": "射频功率放大器（PA）：类别、效率与负载牵引",
+   "title_zh": "RF PA：工作类别、效率与 Load-Pull",
    "status": "draft",
    "file": "content/rf/power-amplifiers.md",
    "prereqs": [
@@ -3200,7 +3200,7 @@ const SILICONPATH_DATA = {
    "domain": "rf",
    "stage": 50,
    "title_en": "Transceiver Architectures: Direct-Conversion, Low-IF, and Direct-RF",
-   "title_zh": "收发机系统架构：零中频、低中频与直接射频采样",
+   "title_zh": "Transceiver 架构：Zero-IF、Low-IF 与 Direct-RF",
    "status": "draft",
    "file": "content/rf/transceiver-architectures.md",
    "prereqs": [
@@ -3330,8 +3330,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.fourier-spectrum-tones",
    "file": "content/foundations/fourier-spectrum-tones.md",
-   "title": "傅里叶频谱与调频边带 / Fourier Spectrum and Modulation Tones",
-   "title_zh": "傅里叶频谱与调频边带",
+   "title": "Fourier 频谱与调制 Spur / Fourier Spectrum and Modulation Tones",
+   "title_zh": "Fourier 频谱与调制 Spur",
    "title_en": "Fourier Spectrum and Modulation Tones",
    "minutes": 5,
    "serves": [
@@ -3352,8 +3352,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.laplace-poles-zeros",
    "file": "content/foundations/laplace-poles-zeros.md",
-   "title": "拉普拉斯极零点与时域响应 / Laplace Poles, Zeros, Time Response",
-   "title_zh": "拉普拉斯极零点与时域响应",
+   "title": "Laplace 极零点（Poles & Zeros） / Laplace Poles, Zeros, Time Response",
+   "title_zh": "Laplace 极零点（Poles & Zeros）",
    "title_en": "Laplace Poles, Zeros, Time Response",
    "minutes": 6,
    "serves": [
@@ -3412,8 +3412,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.bode-magnitude-phase",
    "file": "content/foundations/bode-magnitude-phase.md",
-   "title": "波特图与相位裕度 / Bode Plots and Phase Margin",
-   "title_zh": "波特图与相位裕度",
+   "title": "Bode 图与 Phase Margin / Bode Plots and Phase Margin",
+   "title_zh": "Bode 图与 Phase Margin",
    "title_en": "Bode Plots and Phase Margin",
    "minutes": 6,
    "serves": [
@@ -3473,8 +3473,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.sampling-aliasing-fold",
    "file": "content/foundations/sampling-aliasing-fold.md",
-   "title": "采样定理与混叠折叠 / Sampling and Aliasing",
-   "title_zh": "采样定理与混叠折叠",
+   "title": "Nyquist 采样与 Aliasing 折叠 / Sampling and Aliasing",
+   "title_zh": "Nyquist 采样与 Aliasing 折叠",
    "title_en": "Sampling and Aliasing",
    "minutes": 5,
    "serves": [
@@ -3513,8 +3513,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.noise-shaping-intuition",
    "file": "content/foundations/noise-shaping-intuition.md",
-   "title": "一阶噪声整形直觉 / First-Order Noise Shaping",
-   "title_zh": "一阶噪声整形直觉",
+   "title": "一阶 Noise Shaping 直觉 / First-Order Noise Shaping",
+   "title_zh": "一阶 Noise Shaping 直觉",
    "title_en": "First-Order Noise Shaping",
    "minutes": 6,
    "serves": [
@@ -3670,8 +3670,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.thevenin-equivalent",
    "file": "content/foundations/thevenin-equivalent.md",
-   "title": "戴维南等效 / Thevenin Equivalent",
-   "title_zh": "戴维南等效",
+   "title": "Thevenin 戴维南等效 / Thevenin Equivalent",
+   "title_zh": "Thevenin 戴维南等效",
    "title_en": "Thevenin Equivalent",
    "minutes": 4,
    "serves": [
@@ -3730,8 +3730,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.current-mirror-matching",
    "file": "content/foundations/current-mirror-matching.md",
-   "title": "电流镜与失配 / Current Mirror and Mismatch",
-   "title_zh": "电流镜与失配",
+   "title": "Current Mirror 与 Mismatch / Current Mirror and Mismatch",
+   "title_zh": "Current Mirror 与 Mismatch",
    "title_en": "Current Mirror and Mismatch",
    "minutes": 5,
    "serves": [
@@ -3750,8 +3750,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.differential-pair-gain",
    "file": "content/foundations/differential-pair-gain.md",
-   "title": "差分对增益与共模抑制 / Differential Pair Gain",
-   "title_zh": "差分对增益与共模抑制",
+   "title": "差分对增益与 CMRR / Differential Pair Gain",
+   "title_zh": "差分对增益与 CMRR",
    "title_en": "Differential Pair Gain",
    "minutes": 6,
    "serves": [
@@ -3771,8 +3771,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.cascode-output-resistance",
    "file": "content/foundations/cascode-output-resistance.md",
-   "title": "共源共栅增阻 / Cascode Output Resistance",
-   "title_zh": "共源共栅增阻",
+   "title": "Cascode 输出阻抗倍增 / Cascode Output Resistance",
+   "title_zh": "Cascode 输出阻抗倍增",
    "title_en": "Cascode Output Resistance",
    "minutes": 5,
    "serves": [
@@ -3792,8 +3792,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.comparator-regeneration",
    "file": "content/foundations/comparator-regeneration.md",
-   "title": "比较器判决与再生 / Comparator Regeneration",
-   "title_zh": "比较器判决与再生",
+   "title": "Comparator 正反馈 Regeneration / Comparator Regeneration",
+   "title_zh": "Comparator 正反馈 Regeneration",
    "title_en": "Comparator Regeneration",
    "minutes": 5,
    "serves": [
@@ -3811,8 +3811,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.switch-charge-injection",
    "file": "content/foundations/switch-charge-injection.md",
-   "title": "开关电荷注入与时钟馈通 / Switch Charge Injection",
-   "title_zh": "开关电荷注入与时钟馈通",
+   "title": "开关 Charge Injection 与 Clock Feedthrough / Switch Charge Injection",
+   "title_zh": "开关 Charge Injection 与 Clock Feedthrough",
    "title_en": "Switch Charge Injection",
    "minutes": 6,
    "serves": [
@@ -3829,8 +3829,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.capacitor-array-dac",
    "file": "content/foundations/capacitor-array-dac.md",
-   "title": "电容阵列 DAC 权重 / Capacitor Array DAC",
-   "title_zh": "电容阵列 DAC 权重",
+   "title": "CDAC 电容阵列权重 / Capacitor Array DAC",
+   "title_zh": "CDAC 电容阵列权重",
    "title_en": "Capacitor Array DAC",
    "minutes": 6,
    "serves": [
@@ -3870,9 +3870,9 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.flicker-noise-corner",
    "file": "content/foundations/flicker-noise-corner.md",
-   "title": "闪烁噪声与 1/f 转折 / Flicker Noise Corner",
-   "title_zh": "闪烁噪声与 1",
-   "title_en": "f 转折 / Flicker Noise Corner",
+   "title": "1/f Flicker Noise 与 Corner 频率 / f Flicker Noise 与 Corner 频率 / f 转折 / Flicker Noise Corner",
+   "title_zh": "1",
+   "title_en": "f Flicker Noise 与 Corner 频率 / f Flicker Noise 与 Corner 频率 / f 转折 / Flicker Noise Corner",
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
@@ -3928,8 +3928,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.ring-oscillator-delay",
    "file": "content/foundations/ring-oscillator-delay.md",
-   "title": "环形振荡器单级延迟 / Ring Oscillator Delay",
-   "title_zh": "环形振荡器单级延迟",
+   "title": "Ring Oscillator 环振延迟 / Ring Oscillator Delay",
+   "title_zh": "Ring Oscillator 环振延迟",
    "title_en": "Ring Oscillator Delay",
    "minutes": 5,
    "serves": [
@@ -3945,8 +3945,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.varactor-tuning-cv",
    "file": "content/foundations/varactor-tuning-cv.md",
-   "title": "变容管 C-V 调谐 / Varactor Tuning",
-   "title_zh": "变容管 C-V 调谐",
+   "title": "Varactor 变容管 C-V 调谐 / Varactor Tuning",
+   "title_zh": "Varactor 变容管 C-V 调谐",
    "title_en": "Varactor Tuning",
    "minutes": 5,
    "serves": [
@@ -4017,8 +4017,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.flip-flops",
    "file": "content/foundations/flip-flops.md",
-   "title": "触发器 / Flip-Flops",
-   "title_zh": "触发器",
+   "title": "Flip-Flop (DFF) 触发器 / Flip-Flops",
+   "title_zh": "Flip-Flop (DFF) 触发器",
    "title_en": "Flip-Flops",
    "minutes": 5,
    "serves": [
@@ -4053,8 +4053,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.finite-state-machine",
    "file": "content/foundations/finite-state-machine.md",
-   "title": "有限状态机 / Finite State Machines",
-   "title_zh": "有限状态机",
+   "title": "FSM 有限状态机 / Finite State Machines",
+   "title_zh": "FSM 有限状态机",
    "title_en": "Finite State Machines",
    "minutes": 5,
    "serves": [
@@ -4112,8 +4112,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.setup-hold-time",
    "file": "content/foundations/setup-hold-time.md",
-   "title": "建立与保持时间 / Setup and Hold Time",
-   "title_zh": "建立与保持时间",
+   "title": "Setup Time 与 Hold Time / Setup and Hold Time",
+   "title_zh": "Setup Time 与 Hold Time",
    "title_en": "Setup and Hold Time",
    "minutes": 5,
    "serves": [
@@ -4132,8 +4132,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.metastability",
    "file": "content/foundations/metastability.md",
-   "title": "亚稳态 / Metastability",
-   "title_zh": "亚稳态",
+   "title": "Metastability 亚稳态 / Metastability",
+   "title_zh": "Metastability 亚稳态",
    "title_en": "Metastability",
    "minutes": 6,
    "serves": [
@@ -4151,8 +4151,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.clock-skew",
    "file": "content/foundations/clock-skew.md",
-   "title": "时钟偏斜 / Clock Skew",
-   "title_zh": "时钟偏斜",
+   "title": "Clock Skew 时钟偏斜 / Clock Skew",
+   "title_zh": "Clock Skew 时钟偏斜",
    "title_en": "Clock Skew",
    "minutes": 5,
    "serves": [
@@ -4196,9 +4196,9 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.pvt-variation",
    "file": "content/foundations/pvt-variation.md",
-   "title": "PVT 漂移 / PVT Variation",
-   "title_zh": "PVT 漂移",
-   "title_en": "PVT Variation",
+   "title": "PVT 波动（Process/Voltage/Temp） / Voltage/Temp） / PVT Variation",
+   "title_zh": "PVT 波动（Process",
+   "title_en": "Voltage/Temp） / Voltage/Temp） / PVT Variation",
    "minutes": 6,
    "serves": [
     "pll.background-calibration",
@@ -4218,8 +4218,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.device-mismatch",
    "file": "content/foundations/device-mismatch.md",
-   "title": "器件失配 / Device Mismatch",
-   "title_zh": "器件失配",
+   "title": "Pelgrom 器件 Mismatch / Device Mismatch",
+   "title_zh": "Pelgrom 器件 Mismatch",
    "title_en": "Device Mismatch",
    "minutes": 6,
    "serves": [
@@ -4260,8 +4260,8 @@ const SILICONPATH_DATA = {
   {
    "id": "foundations.layout-parasitics-intuition",
    "file": "content/foundations/layout-parasitics-intuition.md",
-   "title": "版图寄生直觉 / Layout Parasitics",
-   "title_zh": "版图寄生直觉",
+   "title": "Layout 寄生 RC 直觉 / Layout Parasitics",
+   "title_zh": "Layout 寄生 RC 直觉",
    "title_en": "Layout Parasitics",
    "minutes": 6,
    "serves": [

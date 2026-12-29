@@ -13,7 +13,7 @@
 <text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">没有万能运放：先看负载是纯片上电容还是阻性/大摆幅，再选单级折叠或两级米勒</text>
 <rect x="16" y="54" width="336" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
-<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 折叠式共源共栅 OTA（单级高阻、自补偿）</text>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) Folded-Cascode OTA（单级高阻、自补偿）</text>
 <rect x="34.0" y="104.0" width="110.0" height="54.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="89.0" y="128.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">NMOS 差分输入</text>
 <text x="89.0" y="143.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">M1/M2 (只叠2层)</text>
@@ -35,7 +35,7 @@
 <text x="34.0" y="238.0" text-anchor="start" font-size="9.6" font-weight="400" fill="#334155">• 适用：片上纯容性负载高速开关电容 / SAR 缓冲</text>
 <rect x="366" y="54" width="338" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="378" y="65" width="3.5" height="13" rx="1.5" fill="#c2410c"/>
-<text x="387.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 两级米勒运放（高增益 + 宽摆幅分工）</text>
+<text x="387.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 两级 Miller Op-Amp（高增益 + 宽摆幅分工）</text>
 <rect x="384.0" y="104.0" width="116.0" height="54.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="442.0" y="128.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">第一级：要增益</text>
 <text x="442.0" y="143.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">五管 OTA / Cascode</text>

@@ -3,7 +3,7 @@ id: analog.mos-physics-biasing
 domain: analog
 stage: 1
 title_en: MOS Device Physics and Operating Regions
-title_zh: MOS 器件物理与工作区直觉
+title_zh: MOS 器件物理与工作区
 prereqs:
   - id: analog.landscape
     type: soft

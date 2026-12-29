@@ -2,7 +2,7 @@
   "id": "analog.current-mirrors",
   "domain": "analog",
   "stage": 10,
-  "title_zh": "电流镜与偏置网络",
+  "title_zh": "Current Mirror 与偏置网络",
   "title_en": "Current Mirrors and Biasing Networks",
   "reading_minutes": 14,
   "status": "draft",
@@ -46,7 +46,7 @@
       "figures": [
         {
           "src": "book/figs/fig_v1_5-current-mirror.svg",
-          "caption": "图 1 · 基本电流镜 vs 宽摆幅共源共栅电流镜精度与顺从电压对比"
+          "caption": "图 1 · 基本电流镜 vs 宽摆幅 Cascode Current Mirror精度与顺从电压对比"
         }
       ],
       "obstacle": {
@@ -74,7 +74,7 @@
           "输出管 $M_2$ 共享同一根栅源母线（$V_{\\text{GS2}} = V_{\\text{GS1}}$），采用 $K$ 倍个完全相同的单位晶体管并联。",
           "两式相除消去工艺常数：$\\frac{I_{\\text{OUT}}}{I_{\\text{REF}}} = K \\cdot \\frac{1 + \\lambda V_{\\text{DS2}}}{1 + \\lambda V_{\\text{DS1}}}$；再叠一层宽摆幅 Cascode 钳平两管漏压差（$V_{\\text{DS2}} \\approx V_{\\text{DS1}}$），系统性复印误差立即从百分之几暴跌至万分之几！"
         ],
-        "check": "版图自检：做 $1:4$ 电流镜必须画 $1$ 颗加 $4$ 颗同尺寸单元管共质心交错并补齐边缘哑元，严禁只把单管宽度 $W$ 乘 4（边缘刻蚀与应力失配会毁掉比例）。"
+        "check": "版图自检：做 $1:4$ 电流镜必须画 $1$ 颗加 $4$ 颗同尺寸单元管共质心交错并补齐边缘 Dummy 管，严禁只把单管宽度 $W$ 乘 4（边缘刻蚀与应力失配会毁掉比例）。"
       }
     },
     {

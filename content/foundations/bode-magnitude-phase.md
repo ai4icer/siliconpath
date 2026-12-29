@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 6
 title_en: Bode Plots and Phase Margin
-title_zh: 波特图幅相近似与相位裕度
+title_zh: Bode 图与 Phase Margin
 prereqs: []
 symbols:
   - symbol: PM

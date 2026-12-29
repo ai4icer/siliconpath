@@ -3,7 +3,7 @@ id: rf.power-amplifiers
 domain: rf
 stage: 50
 title_en: "RF Power Amplifiers: Classes, Efficiency, and Load-Pull"
-title_zh: "射频功率放大器（PA）：类别、效率与负载牵引"
+title_zh: "RF PA：工作类别、效率与 Load-Pull"
 prereqs:
   - id: rf.linearity-hd-iip3
     type: hard

@@ -3,7 +3,7 @@ id: pll.loop-dynamics-stability
 domain: pll
 stage: 10
 title_en: Loop Dynamics and Stability
-title_zh: 环路动力学与稳定性
+title_zh: Loop Dynamics 与稳定性
 prereqs:
   - id: pll.divider-and-pfd
     type: hard

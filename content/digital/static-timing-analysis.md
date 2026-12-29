@@ -3,7 +3,7 @@ id: digital.static-timing-analysis
 domain: digital
 stage: 10
 title_en: "Static Timing Analysis: Setup, Hold, and Slack"
-title_zh: "静态时序分析（STA）：建立、保持与裕量方程"
+title_zh: "STA 静态时序分析：Setup、Hold 与 Slack"
 prereqs:
   - id: digital.cmos-inverter-delay
     type: hard

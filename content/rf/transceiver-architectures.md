@@ -3,7 +3,7 @@ id: rf.transceiver-architectures
 domain: rf
 stage: 50
 title_en: "Transceiver Architectures: Direct-Conversion, Low-IF, and Direct-RF"
-title_zh: "收发机系统架构：零中频、低中频与直接射频采样"
+title_zh: "Transceiver 架构：Zero-IF、Low-IF 与 Direct-RF"
 prereqs:
   - id: rf.mixers-downconversion
     type: hard

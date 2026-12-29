@@ -3,7 +3,7 @@ id: pll.digital-loop-filter
 domain: pll
 stage: 50
 title_en: Digital Loop Filter Design
-title_zh: 数字环路滤波器设计
+title_zh: DLF 数字环路滤波器
 prereqs:
   - id: pll.adpll-architecture
     type: hard

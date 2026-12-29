@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 6
 title_en: Differential Pair Gain
-title_zh: 差分对增益与共模抑制
+title_zh: 差分对增益与 CMRR
 prereqs: []
 symbols:
   - symbol: A_d

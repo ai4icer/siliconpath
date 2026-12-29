@@ -3,7 +3,7 @@ id: rf.impedance-matching-smith
 domain: rf
 stage: 1
 title_en: "Impedance Matching, S-Parameters, and the Smith Chart"
-title_zh: "阻抗匹配、S 参数与史密斯圆图"
+title_zh: 阻抗匹配、S 参数与 Smith Chart
 prereqs:
   - id: rf.landscape
     type: soft

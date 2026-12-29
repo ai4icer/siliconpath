@@ -3,7 +3,7 @@ id: analog.current-mirrors
 domain: analog
 stage: 10
 title_en: Current Mirrors and Biasing Networks
-title_zh: 电流镜与偏置网络
+title_zh: Current Mirror 与偏置网络
 prereqs:
   - id: analog.mos-physics-biasing
     type: hard

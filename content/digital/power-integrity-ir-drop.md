@@ -3,7 +3,7 @@ id: digital.power-integrity-ir-drop
 domain: digital
 stage: 10
 title_en: "Power Delivery Network, IR Drop, L di/dt Bounce, and Decap"
-title_zh: "供电网络（PDN）、IR 压降、L·di/dt 地弹与去耦"
+title_zh: "PDN 供电完整性：IR Drop、L·di/dt 与 Decap"
 prereqs:
   - id: digital.cmos-inverter-delay
     type: hard

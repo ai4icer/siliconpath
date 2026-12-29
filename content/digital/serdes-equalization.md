@@ -3,7 +3,7 @@ id: digital.serdes-equalization
 domain: digital
 stage: 50
 title_en: "SerDes Equalization: TX FFE, RX CTLE, and DFE"
-title_zh: "SerDes 均衡：TX FFE、RX CTLE 与判决反馈均衡（DFE）"
+title_zh: "SerDes 均衡：TX FFE、RX CTLE 与 DFE"
 prereqs:
   - id: digital.high-speed-io-channels
     type: hard

@@ -2,7 +2,7 @@
   "id": "digital.ams-soc-verification",
   "domain": "digital",
   "stage": 100,
-  "title_zh": "数模混合（AMS）全芯片协同验证与 DFT 量产测试",
+  "title_zh": "AMS SoC 协同验证、SV-RNM 与 DFT Sign-Off",
   "title_en": "AMS SoC Co-Verification and DFT Sign-Off",
   "reading_minutes": 14,
   "status": "draft",
@@ -54,10 +54,10 @@
         "remark": "记住这正是 SiliconPath 的工程哲学：**概念图谱可校验 + 行为模型快迭代 + 原生仿真严签核 + 隐私与回归 CI 自动守门**！"
       },
       "derivation": {
-        "title": "实数行为级建模（RNM / SV-real）是如何把“算几年”的全芯片混合仿真压缩到“几分钟”的？",
+        "title": "SV-RNM（Real-Number Modeling）是如何把“算几年”的全芯片混合仿真压缩到“几分钟”的？",
         "steps": [
           "传统晶体管级 SPICE 每皮秒都要对全电路解庞大基尔霍夫非线性微分方程矩阵，跑 $1\\text{ ms}$ 芯片完整上电校准序列根本跑不动。",
-          "**实数建模（RNM）**在数字事件驱动仿真器里直接传递双精度实数浮点电压/电流/频率值（如 `real vref = 1.205; real fout = f0 + Kv * vctrl;`），只在输入事件变化或采样时钟沿才触发代数更新，完全免去连续矩阵求解！",
+          "**SV-RNM**在数字事件驱动仿真器里直接传递双精度实数浮点电压/电流/频率值（如 `real vref = 1.205; real fout = f0 + Kv * vctrl;`），只在输入事件变化或采样时钟沿才触发代数更新，完全免去连续矩阵求解！",
           "仿真速度比 SPICE 暴增 **$1000\\sim 10000$ 倍**，可在几分钟内完整跑通“上电斜坡 $\\to$ 带隙/LDO 建立 $\\to$ SPI 下发配置 $\\to$ PLL 自动选带锁定 $\\to$ ADC 校准采样 $\\to$ DSP 解调闭环”，把所有极性反接、大小端颠倒、跨电源域漏电移位器与握手死锁在流片前彻底揪光！"
         ],
         "check": "模型可信度自检：RNM 行为模型绝不允许拍脑袋手写假参数，必须与晶体管级后仿真数据做**交叉引脚与传递函数自动对账（Model-vs-Schematic Pin & Transfer Equivalence）**！"
@@ -65,7 +65,7 @@
       "figures": [
         {
           "src": "book/figs/fig_v5_8-rtl-gds-ams-soc.svg",
-          "caption": "图：数模混合 SoC 顶层实数行为级建模（RNM）协同验证与高频跨界致命接口故障清单。"
+          "caption": "图：数模混合 SoC 顶层SV-RNM（Real-Number Modeling）协同验证与高频跨界致命接口故障清单。"
         }
       ]
     },

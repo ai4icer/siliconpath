@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 5
 title_en: Clock Skew
-title_zh: 时钟偏斜
+title_zh: Clock Skew 时钟偏斜
 prereqs: []
 symbols:
   - symbol: t_skew

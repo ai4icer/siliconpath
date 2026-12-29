@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 270" width="680" height="270" style="font-family:Noto Sans CJK SC, Noto Sans, sans-serif;background:#ffffff;">
-<title>冲激灵敏度函数 ISF 与注入时刻</title>
+<title>ISF（Impulse Sensitivity Function） 与注入时刻</title>
 <defs><marker id="arr-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/></marker><marker id="arr-acc" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c2410c"/></marker><marker id="arr-mut" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#78716c"/></marker></defs>
-<text x="340.00" y="22.00" font-size="13" fill="#1c1917" text-anchor="middle" font-weight="bold">脉冲注入时刻与冲激灵敏度函数 ISF（示意）</text>
+<text x="340.00" y="22.00" font-size="13" fill="#1c1917" text-anchor="middle" font-weight="bold">脉冲注入时刻与ISF（Impulse Sensitivity Function）（示意）</text>
 <line x1="68" y1="92" x2="650" y2="92" stroke="#e7e5e4" stroke-width="1.1"/>
 <line x1="68" y1="142" x2="68" y2="40" stroke="#78716c" stroke-width="1.0" marker-end="url(#arr-mut)"/>
 <text x="58.00" y="54.00" font-size="10" fill="#1c1917" text-anchor="end" font-weight="bold">v(t)</text>

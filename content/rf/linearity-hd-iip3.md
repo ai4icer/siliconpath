@@ -3,7 +3,7 @@ id: rf.linearity-hd-iip3
 domain: rf
 stage: 10
 title_en: "Nonlinearity, P1dB, and IIP3"
-title_zh: "非线性、1 dB 压缩点与三阶交调 IIP3"
+title_zh: 非线性、P1dB 与 IIP3
 prereqs:
   - id: rf.impedance-matching-smith
     type: hard

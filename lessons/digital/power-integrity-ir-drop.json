@@ -2,7 +2,7 @@
   "id": "digital.power-integrity-ir-drop",
   "domain": "digital",
   "stage": 10,
-  "title_zh": "供电网络（PDN）、IR 压降、L·di/dt 地弹与去耦",
+  "title_zh": "PDN 供电完整性：IR Drop、L·di/dt 与 Decap",
   "title_en": "Power Delivery Network, IR Drop, L di/dt Bounce, and Decap",
   "reading_minutes": 13,
   "status": "draft",
@@ -30,13 +30,13 @@
   "sections": [
     {
       "kind": "opening",
-      "heading": "1. 全楼同时冲马桶会水压暴跌：芯片供电网络（PDN）同理！",
+      "heading": "1. 全楼同时冲马桶会水压暴跌：芯片PDN（Power Delivery Network）同理！",
       "body": [
         "数百万个触发器在同一拍上升沿猛喝电流，供电网格立刻遇到双重夹击：细金属线带来**静态电阻压降 $I R_{\\text{pdn}}$**，封装键合线电感遇到电流突变砸出**电感地弹 $L_{\\text{pkg}}\\cdot di/dt$**！唯一来得及在纳秒内救急的，是贴身摆在门电路旁边的**片上退耦电容（楼顶小水箱）**。"
       ],
       "obstacle": {
         "q": "我在电路板芯片脚旁边已经焊了好几颗 10 μF 的大容量陶瓷电容，为什么芯片内部千万门同时唤醒的第一纳秒，片上核心电压还是瞬间塌陷了 150 mV？",
-        "a": "远水救不了近火！板级电容和芯片内核之间隔着几毫米长的封装引线与焊球电感 $L_{\\text{pkg}}$。当电流在 $0.5\\text{ ns}$ 内暴增好几安培（极高 $\\mathrm{d}i/\\mathrm{d}t$）时，电感反电动势 $V = L_{\\text{pkg}}\\frac{\\mathrm{d}i}{\\mathrm{d}t}$ 像一道铁闸瞬间挡死了外部电流支援！**头 $1\\text{ ns}$ 内的救命电荷 100% 只能靠铺在芯片内部晶体管脚边的纳米级片上去耦电容（On-Die Decap）就近秒吐！**"
+        "a": "远水救不了近火！板级电容和芯片内核之间隔着几毫米长的封装引线与焊球电感 $L_{\\text{pkg}}$。当电流在 $0.5\\text{ ns}$ 内暴增好几安培（极高 $\\mathrm{d}i/\\mathrm{d}t$）时，电感反电动势 $V = L_{\\text{pkg}}\\frac{\\mathrm{d}i}{\\mathrm{d}t}$ 像一道铁闸瞬间挡死了外部电流支援！**头 $1\\text{ ns}$ 内的救命电荷 100% 只能靠铺在芯片内部晶体管脚边的纳米级On-Die Decap（片上去耦电容）就近秒吐！**"
       }
     },
     {
@@ -66,7 +66,7 @@
       "figures": [
         {
           "src": "book/figs/fig_v5_5-pdn-irdrop-decap.svg",
-          "caption": "图：供电网络（PDN）封装电感与网格电阻模型，以及三级去耦电容压平全频段目标阻抗 |Z_PDN(f)|。"
+          "caption": "图：PDN（Power Delivery Network）封装电感与网格电阻模型，以及三级去耦电容压平全频段目标阻抗 |Z_PDN(f)|。"
         }
       ]
     },
@@ -124,7 +124,7 @@
         "会降低封装电感"
       ],
       "answer": 1,
-      "explanation": "数模混合 SoC 必须做供电域隔离（独立 LDO、深 N 阱、保护环）并评估数字开关噪声耦合。"
+      "explanation": "数模混合 SoC 必须做供电域隔离（独立 LDO、深 N 阱、Guard Ring）并评估数字开关噪声耦合。"
     }
   ],
   "pass_score": 3,

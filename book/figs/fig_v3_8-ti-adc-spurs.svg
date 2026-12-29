@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="时间交织（TI-ADC）冲刺数十 GS/s 的代价：三类交织杂散指纹" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
-<title>时间交织（TI-ADC）冲刺数十 GS/s 的代价：三类交织杂散指纹</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="Time-Interleaved ADC (TI-ADC)冲刺数十 GS/s 的代价：三类交织杂散指纹" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>Time-Interleaved ADC (TI-ADC)冲刺数十 GS/s 的代价：三类交织杂散指纹</title>
 <defs>
   <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
   <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
@@ -9,7 +9,7 @@
   <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
 </defs>
 <rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">时间交织（TI-ADC）冲刺数十 GS/s 的代价：三类交织杂散指纹</text>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">Time-Interleaved ADC (TI-ADC)冲刺数十 GS/s 的代价：三类交织杂散指纹</text>
 <text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">失调钉死在 k·fs/M 固定频点；增益与时钟偏斜缠绕在 k·fs/M ± f_in，且偏斜杂散随输入频率升高而恶化</text>
 <rect x="16" y="54" width="326" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>

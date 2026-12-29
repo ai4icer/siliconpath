@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 5
 title_en: Comparator Regeneration
-title_zh: 比较器判决与再生
+title_zh: Comparator 正反馈 Regeneration
 prereqs: []
 symbols:
   - symbol: V_0

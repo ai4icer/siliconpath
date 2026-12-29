@@ -3,7 +3,7 @@ id: analog.differential-pairs
 domain: analog
 stage: 10
 title_en: Differential Pairs and Common-Mode Rejection
-title_zh: 差分对与共模抑制
+title_zh: 差分对与 CMRR
 prereqs:
   - id: analog.single-stage-amplifiers
     type: hard

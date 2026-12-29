@@ -2,7 +2,7 @@
   "id": "digital.rtl-to-gds-flow",
   "domain": "digital",
   "stage": 100,
-  "title_zh": "物理实现与签核闭环：综合、布局布线、多角 STA 与 DRC/LVS",
+  "title_zh": "RTL-to-GDSII：Synthesis、P&R、MCMM STA 与 Sign-Off",
   "title_en": "Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS",
   "reading_minutes": 14,
   "status": "draft",
@@ -53,7 +53,7 @@
         },
         {
           "src": "book/figs/fig_v5_8-rtl-gds-ams-soc.svg",
-          "caption": "图：从逻辑综合、布局规划、时钟树、绕线寄生提取到多角 STA/PI 与 DRC/LVS 的完整物理签核闭环。"
+          "caption": "图：从逻辑综合、布局规划、时钟树、绕线寄生提取到MCMM STA/PI 与 DRC/LVS 的完整物理签核闭环。"
         }
       ],
       "worked_example": {

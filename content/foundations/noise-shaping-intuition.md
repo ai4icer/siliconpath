@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 6
 title_en: First-Order Noise Shaping
-title_zh: 一阶噪声整形直觉
+title_zh: 一阶 Noise Shaping 直觉
 prereqs: []
 symbols:
   - symbol: NTF(z)

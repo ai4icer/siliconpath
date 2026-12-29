@@ -3,7 +3,7 @@ id: digital.clock-tree-cdc
 domain: digital
 stage: 10
 title_en: "Clock Tree Synthesis, Jitter, and Clock-Domain Crossing"
-title_zh: "时钟树综合（CTS）、抖动预算与跨时钟域（CDC）"
+title_zh: CTS 时钟树、Skew/Jitter 与 CDC
 prereqs:
   - id: digital.static-timing-analysis
     type: hard

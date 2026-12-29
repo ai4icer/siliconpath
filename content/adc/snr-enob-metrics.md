@@ -3,7 +3,7 @@ id: adc.snr-enob-metrics
 domain: adc
 stage: 10
 title_en: SNR, SNDR and ENOB
-title_zh: SNR、SNDR 与 ENOB
+title_zh: SNR、SNDR、SFDR 与 ENOB
 prereqs:
   - id: adc.sampling-quantization
     type: hard

@@ -3,7 +3,7 @@ id: adc.landscape
 domain: adc
 stage: 0
 title_en: ADC Landscape and Converter Taxonomy
-title_zh: ADC 全景与分类
+title_zh: ADC 全景与架构分类
 prereqs: []
 symbols:
   - symbol: N

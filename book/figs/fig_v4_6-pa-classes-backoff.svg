@@ -40,5 +40,5 @@
 <circle cx="586.0" cy="104.0" r="4.2" fill="#15803d" stroke="#ffffff" stroke-width="1.3"/>
 <circle cx="668.0" cy="102.0" r="4.2" fill="#c2410c" stroke="#ffffff" stroke-width="1.3"/>
 <text x="556.0" y="98.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#15803d">Doherty 双效率峰 (-6 dB 仍高效率!)</text>
-<text x="546.0" y="246.0" text-anchor="middle" font-size="8.9" font-weight="600" fill="#334155">主功放先满摆幅高效运行，峰值才唤醒辅助功放有源负载牵引</text>
+<text x="546.0" y="246.0" text-anchor="middle" font-size="8.9" font-weight="600" fill="#334155">主功放先满摆幅高效运行，峰值才唤醒辅助功放有源Load-Pull</text>
 </svg>

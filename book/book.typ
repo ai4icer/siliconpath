@@ -8,7 +8,7 @@
       #set text(size: 8.5pt, fill: rgb("#78716c"))
       SiliconPath 教材 · 卷二 锁相环与频率综合
       #h(1fr)
-      从石英晶振到小数分频与全数字锁相环
+      从石英晶振到小数分频与 ADPLL
       #v(-3pt)
       #line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))
     ]
@@ -57,7 +57,7 @@
   #v(0.9cm)
   #text(size: 27pt, weight: "bold", fill: rgb("#0f172a"))[锁相环与频率综合]
   #v(0.65cm)
-  #text(size: 13.5pt, fill: rgb("#57534e"))[从石英晶振到小数分频与全数字锁相环 · 全 6 章]
+  #text(size: 13.5pt, fill: rgb("#57534e"))[从石英晶振到小数分频与 ADPLL · 全 6 章]
   #v(1.4cm)
   #line(length: 36%, stroke: 1pt + rgb("#c2410c"))
   #v(0.9cm)
@@ -562,7 +562,7 @@ $ cal(L) ( Delta omega ) = 10 log _(10) [ frac(2 F k T, P_( "sig" )) ( 1 + ( fra
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 3.3 闪烁噪声上变频与波形对称性
 
-Leeson 模型把微观物理压缩进了经验常数 $F$，却没有回答一个至关重要的问题：*同样大小的噪声电流，在振荡周期的不同时刻注入，造成的相位破坏相同吗？* Hajimiri 提出的冲激灵敏度函数（Impulse Sensitivity Function, ISF，记为 $Gamma ( omega _0 t)$）从时域给出了清晰答案。
+Leeson 模型把微观物理压缩进了经验常数 $F$，却没有回答一个至关重要的问题：*同样大小的噪声电流，在振荡周期的不同时刻注入，造成的相位破坏相同吗？* Hajimiri 提出的ISF（Impulse Sensitivity Function, ISF，记为 $Gamma ( omega _0 t)$）从时域给出了清晰答案。
 
 观察一个正弦电容电压波形。如果在波形到达*波峰或波谷*（$d v\/ d t = 0$）的瞬间注入一束脉冲电荷 $Delta q$，电压瞬间被抬高或压低一点，随后被振幅限幅拉回，但*过零点几乎不动*——此时对相位的灵敏度接近零。相反，如果在电压*穿过零点*（$| d v\/ d t|$ 最大）的瞬间注入同样的电荷 $Delta q$，波形必须立即横向平移，过零点被永久推前或推后——此时相位灵敏度达到最大值。
 
@@ -570,7 +570,7 @@ Leeson 模型把微观物理压缩进了经验常数 $F$，却没有回答一个
   #figure(
     placement: none,
     image("figs/fig13-isf.svg", width: 98%),
-    caption: [脉冲注入时刻与冲激灵敏度函数 ISF]
+    caption: [脉冲注入时刻与ISF（Impulse Sensitivity Function）]
   )
 ]
 
@@ -938,9 +938,9 @@ $ 2 sin ( frac( pi times 5, 40) ) approx 0.7654, quad cal(L) _( Sigma Delta , "o
 
 #pagebreak()
 
-= 第五章 全数字锁相环
+= 第五章 ADPLL
 
-在过去的几十年里，基于电荷泵和模拟无源环路滤波器的锁相环（CP-PLL）一直是射频与高速时钟生成的主力。然而，随着 CMOS 工艺进入深亚微米乃至 FinFET 节点，模拟电路的设计空间受到越来越严峻的物理挤压。本章将探讨全数字锁相环（All-Digital PLL, ADPLL）：它如何用数字字和离散算法替代电容、电阻与模拟电压，又带来了哪些全新的量化噪声瓶颈。
+在过去的几十年里，基于电荷泵和模拟无源环路滤波器的锁相环（CP-PLL）一直是射频与高速时钟生成的主力。然而，随着 CMOS 工艺进入深亚微米乃至 FinFET 节点，模拟电路的设计空间受到越来越严峻的物理挤压。本章将探讨ADPLL（All-Digital PLL, ADPLL）：它如何用数字字和离散算法替代电容、电阻与模拟电压，又带来了哪些全新的量化噪声瓶颈。
 
 == 5.1 为什么数字化
 #context [#metadata((id: "pll.adpll-architecture", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "5.1 为什么数字化", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
@@ -951,7 +951,7 @@ $ 2 sin ( frac( pi times 5, 40) ) approx 0.7654, quad cal(L) _( Sigma Delta , "o
 
 与此同时，传统 CP-PLL 的无源环路滤波器在先进工艺下面临两难：为了压低环路带宽并滤除纹波，主积分电容 $C_1$ 往往需要数百乃至上千皮法（pF）。若改用薄栅氧 MOS 电容节省面积，剧烈的栅极隧穿漏电流会直接流过电荷泵输出端，造成静态相位偏移与参考杂散；若坚持使用低漏电的 MIM/MOM 电容（典型密度 $1 tilde.op 2 "fF" dot "μm" ^(-2)$），一颗 $1 "nF"$ 的电容将吞噬接近 $1 "mm" ^2$ 的硅片面积，在先进工艺下成本高昂。
 
-此外，工艺、电压与温度（PVT）波动使电荷泵电流 $I_( "CP" )$ 与压控增益 $K_( "VCO" )$ 随工艺角漂移可达 $plus.minus 30% tilde.op plus.minus 50%$，环路带宽与阻尼因子随之大幅晃动。图 13 给出了 CP-PLL 向 ADPLL 的模块一一映射：鉴频鉴相器加电荷泵演变为*时间数字转换器（TDC）*，无源电阻电容滤波器替换为*数字环路滤波器（DLF）*，压控振荡器替换为*数控振荡器（DCO）*，整个环路在数字域里完成计算、编程与自校准。
+此外，工艺、电压与温度（PVT）波动使电荷泵电流 $I_( "CP" )$ 与压控增益 $K_( "VCO" )$ 随工艺角漂移可达 $plus.minus 30% tilde.op plus.minus 50%$，环路带宽与阻尼因子随之大幅晃动。图 13 给出了 CP-PLL 向 ADPLL 的模块一一映射：鉴频鉴相器加电荷泵演变为*TDC（Time-to-Digital Converter）*，无源电阻电容滤波器替换为*DLF（Digital Loop Filter）*，压控振荡器替换为*DCO（Digitally Controlled Oscillator）*，整个环路在数字域里完成计算、编程与自校准。
 
 #block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
   #figure(
@@ -963,8 +963,8 @@ $ 2 sin ( frac( pi times 5, 40) ) approx 0.7654, quad cal(L) _( Sigma Delta , "o
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 5.2 时间数字转换器（TDC）
-#context [#metadata((id: "pll.tdc-fundamentals", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "5.2 时间数字转换器（TDC）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+== 5.2 TDC（Time-to-Digital Converter）
+#context [#metadata((id: "pll.tdc-fundamentals", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "5.2 TDC（Time-to-Digital Converter）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.tdc-fundamentals")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.tdc-fundamentals ↗]]]]
 
@@ -972,17 +972,17 @@ $ 2 sin ( frac( pi times 5, 40) ) approx 0.7654, quad cal(L) _( Sigma Delta , "o
 
 在 ADPLL 中，参考时钟与反馈时钟之间的相位误差首先表现为两沿之间的时间差 $Delta t$。TDC 的任务是把这一连续时间量转换为数字输出码字。
 
-最基础的 TDC 是基于反相器延迟链的闪存型（Flash）架构：参考时钟沿反相器链逐级传播，每个反相器固有延迟为 $t_( "inv" )$；反馈时钟触发一排并行 D 触发器（DFF）同时采样各级输出，所得温度计码再经译码器转为二进制数。此时 TDC 的最小时间量化步长为：
+最基础的 TDC 是基于反相器延迟链的Flash 型并行架构：参考时钟沿反相器链逐级传播，每个反相器固有延迟为 $t_( "inv" )$；反馈时钟触发一排并行 D 触发器（DFF）同时采样各级输出，所得温度计码再经译码器转为二进制数。此时 TDC 的最小时间量化步长为：
 
 $ Delta t_( "res" ) = t_( "inv" ) $
 
-在典型 $28 "nm"$ CMOS 工艺下，单个反相器延迟约为 $15 tilde.op 25 "ps"$。要想突破单级门延迟的物理硬上限，工程界最经典的巧思是*游标型（Vernier）TDC*：如图 19 所示，让早到的边沿走延迟略大的慢反相器链（单级 $tau _1 = 15 "ps"$），让晚到的边沿走延迟略小的快反相器链（单级 $tau _2 = 13 "ps"$）。每往前跑一级，快链就追回 $Delta t_( "res" ) = tau _1 - tau _2 = 2 "ps"$，就像机械游标卡尺借助主副尺格距微差量出 $0.02 "mm"$ 一样，把时间量化刻度一举推进到 $1 tilde.op 2 "ps"$ 量级！
+在典型 $28 "nm"$ CMOS 工艺下，单个反相器延迟约为 $15 tilde.op 25 "ps"$。要想突破单级门延迟的物理硬上限，工程界最经典的巧思是*Vernier TDC*：如图 19 所示，让早到的边沿走延迟略大的慢反相器链（单级 $tau _1 = 15 "ps"$），让晚到的边沿走延迟略小的快反相器链（单级 $tau _2 = 13 "ps"$）。每往前跑一级，快链就追回 $Delta t_( "res" ) = tau _1 - tau _2 = 2 "ps"$，就像机械游标卡尺借助主副尺格距微差量出 $0.02 "mm"$ 一样，把时间量化刻度一举推进到 $1 tilde.op 2 "ps"$ 量级！
 
 #block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
   #figure(
     placement: none,
     image("figs/fig19-tdc-vernier.svg", width: 98%),
-    caption: [反相器链 TDC 与游标（Vernier）TDC 时间量化原理对比]
+    caption: [反相器链 TDC 与Vernier TDC 时间量化原理对比]
   )
 ]
 
@@ -1026,13 +1026,13 @@ $ cal(L) _( "TDC" ) = 10 log _(10)( frac(7.580 times 10^(-3), 40 times 10^6) ) a
 
 $ Delta t_( "res,req" ) = frac( sqrt(12 times 40 times 10^6 times 10^(-10.8)) , 2 pi times 2.4 times 10^9) approx bold(5.78 "ps" ) $
 
-*工程点评：* $-97.2 "dBc/Hz"$ 远无法满足蜂窝通信或高阶 Wi-Fi 的带内相噪要求。该数值清楚地证明：*仅靠单级反相器门延迟无法支撑高性能射频 ADPLL*。工程上必须借助游标（Vernier）延迟链、时间放大器（Time Amplifier）或亚采样鉴相/噪声整形 TDC，将等效时间分辨率推至皮秒甚至亚皮秒量级。
+*工程点评：* $-97.2 "dBc/Hz"$ 远无法满足蜂窝通信或高阶 Wi-Fi 的带内相噪要求。该数值清楚地证明：*仅靠单级反相器门延迟无法支撑高性能射频 ADPLL*。工程上必须借助Vernier 延迟链、时间放大器（Time Amplifier）或亚采样鉴相/噪声整形 TDC，将等效时间分辨率推至皮秒甚至亚皮秒量级。
 ]
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 5.3 数控振荡器（DCO）
-#context [#metadata((id: "pll.dco-design", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "5.3 数控振荡器（DCO）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+== 5.3 DCO（Digitally Controlled Oscillator）
+#context [#metadata((id: "pll.dco-design", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "5.3 DCO（Digitally Controlled Oscillator）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.dco-design")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.dco-design ↗]]]]
 
@@ -1087,8 +1087,8 @@ $ cal(L) _( "DCO," Sigma Delta 1) approx -135.9 + 20 log _(10)(0.01047) approx b
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 5.4 数字环路滤波器（DLF）
-#context [#metadata((id: "pll.digital-loop-filter", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "5.4 数字环路滤波器（DLF）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+== 5.4 DLF（Digital Loop Filter）
+#context [#metadata((id: "pll.digital-loop-filter", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "5.4 DLF（Digital Loop Filter）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.digital-loop-filter")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.digital-loop-filter ↗]]]]
 
@@ -1098,7 +1098,7 @@ $ H_( "DLF" )(z) = alpha + frac( rho , 1 - z^(-1)) $
 
 其中 $alpha$ 为比例路径增益（对应 $R_1$，决定环路交越带宽与相位裕度），$rho$ 为积分路径增益（对应 $1\/C_1$，在直流处提供无穷大增益以消除静态相位误差）。为了进一步压制带外 $Sigma Delta$ 或 TDC 量化噪声，工程上通常在比例-积分后级再串接一到多级可编程一阶数字 IIR 低通滤波器（对应模拟环路里的 $C_2$ 高频极点）。
 
-DLF 的巨大优势在于*无漏电、零面积惩罚且实时可重构*：可以在锁定初期瞬时调大 $alpha$ 与 $rho$ 实现宽带宽“齿轮变速”快速捕获，锁定后平滑切至窄带宽低噪声跟踪模式。
+DLF 的巨大优势在于*无漏电、零面积惩罚且实时可重构*：可以在锁定初期瞬时调大 $alpha$ 与 $rho$ 实现宽带宽“Gear-Shifting”快速捕获，锁定后平滑切至窄带宽低噪声跟踪模式。
 
 #block(above: 1.9em, below: 1.9em, fill: rgb("#fff8f1"), stroke: (left: 3pt + rgb("#c2410c"), top: 0.45pt + rgb("#fed7aa"), right: 0.45pt + rgb("#fed7aa"), bottom: 0.45pt + rgb("#fed7aa")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
 #set text(size: 10.2pt)
@@ -1118,7 +1118,7 @@ DLF 的巨大优势在于*无漏电、零面积惩罚且实时可重构*：可�
       inset: (x: 9pt, y: 7pt),
       stroke: 0.5pt + rgb("#e2e8f0"),
       fill: (_, y) => if y == 0 { rgb("#f8fafc") } else { white },
-      [*对比维度*], [*电荷泵模拟 PLL（CP-PLL）*], [*全数字锁相环（ADPLL）*],
+      [*对比维度*], [*电荷泵模拟 PLL（CP-PLL）*], [*ADPLL*],
       [低电源电压适应性], [受限于 $V_( "DD" ) - V_( "th" )$ 裕量], [极佳，核心控制随工艺缩放受益],
       [环路滤波器面积与漏电], [大（pF–nF 电容），易受栅极漏电影响], [极小（逻辑门/寄存器），零漏电],
       [PVT 敏感度与可编程性], [$I_( "CP" ), K_( "VCO" )$ 易漂移 $plus.minus 30 tilde.op 50%$], [滤波系数纯数字可控，易实现带宽重构与校准],
@@ -1138,7 +1138,7 @@ DLF 的巨大优势在于*无漏电、零面积惩罚且实时可重构*：可�
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.2]] #h(5pt) *（直觉：DCO 高速抖动）* DCO 最小物理电容步进已经受光刻限制固定在几十 aF，为什么引入高速 $Sigma Delta$ 抖动后，有效频率分辨率却能提升几个数量级？]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.3]] #h(5pt) *（直觉：DLF 齿轮变速）* 相比固定无源 RC 滤波器，数字环路滤波器如何在跳频锁定时间与稳态相位噪声之间打破“鱼与熊掌”的矛盾？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.3]] #h(5pt) *（直觉：DLF Gear-Shifting）* 相比固定无源 RC 滤波器，DLF如何在跳频锁定时间与稳态相位噪声之间打破“鱼与熊掌”的矛盾？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.4]] #h(5pt) *（数值计算：TDC 分辨率预算）* 某 5 GHz 射频 ADPLL 的参考频率为 $f_( "ref" ) = 50 "MHz"$。若规定 TDC 量化噪声贡献的带内相位噪声基底不得高于 $-112 "dBc/Hz"$，试求 TDC 所需的最大允许时间分辨率 $Delta t_( "res" )$（提示：务必使用 $12 f_( "ref" )$ 正确公式）。]
@@ -1177,8 +1177,8 @@ DLF 的巨大优势在于*无漏电、零面积惩罚且实时可重构*：可�
 
 前面五章把锁相环从基本反馈结构一路推到了小数分频与全数字架构。但要把一颗芯片真正送到量产测试台上，工程师还必须跨过最后几道现实门槛：宽调谐范围与低 $K_( "VCO" )$ 如何兼得？当外来干扰（或有意注入的时钟）闯进振荡器谐振腔时，会发生什么非线性牵引？面对横跨多个数量级的时间尺度，如何高效仿真并避开实验室测量陷阱？本章将依次拆解自动校准、注入锁定、建模与测量方法论，并在末尾俯瞰前沿时钟综合架构的演进脉络。
 
-== 6.1 背景校准
-#context [#metadata((id: "pll.background-calibration", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "6.1 背景校准", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+== 6.1 Background Calibration（后台校准）
+#context [#metadata((id: "pll.background-calibration", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "6.1 Background Calibration（后台校准）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.background-calibration")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.background-calibration ↗]]]]
 
@@ -1331,7 +1331,7 @@ $ cal(L) _( "out" )(f) = cal(L) _( "VCO" )(f) dot |H_( "HP" )(f)|^2 + N^2[ cal(L
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.frontier-clocking")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.frontier-clocking ↗]]]]
 
 理解了经典 CP-PLL、小数分频与 ADPLL 的天花板后，便能一眼看懂近十余年顶会（ISSCC/JSSC 等）前沿架构都在攻击哪一项瓶颈：
-- *亚采样 PLL（Sub-Sampling PLL, SSPLL）*：直接用高压摆率参考边沿去采样 VCO 高频正弦波的过零点，把鉴相增益放大数个数量级并从相位路径上拿掉分频器，从而*根除 PFD/CP 噪声的 $N^2$ 倍放大*。代价是鉴相捕获范围极窄（仅约半个高频周期），必须并联一路辅助锁频环（FLL）负责上电拉锁。
+- *Sub-Sampling PLL (SSPLL)*：直接用高压摆率参考边沿去采样 VCO 高频正弦波的过零点，把鉴相增益放大数个数量级并从相位路径上拿掉分频器，从而*根除 PFD/CP 噪声的 $N^2$ 倍放大*。代价是鉴相捕获范围极窄（仅约半个高频周期），必须并联一路辅助 FLL（锁频环）负责上电拉锁。
 - *砰砰 PLL（Bang-Bang PLL, BBPLL）*：用一位判决触发器替代高功耗多比特 TDC，面积与功耗极低，但呈现强非线性——工程上往往依赖自动增益控制与数字校准维持稳健锁定。
 - *注入锁定倍频器（ILCM）与毫米波综合*：借助周期脉冲直接注入 LC-VCO 形成等效超宽带抑制，大幅压低带内抖动，成为 5G/6G 毫米波与超高速 SerDes 时钟的热门方案；同时引入*抖动-功耗综合优值*横向对标不同方案（注意必须标注积分带宽，且严格区分仿真数据与硅测结果）：
 $ "FoM" _( "jitter" ) = 10 log _(10)[( frac( sigma _t, 1 "s" ) )^2 ( frac(P_( "diss" ), 1 "mW" ) )] quad ( "dB，越负越优" ) $
@@ -1347,7 +1347,7 @@ $ "FoM" _( "jitter" ) = 10 log _(10)[( frac( sigma _t, 1 "s" ) )^2 ( frac(P_( "d
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 6.2]] #h(5pt) *（直觉：Adler 稳态相位）* 在注入锁定中，当注入频率恰好等于振荡器自由频率时，注入电流与振荡电压是什么相位关系？为什么偏离中心频率越远，相位差越接近 $plus.minus 90 degree$？]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 6.3]] #h(5pt) *（直觉：亚采样 PLL 的取舍）* 亚采样 PLL 为什么能大幅降低带内相位噪声，同时为什么必须额外配一条辅助锁频环（FLL）？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 6.3]] #h(5pt) *（直觉：SSPLL 的取舍）* SSPLL 为什么能大幅降低带内相位噪声，同时为什么必须额外配一条辅助 FLL（锁频环）？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 6.4]] #h(5pt) *（数值计算：$K_( "VCO" )$ 三次方规律）* 一颗采用同一组变容管的宽带 LC-VCO 在 $4 "GHz"$ 与 $6 "GHz"$ 两档频段切换。假设 $frac( d C_( "var" ), d V_( "ctrl" ))$ 近似不变，理论计算高频档 $K_( "VCO" )$ 相对于低频档增大了多少倍？]

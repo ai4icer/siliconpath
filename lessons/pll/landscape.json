@@ -2,7 +2,7 @@
   "id": "pll.landscape",
   "domain": "pll",
   "stage": 0,
-  "title_zh": "PLL 全景与时钟分类",
+  "title_zh": "PLL 全景与 Clocking 分类",
   "title_en": "PLL Landscape and Clocking Taxonomy",
   "reading_minutes": 13,
   "status": "draft",
@@ -54,8 +54,8 @@
       "heading": "2. 两大核心分类维度",
       "body": [
         "- **按分频比分类**：① **整数分频（Integer-N）**——$f_{\\text{out}} = N f_{\\text{ref}}$，结构简单但步进等于 $f_{\\text{ref}}$；② **小数分频（Fractional-N）**——通过多周期交替分频与 $\\Sigma\\Delta$ 整形突破步进限制，兼顾高 $f_{\\text{ref}}$、低带内噪声与细分辨率。",
-        "- **按实现域分类**：① **电荷泵模拟 PLL（CP-PLL）**——用电流脉冲和无源 RC 滤波器控制 VCO，成熟工艺下超低抖动表现极佳；② **全数字 PLL（ADPLL）**——用 TDC / DLF / DCO 取代模拟电压与大电容，在 28 nm 以下先进工艺中面积小、易校准、可重构。",
-        "- **按前沿增强技术分类**：**亚采样 PLL（SSPLL）**消除分频器噪声放大，**注入锁定倍频器（ILCM）**提供超宽带噪声抑制，**砰砰 PLL（BBPLL）**以 1 bit 判决极致省电。"
+        "- **按实现域分类**：① **电荷泵模拟 PLL（CP-PLL）**——用电流脉冲和无源 RC 滤波器控制 VCO，成熟工艺下超低抖动表现极佳；② **ADPLL（ADPLL）**——用 TDC / DLF / DCO 取代模拟电压与大电容，在 28 nm 以下先进工艺中面积小、易校准、可重构。",
+        "- **按前沿增强技术分类**：**Sub-Sampling PLL (SSPLL)**消除分频器噪声放大，**注入锁定倍频器（ILCM）**提供超宽带噪声抑制，**砰砰 PLL（BBPLL）**以 1 bit 判决极致省电。"
       ],
       "figures": [
         {
@@ -109,13 +109,13 @@
       "type": "mcq",
       "prompt": "下面哪类 PLL 主要用于解决 28 nm 以下先进 CMOS 工艺中“电压裕量低、大滤波电容面积贵且易漏电”的痛点？",
       "options": [
-        "全数字 PLL（ADPLL）",
+        "ADPLL（ADPLL）",
         "纯 RC 模拟鉴频环",
         "机械石英谐振器",
         "开环倍频器"
       ],
       "answer": 0,
-      "explanation": "ADPLL 用 TDC、数字环路滤波器（DLF）和 DCO 取代模拟大电容与电流源，随工艺缩放显著受益。"
+      "explanation": "ADPLL 用 TDC、DLF（Digital Loop Filter）和 DCO 取代模拟大电容与电流源，随工艺缩放显著受益。"
     },
     {
       "id": "q3",
@@ -132,7 +132,7 @@
       "prompt": "哪一项前沿技术通过在相位路径上移除分频器并提高鉴相增益，专门攻击 PFD/CP 噪声被放大 $N^2$ 倍的瓶颈？",
       "options": [
         "增大滤波电阻",
-        "亚采样 PLL（SSPLL）",
+        "Sub-Sampling PLL (SSPLL)",
         "去掉晶振参考",
         "把电感换成碳膜电阻"
       ],

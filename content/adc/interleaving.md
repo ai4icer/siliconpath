@@ -3,7 +3,7 @@ id: adc.interleaving
 domain: adc
 stage: 50
 title_en: Time Interleaving
-title_zh: 时间交织
+title_zh: Time-Interleaved ADC (TI-ADC)
 prereqs:
   - id: adc.pipeline-architecture
     type: hard

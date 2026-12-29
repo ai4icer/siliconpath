@@ -2,7 +2,7 @@
   "id": "analog.bandgap-reference",
   "domain": "analog",
   "stage": 50,
-  "title_zh": "带隙基准源与温度补偿",
+  "title_zh": "Bandgap 基准源与温度补偿",
   "title_en": "Bandgap Voltage References",
   "reading_minutes": 14,
   "status": "draft",
@@ -34,7 +34,7 @@
       "kind": "opening",
       "heading": "1. 芯片温度从 −40 °C 飙到 +125 °C，怎么造一把不变的“电压尺子”？",
       "body": [
-        "电阻会温漂，MOS 阈值电压会下降，电池电量更在不停掉压。**带隙基准（Bandgap Reference）**的绝招是“以毒攻毒”：把一个随温度**下降**的电压（CTAT：双极型管 $V_{\\text{BE}}$，约 $-1.6\\text{ mV/K}$）和一个随温度**上升**的电压（PTAT：$K\\cdot \\Delta V_{\\text{BE}} = K V_T \\ln M$）按精准比例相加，一阶温度系数完美抵消在硅带隙能量对应的 $\\sim 1.16\\text{–}1.20\\text{ V}$ 附近！"
+        "电阻会温漂，MOS 阈值电压会下降，电池电量更在不停掉压。**Bandgap Reference（Bandgap 基准）**的绝招是“以毒攻毒”：把一个随温度**下降**的电压（CTAT：双极型管 $V_{\\text{BE}}$，约 $-1.6\\text{ mV/K}$）和一个随温度**上升**的电压（PTAT：$K\\cdot \\Delta V_{\\text{BE}} = K V_T \\ln M$）按精准比例相加，一阶温度系数完美抵消在硅带隙能量对应的 $\\sim 1.16\\text{–}1.20\\text{ V}$ 附近！"
       ],
       "obstacle": {
         "q": "硅片上每个二极管的饱和电流 $I_S$ 都随温度指数狂飘几万倍，凭什么把一大一小两只二极管电压相减就能得到绝对干净的热电压 $\\Delta V_{\\text{BE}} = V_T \\ln M$？",
@@ -66,13 +66,13 @@
       "figures": [
         {
           "src": "book/figs/fig_v1_14-bandgap-ptat-ctat.svg",
-          "caption": "图：负温漂 V_BE 与正温漂 K·ΔV_BE 互补合成 1.20 V 零温漂带隙基准及简并死点启动机制。"
+          "caption": "图：负温漂 V_BE 与正温漂 K·ΔV_BE 互补合成 1.20 V 零温漂Bandgap 基准及简并死点启动机制。"
         }
       ]
     },
     {
       "kind": "callout_warning",
-      "heading": "3. 钓鱼时刻：带隙基准上电翻车",
+      "heading": "3. 钓鱼时刻：Bandgap 基准上电翻车",
       "items": [
         {
           "bait": "“仿真 DCOP 显示 $V_{\\text{ref}} = 1.16\\text{ V}$ 纹丝不动，说明启动没问题！”",
@@ -98,7 +98,7 @@
     {
       "id": "q2",
       "type": "mcq",
-      "prompt": "为什么所有自偏置带隙基准回路都必须显式加入启动电路（Startup Circuit）？",
+      "prompt": "为什么所有自偏置Bandgap 基准回路都必须显式加入启动电路（Startup Circuit）？",
       "options": [
         "为了把输出电压抬高到 5 V",
         "因为自偏置环路存在全零电流简并态，没有启动电路芯片上电可能永久卡死在 0 V",

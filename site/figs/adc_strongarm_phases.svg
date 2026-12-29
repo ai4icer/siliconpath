@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" width="720" height="276" role="img" aria-label="高速 ADC 的判决心脏：StrongARM 动态比较器再生动力学与踢回噪声" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" width="720" height="276" role="img" aria-label="高速 ADC 的判决心脏：StrongARM 动态比较器再生动力学与Kickback Noise" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff">
 <defs>
   <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
   <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
@@ -7,7 +7,7 @@
   <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
 </defs>
 <rect x="0.75" y="0.75" width="718.5" height="274.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">高速 ADC 的判决心脏：StrongARM 动态比较器再生动力学与踢回噪声</text>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">高速 ADC 的判决心脏：StrongARM 动态比较器再生动力学与Kickback Noise</text>
 <text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">输入电压差每缩小 e 倍，正反馈锁存器就需要多花一个再生时间常数 τ_reg = C_L/g_m 才能分出胜负</text>
 <rect x="16" y="54" width="336" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
@@ -23,7 +23,7 @@
 <text x="184.0" y="212.0" text-anchor="middle" font-size="9.4" font-weight="400" fill="#64748b">CLK=0 零静态电流!</text>
 <line x1="184.0" y1="122.0" x2="184.0" y2="134.0" stroke="#0f172a" stroke-width="1.6"/>
 <line x1="184.0" y1="172.0" x2="184.0" y2="184.0" stroke="#0f172a" stroke-width="1.6"/>
-<text x="184.0" y="240.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#dc2626">踢回噪声（Kickback）：再生大摆幅经 C_gd 反踢输入端!</text>
+<text x="184.0" y="240.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#dc2626">Kickback Noise：再生大摆幅经 C_gd 反踢输入端!</text>
 <rect x="366" y="54" width="338" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="378" y="65" width="3.5" height="13" rx="1.5" fill="#c2410c"/>
 <text x="387.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 再生时间与亚稳态概率指数规律</text>

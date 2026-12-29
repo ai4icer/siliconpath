@@ -3,7 +3,7 @@ id: analog.landscape
 domain: analog
 stage: 0
 title_en: Analog IC Landscape and Design Methodology
-title_zh: 模拟集成电路全景与设计方法
+title_zh: 模拟 IC 全景与设计方法
 prereqs: []
 symbols:
   - symbol: V_DD

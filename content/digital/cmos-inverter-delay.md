@@ -3,7 +3,7 @@ id: digital.cmos-inverter-delay
 domain: digital
 stage: 1
 title_en: "CMOS Gate Delay, Logical Effort, and Dynamic Power"
-title_zh: "CMOS 逻辑门延时、逻辑努力与动态功耗"
+title_zh: CMOS 门延迟、Logical Effort 与功耗
 prereqs:
   - id: digital.landscape
     type: soft

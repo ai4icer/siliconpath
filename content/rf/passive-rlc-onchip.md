@@ -3,7 +3,7 @@ id: rf.passive-rlc-onchip
 domain: rf
 stage: 10
 title_en: "On-Chip Spiral Inductors, Transformers, and Q"
-title_zh: "片上螺旋电感、变压器与无源品质因数 Q"
+title_zh: 片上 Spiral Inductor、Transformer 与 Q 值
 prereqs:
   - id: rf.impedance-matching-smith
     type: hard

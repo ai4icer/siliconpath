@@ -3,7 +3,7 @@ id: adc.frontier-converters
 domain: adc
 stage: 100
 title_en: Frontier Data Converters
-title_zh: 前沿数据转换器
+title_zh: "前沿 ADC：FoM 边界与 VCO-Based ADC"
 prereqs:
   - id: adc.high-speed-gsps
     type: hard

@@ -3,7 +3,7 @@ id: adc.high-speed-gsps
 domain: adc
 stage: 100
 title_en: GS/s High-Speed Converters
-title_zh: GS/s 高速转换器
+title_zh: GS/s 高速 ADC 与 Aperture Jitter
 prereqs:
   - id: adc.interleaving
     type: hard

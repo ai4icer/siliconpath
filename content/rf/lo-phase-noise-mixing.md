@@ -3,7 +3,7 @@ id: rf.lo-phase-noise-mixing
 domain: rf
 stage: 50
 title_en: "Reciprocal Mixing, Blockers, and LO Phase Noise Budget"
-title_zh: "倒易混频、阻塞与本振相位噪声预算"
+title_zh: Reciprocal Mixing、Blocker 与 LO 相噪
 prereqs:
   - id: rf.mixers-downconversion
     type: hard

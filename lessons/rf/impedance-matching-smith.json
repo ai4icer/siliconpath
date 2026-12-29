@@ -2,7 +2,7 @@
   "id": "rf.impedance-matching-smith",
   "domain": "rf",
   "stage": 1,
-  "title_zh": "阻抗匹配、S 参数与史密斯圆图",
+  "title_zh": "阻抗匹配、S 参数与 Smith Chart",
   "title_en": "Impedance Matching, S-Parameters, and the Smith Chart",
   "reading_minutes": 14,
   "status": "draft",
@@ -44,7 +44,7 @@
       "kind": "section",
       "heading": "2. 反射系数 Γ、回波损耗 S11 与 L 型无损匹配",
       "body": [
-        "相对于参考阻抗 $Z_0$（通常 $50\\ \\Omega$），反射系数为 $\\Gamma = (Z_{\\text{in}} - Z_0)/(Z_{\\text{in}} + Z_0)$，输入回波损耗 $|S_{11}|_{\\text{dB}} = 20\\log_{10}|\\Gamma|$。**史密斯圆图**把整个右半复阻抗平面（$\\text{Re}(Z) \\ge 0$）压缩进单位圆 $|\\Gamma| \\le 1$ 内：串联元件沿等电阻圆走，并联元件沿等电导圆走。",
+        "相对于参考阻抗 $Z_0$（通常 $50\\ \\Omega$），反射系数为 $\\Gamma = (Z_{\\text{in}} - Z_0)/(Z_{\\text{in}} + Z_0)$，输入回波损耗 $|S_{11}|_{\\text{dB}} = 20\\log_{10}|\\Gamma|$。**Smith Chart**把整个右半复阻抗平面（$\\text{Re}(Z) \\ge 0$）压缩进单位圆 $|\\Gamma| \\le 1$ 内：串联元件沿等电阻圆走，并联元件沿等电导圆走。",
         "用两元件 **L 型匹配**把大电阻 $R_{\\text{high}}$ 变换到小电阻 $R_{\\text{low}}$ 时：",
         "$$Q_m = \\sqrt{\\frac{R_{\\text{high}}}{R_{\\text{low}}} - 1},\\quad |X_s| = Q_m R_{\\text{low}},\\quad |X_p| = \\frac{R_{\\text{high}}}{Q_m}$$"
       ],
@@ -66,7 +66,7 @@
       "figures": [
         {
           "src": "book/figs/fig_v4_1-lmatch-smith.svg",
-          "caption": "图：L 型无损 LC 串并阻抗缩放网络与史密斯圆图（Smith Chart）两步走回 50 Ω 无反射圆心。"
+          "caption": "图：L 型无损 LC 串并阻抗缩放网络与Smith Chart两步走回 50 Ω 无反射圆心。"
         }
       ]
     },

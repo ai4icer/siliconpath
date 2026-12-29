@@ -3,7 +3,7 @@ id: digital.high-speed-io-channels
 domain: digital
 stage: 50
 title_en: "High-Speed Channel Loss, ISI, and Pulse Response"
-title_zh: "高速信道损耗、码间串扰（ISI）与脉冲响应"
+title_zh: 高速 Channel 损耗、ISI 与 Pulse Response
 prereqs:
   - id: digital.interconnect-rc-crosstalk
     type: hard

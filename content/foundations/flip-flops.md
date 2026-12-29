@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 5
 title_en: Flip-Flops
-title_zh: 触发器
+title_zh: Flip-Flop (DFF) 触发器
 prereqs: []
 symbols:
   - symbol: D

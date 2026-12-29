@@ -53,5 +53,5 @@
 <rect x="566.4" y="150.5" width="65.5" height="12.0" rx="2.5" fill="#ffffff" fill-opacity="0.90"/><text x="599.20" y="158.00" font-size="8.0" fill="#78716c" text-anchor="middle" font-weight="normal">弱反型：省电/慢</text>
 <text x="516.00" y="230.00" font-size="9.8" fill="#1c1917" text-anchor="middle" font-weight="normal">gm / ID (V⁻¹)</text>
 <text x="350.00" y="128.00" font-size="9.2" fill="#c2410c" text-anchor="middle" font-weight="bold">fT (GHz)</text>
-<text x="340.00" y="250.00" font-size="8.5" fill="#78716c" text-anchor="middle" font-weight="normal">注：趋势曲线为教学示意；真实定尺须从目标工艺 PDK 仿真查表提取。</text>
+<text x="340.00" y="250.00" font-size="8.5" fill="#78716c" text-anchor="middle" font-weight="normal">注：趋势曲线为教学示意；真实 Sizing须从目标工艺 PDK 仿真查表提取。</text>
 </svg>

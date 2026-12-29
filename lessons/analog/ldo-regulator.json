@@ -2,7 +2,7 @@
   "id": "analog.ldo-regulator",
   "domain": "analog",
   "stage": 50,
-  "title_zh": "低压差线性稳压器与 PSRR",
+  "title_zh": "LDO 稳压器与 PSRR",
   "title_en": "Low-Dropout Regulators and PSRR",
   "reading_minutes": 14,
   "status": "draft",
@@ -35,7 +35,7 @@
       "kind": "opening",
       "heading": "1. 开关电源省电却太吵，LDO 如何当 PLL 的“静音保镖”？",
       "body": [
-        "Buck 开关电源效率高，但几十毫伏的开关纹波直接灌给 VCO 就会变成刺耳的杂散边带。**低压差线性稳压器（LDO）**像一只受负反馈高速调节的可变电阻：误差放大器盯紧 $V_{\\text{OUT}}$ 与带隙基准 $V_{\\text{ref}}$ 的差值，实时调节 PMOS 功率管栅压，把电源纹波和负载电流突变都悄悄吞掉。"
+        "Buck 开关电源效率高，但几十毫伏的开关纹波直接灌给 VCO 就会变成刺耳的杂散边带。**LDO（Low-Dropout Regulator）**像一只受负反馈高速调节的可变电阻：误差放大器盯紧 $V_{\\text{OUT}}$ 与Bandgap 基准 $V_{\\text{ref}}$ 的差值，实时调节 PMOS 功率管栅压，把电源纹波和负载电流突变都悄悄吞掉。"
       ],
       "obstacle": {
         "q": "为什么一颗 LDO 数据手册封面上写着“PSRR 高达 70 dB”，接在 2 MHz 开关电源后面却连 15 dB 纹波都挡不住？",

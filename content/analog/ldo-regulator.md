@@ -3,7 +3,7 @@ id: analog.ldo-regulator
 domain: analog
 stage: 50
 title_en: Low-Dropout Regulators and PSRR
-title_zh: 低压差线性稳压器与 PSRR
+title_zh: LDO 稳压器与 PSRR
 prereqs:
   - id: analog.ota-and-opamp
     type: hard

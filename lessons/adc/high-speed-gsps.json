@@ -2,7 +2,7 @@
   "id": "adc.high-speed-gsps",
   "domain": "adc",
   "stage": 100,
-  "title_zh": "GS/s 高速转换器",
+  "title_zh": "GS/s 高速 ADC 与 Aperture Jitter",
   "title_en": "GS/s High-Speed Converters",
   "reading_minutes": 14,
   "status": "draft",
@@ -35,11 +35,11 @@
       "kind": "opening",
       "heading": "1. 给蜂鸟拍高速照片：决定清晰度的是快门抖动，不是像素数",
       "body": [
-        "当你把信号频率推到数 GHz、采样率推到 GS/s 量级时，最大的瓶颈往往不再是量化器有多少位，而是**采样时刻到底准不准**。哪怕输入端只偏了几十飞秒（$\\text{fs}$），高速斜率 $dV/dt$ 都会把时间误差瞬间翻译成巨大的电压误差——这就是孔径抖动（Aperture Jitter）天花板。"
+        "当你把信号频率推到数 GHz、采样率推到 GS/s 量级时，最大的瓶颈往往不再是量化器有多少位，而是**采样时刻到底准不准**。哪怕输入端只偏了几十飞秒（$\\text{fs}$），高速斜率 $dV/dt$ 都会把时间误差瞬间翻译成巨大的电压误差——这就是Aperture Jitter（孔径抖动）天花板。"
       ],
       "obstacle": {
         "q": "假如我造出了一颗零热噪声、零非线性、位数高达 20-bit 的神仙采样芯片，用一颗抖动 1 ps 的普通晶振时钟在 5 GHz 射频输入下采它，能拿到 20-bit 吗？",
-        "a": "连 **5-bit** 都拿不到！在 $5\\text{ GHz}$ 正弦波过零点处，电压每秒钟狂飙数百亿伏特；采样快门只要早按或晚按 $1\\text{ ps}$，切出来的电压就已经偏了满幅的百分之三（$\\text{SNR}_{\\text{jit}} = -20\\lg(2\\pi\\times 5\\times 10^9\\times 10^{-12}) \\approx \\mathbf{30\\text{ dB} \\approx 4.7\\text{ bit}}$）！这就是锁死一切 GSPS 高速转换器的**孔径抖动（Aperture Jitter）天花板**。"
+        "a": "连 **5-bit** 都拿不到！在 $5\\text{ GHz}$ 正弦波过零点处，电压每秒钟狂飙数百亿伏特；采样快门只要早按或晚按 $1\\text{ ps}$，切出来的电压就已经偏了满幅的百分之三（$\\text{SNR}_{\\text{jit}} = -20\\lg(2\\pi\\times 5\\times 10^9\\times 10^{-12}) \\approx \\mathbf{30\\text{ dB} \\approx 4.7\\text{ bit}}$）！这就是锁死一切 GSPS 高速转换器的**Aperture Jitter（孔径抖动）天花板**。"
       }
     },
     {
@@ -108,7 +108,7 @@
       "prompt": "在多 GHz 直接射频采样的 GS/s ADC 中，以下哪种架构组合最为常见？",
       "options": [
         "单通道高阶 Sigma-Delta 调制器",
-        "多通道时间交织（Time-Interleaving）配合高带宽前端采样开关",
+        "多通道 Time-Interleaved（Time-Interleaving）配合高带宽前端采样开关",
         "只靠增加电源电压来提升采样率",
         "用长串联电阻分压链替代采样保持"
       ],

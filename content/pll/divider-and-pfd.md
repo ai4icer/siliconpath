@@ -3,7 +3,7 @@ id: pll.divider-and-pfd
 domain: pll
 stage: 10
 title_en: Frequency Dividers and PFD Basics
-title_zh: 分频器与鉴频鉴相器基础
+title_zh: Divider 与 PFD 基础
 prereqs:
   - id: pll.what-is-a-pll
     type: hard

@@ -11,8 +11,8 @@
   };
   const DOMAIN_COLOR = { analog: "#d97706", pll: "#3b5bdb", adc: "#0d9488", rf: "#db2777", digital: "#7c3aed" };
   const DOMAIN_ORDER = { analog: 0, pll: 1, adc: 2, rf: 3, digital: 4 };
-  const NODE_W = 200;
-  const NODE_H = 60;
+  const NODE_W = 218;
+  const NODE_H = 62;
   const COL_GAP = 72;
   const ROW_GAP = 14;
   const PAD_X = 36;
@@ -33,26 +33,45 @@
     return u;
   }
   function wrapTitle(str, maxUnits, maxLines) {
+    const tokens = String(str || "").match(/[A-Za-z0-9.+&/_-]+|\s+|./g) || [];
     const lines = [];
     let cur = "";
     let curU = 0;
-    for (const ch of str) {
-      const u = /[\u2E80-\u9FFF\uFF00-\uFFEF\u3000-\u303F]/.test(ch) ? 1 : 0.56;
+    let idx = 0;
+    while (idx < tokens.length) {
+      const tok = tokens[idx];
+      const u = textUnits(tok);
+      // Keep closing punctuation attached to the previous line instead of starting line 2 with '、'
+      if (/^[、，：:）)]$/.test(tok) && cur) {
+        cur += tok;
+        curU += u;
+        idx++;
+        continue;
+      }
+      if (!cur && /^\s+$/.test(tok)) {
+        idx++;
+        continue;
+      }
       if (curU + u > maxUnits && cur) {
-        lines.push(cur);
+        lines.push(cur.trimEnd());
         cur = "";
         curU = 0;
         if (lines.length === maxLines) break;
+        continue;
       }
-      cur += ch;
+      cur += tok;
       curU += u;
+      idx++;
     }
-    if (lines.length < maxLines && cur) lines.push(cur);
-    const consumed = lines.join("").length;
-    if (consumed < [...str].length && lines.length) {
-      let last = lines[lines.length - 1];
-      while (last.length && textUnits(last + "…") > maxUnits) last = last.slice(0, -1);
-      lines[lines.length - 1] = last.replace(/[、，：:（(\s]+$/, "") + "…";
+    if (lines.length < maxLines && cur.trim()) lines.push(cur.trim());
+    if (idx < tokens.length && lines.length) {
+      const restTokens = tokens.slice(idx);
+      if (restTokens.some(t => t.trim())) {
+        let last = lines[lines.length - 1];
+        const ltoks = last.match(/[A-Za-z0-9.+&/_-]+|\s+|./g) || [];
+        while (ltoks.length && textUnits(ltoks.join("").trimEnd() + "…") > maxUnits) ltoks.pop();
+        lines[lines.length - 1] = ltoks.join("").replace(/[、，：:（(\s]+$/, "") + "…";
+      }
     }
     return lines;
   }
@@ -206,7 +225,7 @@
       el("rect", { x: 0, y: 12, width: 3.5, height: NODE_H - 24, rx: 1.75, fill: dc }, g);
       el("circle", { cx: NODE_W - 13, cy: 13, r: 4, fill: pal.dot }, g);
 
-      const lines = wrapTitle(n.title_zh || n.id, 12.2, 2);
+      const lines = wrapTitle(n.title_zh || n.id, 13.6, 2);
       if (lines.length >= 2) {
         lines.forEach((ln, i) => {
           const t = el("text", { x: 14, y: 25 + i * 18, "font-size": "13", "font-weight": "700", fill: "#0f172a" }, g);

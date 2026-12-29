@@ -3,7 +3,7 @@ id: pll.injection-locking
 domain: pll
 stage: 100
 title_en: Injection-Locked Clocking
-title_zh: 注入锁定时钟
+title_zh: Injection Locking 注入锁定
 prereqs:
   - id: pll.loop-bandwidth-tradeoff
     type: hard

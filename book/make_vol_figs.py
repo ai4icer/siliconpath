@@ -285,7 +285,7 @@ def gen_pll_extra():
         ln(253, 116, 253, 134, INK2, 1.3),
         pill(34, 206, 302, 26, "最小刻度 Δt = τ_inv ≈ 10~20 ps (工艺硬上限)", BLUE_BG, BLUE, BLUE, 9.8),
 
-        panel(368, 54, 336, 210, "(b) 游标（Vernier）TDC：用两链延迟差突破门延迟", TEAL),
+        panel(368, 54, 336, 210, "(b) Vernier TDC：用两链延迟差突破门延迟", TEAL),
         tx(382, 104, "慢链 τ_1", 10, BLUE, "700"),
         box(436, 90, 56, 26, "15 ps", "", BLUE_BG, BLUE),
         box(506, 90, 56, 26, "15 ps", "", BLUE_BG, BLUE),
@@ -297,7 +297,7 @@ def gen_pll_extra():
         tx(642, 129, "每级追赶 2 ps!", 9.8, GRN, "700"),
         pill(384, 206, 304, 26, "有效分辨率 Δt = τ_1 - τ_2 ≈ 1~2 ps（提升 10 倍）", TEAL_BG, TEAL, TEAL, 9.8),
     ]
-    save("fig19-tdc-vernier", wrap(720, 278, "时间数字转换器（TDC）：如何用皮秒尺子量相位", "就像游标卡尺用主尺与副尺格距差读出 0.1 mm，Vernier TDC 用两链延迟差突破单门极限", p))
+    save("fig19-tdc-vernier", wrap(720, 278, "TDC（Time-to-Digital Converter）：如何用皮秒尺子量相位", "就像游标卡尺用主尺与副尺格距差读出 0.1 mm，Vernier TDC 用两链延迟差突破单门极限", p))
 
     # fig20: Multi-level PLL modeling & verification pyramid
     p = [
@@ -366,7 +366,7 @@ def gen_vol1_extra():
 
     # fig_v1_12: Miller compensation pole splitting + Rz nulling resistor
     p = [
-        panel(16, 54, 336, 214, "(a) 两级运放跨接 C_c + R_z 消除前馈右半平面零点", BLUE),
+        panel(16, 54, 336, 214, "(a) 两级运放跨接 C_c + R_z 消除前馈RHP Zero", BLUE),
         box(32, 114, 86, 52, "第一级 gm1", "高阻 R1, C1", BLUE_BG, BLUE),
         ln(118, 140, 198, 140, INK, 1.7),
         dot(154, 140, 3.2, INK),
@@ -401,11 +401,11 @@ def gen_vol1_extra():
         ln(406, 204, 676, 204, GRID, 1.1, "3 3"),
         tx(552, 217, "UGBW = gm1/(2πCc)", 9.5, BLUE, "700", "middle"),
     ]
-    save("fig_v1_12-miller-split", wrap(720, 282, "米勒频率补偿为什么能让两个极点“反向分家”？", "一只小电容 C_c 同时完成两件事：借米勒倍增压低 fp1，高频把第二级变二极管连接推高 fp2", p))
+    save("fig_v1_12-miller-split", wrap(720, 282, "Miller 频率补偿为什么能让两个极点“反向分家”？", "一只小电容 C_c 同时完成两件事：借米勒倍增压低 fp1，高频把第二级变二极管连接推高 fp2", p))
 
     # fig_v1_13: Folded-Cascode OTA vs Two-Stage Miller Op-Amp
     p = [
-        panel(16, 54, 336, 214, "(a) 折叠式共源共栅 OTA（单级高阻、自补偿）", BLUE),
+        panel(16, 54, 336, 214, "(a) Folded-Cascode OTA（单级高阻、自补偿）", BLUE),
         box(34, 104, 110, 54, "NMOS 差分输入", "M1/M2 (只叠2层)", BLUE_BG, BLUE),
         ln(144, 131, 186, 131, BLUE, 1.8, mk="aB"),
         tx(165, 122, "电流折叠↑", 9.0, BLUE, "700", "middle"),
@@ -416,7 +416,7 @@ def gen_vol1_extra():
         tx(34, 218, "• 缺点：输出端仍叠 4 层管，摆幅约 VDD - 4Vov", 9.6, MUT),
         tx(34, 238, "• 适用：片上纯容性负载高速开关电容 / SAR 缓冲", 9.6, INK2),
 
-        panel(366, 54, 338, 214, "(b) 两级米勒运放（高增益 + 宽摆幅分工）", ORG),
+        panel(366, 54, 338, 214, "(b) 两级 Miller Op-Amp（高增益 + 宽摆幅分工）", ORG),
         box(384, 104, 116, 54, "第一级：要增益", "五管 OTA / Cascode", BLUE_BG, BLUE),
         ln(500, 131, 548, 131, ORG, 1.8, mk="aO"),
         cap_h(504, 546, 92, "C_c + R_z", PURP),
@@ -427,7 +427,7 @@ def gen_vol1_extra():
         tx(384, 218, "• 缺点：内部有两个高阻节点，必须配米勒补偿", 9.6, MUT),
         tx(384, 238, "• 适用：大摆幅驱动、LDO 误差放大器、阻容负载", 9.6, INK2),
     ]
-    save("fig_v1_13-folded-vs-twostage", wrap(720, 282, "OTA 与两级运放架构抉择：单级自补偿 vs 两级宽摆幅", "没有万能运放：先看负载是纯片上电容还是阻性/大摆幅，再选单级折叠或两级米勒", p))
+    save("fig_v1_13-folded-vs-twostage", wrap(720, 282, "OTA 与两级运放架构抉择：单级自补偿 vs 两级宽摆幅", "没有万能运放：先看负载是纯片上电容还是阻性/大摆幅，再选单级折叠或两级 Miller", p))
 
     # fig_v1_14: Bandgap CTAT + PTAT = 1.20 V + Startup trap
     p = [
@@ -457,7 +457,7 @@ def gen_vol1_extra():
         ln(436, 214, 494, 164, PURP, 1.8, mk="aP"),
         tx(492, 188, "启动电路踢一脚", 9.2, PURP, "700"),
     ]
-    save("fig_v1_14-bandgap-ptat-ctat", wrap(720, 282, "带隙基准（Bandgap）：如何用剧烈温漂的器件拼出零温漂标尺", "负温度系数 PN 结电压 + 放大后的正温度系数热电压 = 1.20 V；务必防备 I=0 简并死锁", p))
+    save("fig_v1_14-bandgap-ptat-ctat", wrap(720, 282, "Bandgap 基准（Bandgap）：如何用剧烈温漂的器件拼出零温漂标尺", "负温度系数 PN 结电压 + 放大后的正温度系数热电压 = 1.20 V；务必防备 I=0 简并死锁", p))
 
     # fig_v1_15: LDO dual-pole loop & 3-region PSRR
     p = [
@@ -491,13 +491,13 @@ def gen_vol1_extra():
         tx(638, 104, "高频段", 9.5, GRN, "700", "middle"),
         tx(638, 174, "靠 C_OUT 无源旁路", 8.8, GRN, "700", "middle"),
     ]
-    save("fig_v1_15-ldo-loop-psrr", wrap(720, 282, "低压差稳压器（LDO）：随负载游移的双极点与中频 PSRR 死穴", "轻载时输出极点内缩最易振荡；1–10 MHz 处环路增益退潮、输出电容未接管前 PSRR 最差", p))
+    save("fig_v1_15-ldo-loop-psrr", wrap(720, 282, "LDO（Low-Dropout Regulator）：随负载游移的双极点与中频 PSRR 死穴", "轻载时输出极点内缩最易振荡；1–10 MHz 处环路增益退潮、输出电容未接管前 PSRR 最差", p))
 
     # fig_v1_16: Common-centroid ABBA + Guard ring + 45-corner PVT & Monte Carlo
     p = [
-        panel(16, 54, 336, 214, "(a) 共质心版图（ABBA）+ 哑元（Dummy）+ 保护环", BLUE),
+        panel(16, 54, 336, 214, "(a) 共质心版图（ABBA）+ 哑元（Dummy）+ Guard Ring", BLUE),
         f'<rect x="44" y="88" width="280" height="118" rx="6" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="2.0" stroke-dasharray="5 3"/>',
-        tx(184, 103, "闭合 P+ 衬底保护环（吸收数字开关衬底噪声，防闩锁）", 9.2, TEAL, "700", "middle"),
+        tx(184, 103, "闭合 P+ 衬底Guard Ring（吸收数字开关衬底噪声，防闩锁）", 9.2, TEAL, "700", "middle"),
         box(60, 116, 36, 70, "D", "哑元", BG, MUT, MUT),
         box(102, 116, 38, 70, "A1", "M1", BLUE_BG, BLUE, BLUE),
         box(146, 116, 38, 70, "B1", "M2", ORG_BG, ORG, ORG),
@@ -507,7 +507,7 @@ def gen_vol1_extra():
         tx(184, 226, "梯度 x=[-1.5,-0.5,+0.5,+1.5] → A 质心=0, B 质心=0", 9.5, INK, "700", "middle"),
         tx(184, 246, "全部栅极同向排布（严禁混放 R0/R180），彻底抵消线性梯度", 9.2, MUT, "600", "middle"),
 
-        panel(366, 54, 338, 214, "(b) 全局工艺角（PVT）包络 + 局部蒙特卡洛（MC）分布", ORG),
+        panel(366, 54, 338, 214, "(b) 全局工艺角（PVT）包络 + 局部 Monte Carlo（MC）分布", ORG),
         axes(408, 222, 272, 126, "指标值 (如失调 / PM)", "样本概率密度"),
         # Bell curve
         poly([(424, 222) + (0, 0)] if False else [
@@ -588,17 +588,17 @@ def gen_vol3():
 
     # fig_v3_3: Bottom-plate sampling + Bootstrapped switch Vgs=VDD
     p = [
-        panel(16, 54, 344, 214, "(a) 栅源恒压自举开关：消除 R_on 随 V_in 剧烈抖动", BLUE),
+        panel(16, 54, 344, 214, "(a) 栅源恒压Bootstrapped Switch：消除 R_on 随 V_in 剧烈抖动", BLUE),
         axes(58, 218, 278, 122, "输入电压 V_in (0 → V_DD)", "导通电阻 R_on"),
         poly([(66, 198), (140, 186), (206, 152), (244, 102)], RED, 2.2, "4 3"),
         tx(206, 106, "单 NMOS: V_GS=VDD-Vin 坍塌!", 9.3, RED, "700"),
         poly([(66, 194), (160, 180), (220, 184), (318, 194)], ORG, 1.8),
         tx(210, 168, "CMOS 传输门 (中段仍有驼峰)", 9.2, ORG, "700", "middle"),
         poly([(66, 202), (322, 202)], GRN, 2.6),
-        tx(214, 215, "自举开关: V_G = V_in + V_DD → R_on 恒定!", 9.3, GRN, "700", "middle"),
-        pill(32, 236, 312, 22, "预充飞跨电容 C_boot = V_DD，导通期抬着栅极跟源极同步跑", BLUE_BG, BLUE, BLUE, 9.1),
+        tx(214, 215, "Bootstrapped Switch: V_G = V_in + V_DD → R_on 恒定!", 9.3, GRN, "700", "middle"),
+        pill(32, 236, 312, 22, "预充Flying Capacitor C_boot = V_DD，导通期抬着栅极跟源极同步跑", BLUE_BG, BLUE, BLUE, 9.1),
 
-        panel(374, 54, 330, 214, "(b) 底板优先关断（Bottom-Plate Sampling）防电荷注入", ORG),
+        panel(374, 54, 330, 214, "(b) Bottom-Plate Sampling（Bottom-Plate Sampling）防电荷注入", ORG),
         tx(390, 118, "V_in", 10, INK, "700"),
         ln(418, 114, 456, 114, INK, 1.7),
         box(456, 98, 56, 32, "S1 (后断)", "接输入", ORG_BG, ORG),
@@ -611,18 +611,18 @@ def gen_vol3():
         tx(392, 208, "2. 稍后 Φ1 再断开 S1：此时 C_S 右板已悬空开路，", 9.6, INK2),
         tx(406, 226, "与 V_in 相关的非线性电荷根本挤不进 C_S 总电荷!", 9.6, BLUE, "700"),
     ]
-    save("fig_v3_3-bootstrapped-sh", wrap(720, 282, "采样保持前端的两大绝技：自举恒定栅源压与底板优先关断", "如果采样开关本身已经把正弦波削歪了，后面放 16-bit 量化器也救不回来", p))
+    save("fig_v3_3-bootstrapped-sh", wrap(720, 282, "采样保持前端的两大绝技：自举恒定栅源压与Bottom-Plate Sampling", "如果采样开关本身已经把正弦波削歪了，后面放 16-bit 量化器也救不回来", p))
 
     # fig_v3_4: Flash bubble error & StrongARM regenerative latch
     p = [
-        panel(16, 54, 328, 214, "(a) Flash 温度计码“气泡误码”与格雷码防护", ORG),
+        panel(16, 54, 328, 214, "(a) Flash 温度计码“Bubble Error”与格雷码防护", ORG),
         tx(34, 102, "正常温度计码", 9.8, GRN, "700"),
         *[box(130 + i * 26, 86, 22, 24, b, "", GRN_BG if b == "1" else CARD, GRN if b == "1" else LINE) for i, b in enumerate(["0", "0", "0", "1", "1", "1", "1"])],
         tx(34, 144, "亚稳/失调气泡!", 9.8, RED, "700"),
         *[box(130 + i * 26, 128, 22, 24, b, "", RED_BG if i == 3 else (ORG_BG if b == "1" else CARD), RED if i == 3 else LINE) for i, b in enumerate(["0", "0", "1", "0", "1", "1", "1"])],
         tx(221, 168, "↑ 单个比较器翻转晚一步", 9.2, RED, "700", "middle"),
         tx(34, 198, "• 直接转二进制会让最高位 MSB 误翻转（半量程毛刺!）", 9.5, INK2),
-        tx(34, 218, "• 3 输入多数表决 + 温度计→格雷码→二进制抑制火花码", 9.5, BLUE, "700"),
+        tx(34, 218, "• 3 输入多数表决 + 温度计→格雷码→二进制抑制Sparkle Code", 9.5, BLUE, "700"),
         tx(34, 238, "• N 位需 2^N-1 个比较器：8 bit=255 个，功耗面积指数爆炸", 9.5, MUT),
 
         panel(358, 54, 346, 214, "(b) StrongARM 动态比较器：正反馈指数再生（零静态功耗）", BLUE),
@@ -674,13 +674,13 @@ def gen_vol3():
         axes(426, 172, 256, 70, "码字 k (0 .. 2^N-1)", "INL (LSB)"),
         poly([(426 + i * 8, 172 - 38 * math.sin(math.pi * i / 30) + (5 if i == 15 else 0)) for i in range(31)], ORG, 2.2),
         tx(554, 124, "弓形弯曲 → 产生 HD2/HD3 谐波失真!", 9.4, ORG, "700", "middle"),
-        pill(404, 226, 282, 26, "中点 MSB 跳变 0111→1000 失配最大，分段热码可根治", BLUE_BG, BLUE, BLUE, 9.2),
+        pill(404, 226, 282, 26, "中点 MSB 跳变 0111→1000 失配最大，Segmented Thermometer Code可根治", BLUE_BG, BLUE, BLUE, 9.2),
     ]
     save("fig_v3_6-dnl-inl-transfer", wrap(720, 282, "静态线性度体检：微分非线性（DNL）管局部台阶，积分非线性（INL）管全局弯曲", "记住黄金不等式：DNL > -1 LSB 保证绝不丢码；INL 是前面所有 DNL 的累积和，直接决定低频 THD", p))
 
     # fig_v3_7: 1.5-bit Pipeline stage & MDAC residue curve
     p = [
-        panel(16, 54, 346, 214, "(a) 流水线子级：子 ADC 粗判 + MDAC 减法并放大残差", BLUE),
+        panel(16, 54, 346, 214, "(a) Pipeline 子级：子 ADC 粗判 + MDAC 减法并放大残差", BLUE),
         tx(28, 128, "V_in", 10, INK, "700"),
         ln(56, 124, 96, 124, INK, 1.7),
         dot(78, 124, 3.2, INK),
@@ -708,7 +708,7 @@ def gen_vol3():
         poly([(504, 114), (522, 98), (522, 200), (576, 114)], ORG, 1.7, "3 2"),
         tx(540, 252, "阈值即使漂移 ±V_ref/4，残差也不越界，数字错位相加全消!", 9.1, GRN, "700", "middle"),
     ]
-    save("fig_v3_7-pipeline-1p5bit", wrap(720, 282, "流水线（Pipeline）ADC 与 1.5-bit 冗余数字纠错的魔术", "给输出范围留一半余量，让粗糙比较器的百毫伏失调被后端移位加法器无损吸收，彻底省掉精密比较器", p))
+    save("fig_v3_7-pipeline-1p5bit", wrap(720, 282, "Pipeline ADC 与 1.5-bit 冗余数字纠错的魔术", "给输出范围留一半余量，让粗糙比较器的百毫伏失调被后端移位加法器无损吸收，彻底省掉精密比较器", p))
 
     # fig_v3_8: Time-interleaved ADC 3 mismatch spurs
     ch_rows = [(92, "Φ1 (0°)", BLUE), (126, "Φ2 (90°)", TEAL), (160, "Φ3 (180°)", ORG), (194, "Φ4 (270°)", PURP)]
@@ -737,7 +737,7 @@ def gen_vol3():
         tx(590, 153, "增益失配 + 时钟偏斜 Δt", 8.8, RED, "600"),
         tx(590, 168, "(偏斜杂散 ∝ 20lg(2π·f_in·Δt)!)", 8.8, ORG, "700"),
     ]
-    save("fig_v3_8-ti-adc-spurs", wrap(720, 282, "时间交织（TI-ADC）冲刺数十 GS/s 的代价：三类交织杂散指纹", "失调钉死在 k·fs/M 固定频点；增益与时钟偏斜缠绕在 k·fs/M ± f_in，且偏斜杂散随输入频率升高而恶化", p))
+    save("fig_v3_8-ti-adc-spurs", wrap(720, 282, "Time-Interleaved ADC (TI-ADC)冲刺数十 GS/s 的代价：三类交织杂散指纹", "失调钉死在 k·fs/M 固定频点；增益与时钟偏斜缠绕在 k·fs/M ± f_in，且偏斜杂散随输入频率升高而恶化", p))
 
     # fig_v3_9: Sigma-Delta NTF L=0, 1, 2, 3 shaping
     p = [
@@ -802,7 +802,7 @@ def gen_vol4():
         box(274, 122, 82, 44, "芯片输入", "高阻 R_P", ORG_BG, ORG),
         pill(32, 226, 324, 26, "变换品质因数 Q = √(R_P/R_S - 1) → 带宽 BW ≈ f0/Q", BLUE_BG, BLUE, BLUE, 9.4),
 
-        panel(386, 54, 318, 214, "(b) 史密斯圆图（Smith Chart）两步走回圆心", TEAL),
+        panel(386, 54, 318, 214, "(b) Smith Chart两步走回圆心", TEAL),
         f'<circle cx="545" cy="162" r="72" fill="{CARD}" stroke="{INK2}" stroke-width="1.6"/>',
         f'<circle cx="569" cy="162" r="48" fill="none" stroke="{GRID}" stroke-width="1.2"/>',
         f'<circle cx="521" cy="162" r="48" fill="none" stroke="{GRID}" stroke-width="1.2" stroke-dasharray="3 3"/>',
@@ -816,7 +816,7 @@ def gen_vol4():
         tx(545, 149, "50Ω 圆心 (Γ=0)", 9.2, GRN, "700", "middle"),
         tx(545, 250, "串联走等电阻圆，并联走等电导圆，直达无反射中心", 9.1, MUT, "600", "middle"),
     ]
-    save("fig_v4_1-lmatch-smith", wrap(720, 282, "为什么要做 50 Ω 共轭阻抗匹配？L 型网络与史密斯圆图", "微波走线超过波长 1/10 时失配会引发驻波反射，L 型 LC 在不耗散实功的前提下完成实部缩放与虚部抵消", p))
+    save("fig_v4_1-lmatch-smith", wrap(720, 282, "为什么要做 50 Ω 共轭阻抗匹配？L 型网络与Smith Chart", "微波走线超过波长 1/10 时失配会引发驻波反射，L 型 LC 在不耗散实功的前提下完成实部缩放与虚部抵消", p))
 
     # fig_v4_2: On-chip spiral inductor loss mechanisms & Q(f) curve
     p = [
@@ -908,7 +908,7 @@ def gen_vol4():
         box(220, 102, 112, 44, "低通 / 带通滤波", "留差频 |f_RF - f_LO|", TEAL_BG, TEAL),
         pill(30, 226, 304, 24, "无源开关混频器零直流电流 → 极低 1/f 闪烁噪声!", TEAL_BG, TEAL, TEAL, 9.3),
 
-        panel(362, 54, 342, 214, "(b) 倒易混频：强邻道干扰把 LO 相噪裙边搬进基带!", RED),
+        panel(362, 54, 342, 214, "(b) Reciprocal Mixing：强邻道干扰把 LO 相噪裙边搬进基带!", RED),
         axes(402, 222, 282, 126, "中频频率 f_IF", "混频后功率"),
         # Weak desired signal at x=466
         ln(466, 222, 466, 156, GRN, 2.6, mk="aG"),
@@ -920,7 +920,7 @@ def gen_vol4():
         tx(488, 206, "LO 相噪裙边吞没微弱信号!", 9.3, RED, "700"),
         tx(540, 244, "这就是为什么无线标准对 PLL 远端相噪卡得极其苛刻!", 9.1, INK, "700", "middle"),
     ]
-    save("fig_v4_5-gilbert-reciprocal", wrap(720, 282, "下变频混频器与倒易混频（Reciprocal Mixing）：PLL 相噪如何害死接收机", "即便本振中心频率分毫不差，本振裙边与邻道强干扰卷积后也会直接抬高目标信道的中频噪底", p))
+    save("fig_v4_5-gilbert-reciprocal", wrap(720, 282, "下变频混频器与Reciprocal Mixing：PLL 相噪如何害死接收机", "即便本振中心频率分毫不差，本振裙边与邻道强干扰卷积后也会直接抬高目标信道的中频噪底", p))
 
     # fig_v4_6: PA conduction angles (A/B/AB/E) & Back-off efficiency + Doherty
     p = [
@@ -941,13 +941,13 @@ def gen_vol4():
         dot(586, 104, 4.2, GRN, CARD),
         dot(668, 102, 4.2, ORG, CARD),
         tx(556, 98, "Doherty 双效率峰 (-6 dB 仍高效率!)", 9.2, GRN, "700", "middle"),
-        tx(546, 246, "主功放先满摆幅高效运行，峰值才唤醒辅助功放有源负载牵引", 8.9, INK2, "600", "middle"),
+        tx(546, 246, "主功放先满摆幅高效运行，峰值才唤醒辅助功放有源Load-Pull", 8.9, INK2, "600", "middle"),
     ]
     save("fig_v4_6-pa-classes-backoff", wrap(720, 282, "射频耗电大户功率放大器（PA）：导通角分类与功率回退效率保卫战", "Wi-Fi / 5G 信号绝大部分时间工作在比峰值低 6~9 dB 的平均功率处，回退效率比峰值效率更决定续航", p))
 
     # fig_v4_7: Zero-IF IQ transceiver & mmWave phased-array beamforming
     p = [
-        panel(16, 54, 356, 214, "(a) 现代零中频（Zero-IF）正交 I/Q 直接变频接收链", BLUE),
+        panel(16, 54, 356, 214, "(a) 现代Zero-IF正交 I/Q 直接变频接收链", BLUE),
         tx(26, 152, "天线", 9.6, INK, "700"),
         ln(54, 148, 78, 148, INK, 1.7, mk="aK"),
         box(80, 128, 56, 40, "LNA", "低噪放大", BLUE_BG, BLUE),
@@ -979,7 +979,7 @@ def gen_vol4():
         tx(632, 190, "发射 EIRP", 9.6, ORG, "700"),
         tx(632, 208, "+20·lg(N) dB!", 10.2, ORG, "700"),
     ]
-    save("fig_v4_7-zeroif-link-phased", wrap(720, 282, "零中频正交（I/Q）收发机架构与毫米波相控阵空间合成", "I/Q 两路正交保留正负频率符号区分上下边带；毫米波靠多通道相干合成弥补高频自由空间路径损耗", p))
+    save("fig_v4_7-zeroif-link-phased", wrap(720, 282, "Zero-IF正交（I/Q）收发机架构与毫米波相控阵空间合成", "I/Q 两路正交保留正负频率符号区分上下边带；毫米波靠多通道相干合成弥补高频自由空间路径损耗", p))
 
 
 # ============================================================================
@@ -1009,7 +1009,7 @@ def gen_vol5():
 
     # fig_v5_2: Distributed RC wire L^2 delay, repeater insertion & Miller crosstalk
     p = [
-        panel(16, 54, 344, 214, "(a) 长金属互连延迟 ∝ L² 灾难与插入中继器分段救赎", BLUE),
+        panel(16, 54, 344, 214, "(a) 长金属互连延迟 ∝ L² 灾难与插入Repeater 分段救赎", BLUE),
         axes(58, 222, 274, 128, "导线长度 L (mm)", "互连延迟 t_wire"),
         poly([(60, 220), (130, 208), (200, 174), (270, 118), (304, 92)], RED, 2.3),
         tx(222, 114, "无缓冲直连：0.38·r·c·L²!", 9.4, RED, "700"),
@@ -1058,7 +1058,7 @@ def gen_vol5():
         tx(536, 214, "• Hold 查第 1 拍同一沿别太快冲掉旧数 → 与 T_clk 无关!", 9.1, RED, "700", "middle"),
         pill(394, 232, 290, 22, "芯片流片犯了 Hold 违例 = 降频到 1 Hz 照样死机!", RED_BG, RED, RED, 9.2),
     ]
-    save("fig_v5_3-sta-setup-hold", wrap(720, 282, "静态时序分析（STA）生死线：下一拍检查的 Setup 与同一拍检查的 Hold", "Setup 怕最长慢路径（高温低压 SS 角最紧），Hold 怕最短快路径（低温高压 FF 角最险，且流片后降频无效）", p))
+    save("fig_v5_3-sta-setup-hold", wrap(720, 282, "STA（Static Timing Analysis）生死线：下一拍检查的 Setup 与同一拍检查的 Hold", "Setup 怕最长慢路径（高温低压 SS 角最紧），Hold 怕最短快路径（低温高压 FF 角最险，且流片后降频无效）", p))
 
     # fig_v5_4: CDC metastability barrier, 2-FF synchronizer & Gray-code FIFO
     p = [
@@ -1086,11 +1086,11 @@ def gen_vol5():
         box(624, 156, 66, 48, "读域", "判空满", GRN_BG, GRN),
         tx(535, 240, "黄金法则：单比特控制用 2-FF，多比特数据走异步 FIFO / 握手", 9.1, INK, "700", "middle"),
     ]
-    save("fig_v5_4-cdc-metastability-fifo", wrap(720, 282, "跨时钟域（CDC）：亚稳态无法彻底消灭，但能把故障间隔推到宇宙寿命之外", "异步沿踩进触发器采样窗会让输出卡在半高电平；多比特并行打两拍会因各线偏斜拼出灾难性的假地址", p))
+    save("fig_v5_4-cdc-metastability-fifo", wrap(720, 282, "CDC（Clock-Domain Crossing）：亚稳态无法彻底消灭，但能把故障间隔推到宇宙寿命之外", "异步沿踩进触发器采样窗会让输出卡在半高电平；多比特并行打两拍会因各线偏斜拼出灾难性的假地址", p))
 
     # fig_v5_5: PDN IR drop + L*di/dt bounce & multi-tier decap Z_target
     p = [
-        panel(16, 54, 344, 214, "(a) 供电网络（PDN）：电阻吃静态 IR，电感炸动态 L·di/dt", ORG),
+        panel(16, 54, 344, 214, "(a) PDN（Power Delivery Network）：电阻吃静态 IR，电感炸动态 L·di/dt", ORG),
         box(24, 114, 58, 44, "VRM", "片外稳压", BLUE_BG, BLUE),
         ind_h(86, 158, 136, "L_pkg (键合)", 3, RED),
         res_h(160, 228, 136, "R_grid (网格)", ORG),
@@ -1114,7 +1114,7 @@ def gen_vol5():
         tx(546, 206, "封装电容", 8.8, TEAL, "700"),
         tx(628, 206, "片上MOS/MIM", 8.8, BLUE, "700"),
     ]
-    save("fig_v5_5-pdn-irdrop-decap", wrap(720, 282, "供电完整性（PI）：为什么电源线不是理想一条横线？", "高频突变电流来不及从板级电源赶来，全靠紧贴逻辑门的片上去耦电容（Decap）就近“吐电荷”救急", p))
+    save("fig_v5_5-pdn-irdrop-decap", wrap(720, 282, "供电完整性（PI）：为什么电源线不是理想一条横线？", "高频突变电流来不及从板级电源赶来，全靠紧贴逻辑门的On-Die Decap就近“吐电荷”救急", p))
 
     # fig_v5_6: 6T SRAM cell sizing conflict & Butterfly SNM curve
     p = [
@@ -1126,7 +1126,7 @@ def gen_vol5():
         ln(166, 120, 188, 154, INK2, 1.6),
         pill(30, 224, 316, 26, "强弱铁律：PD (下拉最强) > PG (访问居中) > PU (上拉最弱)", BLUE_BG, BLUE, BLUE, 9.2),
 
-        panel(374, 54, 330, 214, "(b) 蝴蝶曲线（Butterfly Curve）内切正方形 = 噪声容限 SNM", TEAL),
+        panel(374, 54, 330, 214, "(b) Butterfly Curve（蝴蝶曲线）内切正方形 = 噪声容限 SNM", TEAL),
         axes(430, 224, 210, 132, "节点 Q 电压 V_Q", "节点 Q_bar 电压"),
         poly([(430, 94), (496, 98), (535, 159), (574, 220), (636, 224)], BLUE, 2.2),
         poly([(430, 94), (434, 156), (535, 159), (632, 162), (636, 224)], ORG, 2.2),
@@ -1145,13 +1145,13 @@ def gen_vol5():
         poly([(62, 216), (118, 216), (150, 110), (182, 168), (216, 194), (258, 208), (316, 214)], BLUE, 2.4),
         dot(118, 214, 3.8, MUT),
         dot(150, 110, 4.5, GRN, CARD),
-        tx(156, 106, "主标 h_0", 9.3, GRN, "700", "start"),
+        tx(156, 106, "Main-cursor h_0", 9.3, GRN, "700", "start"),
         dot(182, 168, 4.2, RED, CARD),
         dot(216, 194, 4.0, ORG, CARD),
-        tx(190, 164, "← 后标 h_{+1}, h_{+2} 拖尾", 9.0, RED, "700", "start"),
+        tx(190, 164, "← Post-cursor h_{+1}, h_{+2} 拖尾", 9.0, RED, "700", "start"),
         pill(28, 236, 316, 22, "CTLE 抬高频压尾巴；DFE 用已判比特减 h_{+1}（不放大噪声!）", TEAL_BG, TEAL, TEAL, 8.9),
 
-        panel(374, 54, 330, 214, "(b) 闭合眼图 → 均衡张开眼图 + 时钟数据恢复（CDR）采样", GRN),
+        panel(374, 54, 330, 214, "(b) 闭合眼图 → 均衡张开眼图 + CDR（Clock and Data Recovery）采样", GRN),
         box(390, 96, 134, 96, "", "", RED_BG, RED),
         tx(457, 114, "均衡前 (18 dB 损)", 9.3, RED, "700", "middle"),
         *[poly([(398, 144 + off), (457, 144 - off * 0.2), (516, 144 + off)], RED, 1.3) for off in [-18, -6, 6, 18]],

@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 5
 title_en: Fourier Spectrum and Modulation Tones
-title_zh: 傅里叶频谱与调频边带
+title_zh: Fourier 频谱与调制 Spur
 prereqs: []
 symbols:
   - symbol: f_c

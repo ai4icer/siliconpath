@@ -13,11 +13,11 @@ SiliconPath 是一套面向零基础到进阶工程师的开源芯片设计互�
 
 全站与五卷同源教材已完整覆盖芯片设计五大核心领域（**72 个核心概念节点 + 52 个前置微切片 = 124 个校验节点**，**86 张纯代码生成矢量原理图**，**6 个实时 Canvas 物理交互仿真**，**340 道自动判分题**，**72/72 节点与五卷 PDF 精确页码双向锚定**）：
 
-1. **卷一 · 模拟集成电路基础**（12 课 · [PDF 教材](book/siliconpath-vol1-analog.pdf)）：MOS 器件物理、单级放大与电流镜、差分对与噪声、负反馈与米勒频率补偿、带隙基准、LDO 与共质心版图 / PVT 签核。
+1. **卷一 · 模拟集成电路基础**（12 课 · [PDF 教材](book/siliconpath-vol1-analog.pdf)）：MOS 器件物理、单级放大与电流镜、差分对与噪声、负反馈与Miller 频率补偿、Bandgap 基准、LDO 与共质心版图 / PVT 签核。
 2. **卷二 · 锁相环与频率综合 PLL**（18 课 · [PDF 教材](book/siliconpath-pll-book.pdf)）：相位噪声与积分抖动、PFD/电荷泵二型环路稳定性、LC/环形 VCO 相噪机制、参考杂散、$\Sigma\Delta$ 小数分频、ADPLL/TDC/DCO 与注入锁定。
 3. **卷三 · 数据转换器 ADC/DAC**（18 课 · [PDF 教材](book/siliconpath-vol3-adc.pdf)）：奈奎斯特采样与混叠、量化噪声与 ENOB、自举与底板采样开关、StrongARM 比较器、SAR / 流水线 / 时间交织 / $\Sigma\Delta$ 调制与混合架构。
-4. **卷四 · 射频前端 RFIC**（12 课 · [PDF 教材](book/siliconpath-vol4-rf.pdf)）：$50\ \Omega$ 阻抗变换与史密斯圆图、片上螺旋电感、Friis 级联噪声系数与 IIP3、源极退化 LNA、混频器与本振倒易混频、功放与毫米波相控阵。
-5. **卷五 · 数字与混合信号系统**（12 课 · [PDF 教材](book/siliconpath-vol5-digital.pdf)）：CMOS 反相器延迟与功耗、静态时序分析（STA）、跨时钟域（CDC）与异步 FIFO、供电完整性（PDN）、6T SRAM、高速 SerDes 均衡/CDR 与全芯片协同签核。
+4. **卷四 · 射频前端 RFIC**（12 课 · [PDF 教材](book/siliconpath-vol4-rf.pdf)）：$50\ \Omega$ 阻抗变换与Smith Chart、片上螺旋电感、Friis 级联噪声系数与 IIP3、源极退化 LNA、混频器与LO Reciprocal Mixing、功放与毫米波相控阵。
+5. **卷五 · 数字与混合信号系统**（12 课 · [PDF 教材](book/siliconpath-vol5-digital.pdf)）：CMOS 反相器延迟与功耗、STA（Static Timing Analysis）、CDC（Clock-Domain Crossing）与异步 FIFO、供电完整性（PDN）、6T SRAM、高速 SerDes 均衡/CDR 与全芯片协同签核。
 
 详细节点路线见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 

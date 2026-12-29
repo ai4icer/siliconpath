@@ -1,7 +1,7 @@
 [
   {
     "id": "foundations.fourier-spectrum-tones",
-    "title_zh": "傅里叶频谱与调频边带",
+    "title_zh": "Fourier 频谱与调制 Spur",
     "title_en": "Fourier Spectrum and Modulation Tones",
     "minutes": 5,
     "intuition": "把任何周期晃动拆成一束纯音（正弦波）。哪怕主时钟非常准，只要过零点被某个周期干扰轻轻来回摇摆，频谱上主载波两侧就会长出成对的“影子谱线”（边带/杂散）。",
@@ -20,13 +20,13 @@
   },
   {
     "id": "foundations.laplace-poles-zeros",
-    "title_zh": "拉普拉斯极零点与时域响应",
+    "title_zh": "Laplace 极零点（Poles & Zeros）",
     "title_en": "Laplace Poles, Zeros, Time Response",
     "minutes": 6,
     "intuition": "极点决定系统“自己爱怎么震、多久停下来”，零点决定系统“在什么时候拉一把、给响应加点提前量”。",
     "model": "线性系统在 $s$ 域写作 $H(s) = K\\frac{\\prod(s - z_i)}{\\prod(s - p_j)}$。实极点 $p = -\\sigma$ 对应 $e^{-\\sigma t}$ 指数衰减；共轭复极点 $p = -\\zeta\\omega_n \\pm j\\omega_n\\sqrt{1-\\zeta^2}$ 对应阻尼振荡（$\\zeta < 1$ 振铃，$\\zeta = 0$ 等幅振荡，实部 $>0$ 发散）。左半平面零点提供相位超前并加快瞬态建立。",
     "example": "二型二阶电荷泵 PLL 的开环双原点极点在 $s=0$（相位 $-180^\\circ$），串联电阻 $R_1$ 引入左半平面零点 $\\omega_z = 1/(R_1 C_1)$，把交越附近相位拉回至 $-120^\\circ$，使闭环极点落进稳定左半平面。",
-    "misconception": "把“左半平面零点”误当成会破坏稳定性的因素。左半平面零点带来正相移、**改善**稳定性；只有右半平面（RHP）零点才引入负相移拖累稳定。",
+    "misconception": "把“左半平面零点”误当成会破坏稳定性的因素。左半平面零点带来正相移、**改善**稳定性；只有RHP Zero（RHP Zero）才引入负相移拖累稳定。",
     "where_it_bites": "看 PLL、运放和 LDO 的环路补偿时，辨清极零点在复平面的位置就能一眼判断阶跃波形会过冲、缓慢还是直接自激。",
     "quiz": {
       "type": "mcq",
@@ -66,7 +66,7 @@
   },
   {
     "id": "foundations.bode-magnitude-phase",
-    "title_zh": "波特图与相位裕度",
+    "title_zh": "Bode 图与 Phase Margin",
     "title_en": "Bode Plots and Phase Margin",
     "minutes": 6,
     "intuition": "波特图是电路稳定性的“心电图”：上面那条线看增益何时掉到 0 dB（交越频率），下面那条线看那一刻相位离危险线 $-180^\\circ$ 还有多远安全距离。",
@@ -131,14 +131,14 @@
   },
   {
     "id": "foundations.sampling-aliasing-fold",
-    "title_zh": "采样定理与混叠折叠",
+    "title_zh": "Nyquist 采样与 Aliasing 折叠",
     "title_en": "Sampling and Aliasing",
     "minutes": 5,
     "intuition": "拍电影看高速旋转的车轮，帧率不够时车轮会显得“倒转”——这就是采样频率低于信号最高频率的两倍时，高频成分伪装成了低频（混叠）。",
     "model": "以频率 $f_s$ 采样信号时，频谱会以 $f_s$ 的整数倍周期搬移复制。不混叠的奈奎斯特条件为 $f_s > 2 f_{\\max}$。若输入单音 $f_{\\text{in}} > f_s/2$，它会折叠进第一奈奎斯特区 $[0, f_s/2]$，表观频率为 $f_{\\text{alias}} = |f_{\\text{in}} - k f_s|$（取落入 $[0, f_s/2]$ 的整数 $k$）。",
     "example": "用 $f_s = 40\\text{ MHz}$ 采样一个 $f_{\\text{in}} = 25\\text{ MHz}$ 的信号，它超过了 $f_s/2 = 20\\text{ MHz}$，会被折叠成 $|25 - 40| = 15\\text{ MHz}$ 的虚假低频成分。",
     "misconception": "以为数字滤波器能在采样**之后**滤掉混叠。一旦混叠折叠进基带，真信号和假信号就彻底叠在一起，再强的数字滤波器也分不开——必须在采样**前**加模拟抗混叠滤波器。",
-    "where_it_bites": "ADC 采样、亚采样 PLL 以及 TDC 采样误差的带外噪声都会按 $f_{\\text{ref}}$ 周期折叠进带内，严重抬高噪底。",
+    "where_it_bites": "ADC 采样、SSPLL 以及 TDC 采样误差的带外噪声都会按 $f_{\\text{ref}}$ 周期折叠进带内，严重抬高噪底。",
     "quiz": {
       "type": "numeric",
       "prompt": "用采样率 $f_s = 100\\text{ MHz}$ 的 ADC 直接采样频率 $f_{\\text{in}} = 70\\text{ MHz}$ 的纯正弦波，折叠后出现在 $[0, 50\\text{ MHz}]$ 内的表观频率是多少 MHz？",
@@ -169,7 +169,7 @@
   },
   {
     "id": "foundations.noise-shaping-intuition",
-    "title_zh": "一阶噪声整形直觉",
+    "title_zh": "一阶 Noise Shaping 直觉",
     "title_en": "First-Order Noise Shaping",
     "minutes": 6,
     "intuition": "这就像“欠账下期扣”：今天四舍五入多算了 0.3 元，就记在小本本上，明天算账时主动减掉 0.3 元。长期平均分毫不差，低频误差被推到了高频。",
@@ -197,7 +197,7 @@
     "minutes": 5,
     "intuition": "如果拉普拉斯 $s$ 是连续模拟电路的语言，$z^{-1}$ 就是数字芯片里最朴素的一个 D 触发器——“晚一拍再出来”。",
     "model": "延迟 $k$ 个时钟周期写成 $z^{-k}$；单位圆上的点 $z = e^{j2\\pi f / f_s}$ 代表频率响应。极点落在**单位圆内**（$|p| < 1$）系统才稳定；$z=1$（即 $f=0$）处有极点就是数字累加器（对应模拟 $1/s$ 积分器）。",
-    "example": "全数字 PLL 的数字环路滤波器 $H_{\\text{DLF}}(z) = \\alpha + \\frac{\\rho}{1 - z^{-1}}$：比例项 $\\alpha$ 直接透传，积分项 $\\frac{\\rho}{1-z^{-1}}$ 在 $z=1$ 处有极点，实现零静态相位误差。",
+    "example": "ADPLL 的DLF $H_{\\text{DLF}}(z) = \\alpha + \\frac{\\rho}{1 - z^{-1}}$：比例项 $\\alpha$ 直接透传，积分项 $\\frac{\\rho}{1-z^{-1}}$ 在 $z=1$ 处有极点，实现零静态相位误差。",
     "misconception": "把模拟稳定判据（左半平面）直接套用到 $z$ 域。$z$ 域的稳定边界是**单位圆以内** $|z| < 1$，而不是实部小于 0。",
     "where_it_bites": "分析 ADPLL 的数字滤波器、离散时间开关电容电路与 $\\Sigma\\Delta$ 调制器环路稳定性时全靠 $z$ 域。",
     "quiz": {
@@ -245,7 +245,7 @@
     "model": "确定性的周期扰动（周期 $T_{\\text{spur}}$）在频域产生间隔 $f_{\\text{spur}} = 1/T_{\\text{spur}}$ 的离散谱线，功率集中在少数频点上；把同样的总能量打散为伪随机白噪声或整形推向高频，峰值杂散会大幅下降。",
     "example": "BLE 小数分频 $N_{\\text{avg}} = 60.05$ 时，简单累加器每 20 个 $40\\text{ MHz}$ 参考周期循环一次，形成 $f_{\\text{spur}} = 0.05 \\times 40 = 2\\text{ MHz}$ 的锯齿波与强烈离散分数杂散；加入 $\\Sigma\\Delta$ 抖动后周期被打破。",
     "misconception": "以为“只要平均分频比对准 60.05，输出频谱就一定干净”。平均值管频率准度，瞬时误差的周期性决定杂散有多凶。",
-    "where_it_bites": "不仅 fractional-N PLL 会冒杂散，时间交织 ADC 各通道之间的周期性失配也会在 $k f_s/M \\pm f_{\\text{in}}$ 处长出同样难缠的杂散。",
+    "where_it_bites": "不仅 fractional-N PLL 会冒杂散，TI-ADC 各通道之间的周期性失配也会在 $k f_s/M \\pm f_{\\text{in}}$ 处长出同样难缠的杂散。",
     "quiz": {
       "type": "numeric",
       "prompt": "参考频率 $f_{\\text{ref}} = 40\\text{ MHz}$，简单累加器产生小数分频比 $N_{\\text{avg}} = 60.025$（无随机抖动），其基波分数杂散出现在距离载波多少 MHz 处？",

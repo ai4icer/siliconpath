@@ -3,7 +3,7 @@ id: analog.bandgap-reference
 domain: analog
 stage: 50
 title_en: Bandgap Voltage References
-title_zh: 带隙基准源与温度补偿
+title_zh: Bandgap 基准源与温度补偿
 prereqs:
   - id: analog.current-mirrors
     type: hard

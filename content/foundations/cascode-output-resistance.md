@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 5
 title_en: Cascode Output Resistance
-title_zh: 共源共栅增阻
+title_zh: Cascode 输出阻抗倍增
 prereqs: []
 symbols:
   - symbol: r_o

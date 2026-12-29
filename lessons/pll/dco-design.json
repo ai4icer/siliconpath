@@ -2,13 +2,13 @@
   "id": "pll.dco-design",
   "domain": "pll",
   "stage": 50,
-  "title_zh": "数控振荡器",
+  "title_zh": "DCO 设计与调谐分辨率",
   "title_en": "Digitally Controlled Oscillator",
   "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "第 5 章 §5.3 数控振荡器（DCO）",
+    "chapter": "第 5 章 §5.3 DCO（Digitally Controlled Oscillator）",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 22
   },

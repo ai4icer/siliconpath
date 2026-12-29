@@ -5,7 +5,7 @@ kind: micro
 stage: 0
 minutes: 5
 title_en: Varactor Tuning
-title_zh: 变容管 C-V 调谐
+title_zh: Varactor 变容管 C-V 调谐
 prereqs: []
 symbols:
   - symbol: C_V

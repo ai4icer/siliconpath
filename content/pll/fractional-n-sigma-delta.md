@@ -3,7 +3,7 @@ id: pll.fractional-n-sigma-delta
 domain: pll
 stage: 50
 title_en: Fractional-N and Sigma-Delta Modulation
-title_zh: 分数分频与 ΣΔ 调制
+title_zh: Fractional-N 与 Sigma-Delta 调制
 prereqs:
   - id: pll.divider-and-pfd
     type: hard

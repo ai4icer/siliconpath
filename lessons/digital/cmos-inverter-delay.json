@@ -2,7 +2,7 @@
   "id": "digital.cmos-inverter-delay",
   "domain": "digital",
   "stage": 1,
-  "title_zh": "CMOS 逻辑门延时、逻辑努力与动态功耗",
+  "title_zh": "CMOS 门延迟、Logical Effort 与功耗",
   "title_en": "CMOS Gate Delay, Logical Effort, and Dynamic Power",
   "reading_minutes": 13,
   "status": "draft",
@@ -18,7 +18,7 @@
     },
     {
       "symbol": "g",
-      "meaning": "逻辑努力（Logical Effort）",
+      "meaning": "Logical Effort（Logical Effort）",
       "unit": "无量纲"
     },
     {
@@ -32,7 +32,7 @@
       "kind": "opening",
       "heading": "1. 一个小个子推不动货运列车：用“逐级放大接力”跑出极限速度",
       "body": [
-        "让一颗最小尺寸的反相器直接拖巨大的时钟树或片外焊盘负载（$H = 81$ 倍电容），延时慢到让人崩溃。**逻辑努力（Logical Effort）**用一条极简手算公式告诉你：插几级缓冲、每级放大多少倍，才能让信号跑得最快！"
+        "让一颗最小尺寸的反相器直接拖巨大的时钟树或片外焊盘负载（$H = 81$ 倍电容），延时慢到让人崩溃。**Logical Effort（Logical Effort）**用一条极简手算公式告诉你：插几级缓冲、每级放大多少倍，才能让信号跑得最快！"
       ],
       "obstacle": {
         "q": "给负载电容 $C_L$ 充电必须流过顶部 PMOS 的导通电阻 $R_p$，为什么动态功耗公式 $P_{\\text{dyn}} = \\alpha C_L V_{\\text{DD}}^2 f$ 里居然连电阻 $R_p$ 的影子都没有？",
@@ -45,7 +45,7 @@
       "body": [
         "以最小反相器驱动自身时的延时 $\\tau$ 归一化，单级逻辑门延时为：",
         "$$d = g \\cdot h + p$$",
-        "其中 $g$ 为逻辑努力（反相器 $g=1$，二输入 NAND $g=4/3$，二输入 NOR $g=5/3$），$h = C_{\\text{out}}/C_{\\text{in}}$ 为电气扇出，$p$ 为本征寄生延时（反相器 $p \\approx 1$）。对总努力 $F = G B H$ 的 $N$ 级路径，**每级努力均等 $f_{\\text{opt}} = F^{1/N}$** 时总延时最小：$D_{\\min} = N F^{1/N} + \\sum p_i$。"
+        "其中 $g$ 为Logical Effort（反相器 $g=1$，二输入 NAND $g=4/3$，二输入 NOR $g=5/3$），$h = C_{\\text{out}}/C_{\\text{in}}$ 为电气扇出，$p$ 为本征寄生延时（反相器 $p \\approx 1$）。对总努力 $F = G B H$ 的 $N$ 级路径，**每级努力均等 $f_{\\text{opt}} = F^{1/N}$** 时总延时最小：$D_{\\min} = N F^{1/N} + \\sum p_i$。"
       ],
       "worked_example": {
         "title": "例题 · 4 级反相器缓冲链驱动 H = 81 大负载",
@@ -54,7 +54,7 @@
         "remark": "计入片上连线寄生与面积/功耗约束后，工程最佳级间扇出比通常略高于 $e$，落在约 $3.6\\text{–}4$（即著名的 `FO4` 基准尺）。"
       },
       "derivation": {
-        "title": "推动 64 倍大电容负载时，为什么不能拿一颗小反相器硬推，而要按“逻辑努力 e~3~4 倍”逐级放大级联？",
+        "title": "推动 64 倍大电容负载时，为什么不能拿一颗小反相器硬推，而要按“Logical Effort e~3~4 倍”逐级放大级联？",
         "steps": [
           "若拿输入电容为 $C_{\\text{in}}$ 的最小反相器直接推 $64 C_{\\text{in}}$ 巨型负载，单级扇出比 $h = 64$，延迟正比于 $1 + 64 = 65$ 个本征单位，慢如蜗牛！",
           "改为串接 $N$ 级尺寸依次放大 $f = 64^{1/N}$ 倍的反相器链（例如取 $N = 3$ 级，每级尺寸放大 $f = 4$ 倍：$1\\times \\to 4\\times \\to 16\\times \\to 64$ 负载）。",
@@ -105,7 +105,7 @@
       "prompt": "在标准 CMOS 单元库中，为什么关键路径通常更偏爱 NAND 门而非 NOR 门？",
       "options": [
         "因为 NOR 门没有供电脚",
-        "因为 NOR 门需要把迁移率较低的 PMOS 串联，逻辑努力 $g_{\\text{NOR2}} = 5/3$ 大于 $g_{\\text{NAND2}} = 4/3$",
+        "因为 NOR 门需要把迁移率较低的 PMOS 串联，Logical Effort $g_{\\text{NOR2}} = 5/3$ 大于 $g_{\\text{NAND2}} = 4/3$",
         "因为 NAND 门功耗永远为零",
         "因为 NAND 门只含 NMOS"
       ],

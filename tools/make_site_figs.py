@@ -218,7 +218,7 @@ def make_adc_sar_cdac():
 
 def make_adc_pipeline_stage():
     parts = [
-        txt(22, 28, "流水线 ADC 1.5-bit/级 MDAC 余差特性与失调冗余", 14.5, INK, "700"),
+        txt(22, 28, "Pipeline ADC 1.5-bit/级 MDAC 余差特性与失调冗余", 14.5, INK, "700"),
         txt(22, 46, "V_res = 2 V_in − d · (V_ref/2)，阈值 ±V_ref/4，允许子比较器高达 ±V_ref/8 大失调而不溢出", 11, MUTED),
         # Left: block diagram
         f'<rect x="20" y="64" width="330" height="236" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
@@ -343,7 +343,7 @@ def make_adc_sdm_loop():
 
 def make_adc_ti_spurs():
     parts = [
-        txt(22, 28, "4 通道时间交织（TI-ADC）时钟相位与失配杂散频谱", 14.5, INK, "700"),
+        txt(22, 28, "4 通道Time-Interleaved ADC (TI-ADC)时钟相位与失配杂散频谱", 14.5, INK, "700"),
         txt(22, 46, "等效采样率 f_s,eff = M · f_s,ch；通道失配产生固定偏移杂散与输入镜像杂散", 11, MUTED),
         # Left: 4-phase sampling architecture
         f'<rect x="20" y="64" width="290" height="236" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
@@ -383,7 +383,7 @@ def make_adc_ti_spurs():
     for tick in [0, 1.0, 2.5, 4.0, 5.0]:
         parts.append(txt(fx(tick), py + ph + 14, f"{tick:.1f}G", 8.8, MUTED, "400", "middle"))
     parts.append(txt(px + pw / 2, py + ph + 44, "频率（第一奈奎斯特区 0 ~ f_s/2）", 9.8, INK_SOFT, "600", "middle"))
-    return svg_wrap(760, 320, "4 通道时间交织 ADC 架构与杂散频谱", "\n".join(parts))
+    return svg_wrap(760, 320, "4 通道 Time-Interleaved ADC 架构与杂散频谱", "\n".join(parts))
 
 
 # =========================================================================
@@ -495,8 +495,8 @@ def make_rf_lna_degen():
 
 def make_rf_zero_low_if():
     parts = [
-        txt(22, 28, "超外差镜像折叠 vs 零中频 / 低中频 I/Q 正交接收架构", 14.5, INK, "700"),
-        txt(22, 46, "零中频省掉昂贵片外镜像滤波器，代价转为 DC 失调、1/f 噪声与 IIP2；低中频绕开 DC 但需高 IRR", 11, MUTED),
+        txt(22, 28, "超外差镜像折叠 vs Zero-IF / Low-IF I/Q 正交接收架构", 14.5, INK, "700"),
+        txt(22, 46, "Zero-IF省掉昂贵片外镜像滤波器，代价转为 DC 失调、1/f 噪声与 IIP2；Low-IF绕开 DC 但需高 IRR", 11, MUTED),
         # Top: Heterodyne image problem
         f'<rect x="20" y="64" width="720" height="104" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
         txt(36, 86, "传统超外差：实混频无法区分 f_LO ± f_IF（必须先用片外滤波器打掉镜像）", 11.2, ORANGE, "700"),
@@ -535,9 +535,9 @@ def make_rf_zero_low_if():
         line(416, 270, 456, 270, GREEN, 1.6, marker="arrG"),
         box(458, 212, 114, 66, "数字复数处理", "镜像抑制 + 校准", CARD, INK_SOFT, INK, 1.5),
         box(592, 212, 130, 66, "失配限制 IRR", "ε=2%, Δθ=1.5° → 35.7 dB", ORANGE_SOFT, ORANGE, ORANGE, 1.4),
-        txt(36, 297, "工程权衡：直接射频采样（Direct-RF）跳过模拟混频器直连 GS/s ADC，灵活性最高但抖动与功耗压力转移给 PLL 与 ADC。", 9.9, MUTED),
+        txt(36, 297, "工程权衡：Direct-RF Sampling跳过模拟混频器直连 GS/s ADC，灵活性最高但抖动与功耗压力转移给 PLL 与 ADC。", 9.9, MUTED),
     ]
-    return svg_wrap(760, 320, "超外差镜像与零中频/低中频 I/Q 收发架构", "\n".join(parts))
+    return svg_wrap(760, 320, "超外差镜像与Zero-IF / Low-IF I/Q 收发架构", "\n".join(parts))
 
 
 def make_rf_pa_classes():
@@ -621,7 +621,7 @@ def make_rf_pa_classes():
 
 def make_dig_sta_paths():
     parts = [
-        txt(22, 28, "静态时序分析（STA）：建立（Setup）与保持（Hold）路径窗口", 14.5, INK, "700"),
+        txt(22, 28, "STA（Static Timing Analysis）：建立（Setup）与保持（Hold）路径窗口", 14.5, INK, "700"),
         txt(22, 46, "Setup 约束下一拍时钟沿（降频可修）；Hold 约束同一拍沿（与 T_clk 无关，只能插延时修）", 11, MUTED),
         f'<rect x="20" y="64" width="720" height="104" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
         box(46, 86, 84, 52, "FF1 发射", "CLK → Q", BLUE_SOFT, BLUE, BLUE, 1.6),
@@ -665,7 +665,7 @@ def make_dig_sta_paths():
 
 def make_dig_cdc_fifo():
     parts = [
-        txt(22, 28, "跨时钟域（CDC）：2-FF 同步器与格雷码异步 FIFO", 14.5, INK, "700"),
+        txt(22, 28, "CDC（Clock-Domain Crossing）：2-FF 同步器与格雷码异步 FIFO", 14.5, INK, "700"),
         txt(22, 46, "MTBF 随决议窗口 T_res 指数飙升；多位总线禁止并行 2-FF，必须用单比特翻转格雷码或握手", 11, MUTED),
         # Left: 2-FF synchronizer + metastability ridge sketch
         f'<rect x="20" y="64" width="368" height="236" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
@@ -700,7 +700,7 @@ def make_dig_cdc_fifo():
 
 def make_dig_serdes_link():
     parts = [
-        txt(22, 28, "高速 SerDes 链路均衡与时钟数据恢复（CDR）架构", 14.5, INK, "700"),
+        txt(22, 28, "高速 SerDes 链路均衡与CDR（Clock and Data Recovery）架构", 14.5, INK, "700"),
         txt(22, 46, "TX FFE 预加重 + RX CTLE 高频提升 + 1-Tap DFE 无噪消拖尾 + CDR 自动对齐眼图中心", 11, MUTED),
         f'<rect x="20" y="64" width="720" height="148" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
         box(36, 94, 108, 56, "TX FFE", "3-tap · Σ|c_k|=1", BLUE_SOFT, BLUE, BLUE, 1.6),

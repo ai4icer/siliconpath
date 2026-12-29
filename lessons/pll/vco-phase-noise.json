@@ -2,7 +2,7 @@
   "id": "pll.vco-phase-noise",
   "domain": "pll",
   "stage": 10,
-  "title_zh": "VCO 相位噪声机制",
+  "title_zh": "VCO Phase Noise 机制",
   "title_en": "VCO Phase Noise Mechanisms",
   "reading_minutes": 14,
   "status": "draft",
@@ -87,14 +87,14 @@
     },
     {
       "kind": "section",
-      "heading": "3. 冲激灵敏度函数 ISF 与互补对称设计",
+      "heading": "3. ISF（Impulse Sensitivity Function） 与互补对称设计",
       "body": [
         "Hajimiri 的 ISF 理论（$\\Gamma(\\omega_0 t)$）揭示了一个惊人的微观事实：**在波峰注入噪声电荷几乎只改幅度（$\\Delta\\phi \\approx 0$），在过零点注入才造成最大相位偏移！** 更关键的是，若振荡波形具有半波奇对称性 $v(t+T_0/2)=-v(t)$，ISF 的直流傅里叶系数 $c_0 \\equiv 0$，低频 $1/f$ 噪声上变频通路被直接切断——这正是互补型 NMOS-PMOS 交叉耦合结构比纯 NMOS 结构 $1/f^3$ 拐角低得多的物理原因。"
       ],
       "figures": [
         {
           "src": "book/figs/fig13-isf.svg",
-          "caption": "图 3 · 脉冲注入时刻与冲激灵敏度函数 ISF 的相位对齐关系"
+          "caption": "图 3 · 脉冲注入时刻与ISF（Impulse Sensitivity Function） 的相位对齐关系"
         }
       ],
       "worked_example": {

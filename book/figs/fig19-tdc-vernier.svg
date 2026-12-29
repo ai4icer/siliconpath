@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 278" width="720" height="278" role="img" aria-label="时间数字转换器（TDC）：如何用皮秒尺子量相位" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
-<title>时间数字转换器（TDC）：如何用皮秒尺子量相位</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 278" width="720" height="278" role="img" aria-label="TDC（Time-to-Digital Converter）：如何用皮秒尺子量相位" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>TDC（Time-to-Digital Converter）：如何用皮秒尺子量相位</title>
 <defs>
   <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
   <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
@@ -9,7 +9,7 @@
   <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
 </defs>
 <rect x="0.75" y="0.75" width="718.5" height="276.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">时间数字转换器（TDC）：如何用皮秒尺子量相位</text>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">TDC（Time-to-Digital Converter）：如何用皮秒尺子量相位</text>
 <text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">就像游标卡尺用主尺与副尺格距差读出 0.1 mm，Vernier TDC 用两链延迟差突破单门极限</text>
 <rect x="16" y="54" width="338" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
@@ -39,7 +39,7 @@
 <text x="185.0" y="222.6" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2563eb">最小刻度 Δt = τ_inv ≈ 10~20 ps (工艺硬上限)</text>
 <rect x="368" y="54" width="336" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
 <rect x="380" y="65" width="3.5" height="13" rx="1.5" fill="#0d9488"/>
-<text x="389.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 游标（Vernier）TDC：用两链延迟差突破门延迟</text>
+<text x="389.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) Vernier TDC：用两链延迟差突破门延迟</text>
 <text x="382.0" y="104.0" text-anchor="start" font-size="10" font-weight="700" fill="#2563eb">慢链 τ_1</text>
 <rect x="436.0" y="90.0" width="56.0" height="26.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="464.0" y="107.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">15 ps</text>

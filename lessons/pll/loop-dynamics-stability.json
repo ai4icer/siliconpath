@@ -2,7 +2,7 @@
   "id": "pll.loop-dynamics-stability",
   "domain": "pll",
   "stage": 10,
-  "title_zh": "环路动力学与稳定性",
+  "title_zh": "Loop Dynamics 与稳定性",
   "title_en": "Loop Dynamics and Stability",
   "reading_minutes": 14,
   "status": "draft",

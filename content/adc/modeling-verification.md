@@ -3,7 +3,7 @@ id: adc.modeling-verification
 domain: adc
 stage: 100
 title_en: Behavioral Modeling and Verification
-title_zh: 行为建模与验证
+title_zh: Coherent Sampling 与 ADC 建模验证
 prereqs:
   - id: adc.snr-enob-metrics
     type: hard

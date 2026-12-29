@@ -3,7 +3,7 @@ id: analog.ota-and-opamp
 domain: analog
 stage: 50
 title_en: Operational Transconductance Amplifiers and Two-Stage Op-Amps
-title_zh: 跨导运放与两级米勒运放
+title_zh: OTA 与两级 Miller Op-Amp
 prereqs:
   - id: analog.differential-pairs
     type: hard

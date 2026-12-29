@@ -3,7 +3,7 @@ id: adc.comparator-design
 domain: adc
 stage: 50
 title_en: Comparator Design
-title_zh: 比较器设计
+title_zh: StrongARM 动态 Comparator 设计
 prereqs:
   - id: adc.flash-architecture
     type: hard

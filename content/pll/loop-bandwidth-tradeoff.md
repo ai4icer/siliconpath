@@ -3,7 +3,7 @@ id: pll.loop-bandwidth-tradeoff
 domain: pll
 stage: 50
 title_en: The Loop-Bandwidth Tradeoff
-title_zh: 环路带宽的权衡
+title_zh: Loop Bandwidth 权衡
 prereqs:
   - id: pll.phase-noise-and-jitter
     type: hard

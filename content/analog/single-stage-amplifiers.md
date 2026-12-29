@@ -3,7 +3,7 @@ id: analog.single-stage-amplifiers
 domain: analog
 stage: 10
 title_en: "Single-Stage Amplifiers: CS, CG, and Source Follower"
-title_zh: 单级放大器：共源、共栅与源随器
+title_zh: "单级放大器：CS、CG 与 Source Follower"
 prereqs:
   - id: analog.mos-physics-biasing
     type: hard

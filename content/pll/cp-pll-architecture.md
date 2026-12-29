@@ -3,7 +3,7 @@ id: pll.cp-pll-architecture
 domain: pll
 stage: 10
 title_en: Charge-Pump PLL Architecture
-title_zh: 电荷泵 PLL 架构
+title_zh: Charge-Pump PLL (CP-PLL) 架构
 prereqs:
   - id: pll.loop-dynamics-stability
     type: hard

@@ -2,7 +2,7 @@
   "id": "adc.comparator-design",
   "domain": "adc",
   "stage": 50,
-  "title_zh": "比较器设计",
+  "title_zh": "StrongARM 动态 Comparator 设计",
   "title_en": "Comparator Design",
   "reading_minutes": 13,
   "status": "draft",
@@ -46,7 +46,7 @@
       "kind": "section",
       "heading": "2. 指数再生时间与亚稳态风险",
       "body": [
-        "正反馈再生时间常数 $\\tau = C / g_m$，把初始差分电压 $V_{\\text{initial}}$ 放大到满逻辑摆幅 $V_{\\text{logic}}$ 所需时间为：$$t_{\\text{dec}} = \\tau \\ln\\!\\left(\\frac{V_{\\text{logic}}}{V_{\\text{initial}}}\\right)$$输入越接近零，$t_{\\text{dec}}$ 按对数疯狂拉长——恰好为零时无限卡在中间态，即**亚稳态（Metastability）**！同时开关瞬态会通过 $C_{\\text{gd}}$ 向输入端倒灌尖峰，即**回踢噪声（Kickback Noise）**。"
+        "正反馈再生时间常数 $\\tau = C / g_m$，把初始差分电压 $V_{\\text{initial}}$ 放大到满逻辑摆幅 $V_{\\text{logic}}$ 所需时间为：$$t_{\\text{dec}} = \\tau \\ln\\!\\left(\\frac{V_{\\text{logic}}}{V_{\\text{initial}}}\\right)$$输入越接近零，$t_{\\text{dec}}$ 按对数疯狂拉长——恰好为零时无限卡在中间态，即**亚稳态（Metastability）**！同时开关瞬态会通过 $C_{\\text{gd}}$ 向输入端倒灌尖峰，即**Kickback Noise（回馈毛刺）**。"
       ],
       "worked_example": {
         "title": "例题 · 再生时间与预算冲突",
@@ -97,12 +97,12 @@
       "prompt": "比较器开关判决瞬间，大摆幅节点电压经寄生电容 $C_{\\text{gd}}$ 反向耦合干扰敏感输入端的现象叫什么？",
       "options": [
         "亚稳态",
-        "回踢噪声（Kickback Noise）",
+        "Kickback Noise（回馈毛刺）",
         "热漂移",
         "量子隧穿"
       ],
       "answer": 1,
-      "explanation": "回踢噪声会污染输入采样电容上的电荷，常需加入隔离预放大或中和电容。"
+      "explanation": "Kickback Noise会污染输入采样电容上的电荷，常需加入隔离预放大或中和电容。"
     },
     {
       "id": "q3",
