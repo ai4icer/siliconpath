@@ -2,12 +2,19 @@
 (function () {
   const NS = "http://www.w3.org/2000/svg";
   const STAGES = [0, 1, 10, 50, 100];
-  const STAGE_NAMES = {
+  const STAGE_NAMES_ZH = {
     0: ["STAGE 0", "领域地图"],
     1: ["STAGE 1", "心智模型"],
     10: ["STAGE 10", "机制与计算"],
     50: ["STAGE 50", "工程权衡"],
     100: ["STAGE 100", "前沿架构"],
+  };
+  const STAGE_NAMES_EN = {
+    0: ["STAGE 0", "Landscape"],
+    1: ["STAGE 1", "Mental Model"],
+    10: ["STAGE 10", "Mechanism & Math"],
+    50: ["STAGE 50", "Trade-offs"],
+    100: ["STAGE 100", "Frontier"],
   };
   const DOMAIN_COLOR = { analog: "#d97706", pll: "#3b5bdb", adc: "#0d9488", rf: "#db2777", digital: "#7c3aed" };
   const DOMAIN_ORDER = { analog: 0, pll: 1, adc: 2, rf: 3, digital: 4 };
@@ -42,7 +49,7 @@
       const tok = tokens[idx];
       const u = textUnits(tok);
       // Keep closing punctuation attached to the previous line instead of starting line 2 with '、'
-      if (/^[、，：:）)]$/.test(tok) && cur) {
+      if (/^[、，,：:）)]$/.test(tok) && cur) {
         cur += tok;
         curU += u;
         idx++;
@@ -123,8 +130,11 @@
     const worldW = cursor - COL_GAP + PAD_X;
     const worldH = HEAD_H + maxRows * (NODE_H + ROW_GAP) - ROW_GAP + PAD_BOTTOM;
 
+    const isEn = opts.lang === "en" || Boolean(window.SiliconI18n && window.SiliconI18n.isEn());
+    const STAGE_NAMES = isEn ? STAGE_NAMES_EN : STAGE_NAMES_ZH;
+
     container.innerHTML = "";
-    const svg = el("svg", { class: "graph-svg", role: "img", "aria-label": "SiliconPath 知识图谱" }, container);
+    const svg = el("svg", { class: "graph-svg", role: "img", "aria-label": isEn ? "SiliconPath Concept Graph" : "SiliconPath 知识图谱" }, container);
     const defs = el("defs", {}, svg);
     function mkArrow(id, color) {
       const mk = el("marker", { id, viewBox: "0 0 10 10", refX: "8.5", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto" }, defs);
@@ -152,7 +162,7 @@
       const t2 = el("text", { x: x + 2, y: 50, "font-size": "14", "font-weight": "800", fill: "#0f172a" }, viewport);
       t2.textContent = zh;
       const cnt = el("text", { x: x + bandW - 2, y: 50, "text-anchor": "end", "font-size": "11.5", "font-weight": "600", fill: "#94a3b8" }, viewport);
-      cnt.textContent = cols[st].length ? `${cols[st].length} 节` : "";
+      cnt.textContent = cols[st].length ? (isEn ? `${cols[st].length} ${cols[st].length === 1 ? "node" : "nodes"}` : `${cols[st].length} 节`) : "";
       cols[st].forEach((n, ri) => {
         const sub = Math.floor(ri / rowsPer[st]);
         const row = ri % rowsPer[st];
@@ -225,7 +235,9 @@
       el("rect", { x: 0, y: 12, width: 3.5, height: NODE_H - 24, rx: 1.75, fill: dc }, g);
       el("circle", { cx: NODE_W - 13, cy: 13, r: 4, fill: pal.dot }, g);
 
-      const lines = wrapTitle(n.title_zh || n.id, 13.6, 2);
+      const primaryTitle = isEn ? (n.title_en || n.title_zh || n.id) : (n.title_zh || n.id);
+      const secondaryTitle = isEn ? (n.title_zh || "") : (n.title_en || "");
+      const lines = wrapTitle(primaryTitle, 13.6, 2);
       if (lines.length >= 2) {
         lines.forEach((ln, i) => {
           const t = el("text", { x: 14, y: 25 + i * 18, "font-size": "13", "font-weight": "700", fill: "#0f172a" }, g);
@@ -235,7 +247,7 @@
         const t = el("text", { x: 14, y: 26, "font-size": "13", "font-weight": "700", fill: "#0f172a" }, g);
         t.textContent = lines[0] || "";
         const sub = el("text", { x: 14, y: 45, "font-size": "10.5", fill: "#64748b" }, g);
-        sub.textContent = truncUnits(n.title_en || "", 15.5);
+        sub.textContent = truncUnits(secondaryTitle, 15.5);
       }
       if (domain === "all") {
         const tag = el("text", {

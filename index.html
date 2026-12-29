@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M9 22 16 10l7 12' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='22' r='3' fill='%23f59e0b'/%3E%3Ccircle cx='16' cy='10' r='3' fill='%233b5bdb'/%3E%3Ccircle cx='23' cy='22' r='3' fill='%23db2777'/%3E%3C/svg%3E">
-  <title>SiliconPath — 人人都能利用 AI 设计芯片</title>
-  <meta name="description" content="人人都能利用 AI 设计芯片。SiliconPath 为 AI 时代而生：从高中生到跨界工程师，概念图谱导航、按需微切片、动画与例题、即时判分验证掌握。124 个概念节点、72 节互动课、340 道判分题、205 页五卷教材。">
-  <link rel="stylesheet" href="site/style.css?v=24fa9b96">
+  <title>SiliconPath — 人人都能利用 AI 设计芯片 | Everyone Can Design Chips with AI</title>
+  <meta name="description" content="人人都能利用 AI 设计芯片 | Everyone can design chips with AI. SiliconPath 面向零基础与跨界工程师的开源芯片设计互动教科书与概念图谱（Analog / PLL / ADC / RF / Digital），按需微切片、物理仿真与即时判分验证掌握。">
+  <link rel="stylesheet" href="site/style.css?v=1f5295a9">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 </head>
 <body>
@@ -18,22 +18,25 @@
         <span>SiliconPath</span>
         <span class="brand-sub">芯片设计互动教科书</span>
       </a>
-      <nav class="navlinks" aria-label="主导航">
-        <a href="#home" data-nav="home">首页</a>
-        <a href="#lesson/pll.what-is-a-pll" data-nav="lesson">第一课</a>
-        <a href="#graph?domain=pll" data-nav="graph">概念图谱</a>
-        <a href="#animations" data-nav="animations">动画实验室</a>
-        <a href="#planner" data-nav="planner">学习路径</a>
-        <a href="#books" data-nav="books">五卷教材</a>
-      </nav>
+      <div class="topbar-actions">
+        <nav class="navlinks" aria-label="主导航">
+          <a href="#home" data-nav="home">首页</a>
+          <a href="#lesson/pll.what-is-a-pll" data-nav="lesson">第一课</a>
+          <a href="#graph?domain=pll" data-nav="graph">概念图谱</a>
+          <a href="#animations" data-nav="animations">动画实验室</a>
+          <a href="#planner" data-nav="planner">学习路径</a>
+          <a href="#books" data-nav="books">五卷教材</a>
+        </nav>
+        <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch to English">EN</button>
+      </div>
     </div>
   </header>
 
   <main class="app-main" id="app"></main>
 
   <footer class="site-footer">
-    <span>内容 CC BY-SA 4.0 · 代码 MIT</span>
-    <span>学习进度只保存在本机浏览器 · <a href="https://github.com/ai4icer/siliconpath" target="_blank" rel="noopener">GitHub</a></span>
+    <span data-i18n="footer-license">内容 CC BY-SA 4.0 · 代码 MIT</span>
+    <span><span data-i18n="footer-privacy">学习进度只保存在本机浏览器 · </span><a href="https://github.com/ai4icer/siliconpath" target="_blank" rel="noopener">GitHub</a></span>
   </footer>
 
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -42,9 +45,10 @@
   <script src="compiler.js?v=1abb4bbf"></script>
   <script src="review.js?v=d96c7cd7"></script>
   <script src="site/math.js?v=f8b796f8"></script>
-  <script src="site/graph.js?v=9d1bc9bc"></script>
+  <script src="site/i18n.js?v=19652654"></script>
+  <script src="site/graph.js?v=7fc5c65c"></script>
   <script src="site/animations.js?v=ab005954"></script>
-  <script src="site/lesson.js?v=a7abedf6"></script>
-  <script src="site/app.js?v=eb311517"></script>
+  <script src="site/lesson.js?v=1822dc52"></script>
+  <script src="site/app.js?v=a6e4d2d0"></script>
 </body>
 </html>

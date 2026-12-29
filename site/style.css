@@ -107,6 +107,26 @@ h1, h2, h3 { letter-spacing: -0.015em; }
   padding-left: 10px;
   border-left: 1px solid var(--line);
 }
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.lang-toggle {
+  flex: none;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.lang-toggle:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-50); }
 .navlinks { display: flex; align-items: center; gap: 2px; }
 .navlinks a {
   padding: 7px 12px;
@@ -120,7 +140,7 @@ h1, h2, h3 { letter-spacing: -0.015em; }
 .navlinks a:hover { background: #f1f5f9; color: var(--ink); }
 .navlinks a.active { background: var(--brand-50); color: var(--brand); }
 
-@media (max-width: 860px) {
+@media (max-width: 940px) {
   .brand-sub { display: none; }
 }
 @media (max-width: 720px) {
@@ -132,10 +152,17 @@ h1, h2, h3 { letter-spacing: -0.015em; }
     gap: 6px;
     padding: 10px 16px 8px;
   }
+  .topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
   .navlinks {
+    flex: 1;
+    min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
-    margin: 0 -16px;
+    margin: 0 0 0 -16px;
     padding: 0 12px;
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%);
   }
@@ -869,6 +896,15 @@ h1, h2, h3 { letter-spacing: -0.015em; }
 .prereq-inline { font-size: 12.5px; color: var(--muted); margin-left: 4px; }
 .prereq-inline a { font-weight: 600; }
 
+.en-prose-note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 12px;
+}
 .micro-tray {
   margin-top: 12px;
   padding: 14px 16px;
@@ -1640,3 +1676,16 @@ ul.micro-list li { margin-bottom: 5px; font-size: 13.5px; break-inside: avoid; }
 @media (max-width: 720px) { .site-footer { padding: 20px 16px 32px; } }
 
 .drawer .worked-box .wtitle::before { display: none; }
+
+/* English CSS badge overrides */
+html[lang="en"] .ob-q::before { content: "Obstacle"; }
+html[lang="en"] .ob-a::before { content: "Insight"; }
+html[lang="en"] .ob-q, html[lang="en"] .ob-a { padding-left: 88px; }
+html[lang="en"] .deriv-box .dtitle::before { content: "Derivation"; }
+html[lang="en"] .worked-box .wtitle::before { content: "Example"; }
+html[lang="en"] .bait-q::before { content: "Myth"; }
+html[lang="en"] .bait-a::before { content: "Fix"; }
+html[lang="en"] .ref-drawer > summary::after { content: "Show ▾"; }
+html[lang="en"] .ref-drawer[open] > summary::after { content: "Hide ▴"; }
+html[lang="en"] details.panel > summary::after { content: "Expand"; }
+html[lang="en"] details.panel[open] > summary::after { content: "Collapse"; }
