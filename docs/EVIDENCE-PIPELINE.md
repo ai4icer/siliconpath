@@ -49,10 +49,20 @@ referenced; source text, figures and layout are not reproduced.
 A chapter or node promotion passes all of the following before it is marked
 reviewed:
 
+- deterministic checks first: recomputation scripts actually run, citation
+  mapping exists, and text-overlap screening against cited sources passes;
 - cross-model review of formulas, numbers and concepts;
 - validator checks (graph, anchors, figures, repository hygiene);
 - rendered-output check of the page or PDF a reader actually opens;
 - citation check: every external number has a source and conditions, or NR.
+
+Only published, publicly citable sources feed automated drafting. Material
+that is not publicly citable may suggest a topic to investigate, but never
+enters the automated publication path. If evidence is missing or a check
+fails, the cycle stops and records why instead of generating from model
+memory. Changes that upgrade a claim to a general rule, alter an established
+conclusion, or involve conflicting metrics wait for weekly audit rather than
+auto-publishing.
 
 Generation speed is capped by verification capacity: if review rejects a
 batch or citations are incomplete, the next cycle fixes that batch before
@@ -88,9 +98,12 @@ SiliconPath 不是论文摘要合集。文献是证据层；图谱、课程、�
 
 章节或节点升级为 reviewed 前必须全部通过：
 
+- 确定性检查先行：复算脚本实际运行通过、引用映射存在、与引用来源的文本重合筛查通过；
 - 异模型审阅公式、数字与概念；
 - 校验器检查（图谱、锚点、配图、仓库卫生）；
 - 渲染检查读者实际打开的页面或 PDF；
 - 引用检查：每个外部数字都有来源与条件，或标 NR。
+
+只有已发表、公开可引用的来源进入自动起草。不可公开引用的材料至多提示待查选题，永不进入自动发布链。证据缺失或检查失败时，本轮停止并记录原因，不靠模型记忆硬生成。把论断升级为通用规则、修改既有结论或涉及指标冲突的改动，等待周审计合入，不自动发布。
 
 生成速度以验证能力为上限：审阅打回或引用不完整时，下一轮先修复该批，再写新内容。
