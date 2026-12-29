@@ -206,14 +206,14 @@ def load_micro(zh_micro):
     return micro, micro_cards
 
 
-def stamp_asset_versions():
-    """Cache-bust local js/css refs in index.html with ?v=<content hash>.
+def stamp_asset_versions(live_stats=None):
+    """Cache-bust local js/css and OG image refs in index.html with ?v=<content hash>.
 
     GitHub Pages serves assets with long cache headers, so returning
     visitors kept seeing the old hero after a deploy. Stamping each
     local asset with the first 8 hex chars of its sha256 makes the URL
-    change exactly when the file changes. External (https://) refs and
-    data: URIs are left untouched.
+    change exactly when the file changes. External (https://) refs
+    (other than our own site/og-card.png) and data: URIs are left untouched.
     """
     index = ROOT / "index.html"
     html = index.read_text(encoding="utf-8")
@@ -231,9 +231,32 @@ def stamp_asset_versions():
         repl,
         html,
     )
+
+    og_png = ROOT / "site" / "og-card.png"
+    if og_png.is_file():
+        og_digest = hashlib.sha256(og_png.read_bytes()).hexdigest()[:8]
+        stamped = re.sub(
+            r'(content="https://ai4icer\.github\.io/siliconpath/site/og-card\.png)(?:\?v=[0-9a-f]+)?"',
+            rf'\1?v={og_digest}"',
+            stamped,
+        )
+
+    if live_stats:
+        summary = (
+            f"高中生直通前沿芯片设计 · Open-source interactive IC textbook &amp; concept graph "
+            f"(Analog / PLL / ADC / RF / Digital): {live_stats['total_nodes']} nodes, "
+            f"{live_stats['concept_count']} lessons, {live_stats['total_quizzes']} quizzes, "
+            f"{live_stats['volume_count']} volumes ({live_stats['total_pages']} pp)."
+        )
+        stamped = re.sub(
+            r'(<meta\s+(?:property="og:description"|name="twitter:description")\s+content=")[^"]*(")',
+            rf'\g<1>{summary}\g<2>',
+            stamped,
+        )
+
     if stamped != html:
         index.write_text(stamped, encoding="utf-8")
-    return len(re.findall(r'\.(?:js|css)\?v=[0-9a-f]{8}"', stamped))
+    return len(re.findall(r'\.(?:js|css|png)\?v=[0-9a-f]{8}"', stamped))
 
 
 def main():
@@ -297,7 +320,16 @@ def main():
         f"pll_pdf_pages={pdf_pages['pll']}, vol1_pdf_pages={pdf_pages['vol1']}, "
         f"total_pdf_pages={pdf_pages['total']}"
     )
-    print(f"stamped {stamp_asset_versions()} asset version(s) in index.html")
+    lesson_quizzes = sum(len(l.get("quiz") or []) for l in full_lessons.values())
+    micro_quizzes = sum(1 for m in zh_micro.values() if m.get("quiz"))
+    live_stats = {
+        "total_nodes": len(nodes) + len(micro),
+        "concept_count": len(nodes),
+        "total_quizzes": lesson_quizzes + micro_quizzes,
+        "volume_count": len(pdf_pages["volumes"]) or 5,
+        "total_pages": pdf_pages["total"],
+    }
+    print(f"stamped {stamp_asset_versions(live_stats)} asset version(s) in index.html")
 
 
 if __name__ == "__main__":
