@@ -5,15 +5,14 @@
     - 卷二 PLL（Ch1–Ch6，`29` 页，16 张代码生成 SVG 全量嵌入，18/18 节点已锚定可点击跳转回网页互动课；原 28 页因增设章节顶部可点击锚点徽标微增 1 页且末尾页均衡）。
     - 卷一 模拟基础第 1 章（`ch01-single-stage.md`，9 页，6 张代码 SVG `fig_v1_1`–`fig_v1_6`，5 个节点锚定）与第 2 章（`ch02-diffpair-noise.md`，15 页，Muse 起草 + 异模型审阅，4 张代码 SVG `fig_v1_7`–`fig_v1_10`，2 个节点锚定；M4 互审顺手修复 p24 处 `v_{n,in}` / `V_{in}` 触发 Typst `in` 关键字渲染为 `∈` 的问题及 `\frac{\overline{v_{n,\text{in}}^2}}{\Delta f}` 排版）。
     - 网页 ↔ PDF 双向精确锚定：`book/build_book.py` 通过 `typst query` 自动导出 `book/anchors.json`（**25 个节点** = 18 PLL + 7 模拟基础），`tools/build_site_data.py` 以 `anchors.json` 为唯一页码事实源自动灌入 `data.js`、`site/site-lessons.js` 与 `renderCardFallback`。
-  - **网页层（M1–M7 闭环完成 · 五大领域全部点亮）**：
+  - **网页层（M1–M8 闭环完成 · 五卷大一统）**：
     - 三入口极简首屏（模拟基础 / PLL / ADC / RF 前端 / 数字与系统 **5/5 领域全部亮蓝可用**）+ 可缩放/拖拽/点击概念图谱（72 概念节点 + 52 微切片 = **124 节点，116 边**，支持 72 节点五领域分带全景与缩放）。
-    - **72/72 节中文互动详课**（模拟基础 `12/12` + PLL `18/18` + ADC `18/18` + RF 前端 `12/12` + 数字与系统 `12/12`；共 `288` 道课后题，零兜底卡片）+ **52/52 中文微切片**（`52` 道自测）= **340 道自动判分题**；`tools/make_site_figs.py` 维护 12 张纯 Python 矢量配图（`site/figs/*.svg`，含 4 ADC + 4 RF + 4 数字；全仓共 `38` 张有效 XML SVG）。
-    - **6 个纯 Canvas 实时物理仿真动画**（`site/animations.js`：PLL 锁定、相位噪声带宽分工、采样量化、Sigma-Delta 调制与噪声整形、RF 接收机级联 NF/IIP3/SFDR、高速 SerDes 信道损耗/CTLE+DFE 眼图；零视频文件、零外部库），同步挂入 `#animations` 实验室与 13 处互动课内（`anim_slot`）。
-    - 动态小节编号修复；全站 **0 处外跳 GitHub**。
-  - **CI 闭环（M4 + M5 + M6 + M7）**：
-    - `tools/validate.py --full` 覆盖 L1/L2 DAG + 书/节点锚点存在性与分卷拓扑序 + `book/figs/` 与 `site/figs/` 全部 SVG XML / 无 `@FIG` 或 LaTeX 泄露 + 详课 JSON 解析后控制字符检查 + `STATE.md` 页数对账 + 公开安全加盐 SHA-256 脱敏与通用 PII/路径/密钥扫描。
-- 协同留言：按 `docs/COLLAB.md`，M0–M7 全部里程碑闭环完成并推 `main`（M7 未改动 `book/chapters*`、`book/*.pdf` 或 `book/anchors.json`，总页数维持 `53 = 24 + 29` 精确同步）。
+    - **72/72 节中文互动详课**（`288` 道课后题，零兜底卡片）+ **52/52 中文微切片**（`52` 道自测）= **340 道自动判分题**；`tools/make_site_figs.py` 维护 12 张纯 Python 矢量配图（`site/figs/*.svg`，含 4 ADC + 4 RF + 4 数字；全仓共 `38` 张有效 XML SVG）。
+    - **6 个纯 Canvas 实时物理仿真动画**（`site/animations.js`，零视频文件、零外部库），同步挂入 `#animations` 实验室与 13 处互动课内（`anim_slot`）。
+    - **#planner 真判分升级（M8）**：五卷 Capstone 一键目标 + 分领域已掌握筛选 + **零自报自动判分诊断跳级** + **轮换题库 1/3/7/21 天自动判分间隔复习**（支持未到期提前交错抽测）；全站 **0 处外跳 GitHub**。
+  - **CI 闭环（M4–M8）**：
+    - `tools/validate.py --full`（L1/L2 DAG + 25 锚点拓扑序 + 38 SVGs + JSON 控制字符防泄露 + `STATE.md` 页数对账 + 加盐 SHA-256 脱敏扫描）+ **`tools/test_platform.js`**（5 卷 Capstone 拓扑测试 + 间隔复习单测 + **6 个 L3 物理模型数值断言** + **340 题题库卫生审计**），已全部接入 `.github/workflows/validate.yml`。
+- 协同留言：按 `docs/COLLAB.md`，M0–M8 网页与图谱全里程碑闭环完成并推 `main`（PDF 页数维持 `53 = 24 + 29` 与 `book/anchors.json` 精确同步）。
 - 下一节：
-  - 持续推进（Muse）：按 `book/OUTLINE-1000.md` 推进卷一第 3 章（反馈与稳定性）及 `content/{analog,rf,digital}/` 异模型复审。
-  - 持续推进（Antigravity / M8）：升级 `#planner` 为**真自动判分诊断跳级与 1/3/7/21 天间隔复习（零自报）** + 五卷 Capstone 一键路径 + 新增 `tools/test_platform.js`（L3 物理模型与平台断言）接入 CI！
+  - 持续推进（Muse）：按 `book/OUTLINE-1000.md` 每日推进卷一第 3 章起（反馈与稳定性）及 `content/{analog,rf,digital}/` 异模型复审与人工核验；新增章节只需加 `<!-- @node: <id> -->` 并跑 `build_book.py` 即可自动同步双向锚点。
 - 目标：1000+ 页；每日 1 节约 8-15 页（按卷独立输出 PDF，避免卷一扩写影响卷二页码）

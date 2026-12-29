@@ -130,10 +130,10 @@ to stage 100 (72 concept nodes + 52 micro-nodes = 124 validated nodes).
 - [x] Schema + L1/L2 validator + negative test
 - [x] PLL micro-node list: 52 JIT prerequisite slices, 268 min total (docs/MICRO-NODES.md); bodies written just-in-time
       (math/physics/circuit primitives, 3–8 min each)
-- [ ] Diagnostic placement (test-first, skip known slices)
-- [ ] Spaced-review queue (1/3/7/21 days) + interleaved checkpoints
+- [x] Diagnostic placement (auto-graded MCQ/numeric micro-slices, zero self-reporting)
+- [x] Spaced-review queue (1/3/7/21 days) + interleaved checkpoints (auto-graded, rotates lesson questions)
 - [ ] AI tutor protocol (Socratic / Feynman / grader, anti-copy rules)
-- [ ] L3 numeric checks (runnable claim assertions)
+- [x] L3 numeric checks (`tools/test_platform.js` asserting all 6 physics models + 5 capstones + 340 quizzes in CI)
 - [x] Path compiler on the site (pick target + known nodes → path + micro-slices)
-- [ ] Bilingual node bodies (EN + 中文)
+- [x] Bilingual node bodies (EN nodes + 72/72 中文互动详课 + 52/52 中文微切片)
 - [ ] Experience cards

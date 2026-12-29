@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+/**
+ * SiliconPath M8 Automated Platform & L3 Physics Verification Suite.
+ * Pure Node.js (stdlib assert/fs/path), zero external npm dependencies.
+ *
+ * Usage: node tools/test_platform.js
+ */
+"use strict";
+
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.resolve(__dirname, "..");
+const data = require(path.join(ROOT, "data.js"));
+const lessonsBundle = require(path.join(ROOT, "site", "site-lessons.js"));
+const { compilePath } = require(path.join(ROOT, "compiler.js"));
+const { REVIEW_INTERVALS_DAYS, nextReviewState, dueReviewItems } = require(path.join(ROOT, "review.js"));
+const anim = require(path.join(ROOT, "site", "animations.js"));
+
+// ============================================================================
+// 1. DAG & Path Compiler across all 5 Volume Capstones
+// ============================================================================
+const byId = {};
+data.nodes.forEach(n => { byId[n.id] = n; });
+
+const CAPSTONES = [
+  "analog.layout-matching-pvt",
+  "pll.frontier-clocking",
+  "adc.frontier-converters",
+  "rf.frontier-mmwave",
+  "digital.ams-soc-verification",
+];
+
+CAPSTONES.forEach(capId => {
+  assert(byId[capId], `missing capstone node ${capId}`);
+  const res = compilePath(data, capId, []);
+  assert(res.path.length >= 8, `capstone ${capId} path too short: ${res.path.length}`);
+  assert.strictEqual(res.path[res.path.length - 1].id, capId, `path must end at ${capId}`);
+  assert(res.micro.length > 0, `capstone ${capId} must include micro-slices`);
+
+  const pos = {};
+  res.path.forEach((n, i) => { pos[n.id] = i; });
+  res.path.forEach(n => {
+    (byId[n.id].prereqs || []).forEach(p => {
+      if (p.type === "hard") {
+        assert(pos[p.id] !== undefined, `hard prereq ${p.id} missing for ${n.id}`);
+        assert(pos[p.id] < pos[n.id], `topo violation: ${p.id} (${pos[p.id]}) >= ${n.id} (${pos[n.id]})`);
+      }
+    });
+  });
+});
+
+// Verify cross-domain inclusion & pruning on the 5-volume capstone
+const fullSoC = compilePath(data, "digital.ams-soc-verification", []);
+const socDomains = new Set(fullSoC.path.map(n => byId[n.id].domain));
+assert(socDomains.size >= 4, `expected digital capstone to span >=4 domains, got ${[...socDomains].join(",")}`);
+const prunedSoC = compilePath(data, "digital.ams-soc-verification", ["digital.rtl-to-gds-flow"]);
+assert(prunedSoC.skipped.includes("digital.rtl-to-gds-flow"), "known node must appear in skipped");
+assert(!prunedSoC.path.some(n => n.id === "digital.rtl-to-gds-flow"), "known node must be pruned from path");
+
+// ============================================================================
+// 2. Spaced-Review Scheduler (1 / 3 / 7 / 21 days)
+// ============================================================================
+const t0 = 1_700_000_000_000;
+const DAY = 24 * 60 * 60 * 1000;
+assert.deepStrictEqual(REVIEW_INTERVALS_DAYS, [1, 3, 7, 21]);
+let s = nextReviewState(null, true, t0);
+assert.strictEqual(s.step, 0);
+assert.strictEqual(s.due, t0 + 1 * DAY);
+s = nextReviewState(s, true, t0);
+assert.strictEqual(s.step, 1);
+assert.strictEqual(s.due, t0 + 3 * DAY);
+s = nextReviewState(s, true, t0);
+assert.strictEqual(s.step, 2);
+assert.strictEqual(s.due, t0 + 7 * DAY);
+s = nextReviewState(s, true, t0);
+assert.strictEqual(s.step, 3);
+assert.strictEqual(s.due, t0 + 21 * DAY);
+s = nextReviewState(s, true, t0);
+assert.strictEqual(s.step, 3, "interval must cap at 21 days");
+s = nextReviewState(s, false, t0);
+assert.strictEqual(s.step, 0, "miss must reset to 1 day");
+assert.strictEqual(s.due, t0 + 1 * DAY);
+
+const qTest = {
+  b: { step: 0, due: t0 + 5000 },
+  a: { step: 1, due: t0 + 1000 },
+  future: { step: 2, due: t0 + 999999 },
+};
+assert.deepStrictEqual(dueReviewItems(qTest, t0 + 10000), ["a", "b"]);
+
+// ============================================================================
+// 3. L3 Physics Model Assertions (all 6 real-time Canvas models)
+// ============================================================================
+const animList = anim.list();
+assert.strictEqual(animList.length, 6, `expected 6 animations, got ${animList.length}`);
+const animIds = new Set(animList.map(x => x.id));
+const P = anim.physics;
+
+// 3.1 pllLockModel
+const pll = P.pllLockModel({ fcHz: 500e3, zeta: 0.707, dfOutHz: 40e6 });
+assert(pll.pmDeg >= 64 && pll.pmDeg <= 67, `pllLockModel pmDeg=${pll.pmDeg}`);
+const pllLast = pll.samples[pll.samples.length - 1];
+assert(Math.abs(pllLast.dfMHz - 40.0) <= 0.4, `pllLockModel final dfMHz=${pllLast.dfMHz}`);
+assert(Math.abs(pllLast.phiDeg) < 0.5, `pllLockModel final phiDeg=${pllLast.phiDeg}`);
+
+// 3.2 phaseNoiseModel
+const pn = P.phaseNoiseModel({ fBwHz: 527e3, linEqDbc: -150, vco1MDbc: -120 });
+assert(Number.isFinite(pn.jitterFs) && pn.jitterFs > 0, `phaseNoiseModel jitterFs=${pn.jitterFs}`);
+assert(pn.fOptHz >= 350e3 && pn.fOptHz <= 750e3, `phaseNoiseModel fOptHz=${pn.fOptHz}`);
+
+// 3.3 samplingModel
+const sm8 = P.samplingModel({ fInMHz: 62, fsMHz: 50, bits: 8 });
+const sm10 = P.samplingModel({ fInMHz: 62, fsMHz: 50, bits: 10 });
+assert.strictEqual(sm8.aliased, true, "62 MHz @ 50 MS/s must alias");
+assert(Math.abs(sm8.fAliasMHz - 12.0) < 1e-6, `fAliasMHz=${sm8.fAliasMHz}`);
+assert(Math.abs((sm10.sqnrIdealDb - sm8.sqnrIdealDb) - 12.0412) <= 0.1, `2-bit SQNR step=${sm10.sqnrIdealDb - sm8.sqnrIdealDb}`);
+
+// 3.4 sigmaDeltaModel
+for (const order of [0, 1, 2]) {
+  const s32 = P.sigmaDeltaModel({ order, osr: 32, amp: 0.5, nFft: 1024 });
+  const s64 = P.sigmaDeltaModel({ order, osr: 64, amp: 0.5, nFft: 1024 });
+  const expGain = 6 * order + 3;
+  assert(Math.abs((s64.sqnrIdealDb - s32.sqnrIdealDb) - expGain) <= 0.2, `SD OSR gain L=${order}`);
+}
+const sd64 = P.sigmaDeltaModel({ order: 2, osr: 64, amp: 0.5, nFft: 1024 });
+assert(Math.abs(sd64.sqnrIdealDb - 85.2) <= 0.5, `SD L=2 OSR=64 sqnr=${sd64.sqnrIdealDb}`);
+
+// 3.5 rfCascadeModel
+const rf1 = P.rfCascadeModel({ preLossDb: 1.5, lnaGainDb: 16, lnaNfDb: 2.0, lnaIip3Dbm: -2.0, mixerNfDb: 11.0, mixerGainDb: 6.0, mixerIip3Dbm: 10.0, pinDbm: -28, bwMhz: 20 });
+const rf2 = P.rfCascadeModel({ preLossDb: 1.5, lnaGainDb: 16, lnaNfDb: 2.0, lnaIip3Dbm: -2.0, mixerNfDb: 11.0, mixerGainDb: 6.0, mixerIip3Dbm: 10.0, pinDbm: -27, bwMhz: 20 });
+assert(Math.abs(rf1.nfTotDb - 4.23) <= 0.05, `RF Friis NF=${rf1.nfTotDb}`);
+const dIm3Rel = (rf2.poutIm3Dbm - rf2.poutFundLinDbm) - (rf1.poutIm3Dbm - rf1.poutFundLinDbm);
+assert(Math.abs(dIm3Rel - 2.0) <= 0.05, `RF 3:1 slope dRel=${dIm3Rel}`);
+assert(Math.abs(rf1.sfdrDb - (2 / 3) * (rf1.iip3TotDbm - rf1.mdsDbm)) <= 0.05, `RF SFDR=${rf1.sfdrDb}`);
+
+// 3.6 serdesEyeModel
+const eyeClosed = P.serdesEyeModel({ channelLossDb: 18, ctleBoostDb: 0, dfeTap1Mv: 0, rjRmsPs: 0.7 });
+const eyeOpen = P.serdesEyeModel({ channelLossDb: 18, ctleBoostDb: 7, dfeTap1Mv: 55, rjRmsPs: 0.7 });
+assert.strictEqual(eyeClosed.isOpen, false, "unequalized 18dB eye must be closed");
+assert(eyeClosed.eyeHeightMv < 60, `unequalized EH=${eyeClosed.eyeHeightMv}`);
+assert.strictEqual(eyeOpen.isOpen, true, "CTLE+DFE eye must be open");
+assert(eyeOpen.eyeHeightMv > 180, `equalized EH=${eyeOpen.eyeHeightMv}`);
+assert(eyeOpen.eyeHeightMv - eyeClosed.eyeHeightMv > 120, "CTLE+DFE must open eye by >120 mV");
+assert(Math.abs(eyeOpen.hPost1EqMv) < Math.abs(eyeOpen.hPost1RawMv), "DFE must reduce post-cursor ISI");
+
+// ============================================================================
+// 4. Full 72-Lesson + 52-Micro Quiz & Content Hygiene Audit
+// ============================================================================
+assert.strictEqual(data.nodes.length, 72, `expected 72 concept nodes, got ${data.nodes.length}`);
+assert.strictEqual(data.micro.length, 52, `expected 52 micro-nodes, got ${data.micro.length}`);
+const missingLessons = data.nodes.filter(n => !n.has_full_lesson).map(n => n.id);
+assert.strictEqual(missingLessons.length, 0, `missing full lessons: ${missingLessons.join(",")}`);
+
+const fullLessons = lessonsBundle.fullLessons || {};
+const zhMicro = lessonsBundle.zhMicro || {};
+assert.strictEqual(Object.keys(fullLessons).length, 72, "expected 72 entries in fullLessons");
+assert.strictEqual(Object.keys(zhMicro).length, 52, "expected 52 entries in zhMicro");
+
+function validateQuizItem(q, ctxLabel) {
+  assert(q && (q.type === "mcq" || q.type === "numeric"), `${ctxLabel}: bad quiz type ${q && q.type}`);
+  assert(typeof q.prompt === "string" && q.prompt.trim().length > 0, `${ctxLabel}: empty prompt`);
+  assert(typeof q.explanation === "string" && q.explanation.trim().length > 0, `${ctxLabel}: empty explanation`);
+  if (q.type === "mcq") {
+    assert(Array.isArray(q.options) && q.options.length >= 3, `${ctxLabel}: mcq needs >=3 options`);
+    assert(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, `${ctxLabel}: bad mcq answer ${q.answer}`);
+  } else {
+    assert(Number.isFinite(q.answer), `${ctxLabel}: non-finite numeric answer`);
+    assert(Number.isFinite(q.tolerance) && q.tolerance > 0, `${ctxLabel}: bad tolerance ${q.tolerance}`);
+  }
+}
+
+function scanStrings(val, ctxLabel) {
+  if (typeof val === "string") {
+    assert(!/[\x00-\x1f]/.test(val), `${ctxLabel}: control char found`);
+    assert(!/\\n(?![a-zA-Z])/.test(val), `${ctxLabel}: literal \\n leak found`);
+    assert(!/github\.com\/[^"'\s]+\/blob\//.test(val), `${ctxLabel}: forbidden github blob link`);
+  } else if (Array.isArray(val)) {
+    val.forEach((x, i) => scanStrings(x, `${ctxLabel}[${i}]`));
+  } else if (val && typeof val === "object") {
+    Object.entries(val).forEach(([k, v]) => scanStrings(v, `${ctxLabel}.${k}`));
+  }
+}
+
+let lessonQuizCount = 0;
+let microQuizCount = 0;
+let animMounts = 0;
+let figRefs = 0;
+
+Object.entries(fullLessons).forEach(([id, lesson]) => {
+  scanStrings(lesson, id);
+  assert(Array.isArray(lesson.quiz) && lesson.quiz.length === 4, `${id}: expected 4 quiz items`);
+  assert(lesson.pass_score >= 1 && lesson.pass_score <= lesson.quiz.length, `${id}: invalid pass_score`);
+  lesson.quiz.forEach((q, i) => { validateQuizItem(q, `${id}.quiz[${i}]`); lessonQuizCount++; });
+  (lesson.sections || []).forEach(sec => {
+    if (sec.figures) {
+      sec.figures.forEach(fig => {
+        figRefs++;
+        assert(fs.existsSync(path.join(ROOT, fig.src)), `${id}: missing figure ${fig.src}`);
+      });
+    }
+    if (sec.anim_slot) {
+      animMounts++;
+      assert(animIds.has(sec.anim_slot.id), `${id}: unknown anim_slot ${sec.anim_slot.id}`);
+    }
+  });
+});
+
+Object.entries(zhMicro).forEach(([id, item]) => {
+  scanStrings(item, id);
+  validateQuizItem(item.quiz, `${id}.quiz`);
+  microQuizCount++;
+});
+
+const totalQuizzes = lessonQuizCount + microQuizCount;
+assert.strictEqual(lessonQuizCount, 288, `expected 288 lesson quizzes, got ${lessonQuizCount}`);
+assert.strictEqual(microQuizCount, 52, `expected 52 micro quizzes, got ${microQuizCount}`);
+assert.strictEqual(totalQuizzes, 340, `expected 340 total quizzes, got ${totalQuizzes}`);
+assert.strictEqual(animMounts, 13, `expected 13 anim_slot mounts, got ${animMounts}`);
+
+console.log(
+  `PASS (test_platform): 5/5 capstone paths, review 1/3/7/21d ok, ` +
+  `6/6 L3 physics models ok, 72 lessons + 52 micro = ${totalQuizzes} auto-graded quizzes ok ` +
+  `(figs=${figRefs}, animMounts=${animMounts})`
+);

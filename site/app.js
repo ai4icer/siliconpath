@@ -130,7 +130,7 @@
       </div>
 
       <div class="honest-strip">
-        <span><b>当前进度（M7 五大领域全亮）：</b>${fullCount}/${data.nodes.length} 节中文互动详课 · ${stats.zh_micro_count} 片微切片 · ${animCount} 个实时动画 · ${stats.anchored_node_count || 0} 处网页↔PDF 双向精确锚点</span>
+        <span><b>当前进度（M8 五卷闭环完成）：</b>${fullCount}/${data.nodes.length} 节中文互动详课 · ${stats.zh_micro_count} 片微切片 · ${animCount} 个实时动画 · ${stats.anchored_node_count || 0} 处网页↔PDF 双向精确锚点</span>
         <span>·</span>
         <span>诚实标注：草稿未经人工终审</span>
       </div>
@@ -255,51 +255,133 @@
 
   function renderPlanner() {
     const sorted = data.nodes.slice().sort((a, b) => a.stage - b.stage || a.id.localeCompare(b.id));
+    const capstones = [
+      { id: "analog.layout-matching-pvt", label: "卷一 · 模拟版图与 PVT 签核" },
+      { id: "pll.frontier-clocking", label: "卷二 · 前沿锁相与时钟架构" },
+      { id: "adc.frontier-converters", label: "卷三 · 前沿数据转换器" },
+      { id: "rf.frontier-mmwave", label: "卷四 · 毫米波相控阵射频" },
+      { id: "digital.ams-soc-verification", label: "卷五 · 数模混合全芯片签核" },
+    ];
+    const domMeta = [
+      ["all", "全部"],
+      ["analog", "模拟基础"],
+      ["pll", "PLL"],
+      ["adc", "ADC"],
+      ["rf", "RF 前端"],
+      ["digital", "数字与系统"],
+    ];
+    const domLabel = { analog: "ANALOG", pll: "PLL", adc: "ADC", rf: "RF", digital: "DIGITAL" };
+    const knownSet = new Set(ctx.knownNodeIds());
+
     appEl.innerHTML = `
       <div class="view-header">
         <div>
-          <h1>路径编译器 · 诊断 · 间隔复习</h1>
-          <p>选择学习目标并勾选已掌握概念，编译器按拓扑顺序输出最短路径与需补微切片，全部链接直开站内课页。</p>
+          <h1>路径编译器 · 真判分诊断 · 间隔复习</h1>
+          <p>选择五卷 Capstone 或任意目标，掌握度一律由站内即时判分验证（零自报）；全部链接直开站内详课。</p>
         </div>
       </div>
       <div class="panel">
-        <label for="pl-target" style="display:block;font-weight:700;font-size:14px;margin-bottom:6px">我想掌握</label>
+        <div style="font-weight:700;font-size:14px;margin-bottom:8px">一键选择五卷 Capstone 终点</div>
+        <div class="filter-group" id="pl-capstones" style="flex-wrap:wrap;margin-bottom:12px">
+          ${capstones.map(c => `<button type="button" class="tab-btn ${c.id === "digital.ams-soc-verification" ? "active" : ""}" data-cap="${M.esc(c.id)}">${M.esc(c.label)}</button>`).join("")}
+        </div>
+        <label for="pl-target" style="display:block;font-weight:700;font-size:14px;margin-bottom:6px">或手动选择目标节点（共 ${sorted.length} 个）</label>
         <select id="pl-target">${sorted.map(n =>
-          `<option value="${M.esc(n.id)}">[Stage ${n.stage}] ${M.esc(n.title_zh)} · ${M.esc(n.title_en)}</option>`
+          `<option value="${M.esc(n.id)}">[${n.domain.toUpperCase()} · Stage ${n.stage}] ${M.esc(n.title_zh)} · ${M.esc(n.title_en)}</option>`
         ).join("")}</select>
-        <div style="margin-top:14px;font-weight:700;font-size:14px">我已掌握的概念（已过关自动勾选，也可临时预演跳过）</div>
+        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-weight:700;font-size:14px">已掌握概念预演（过关自动勾选）</span>
+          <div class="filter-group" id="pl-dom-filter" style="flex-wrap:wrap">
+            ${domMeta.map(([k, lbl]) => {
+              const cnt = k === "all" ? sorted.length : sorted.filter(n => n.domain === k).length;
+              return `<button type="button" class="tab-btn ${k === "all" ? "active" : ""}" data-fdom="${k}" style="padding:3px 9px;font-size:12px">${lbl}（${cnt}）</button>`;
+            }).join("")}
+          </div>
+        </div>
         <div class="known-grid" id="pl-known">
-          ${sorted.map(n => `<label><input type="checkbox" value="${M.esc(n.id)}" ${ctx.getNodeStatus(n.id) === "mastered" ? "checked" : ""}><span>${M.esc(n.title_zh)} <span class="muted" style="font-size:11px">${n.domain.toUpperCase()}</span></span></label>`).join("")}
+          ${sorted.map(n => `<label data-ndom="${M.esc(n.domain)}"><input type="checkbox" value="${M.esc(n.id)}" ${knownSet.has(n.id) ? "checked" : ""}><span>${M.esc(n.title_zh)} <span class="muted" style="font-size:11px">${n.domain.toUpperCase()}</span></span></label>`).join("")}
         </div>
       </div>
       <div class="panel" id="pl-output"></div>
       <div class="panel">
-        <h2>诊断跳级（抽测微切片）</h2>
-        <p class="muted" style="margin-top:0;font-size:14px">答对即永久跳过该微切片，答错则进入 1/3/7/21 天间隔复习队列。</p>
+        <h2>诊断跳级（真判分抽测微切片 · 零自报）</h2>
+        <p class="muted" style="margin-top:0;font-size:14px">直接作答客观题/数值题，系统自动判分：答对才永久跳过该微切片，答错自动排入 1/3/7/21 天间隔复习队列。</p>
         <div id="pl-diag"></div>
       </div>
       <div class="panel">
-        <h2>间隔复习队列（1 / 3 / 7 / 21 天）</h2>
+        <h2>间隔复习队列（1 / 3 / 7 / 21 天 · 自动判分驱动）</h2>
+        <p class="muted" style="margin-top:0;font-size:14px">概念节点在多轮复习中自动轮换该课 4 道课后题，答对拉长间隔、答错重置为明天重温。</p>
         <div id="pl-review"></div>
       </div>`;
 
     const sel = document.getElementById("pl-target");
-    sel.value = "pll.frontier-clocking";
+    sel.value = "digital.ams-soc-verification";
     const outEl = document.getElementById("pl-output");
+
+    function syncCapButtons() {
+      appEl.querySelectorAll("[data-cap]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-cap") === sel.value);
+      });
+    }
+
+    appEl.querySelectorAll("[data-cap]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sel.value = btn.getAttribute("data-cap");
+        syncCapButtons();
+        renderPath();
+      });
+    });
+
+    appEl.querySelectorAll("[data-fdom]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const dom = btn.getAttribute("data-fdom");
+        appEl.querySelectorAll("[data-fdom]").forEach(b => b.classList.toggle("active", b === btn));
+        appEl.querySelectorAll("#pl-known label").forEach(lbl => {
+          lbl.style.display = (dom === "all" || lbl.getAttribute("data-ndom") === dom) ? "" : "none";
+        });
+      });
+    });
+
+    function buildQuizInputHtml(q, prefix) {
+      if (q.type === "mcq") {
+        return `<div class="quiz-opts">` + q.options.map((opt, idx) =>
+          `<label class="quiz-opt"><input type="radio" name="${prefix}-q" value="${idx}"><span>${M.format(opt)}</span></label>`
+        ).join("") + `</div>`;
+      }
+      return `<div class="quiz-num-row">
+        <input type="number" step="any" class="quiz-num-input" id="${prefix}-num-in" placeholder="输入数值">
+        <span class="muted">${M.esc(q.unit || "")}</span>
+      </div>`;
+    }
+
+    function gradeQuizInput(box, q, prefix) {
+      if (q.type === "mcq") {
+        const picked = box.querySelector(`input[name="${prefix}-q"]:checked`);
+        if (!picked) return { answered: false, ok: false };
+        return { answered: true, ok: Number(picked.value) === q.answer };
+      }
+      const val = parseFloat(box.querySelector(`#${prefix}-num-in`).value);
+      if (!Number.isFinite(val)) return { answered: false, ok: false };
+      return { answered: true, ok: Math.abs(val - q.answer) <= (q.tolerance || 0.5) };
+    }
 
     function renderPath() {
       const known = Array.from(appEl.querySelectorAll("#pl-known input:checked")).map(cb => cb.value);
       const res = window.compilePath(data, sel.value, known);
       const microLeft = res.micro.filter(m => !ctx.isMicroMastered(m.id));
       const mins = microLeft.reduce((s, m) => s + m.minutes, 0);
+      const spanDomains = Array.from(new Set(res.path.map(n => byId[n.id].domain.toUpperCase())));
       outEl.innerHTML = `<p style="font-size:16px;margin:0 0 8px">学习路径：<b>${res.path.length}</b> 个概念节点`
-        + (res.skipped.length ? `（跳过 <b>${res.skipped.length}</b> 个已会）` : "")
-        + ` + <b>${microLeft.length}</b> 个待补微切片 ≈ <b>${mins} min</b></p>`
+        + `（跨领域：<b>${spanDomains.join(" / ")}</b>`
+        + (res.skipped.length ? `，跳过 <b>${res.skipped.length}</b> 个已会` : "")
+        + `）+ <b>${microLeft.length}</b> 个待补微切片 ≈ <b>${mins} min</b></p>`
         + `<ol class="path-list">` + res.path.map(n => {
           const st = ctx.getNodeStatus(n.id);
+          const dom = byId[n.id] ? (domLabel[byId[n.id].domain] || byId[n.id].domain.toUpperCase()) : "";
           return `<li><span class="dot ${st}" style="margin-right:6px"></span>
             <a href="#lesson/${M.esc(n.id)}"><b>${M.esc(n.title_zh)}</b></a>
-            <span class="muted" style="font-size:12.5px"> · ${M.esc(n.title_en)} · Stage ${n.stage}${n.optional ? " · 可选" : ""}</span></li>`;
+            <span class="badge badge-stage" style="font-size:10.5px;padding:1px 6px;margin-left:6px">${M.esc(dom)}</span>
+            <span class="muted" style="font-size:12.5px"> · Stage ${n.stage}${n.optional ? " · 跨卷软前置" : ""}</span></li>`;
         }).join("") + `</ol>`
         + `<details><summary style="cursor:pointer;font-size:14px;color:var(--accent);font-weight:600">展开本路径前置微切片（${microLeft.length} 片，${mins} min）</summary>
           <ul class="micro-list">` + microLeft.map(m =>
@@ -310,76 +392,155 @@
       });
     }
 
-    let diagPool = [], diagIdx = 0;
+    let diagPool = [], diagIdx = 0, diagPassed = 0;
     function renderDiag() {
       const box = document.getElementById("pl-diag");
       if (!diagPool.length) {
-        box.innerHTML = `<button class="btn btn-accent btn-sm" id="diag-start">开始诊断（最多 10 题）</button>`;
+        box.innerHTML = `<button class="btn btn-accent btn-sm" id="diag-start">开始自动判分诊断（最多 10 题）</button>`;
         box.querySelector("#diag-start").addEventListener("click", () => {
           const known = Array.from(appEl.querySelectorAll("#pl-known input:checked")).map(cb => cb.value);
           const res = window.compilePath(data, sel.value, known);
-          diagPool = res.micro.filter(m => m.checkpoint && m.checkpoint.a && !ctx.isMicroMastered(m.id));
+          diagPool = res.micro.filter(m => lessons.zhMicro[m.id] && lessons.zhMicro[m.id].quiz && !ctx.isMicroMastered(m.id));
           diagPool.sort(() => Math.random() - 0.5);
           diagPool = diagPool.slice(0, 10);
           diagIdx = 0;
+          diagPassed = 0;
+          if (!diagPool.length) {
+            box.innerHTML = `<p class="muted" style="margin:0;font-size:14px">当前路径下的前置微切片已全部通过掌握验证！</p>
+              <button class="btn btn-ghost btn-sm" style="margin-top:8px" id="diag-reset">重新检查</button>`;
+            box.querySelector("#diag-reset").addEventListener("click", () => { diagPool = []; renderDiag(); });
+            return;
+          }
           renderDiag();
         });
         return;
       }
       if (diagIdx >= diagPool.length) {
-        box.innerHTML = `<p style="font-weight:600">本轮诊断完成。</p><button class="btn btn-ghost btn-sm" id="diag-reset">再来一轮</button>`;
+        box.innerHTML = `<p style="font-weight:700;margin:0 0 8px">本轮诊断完成：通过 ${diagPassed}/${diagPool.length} 题（未通过项已排入间隔复习队列）。</p>
+          <button class="btn btn-ghost btn-sm" id="diag-reset">再来一轮</button>`;
         box.querySelector("#diag-reset").addEventListener("click", () => { diagPool = []; renderDiag(); });
         return;
       }
       const m = diagPool[diagIdx];
-      box.innerHTML = `<p class="muted" style="font-size:13px">${diagIdx + 1}/${diagPool.length} · ${M.esc(m.title_zh)}</p>
-        <p class="quiz-prompt">${M.format(m.checkpoint.q)}</p>
-        <button class="btn btn-ghost btn-sm" id="diag-show">看答案</button>
-        <div id="diag-ans" style="margin-top:8px"></div>`;
-      box.querySelector("#diag-show").addEventListener("click", () => {
-        box.querySelector("#diag-ans").innerHTML = `<p class="quiz-fb ok">${M.format(m.checkpoint.a)}</p>
-          <div style="margin-top:8px;display:flex;gap:8px">
-            <button class="btn btn-accent btn-sm" id="diag-yes">答对了，跳过</button>
-            <button class="btn btn-ghost btn-sm" id="diag-no">不会，加入复习</button>
-          </div>`;
-        box.querySelector("#diag-yes").addEventListener("click", () => {
-          ctx.markMicroMastered(m.id); diagIdx++; renderPath(); renderDiag(); renderReview();
-        });
-        box.querySelector("#diag-no").addEventListener("click", () => {
-          ctx.enqueueReview(m.id, false); diagIdx++; renderDiag(); renderReview();
-        });
+      const q = lessons.zhMicro[m.id].quiz;
+      box.innerHTML = `<div class="quiz-card" id="diag-card">
+        <p class="muted" style="font-size:13px;margin:0 0 6px">${diagIdx + 1}/${diagPool.length} · 微切片：<b>${M.esc(m.title_zh)}</b>（${m.minutes} min）</p>
+        <p class="quiz-prompt">${M.format(q.prompt)}</p>
+        ${buildQuizInputHtml(q, "diag")}
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-accent btn-sm" id="diag-submit">提交判分</button>
+          <button class="btn btn-ghost btn-sm" id="diag-next" style="display:none">${diagIdx + 1 < diagPool.length ? "下一题 →" : "查看本轮结果 →"}</button>
+        </div>
+        <div class="quiz-fb" id="diag-fb"></div>
+      </div>`;
+      M.upgradeKatex(box);
+      box.querySelector("#diag-submit").addEventListener("click", () => {
+        const res = gradeQuizInput(box, q, "diag");
+        const fb = box.querySelector("#diag-fb");
+        if (!res.answered) {
+          fb.className = "quiz-fb bad";
+          fb.textContent = q.type === "mcq" ? "请先选择一个选项。" : "请输入有效数值。";
+          return;
+        }
+        box.querySelector("#diag-card").classList.toggle("correct", res.ok);
+        box.querySelector("#diag-card").classList.toggle("wrong", !res.ok);
+        box.querySelectorAll("input").forEach(el => { el.disabled = true; });
+        box.querySelector("#diag-submit").disabled = true;
+        box.querySelector("#diag-next").style.display = "";
+        fb.className = "quiz-fb " + (res.ok ? "ok" : "bad");
+        fb.innerHTML = (res.ok ? "✓ 回答正确！已永久标记为掌握并跳过。" : "✗ 回答有误，已加入 1/3/7/21 天间隔复习队列：") + " " + M.format(q.explanation || "");
+        M.upgradeKatex(fb);
+        if (res.ok) { diagPassed++; ctx.markMicroMastered(m.id); }
+        else { ctx.enqueueReview(m.id, false); }
+        renderPath();
+        renderReview();
       });
+      box.querySelector("#diag-next").addEventListener("click", () => { diagIdx++; renderDiag(); });
+    }
+
+    let forcedReviewId = null;
+    function getReviewQuestion(id) {
+      const full = lessons.fullLessons[id];
+      if (full && full.quiz && full.quiz.length) {
+        const step = (state.reviewQueue[id] && state.reviewQueue[id].step) || 0;
+        const qi = step % full.quiz.length;
+        return { kind: "概念详课", q: full.quiz[qi], label: `${full.title_zh}（第 ${qi + 1}/${full.quiz.length} 题轮换）` };
+      }
+      const zh = lessons.zhMicro[id];
+      if (zh && zh.quiz) {
+        return { kind: "微切片", q: zh.quiz, label: zh.title_zh };
+      }
+      return null;
     }
 
     function renderReview() {
       const box = document.getElementById("pl-review");
       const due = window.dueReviewItems(state.reviewQueue, Date.now());
-      const total = Object.keys(state.reviewQueue).length;
-      if (!total) { box.innerHTML = `<p class="muted" style="margin:0;font-size:14px">复习队列为空。完成课程测验或诊断题后会自动排期。</p>`; return; }
-      if (!due.length) {
-        const next = Math.min(...Object.keys(state.reviewQueue).map(id => state.reviewQueue[id].due));
-        box.innerHTML = `<p class="muted" style="margin:0;font-size:14px">共 ${total} 项已排期，下次复习日期：${new Date(next).toLocaleDateString()}。</p>`;
+      const allIds = Object.keys(state.reviewQueue).sort((a, b) => state.reviewQueue[a].due - state.reviewQueue[b].due);
+      const total = allIds.length;
+      if (!total) {
+        box.innerHTML = `<p class="muted" style="margin:0;font-size:14px">复习队列为空。完成课程测验或上方诊断题后会自动按 1/3/7/21 天排期。</p>`;
         return;
       }
-      const id = due[0];
-      const item = byId[id];
-      const cp = item && item.checkpoint;
-      box.innerHTML = `<p class="muted" style="font-size:13px">当前到期 ${due.length} 项 · <b>${M.esc(item ? item.title_zh : id)}</b></p>
-        ${cp ? `<p class="quiz-prompt">${M.format(cp.q)}</p>` : ""}
-        <button class="btn btn-ghost btn-sm" id="rev-show">看答案</button>
-        <div id="rev-ans" style="margin-top:8px"></div>`;
-      box.querySelector("#rev-show").addEventListener("click", () => {
-        box.querySelector("#rev-ans").innerHTML = `<p class="quiz-fb ok">${cp && cp.a ? M.format(cp.a) : "打开对应节点自查"}</p>
-          <div style="margin-top:8px;display:flex;gap:8px">
-            <button class="btn btn-accent btn-sm" id="rev-yes">记得（拉长间隔）</button>
-            <button class="btn btn-ghost btn-sm" id="rev-no">忘了（明天重温）</button>
-          </div>`;
-        box.querySelector("#rev-yes").addEventListener("click", () => { ctx.enqueueReview(id, true); renderReview(); });
-        box.querySelector("#rev-no").addEventListener("click", () => { ctx.enqueueReview(id, false); renderReview(); });
+      const activeId = due.length ? due[0] : (forcedReviewId && state.reviewQueue[forcedReviewId] ? forcedReviewId : null);
+      if (!activeId) {
+        const next = state.reviewQueue[allIds[0]].due;
+        box.innerHTML = `<p class="muted" style="margin:0 0 8px;font-size:14px">共 ${total} 项已排期，当前无到期项，下次复习日期：${new Date(next).toLocaleDateString()}。</p>
+          <button class="btn btn-accent btn-sm" id="rev-practice-now">立即抽测已排期项（不等到期）</button>`;
+        box.querySelector("#rev-practice-now").addEventListener("click", () => {
+          forcedReviewId = allIds[0];
+          renderReview();
+        });
+        return;
+      }
+      const rq = getReviewQuestion(activeId);
+      if (!rq) {
+        box.innerHTML = `<p class="muted">暂无可判分题目：${M.esc(activeId)}</p>`;
+        return;
+      }
+      const stepDays = window.REVIEW_INTERVALS_DAYS[(state.reviewQueue[activeId] && state.reviewQueue[activeId].step) || 0];
+      box.innerHTML = `<div class="quiz-card" id="rev-card">
+        <p class="muted" style="font-size:13px;margin:0 0 6px">${due.length ? `当前到期 ${due.length} 项` : "提前交错抽测"} · ${M.esc(rq.kind)} · <b>${M.esc(rq.label)}</b> · 当前间隔 ${stepDays} 天</p>
+        <p class="quiz-prompt">${M.format(rq.q.prompt)}</p>
+        ${buildQuizInputHtml(rq.q, "rev")}
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-accent btn-sm" id="rev-submit">提交复习判分</button>
+          <button class="btn btn-ghost btn-sm" id="rev-next" style="display:none">继续下一项复习 →</button>
+        </div>
+        <div class="quiz-fb" id="rev-fb"></div>
+      </div>`;
+      M.upgradeKatex(box);
+      box.querySelector("#rev-submit").addEventListener("click", () => {
+        const res = gradeQuizInput(box, rq.q, "rev");
+        const fb = box.querySelector("#rev-fb");
+        if (!res.answered) {
+          fb.className = "quiz-fb bad";
+          fb.textContent = rq.q.type === "mcq" ? "请先选择一个选项。" : "请输入有效数值。";
+          return;
+        }
+        box.querySelector("#rev-card").classList.toggle("correct", res.ok);
+        box.querySelector("#rev-card").classList.toggle("wrong", !res.ok);
+        box.querySelectorAll("input").forEach(el => { el.disabled = true; });
+        box.querySelector("#rev-submit").disabled = true;
+        box.querySelector("#rev-next").style.display = "";
+        ctx.enqueueReview(activeId, res.ok);
+        const nextDays = window.REVIEW_INTERVALS_DAYS[state.reviewQueue[activeId].step];
+        fb.className = "quiz-fb " + (res.ok ? "ok" : "bad");
+        fb.innerHTML = (res.ok ? `✓ 巩固成功！下次间隔拉长至 ${nextDays} 天。` : "✗ 有所遗忘，间隔已重置为 1 天（明天重温）：") + " " + M.format(rq.q.explanation || "");
+        M.upgradeKatex(fb);
+      });
+      box.querySelector("#rev-next").addEventListener("click", () => {
+        if (!due.length) {
+          const curIdx = allIds.indexOf(activeId);
+          forcedReviewId = allIds[(curIdx + 1) % allIds.length];
+        } else {
+          forcedReviewId = null;
+        }
+        renderReview();
       });
     }
 
-    sel.addEventListener("change", renderPath);
+    sel.addEventListener("change", () => { syncCapButtons(); renderPath(); });
     appEl.querySelectorAll("#pl-known input").forEach(cb => cb.addEventListener("change", renderPath));
     renderPath();
     renderDiag();

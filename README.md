@@ -23,25 +23,28 @@ expert by mastery, not by semesters served.
 
 ## Status
 
-Live. Two domains: **PLL** and **ADC** — 36 concept nodes,
-all written and cross-model reviewed, plus all 52 prerequisite
-micro-nodes (32 shared with ADC) ([roadmap](docs/ROADMAP.md)), backed by a 1,295-entry
-survey database and a runnable ADPLL model. Next: human verification pass
-reviewed → verified.
+Live across **all 5 core domains**: **Analog** (12), **PLL** (18), **ADC** (18), **RF Front-Ends** (12), and **Digital & Systems** (12) — **72 concept nodes** (`72/72` full Chinese interactive lessons, `288` auto-graded lesson quizzes) + **52 prerequisite micro-nodes** (`52/52` Chinese micro-slices, `52` auto-graded micro quizzes) = **124 validated nodes, 340 auto-graded questions**, **6 real-time pure-Canvas physics animations**, **38 code-generated XML-valid SVGs**, and **25 bidirectional web↔PDF textbook anchors** ([roadmap](docs/ROADMAP.md)).
+Note: PLL & ADC machine nodes are cross-model reviewed; Analog, RF, Digital nodes and Chinese lessons/PDFs are drafts pending cross-model and human domain review.
 Site: https://ai4icer.github.io/siliconpath/
 
 ## Layout
 
 - `content/<domain>/*.md` — concept nodes (Markdown + YAML frontmatter)
+- `lessons/<domain>/*.json` — full Chinese interactive lessons & micro-slices (`340` auto-graded items)
+- `site/` — 3-entry landing, pan/zoom DAG graph, lesson renderer, 6 Canvas physics simulations, `site/figs/*.svg`
+- `book/` — Typst single-source textbook PDFs (`vol1` analog 24 pp + `vol2` PLL 29 pp) & `anchors.json`
 - `schema/unit.schema.json` — the one content schema
-- `tools/validate.py` — L1/L2 validator (structure + graph integrity)
-- `docs/PROPOSAL.md` — design proposal (Chinese)
+- `tools/validate.py` — L1/L2 + `--full` closed-loop validator (anchors, topo order, SVGs, JSON escapes, STATE sync, hashed privacy)
+- `tools/test_platform.js` — pure Node platform & L3 physics verification suite (5 capstones, spaced review, 6 physics models, 340 quizzes)
+- `tools/make_site_figs.py` — pure-Python deterministic SVG diagram generator
 
 ## Validate
 
 ```bash
 pip install pyyaml
 python3 tools/validate.py content
+python3 tools/validate.py content --full
+node tools/test_platform.js
 ```
 
 ## Contribute

@@ -14,6 +14,10 @@ jobs:
       - run: pip install pyyaml
       - run: python3 tools/validate.py content
       - run: python3 tools/validate.py content --full
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node tools/test_platform.js
       - name: validator must reject a broken node (negative test)
         run: |
           cp -r content /tmp/bad
