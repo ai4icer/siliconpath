@@ -256,7 +256,52 @@ def stamp_asset_versions(live_stats=None):
 
     if stamped != html:
         index.write_text(stamped, encoding="utf-8")
-    return len(re.findall(r'\.(?:js|css|png)\?v=[0-9a-f]{8}"', stamped))
+    return len(re.findall(r'\.(?:js|css|png)\?v=[0-9a-f]{8}"', stamped)), stamped
+
+
+def sync_service_worker(index_html):
+    """Sync sw.js APP_SHELL and CACHE_VERSION with stamped index.html assets."""
+    sw_path = ROOT / "sw.js"
+    if not sw_path.is_file():
+        return None
+    stamped_assets = re.findall(
+        r'(?:src|href)="((?!https?://|data:|#)[^"]+\.(?:js|css)\?v=[0-9a-f]{8})"',
+        index_html,
+    )
+    shell = [
+        "./",
+        "./index.html",
+        "./manifest.webmanifest",
+        "./site/icons/icon.svg",
+        "./site/icons/icon-192.png",
+        "./site/icons/icon-512.png",
+    ] + [f"./{a}" for a in stamped_assets]
+
+    h = hashlib.sha256()
+    h.update(index_html.encode("utf-8"))
+    manifest = ROOT / "manifest.webmanifest"
+    if manifest.is_file():
+        h.update(manifest.read_bytes())
+    h.update("\n".join(shell).encode("utf-8"))
+    ver = h.hexdigest()[:8]
+
+    sw_src = sw_path.read_text(encoding="utf-8")
+    sw_new = re.sub(
+        r'const CACHE_VERSION = "[0-9a-zA-Z_-]+";',
+        f'const CACHE_VERSION = "{ver}";',
+        sw_src,
+        count=1,
+    )
+    shell_js = "const APP_SHELL = " + json.dumps(shell, ensure_ascii=False, indent=2) + ";"
+    sw_new = re.sub(
+        r"const APP_SHELL = \[[\s\S]*?\];",
+        shell_js,
+        sw_new,
+        count=1,
+    )
+    if sw_new != sw_src:
+        sw_path.write_text(sw_new, encoding="utf-8")
+    return ver, len(shell)
 
 
 def main():
@@ -329,7 +374,11 @@ def main():
         "volume_count": len(pdf_pages["volumes"]) or 5,
         "total_pages": pdf_pages["total"],
     }
-    print(f"stamped {stamp_asset_versions(live_stats)} asset version(s) in index.html")
+    stamped_count, stamped_html = stamp_asset_versions(live_stats)
+    print(f"stamped {stamped_count} asset version(s) in index.html")
+    sw_info = sync_service_worker(stamped_html)
+    if sw_info:
+        print(f"synced sw.js: CACHE_VERSION={sw_info[0]}, APP_SHELL={sw_info[1]} asset(s)")
 
 
 if __name__ == "__main__":

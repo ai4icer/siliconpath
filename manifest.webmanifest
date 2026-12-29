@@ -1,0 +1,54 @@
+{
+  "id": "./",
+  "name": "SiliconPath — 人人都能利用 AI 设计芯片",
+  "short_name": "SiliconPath",
+  "description": "Everyone can design chips with AI. Open-source interactive IC design textbook & concept graph covering Analog, PLL, ADC, RF, and Digital.",
+  "start_url": "./index.html#home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f7f9",
+  "theme_color": "#ffffff",
+  "lang": "zh-CN",
+  "categories": ["education", "books"],
+  "icons": [
+    {
+      "src": "site/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "site/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "site/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "site/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "第一课 · Start Lesson 1",
+      "short_name": "第一课",
+      "url": "./index.html#lesson/pll.what-is-a-pll",
+      "icons": [{ "src": "site/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "概念图谱 · Concept Graph",
+      "short_name": "图谱",
+      "url": "./index.html#graph?domain=all",
+      "icons": [{ "src": "site/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
