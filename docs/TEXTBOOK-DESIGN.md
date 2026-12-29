@@ -116,3 +116,8 @@ curves from open models).
 
 Analysis by Gemini-class model via advanced-model analysis
 (2026-12-28, two rounds), grounded in the repositories above.
+
+See also: [GROK-UNIVERSITY-LESSONS.md](GROK-UNIVERSITY-LESSONS.md)
+(2026-12-29) — learner AI-collaboration levels, durable-skill
+exercise types, and directing-agents contributor workflow,
+adapted from SpaceXSI's Grok University frameworks.
