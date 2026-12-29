@@ -336,7 +336,8 @@ const SILICONPATH_LESSONS = {
      "kind": "opening",
      "heading": "1. 比较器只喊大小，DAC 才是那把真正的尺子",
      "body": [
-      "无论是 SAR、Pipeline 还是 $\\Sigma\\Delta$，内部都藏着一颗决定精度的 **DAC** 与它依赖的**参考电压 $V_{\\text{ref}}$**。尺子的刻度哪怕歪了一丝，再完美的比较器也量不准！"
+      "用天平称一颗钻石时，天平横梁指针（比较器）其实只负责回答“左边重还是右边重”；真正决定你能不能精确到毫克的，是托盘里那盒**标准砝码是否分毫不差**，以及放砝码的桌面会不会在放上去的一瞬间发生晃动下沉。",
+      "在芯片里，无论是 SAR、Pipeline 还是多位 $\\Sigma\\Delta$ ADC，内部都藏着这样一盒标准砝码——**内置数模转换器（DAC）**与供给它标尺顶点的**参考基准电压 $V_{\\text{ref}}$**。砝码比例哪怕歪了一丝，或者 $V_{\\text{ref}}$ 在抽电流瞬间塌了一个小坑，前面再灵敏的比较器也只能照着错误的标尺判出歪码！"
      ],
      "obstacle": {
       "q": "基准电压源 $V_{\\text{ref}}$ 在万用表直流档量出来稳如泰山是 1.2000 V，为什么连上高速 SAR ADC 跑起来后信噪比却掉了一大截？",
@@ -347,8 +348,9 @@ const SILICONPATH_LESSONS = {
      "kind": "section",
      "heading": "2. 匹配精度、动态建立与温漂增益误差",
      "body": [
-      "- **匹配要求**：二进制 DAC 的最高位（MSB）必须和其余所有低位之和匹配到约 $0.5\\text{ LSB}$ 内（相对精度 $1/2^N$），高位数常改用**分段（温度计+二进制）**与数字校准。",
-      "- **参考建立与噪声**：每次比特试探时的电荷回抽都必须让 $V_{\\text{ref}}$ 在半拍内重新建立到 $0.5\\text{ LSB}$ 以内；同时 $V_{\\text{ref}}$ 的温漂直接等比例变成全系统**增益误差**。"
+      "围绕这把片上标尺，工程师必须同时打赢静态匹配、纳秒级动态回弹与全温区漂移三场硬仗：",
+      "- **静态匹配与温度计分段**：纯二进制 DAC 的最高位（MSB，权重 $2^{N-1}$）必须在工艺随机涨落下面对全部低位之和（权重 $2^{N-1}-1$）匹配到 $< 0.5\\,\\text{LSB}$（在 $14\\text{ bit}$ 下相对容差仅 $0.003\\%$！）。因此中高位数 DAC 普遍采用**高 $M$ 位温度计码 + 低 $L$ 位二进制码分段架构（Segmented DAC）**，从物理结构上锁死单调性并削平中点大换血毛刺。",
+      "- **当拍动态建立与温漂增益误差**：初看起来似乎只要直流 Bandgap 把 $V_{\\text{ref}}$ 稳在 $1.0000\\text{ V}$ 就万事大吉；然而 $50\\text{ MS/s}$ 12-bit SAR 每拍切换电容只有不到 **$1.5\\text{ ns}$** 窗口，电容阵列瞬间抽走的脉冲电荷必须在**当拍比较器拍板前**回弹到 $0.5\\,\\text{LSB} = \\mathbf{122\\ \\mu\\text{V}}$ 以内（要么靠毫瓦级宽带低阻缓冲器硬顶，要么靠片上数十皮法本地去耦大水库兜底）；而 $V_{\\text{ref}}$ 随温度的整体慢漂则会 $1:1$ 变成整颗 ADC 的满量程**增益误差**。"
      ],
      "worked_example": {
       "title": "例题 · 12-bit / 10-bit 基准建立精度预算",
@@ -2389,7 +2391,8 @@ const SILICONPATH_LESSONS = {
      "kind": "opening",
      "heading": "1. 标称 12 bit 的尺子，到底有几位是诚实的？",
      "body": [
-      "一把标着 12 位的尺子，如果刻度本身歪斜（失真）或背景模糊不清（噪声），它实际能信任的精度就远低于 12 位。**ENOB（Effective Number of Bits）**就是把随机噪声与谐波失真一并折算后，诚实汇报芯片究竟“值几位”的黄金指标。"
+      "拿手机录一段纯净的长笛音符，回放时却听见两类截然不同的瑕疵：一类是背景里持续沙沙作响的底噪，另一类是原本圆润的单音听起来刺耳发劈（在两倍、三倍频率处多出了假泛音）。一把标着 12 位的电子尺子，如果既有底噪发糊、又有刻度歪斜产生谐波失真，它实际能信任的精度就远达不到 12 位。",
+      "初看起来似乎只要数清楚芯片引出了 12 根数字输出脚，它就是一颗 12-bit 转换器；然而工程界只认**有效位数 ENOB（Effective Number of Bits）**——它把随机热噪声、时钟抖动与全部谐波失真统统折算进误差总账，冷酷而诚实地回答这颗芯片究竟“真值几位”。"
      ],
      "obstacle": {
       "q": "SNR、THD、SFDR、SNDR 四个分贝指标摆在一张表里，怎么一眼看出这颗 ADC 到底病在“热噪声抖动”还是病在“电路非线性”？",
@@ -2400,10 +2403,11 @@ const SILICONPATH_LESSONS = {
      "kind": "section",
      "heading": "2. SNR vs SNDR 与 ENOB 换算",
      "body": [
-      "输入单音正弦波并对输出做相干 FFT：",
-      "- **SNR**：信号功率与纯随机噪声功率（排除谐波分量）之比。",
-      "- **SNDR（或 SINAD）**：信号功率与（随机噪声 + 全部谐波失真）总功率之比。",
-      "由理想 SQNR 公式反解得到：$$\\text{ENOB} = \\frac{\\text{SNDR} - 1.76}{6.02}$$"
+      "给 ADC 喂入一束极其纯净的单频满幅正弦波，抓回一串数字码做相干 FFT 频谱拆解，四个高频核心指标各司其职：",
+      "- **SNR（Signal-to-Noise Ratio）**：有用基波功率除以**纯随机噪底总功率**（刻意刨除 $2f_0, 3f_0, \\dots$ 各次谐波尖刺），专门盯防热噪声 $kT/C$ 与采样时钟抖动；",
+      "- **THD（Total Harmonic Distortion）** 与 **SFDR（Spurious-Free Dynamic Range）**：前者汇总前几次谐波失真总功率，后者紧盯基波顶峰到**最高那根杂散尖刺**的垂直落差（通信接收机防微弱信号被假杂散淹没的生命线）；",
+      "- **SNDR（或 SINAD）**：最严苛的“全口径大考”，分母把**随机噪声 + 全部谐波失真**一锅端！代回理想正弦量化公式（$1.76\\text{ dB}$ 来自满幅正弦波相对均匀锯齿波的波峰因数修正，每多 $1\\text{ bit}$ 台阶缩半、误差功率降 $4$ 倍即 $+6.02\\text{ dB}$）反解即得：$$\\text{ENOB} = \\frac{\\text{SNDR} - 1.76}{6.02}$$",
+      "量级锚定：一颗标称 12-bit 高速 ADC 在低频 $10\\text{ MHz}$ 输入时常能测出 $\\text{SNDR} = 68.0\\text{ dB}$（对应 $\\text{ENOB} \\approx 11.0\\text{ bit}$）；一旦输入推高到 $500\\text{ MHz}$，采样开关非线性与几百飞秒时钟抖动齐发力，$\\text{SNDR}$ 往往跌到 $59\\text{ dB}$（只剩 $9.5\\text{ bit}$）！"
      ],
      "worked_example": {
       "title": "例题 · 标称 10 bit 芯片的实际有效位数",
@@ -2530,7 +2534,8 @@ const SILICONPATH_LESSONS = {
      "kind": "opening",
      "heading": "1. 用一把固定刻度的尺子量水位",
      "body": [
-      "想象每 1 cm 刻一条线的直尺：你在某一瞬间盯住水面（**采样**），读出最近的刻度编号（**量化**），再报出一个整数。ADC 对电压做的就是完全相同的事。"
+      "想象在暗室里测量一只透明水箱中上下起伏的水位：每隔固定 $1$ 毫秒闪一次频闪灯拍下瞬间水面位置，再对照水箱壁上每 $1\\text{ cm}$ 刻一条横线的标尺，报出离水面最近的那格整数编号。把“水位”换成随时间连续变化的麦克风、天线或传感器电压，芯片里这名高速读数员就是**模数转换器（Analog-to-Digital Converter, ADC）**。",
+      "这件看似简单的工作被严格拆成正交的两步：**时间轴离散化（Sampling，采样）**先用极快电子开关把瞬间电压冻住；**幅度轴离散化（Quantization，量化）**再拿这团冻住的电压去和一排标准电压台阶比大小，翻译成 CPU 与 AI 加速器唯一能懂的 `0/1` 二进制码字。"
      ],
      "obstacle": {
       "q": "“采样（Sampling）”和“量化（Quantization）”常常被连在一起说，它俩到底谁丢信息、谁不丢信息？",
@@ -2541,7 +2546,9 @@ const SILICONPATH_LESSONS = {
      "kind": "section",
      "heading": "2. 码字、LSB 与两类可控损失",
      "body": [
-      "把参考范围 $[0, V_{\\text{ref}}]$ 均分为 $2^N$ 个区间，每格宽度为：$$\\text{LSB} = \\frac{V_{\\text{ref}}}{2^N}$$理想向下取整量化器输出码字 $D = \\lfloor V_{\\text{in}} / \\text{LSB} \\rfloor$，代表电压 $D\\cdot\\text{LSB}$（误差小于 1 LSB；加入半 LSB 偏置四舍五入后误差收紧至 $\\pm 0.5\\text{ LSB}$）。"
+      "把满量程参考范围 $[0, V_{\\text{ref}}]$ 均分为 $2^N$ 个等宽台阶，最小的一格电压刻度（Least Significant Bit, LSB）为：$$\\text{LSB} = \\frac{V_{\\text{ref}}}{2^N}$$",
+      "无偏置向下取整量化器输出无量纲整数码字 $D = \\lfloor V_{\\text{in}} / \\text{LSB} \\rfloor$（误差落在 $[0, 1\\,\\text{LSB})$）；只要把整排比较阈值平移半格（$+0.5\\,\\text{LSB}$ 四舍五入），最坏量化误差立刻腰斩收紧至 $\\pm 0.5\\,\\text{LSB}$！",
+      "初看起来似乎只要把位数 $N$ 一路堆到 $24\\text{ bit}$，就能看清任意微弱的信号；然而在 $V_{\\text{ref}} = 1.0\\text{ V}$ 下，$16\\text{ bit}$ 的 $1\\,\\text{LSB}$ 已窄至 **$15.3\\ \\mu\\text{V}$**，$20\\text{ bit}$ 更是只有 **$0.95\\ \\mu\\text{V}$**——室温下一只 $1\\text{ pF}$ 采样电容天然热骚动电压 $\\sqrt{kT/C}$ 就高达 **$64\\ \\mu\\text{V}_{\\text{rms}}$**！脱离热噪声与时钟抖动空谈增加位数，多出来的低位全是剧烈乱跳的随机数。"
      ],
      "worked_example": {
       "title": "例题 · 8-bit ADC 的编码还原",
@@ -3257,8 +3264,8 @@ const SILICONPATH_LESSONS = {
      "kind": "opening",
      "heading": "1. 超越平方律：先查表，再两步除法 Sizing",
      "body": [
-      "与其在 28 nm/5 nm 工艺里瞎猜 $W/L$ 硬套失效的平方律，**$g_m/I_D$ 方法学**先对单管按沟长 $L$ 扫一次 PDK 仿真建好查找表：选定目标效率 $g_m/I_D$（决定反型程度），立刻读出本征增益 $g_m r_o$、特征频率 $f_T$ 与电流密度 $I_D/W$。",
-      "只要噪声或带宽指标敲定了所需 $g_m$，尺寸直接两步得出：$$I_D = \\frac{g_m}{(g_m/I_D)}, \\qquad W = \\frac{I_D}{(I_D/W)}$$**全程无需迭代！**"
+      "买混动汽车时，最核心的能效指标是“每升汽油能跑多少公里”；设计模拟放大管时，电池给你的宝贵预算就是直流偏置电流 $I_D$，你想换回的驱动本领就是跨导 $g_m$——两者一除，**跨导效率 $g_m/I_D$（每花 $1\\text{ mA}$ 电流能买回多少 $\\text{mS}$ 跨导，单位 $\\text{V}^{-1}$）**就是晶体管的“燃油效率标尺”！",
+      "到了 28 nm / 7 nm 纳米工艺，速度饱和与纵向电场早把课本里的长沟道平方律撞得面目全非。与其在仿真器里盲改 $W/L$ 瞎撞，**$g_m/I_D$ 查表设计法**先对单管按几个代表性沟长 $L$ 扫一遍仿真存成通用曲线：一旦选定目标 $g_m/I_D$（即敲定反型工作区），本征增益 $g_m r_o$、特征频率 $f_T$ 与归一化电流密度 $I_D/W$ 便全部唯一锁定！只要噪声或带宽定下了 $g_m$，两步除法直接算出精确尺寸：$$I_D = \\frac{g_m}{(g_m/I_D)}, \\qquad W = \\frac{I_D}{(I_D/W)}$$**零瞎猜、零反复试凑！**"
      ],
      "figures": [
       {
@@ -3275,7 +3282,10 @@ const SILICONPATH_LESSONS = {
      "kind": "section",
      "heading": "2. 同样的热噪声底，怎样白省 44% 静态功耗？",
      "body": [
-      "一般而言，**弱反型**（$g_m/I_D > 18\\ \\text{V}^{-1}$）省电但慢、面积大；**强反型**（$5\\text{–}10\\ \\text{V}^{-1}$）快、失配小但费电；大多数通用模拟级停在 **$10\\text{–}15\\ \\text{V}^{-1}$ 中反型甜点区**。"
+      "沿着 $g_m/I_D$ 横轴从左往右走，物理图像清晰分出三块领地：",
+      "- **强反型高速区（$g_m/I_D \\approx 6\\text{–}10\\ \\text{V}^{-1}$，对应大过驱动 $V_{\\text{ov}} \\approx 200\\text{–}330\\text{ mV}$）**：电流密度大、管宽小、$f_T$ 飙至数十 GHz 且阈值失配极低，专用于 GHz 高速级与高精度电流镜/有源负载，代价是费电；",
+      "- **中反型黄金甜点区（$g_m/I_D \\approx 11\\text{–}16\\ \\text{V}^{-1}$）**：同时兼顾较高跨导效率与充裕速度面积比，是绝大多数低压 OTA 输入对的首选落点；",
+      "- **弱反型/亚阈值省电区（$g_m/I_D \\approx 18\\text{–}26\\ \\text{V}^{-1}$，受室温热力学极限 $q/(n k T) < 38.7\\ \\text{V}^{-1}$ 封顶）**：初看起来似乎把全芯片晶体管都推到 $22\\ \\text{V}^{-1}$ 就能白省一半功耗；然而此时电流密度 $I_D/W$ 暴跌数十倍，为凑够同样 $g_m$ 管宽 $W$ 必须巨幅膨胀，激增的自寄生电容 $C_{\\text{gg}}$ 会把次极点直接拽进带宽内毁掉稳定性！"
      ],
      "worked_example": {
       "title": "例题 1.6 · 固定 gm = 2.00 mS 比较强/中反型",
@@ -4884,7 +4894,8 @@ const SILICONPATH_LESSONS = {
      "kind": "opening",
      "heading": "1. 一个小个子推不动货运列车：用“逐级放大接力”跑出极限速度",
      "body": [
-      "让一颗最小尺寸的反相器直接拖巨大的时钟树或片外焊盘负载（$H = 81$ 倍电容），延时慢到让人崩溃。**Logical Effort**用一条极简手算公式告诉你：插几级缓冲、每级放大多少倍，才能让信号跑得最快！"
+      "想象在没有扩音喇叭的操场上把口令传给八万人：如果让一名嗓门很小的传令兵直接对着全场喊，声音传到后排早已听不见；但如果排成 4 级接力——第 1 个人喊给 3 个人听，这 3 个人同时喊给 9 个人听，9 个人再喊给 27 个人听，口令在眨眼间就能震耳欲聋传遍全场！",
+      "数字芯片里，一颗最小尺寸的 CMOS 反相器输入电容仅约 $1\\text{ fF}$；倘若让它直接驱动长时钟线或片外焊盘（$H = 81$ 倍电容负载），RC 充放电慢得令人绝望。**Logical Effort（逻辑努力方法学）**正是把上面这套“等比扩音接力”写成一行心算代数式，瞬间算出插几级缓冲、每级放大几倍才能跑出物理极限速度！"
      ],
      "obstacle": {
       "q": "给负载电容 $C_L$ 充电必须流过顶部 PMOS 的导通电阻 $R_p$，为什么动态功耗公式 $P_{\\text{dyn}} = \\alpha C_L V_{\\text{DD}}^2 f$ 里居然连电阻 $R_p$ 的影子都没有？",
@@ -4895,9 +4906,10 @@ const SILICONPATH_LESSONS = {
      "kind": "section",
      "heading": "2. d = gh + p 与多级路径等努力原则",
      "body": [
-      "以最小反相器驱动自身时的延时 $\\tau$ 归一化，单级逻辑门延时为：",
+      "以工艺中最小反相器驱动自身时的本征时间单位 $\\tau$ 归一化（在 28 nm 工艺中，$1\\,\\text{FO4} \\approx 5\\,\\tau \\approx 12\\text{–}15\\text{ ps}$），任意单级逻辑门归一化延迟都拆成斜率与截距两项：",
       "$$d = g \\cdot h + p$$",
-      "其中 $g$ 为 Logical Effort（反相器 $g=1$，二输入 NAND $g=4/3$，二输入 NOR $g=5/3$），$h = C_{\\text{out}}/C_{\\text{in}}$ 为电气扇出，$p$ 为本征寄生延时（反相器 $p \\approx 1$）。对总努力 $F = G B H$ 的 $N$ 级路径，**每级努力均等 $f_{\\text{opt}} = F^{1/N}$** 时总延时最小：$D_{\\min} = N F^{1/N} + \\sum p_i$。"
+      "其中 $g$ 为衡量拓扑笨重程度的 **Logical Effort**（反相器 $g=1$；二输入 NAND 因仅 NMOS 串联 $g=4/3$；二输入 NOR 因空穴慢的 PMOS 串联不得不加宽两倍，导致输入电容臃肿、$g=5/3$），$h = C_{\\text{out}}/C_{\\text{in}}$ 为电气扇出比，$p$ 为源漏结本征寄生延迟（反相器 $p \\approx 1$）。对路径总努力 $F = G B H$ 的 $N$ 级链路，微积分求导给出黄金铁律——**当且仅当每一级承担完全相等的级努力 $f_{\\text{opt}} = g_i h_i = F^{1/N}$（工程最优值落在 $\\sim 3.6\\text{–}4$，即著名的 FO4 标尺）时，整条路径总延迟最小**：$D_{\\min} = N F^{1/N} + \\sum p_i$。",
+      "初看起来似乎把关键路径上最慢的那颗门单独加宽 $10$ 倍就能立刻提速；然而它的栅电容也同步膨胀了 $10$ 倍，等于在**前一级**背上突然压了一块巨石，结果一处变快、前级暴慢，总延迟反而恶化！同时牢记动态开关功耗 $P_{\\text{dyn}} = \\alpha C_L V_{\\text{DD}}^2 f$ 与供电电压平方成正比——这正是手机芯片轻载时同步降压降频（DVFS）能成倍省电的物理根基。"
      ],
      "worked_example": {
       "title": "例题 · 4 级反相器缓冲链驱动 H = 81 大负载",
@@ -10367,7 +10379,8 @@ const SILICONPATH_LESSONS = {
      "kind": "opening",
      "heading": "1. 为什么芯片里一圈铜线死活做不到空气线圈的 Q = 100？",
      "body": [
-      "在印刷电路板上绕几圈粗铜线，品质因数轻松上 100。可一旦把它拍扁到几微米厚、紧贴着导电硅衬底的片上螺旋线圈，高频趋肤效应与衬底涡流立刻拼命散热——**CMOS 片上电感的典型 $Q_L$ 往往只有 8–20**，面积却大得像一座足球场！"
+      "推过公园秋千的人都有直觉：如果轴承顺滑、空气阻力极小，每晃一圈只损失百分之一的能量，轻轻推一把就能来回荡几十下；如果秋千浸在粘稠泥浆里，荡半下就停了。电磁学里衡量储能元件“每周期存住的无功能量与烧掉的热损耗之比”的指标，就是**品质因数 $Q$（Quality Factor）**。",
+      "在电路板上拿粗铜线绕一圈空心电感，$Q$ 轻松突破 $100$；可一旦把它搬进芯片、拍扁成仅 $2\\sim 3\\ \\mu\\text{m}$ 厚的顶层铝/铜平面螺旋线，距离下方导电硅衬底仅几微米远，GHz 趋肤效应（$2.4\\text{ GHz}$ 下铜的趋肤深度仅 $\\delta \\approx 1.3\\ \\mu\\text{m}$）与硅衬底磁感应涡流便双双猛烈发热——**CMOS 片上螺旋电感的典型 $Q_L$ 往往只有 $8\\text{–}20$**，而一颗 $2\\text{ nH}$ 线圈竟要占掉 $200\\ \\mu\\text{m} \\times 200\\ \\mu\\text{m}$（足以塞下数十万颗逻辑晶体管）的昂贵硅面积！"
      ],
      "obstacle": {
       "q": "芯片上的纳米晶体管性能比分立元件强一万倍，为什么唯独芯片上的螺旋电感品质因数 Q 只有可怜的 10~15，远远干不过两分钱的板级贴片电感？",
@@ -10378,9 +10391,9 @@ const SILICONPATH_LESSONS = {
      "kind": "section",
      "heading": "2. 串并联损耗转换与自谐振频率 f_SR",
      "body": [
-      "在工作角频率 $\\omega_0$ 下，含串联等效电阻 $R_s$ 的电感品质因数为 $Q_L = \\omega_0 L / R_s$，换算为并联谐振槽等效电阻（$Q_L \\ge 5$ 时近似）：",
+      "在工作角频率 $\\omega_0$ 下，含串联等效损耗电阻 $R_s$ 的电感品质因数为 $Q_L = \\omega_0 L / R_s$。当它与电容并成 LC 谐振腔（LNA 负载或 LC-VCO 心脏）时，在谐振点感抗与容抗相互抵消，对外等效出一只纯实部并联谐振电阻（$Q_L \\ge 5$ 时高精度近似）：",
       "$$R_p = R_s (1 + Q_L^2) \\approx Q_L \\omega_0 L,\\qquad f_{\\text{SR}} = \\frac{1}{2\\pi\\sqrt{L C_p}}$$",
-      "一旦超过自谐振频率 $f_{\\text{SR}}$，匝间及对地寄生电容 $C_p$ 反客为主——电感不再呈感性，直接变成了一只电容！"
+      "初看起来似乎只要把金属走线无限加宽减小直流电阻，$Q_L$ 和 $R_p$ 就能一路狂飙；然而过宽的金属带对下方硅衬底张开了巨大的寄生平板电容 $C_p$，不仅激发出更强的垂直衬底电场损耗，还会把**自谐振频率 $f_{\\text{SR}}$** 急剧拉低——一旦工作频率越过 $f_{\\text{SR}}$，寄生电容反客为主，你画在版图上的“电感”在电路里就彻彻底底变成了一只电容！现代射频芯片常将初级与次级线圈交错叠绕成**片上变压器（On-Chip Transformer / Balun）**，在同一块面积内一举完成阻抗变换、单端转差分与直流偏置馈电。"
      ],
      "worked_example": {
       "title": "例题 · 2.4 GHz 片上 2 nH 螺旋电感的 Q、Rp 与 f_SR",
@@ -19596,6 +19609,146 @@ const SILICONPATH_LESSONS = {
     "Burst Error",
     "DFE"
    ]
+  },
+  {
+   "id": "exp.analog.cmfb-startup-latch",
+   "domain": "analog",
+   "nodes": [
+    "analog.differential-pairs",
+    "analog.ota-and-opamp"
+   ],
+   "title_zh": "全差分运放差模仿真增益 75 dB，上电瞬态输出共模却死锁在电源轨饱和",
+   "title_en": "Fully Differential OTA Simulates 75 dB Gain in AC Yet Rails Common-Mode at Power-Up",
+   "symptom_zh": "AC 小信号扫频显示差模增益 75 dB、PM = 64°；但做真实电源斜坡上电瞬态仿真时，双端输出同时死死贴在 V_DD（或 0 V），差模增益跌成 0。",
+   "symptom_en": "Small-signal AC gives 75 dB DM gain and 64° PM, yet transient supply ramp-up latches both differential outputs near V_DD (or GND) with zero gain.",
+   "root_cause_zh": "共模反馈（CMFB）误差放大器输入管在大信号初值（如 V_out,cm = 0 V）下掉入截止盲区失去纠偏力，或两级全差分结构中误接反了 CMFB 极性在大摆幅区间触发正反馈锁死！",
+   "root_cause_en": "The CMFB sense amplifier cuts off when initial output common-mode starts at 0 V / V_DD outside its input common-mode range, or CMFB loop phase Margin / polarity inverts under large-signal slewing.",
+   "fix_zh": "采用无死区电阻平均或开关电容 CMFB 检测网络确保 0 → V_DD 全摆幅内环路极性恒为负反馈，令 CMFB 单位增益带宽 ≥ 0.5×差模 UGBW，并对输出共模初值强制赋 0 V 与 V_DD 做双端边界瞬态拉回签核。",
+   "fix_en": "Use resistive-averaging or switched-capacitor CMFB sensing valid across [0, V_DD], size CMFB UGBW ≥ 0.5×DM UGBW with STB PM > 60°, and verify transient recovery from forced 0 V and V_DD output initial conditions.",
+   "evidence_refs": [
+    "Razavi-AnalogCMOS-2e-Ch9",
+    "Gray-Hurst-Lewis-Meyer-5e-Ch12"
+   ],
+   "keywords": [
+    "共模反馈",
+    "输出卡轨",
+    "全差分运放",
+    "CMFB",
+    "Common-Mode Lockup",
+    "Fully Differential"
+   ]
+  },
+  {
+   "id": "exp.pll.pfd-deadzone-wander-jitter",
+   "domain": "pll",
+   "nodes": [
+    "pll.divider-and-pfd",
+    "pll.loop-bandwidth-tradeoff"
+   ],
+   "title_zh": "把 PFD 复位门做得“太快”引发零点鉴相死区，锁定后载波近端随机抖动暴增 5 倍",
+   "title_en": "Ultra-Fast PFD Reset Creates Zero-Crossing Dead Zone & 5× Close-In Jitter Blow-Up",
+   "symptom_zh": "PLL 宏观频率看似锁定在 2.400 GHz，但频谱仪上载波 ±200 kHz 带内拱起宽阔随机相位噪声包，时域示波器触发边沿出现 ~45 ps 峰峰值无规则游走。",
+   "symptom_en": "Mean frequency locks at 2.400 GHz, yet in-band phase noise balloons inside ±200 kHz and scope persistence shows ~45 ps_pp random edge wander.",
+   "root_cause_zh": "PFD 复位反与门延迟（35 ps）短于大尺寸电荷泵开关管栅极 RC 充电导通阈值 t_min（~90 ps）：当相差落入 ±55 ps 区间内，UP/DN 脉冲谁也推不开电荷泵，环路局部开环失明，任由 VCO 相位在盲区内自由扩散直撞边界才猛踢一脚！",
+   "root_cause_en": "PFD reset delay (35 ps) is shorter than the charge-pump switch gate RC turn-on threshold t_min (~90 ps). Inside ±55 ps, neither UP nor DN turns on, opening the feedback loop and letting VCO phase wander freely.",
+   "fix_zh": "在 PFD 复位与门输出端刻意插入偶数级反相器缓冲链，保证最慢 SS 低温角下锁定共开有效脉宽 t_on ≥ 120–200 ps 彻底消灭死区，并在全 PVT 角扫 PFD+CP 传输斜率过零连续性。",
+   "fix_en": "Insert deliberate delay buffers in the PFD reset path so effective overlap pulse t_on ≥ 120–200 ps across SS corners, and sweep PFD+CP ΔQ(Δt) zero-crossing slope across PVT.",
+   "evidence_refs": [
+    "Razavi-DesignOfCMOSPLL-Ch4",
+    "Best-PhaseLockedLoops-6e-Ch3"
+   ],
+   "keywords": [
+    "鉴相死区",
+    "复位延迟",
+    "反盲区脉冲",
+    "Dead Zone",
+    "Anti-Backlash",
+    "Close-In Jitter"
+   ]
+  },
+  {
+   "id": "exp.adc.strongarm-kickback-offset",
+   "domain": "adc",
+   "nodes": [
+    "adc.comparator-design",
+    "adc.flash-architecture"
+   ],
+   "title_zh": "StrongARM 动态比较器锁存瞬间百毫伏回踢噪声（Kickback）打歪高阻采样顶板",
+   "title_en": "StrongARM Dynamic Comparator Kickback Corrupts Asymmetric High-Z Input Nodes",
+   "symptom_zh": "比较器单独接理想零内阻电压源测失调 < 1.5 mV；一旦接上真实 CDAC 悬空顶板或电阻串分压梯，在特定码字处冒出 > 12 mV 动态判决偏移。",
+   "symptom_en": "Standalone comparator offset is < 1.5 mV with ideal voltage sources, but jumps past 12 mV when driven by a real CDAC top plate or resistor ladder.",
+   "root_cause_zh": "再生锁存瞬间内部漏极节点在几十皮秒内经历 0 → V_DD 满摆幅阶跃，经输入对管栅漏交叠电容 C_gd 向外猛吐位移电荷（Kickback）；一旦正负输入端戴维南等效阻抗稍有不对称，差分电压当场被踢歪！",
+   "root_cause_en": "Rapid rail-to-rail drain regeneration couples tens of millivolts of charge kickback onto the gates via C_gd; any source-impedance asymmetry between V_in+ and V_in− converts common-mode kickback into differential error.",
+   "fix_zh": "严格保持比较器双端驱动网络戴维南等效电阻与寄生电容几何对称，在动态锁存级前加一级低功耗连续时间或动态预放大器（Pre-Amp）隔离回踢，并交叉耦合半尺寸中和电容抵消 C_gd 馈通。",
+   "fix_en": "Match Thevenin impedance and capacitance strictly on both comparator inputs, add a low-gain pre-amplifier isolation stage ahead of the latch, or use cross-coupled neutralization capacitors.",
+   "evidence_refs": [
+    "Figueiredo-Vital-TCAS2-2006-Kickback",
+    "Razavi-JSSC-2015-StrongARM"
+   ],
+   "keywords": [
+    "回踢噪声",
+    "动态比较器",
+    "中和电容",
+    "Kickback Noise",
+    "StrongARM",
+    "Neutralization"
+   ]
+  },
+  {
+   "id": "exp.rf.vco-pa-injection-pulling",
+   "domain": "rf",
+   "nodes": [
+    "rf.lo-phase-noise-mixing",
+    "pll.injection-locking"
+   ],
+   "title_zh": "同频直发收发机大功率 PA 突发开启瞬间，片上 VCO 遭磁场牵引导致发射 EVM 崩盘",
+   "title_en": "On-Chip High-Power PA Burst Pulls Co-Channel VCO & Collapses Transmitter EVM",
+   "symptom_zh": "VCO 与调制通路在小功率线性区 EVM = −36 dB；一旦片上 +23 dBm 功放按包络突发打满功率，本振相位立刻剧烈抖动，EVM 恶化至 −17 dB 无法解调。",
+   "symptom_en": "TX EVM measures −36 dB at low output power, yet degrades catastrophically to −17 dB whenever the on-chip +23 dBm PA transmits high-PAPR bursts.",
+   "root_cause_zh": "直接上变频架构中 VCO 振荡频率与 PA 输出载波完全同频（f_VCO = f_PA）：PA 输出变压器与键合线的大电流交变磁场跨硅片耦合进高 Q 值 VCO 电感，产生强烈的时变注入牵引（Injection Pulling）！",
+   "root_cause_en": "Operating the LC-VCO at the exact PA carrier frequency (f_VCO = f_PA) lets strong magnetic radiation from the PA output balun/bondwires injection-pull the high-Q VCO tank dynamically with signal envelope.",
+   "fix_zh": "采用 2·f_LO（或 4/3·f_LO）倍频/非整数频偏 VCO + 分频器架构从根源错开 PA 基波与二次谐波频点，VCO 采用磁场对消 8 字形（Figure-8）扭转电感并拉远物理间距 ≥ 500 μm 加深 N 阱保护环。",
+   "fix_en": "Run the VCO at 2·f_LO (or 4/3·f_LO) + divider to dodge PA fundamental/harmonic frequencies, use a magnetic-field-cancelling figure-8 VCO inductor, and enforce ≥ 500 μm floorplan separation.",
+   "evidence_refs": [
+    "Razavi-JSSC-2004-InjectionPulling",
+    "Mirzaei-JSSC-2007-VCO-Pulling"
+   ],
+   "keywords": [
+    "本振牵引",
+    "注入牵引",
+    "8字电感",
+    "VCO Pulling",
+    "Injection Pulling",
+    "Figure-8 Inductor"
+   ]
+  },
+  {
+   "id": "exp.digital.cdc-multibit-bus-tearing",
+   "domain": "digital",
+   "nodes": [
+    "digital.clock-tree-cdc",
+    "digital.ams-soc-verification"
+   ],
+   "title_zh": "多位二进制计数/状态总线并排打两拍跨时钟域，高压老化测试偶发跳入死锁鬼影状态",
+   "title_en": "Parallel 2-FF Synchronizers on Multi-Bit Binary Bus Cause Ghost-Code FSM Lockups",
+   "symptom_zh": "RTL 仿真与 STA 全部 0 违例；但整机连续跑 48 小时异步压力测试时，电源管理状态机偶发跳入未定义的非法编码死锁，必须硬断电才能恢复。",
+   "symptom_en": "RTL sim and STA report zero violations, yet 48-hour asynchronous stress testing sporadically locks the control FSM in an unreachable illegal state.",
+   "root_cause_zh": "工程师对 4-bit 二进制状态字 `0111 → 1000` 直接并排例化了 4 路独立 2-FF 同步器：4 根信号同拍翻转但布线延迟相差 35 ps，异步接收沿恰好切在中间，部分位采新值、部分位留旧值，拼出从未存在过的假码字 `1101`！",
+   "root_cause_en": "Synchronizing a multi-bit binary bus (`0111 → 1000`) with parallel independent 2-FF chains allows routing skew + asynchronous sampling to capture mixed old/new bits (`1101` ghost word).",
+   "fix_zh": "严禁对多比特非格雷码总线并排使用 2-FF 同步器：单调计数指针一律先转相邻仅翻 1 bit 的格雷码（Gray Code），任意多比特配置/数据字一律走 Req/Ack 握手机制或异步双口 FIFO，并用静态 CDC 聚合检查（Convergence/Bus-Coherency Check）卡死签核。",
+   "fix_en": "Never synchronize multi-bit binary buses with parallel 2-FFs: encode monotonic pointers in Gray code (1-bit transitions only), transfer arbitrary buses via Req/Ack mux-recirculation or async FIFOs, and gate tapeout on structural CDC bus-coherency checks.",
+   "evidence_refs": [
+    "Cummings-SNUG-2008-CDC",
+    "Weste-Harris-CMOSVLSI-4e-Ch10"
+   ],
+   "keywords": [
+    "多比特跨时钟域",
+    "总线撕裂",
+    "格雷码",
+    "Bus Coherency",
+    "Multi-Bit CDC",
+    "Gray Code"
+   ]
   }
  ],
  "experienceByNode": {
@@ -19615,7 +19768,8 @@ const SILICONPATH_LESSONS = {
    "exp.analog.wpe-dummy-offset"
   ],
   "analog.differential-pairs": [
-   "exp.analog.wpe-dummy-offset"
+   "exp.analog.wpe-dummy-offset",
+   "exp.analog.cmfb-startup-latch"
   ],
   "pll.reference-spurs": [
    "exp.pll.cp-mismatch-ref-spur"
@@ -19687,7 +19841,8 @@ const SILICONPATH_LESSONS = {
    "exp.digital.dynamic-irdrop-clock-stretching"
   ],
   "digital.clock-tree-cdc": [
-   "exp.digital.dynamic-irdrop-clock-stretching"
+   "exp.digital.dynamic-irdrop-clock-stretching",
+   "exp.digital.cdc-multibit-bus-tearing"
   ],
   "digital.serdes-equalization": [
    "exp.digital.serdes-dfe-error-propagation"
@@ -19697,6 +19852,30 @@ const SILICONPATH_LESSONS = {
   ],
   "digital.high-speed-io-channels": [
    "exp.digital.serdes-dfe-error-propagation"
+  ],
+  "analog.ota-and-opamp": [
+   "exp.analog.cmfb-startup-latch"
+  ],
+  "pll.divider-and-pfd": [
+   "exp.pll.pfd-deadzone-wander-jitter"
+  ],
+  "pll.loop-bandwidth-tradeoff": [
+   "exp.pll.pfd-deadzone-wander-jitter"
+  ],
+  "adc.comparator-design": [
+   "exp.adc.strongarm-kickback-offset"
+  ],
+  "adc.flash-architecture": [
+   "exp.adc.strongarm-kickback-offset"
+  ],
+  "rf.lo-phase-noise-mixing": [
+   "exp.rf.vco-pa-injection-pulling"
+  ],
+  "pll.injection-locking": [
+   "exp.rf.vco-pa-injection-pulling"
+  ],
+  "digital.ams-soc-verification": [
+   "exp.digital.cdc-multibit-bus-tearing"
   ]
  }
 };

@@ -488,12 +488,20 @@
     return { answered: true, ok: Math.abs(val - ch.answer) <= (ch.tolerance || 0.5) };
   }
 
-  function render(container, ctx) {
+  function render(container, ctx, params, focusDebug) {
     const M = window.SiliconMath;
-    const I = window.SiliconI18n || { isEn: () => false, t: zh => zh };
+    const I = window.SiliconI18n || {
+      isEn: () => false,
+      t: zh => zh,
+      titleOf: x => (x && (x.title_zh || x.title_en || x.id)) || "",
+      domainInfo: k => ({ vol: "", name: String(k || "").toUpperCase(), label: String(k || "") }),
+    };
     const passedSet = new Set(ctx.getAiAuditPassed ? ctx.getAiAuditPassed() : []);
     const savedBlocker = ctx.getReadinessBlocker ? ctx.getReadinessBlocker() : "trust-ai";
+    const expCards = (ctx.lessons && ctx.lessons.experienceCards) || [];
     let activeLevelIdx = 2; // Default highlight L3 Directing
+    let activeExpDom = (params && params.get && params.get("domain")) || "all";
+    let activeExpQuery = "";
 
     const domainPassedCount = ctx.knownNodeIds ? ctx.knownNodeIds().length : 0;
     const totalDomainNodes = ctx.data ? ctx.data.nodes.length : 72;
@@ -507,6 +515,10 @@
             "会用 AI 设计芯片的核心不是“写更长的提示词”，而是能给清物理规格、核对假设与积分带、一眼抓出 AI 编造的公式与时序硬伤。本页严格把「领域掌握轴」与「AI 审校协作轴」分开计量。",
             "Designing chips with AI isn't about longer prompts — it's about specifying physical constraints, checking units & integration bands, and catching hallucinated circuit math before tape-out. Tracked on an independent axis from your 72-lesson domain mastery."
           )}</p>
+          ${expCards.length ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost btn-sm" id="ai-jump-audit-btn">${I.t(`10 项 AI 审校判分题 ↓`, `10 AI Audit Checks ↓`)}</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="ai-jump-debug-btn">${I.t(`芯片实战排障图鉴（${expCards.length} 张）↓`, `Silicon Debug Atlas (${expCards.length} Cards) ↓`)}</button>
+          </div>` : ""}
         </div>
         <div class="ai-axes-card">
           <div class="ai-axis-row">
@@ -594,6 +606,33 @@
           }).join("")}
         </div>
       </section>
+
+      ${expCards.length ? `
+      <section class="ai-section" id="silicon-debug-atlas" style="margin-top:34px">
+        <div class="section-head" style="margin-bottom:14px">
+          <div>
+            <h2>${I.t(`4. 芯片实战排障经验图鉴（${expCards.length} 张 · 症状 → 物理根因 → 工程修法）`, `4. Silicon & Post-Layout Debug Atlas (${expCards.length} Cards · Symptom → Root Cause → Remedy)`)}</h2>
+            <p>${I.t("汇总五卷最典型的流片回片翻车与后仿签核陷阱，每张卡均锚定经典文献与站内互动课页，按领域或故障关键词即查即用：", "Curated post-layout & silicon bring-up failure patterns across all 5 volumes, each anchored to peer-reviewed references and interactive lessons:")}</p>
+          </div>
+        </div>
+        <div class="panel" style="margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+          <div class="filter-group" id="exp-dom-tabs" style="flex-wrap:wrap">
+            ${[["all", I.t("全部五卷", "All 5 Volumes"), expCards.length]]
+              .concat(["analog", "pll", "adc", "rf", "digital"].map(dk => [
+                dk,
+                (I.domainInfo ? I.domainInfo(dk).name : dk.toUpperCase()),
+                expCards.filter(c => c.domain === dk).length,
+              ]))
+              .map(([dk, lbl, cnt]) => `
+                <button type="button" class="tab-btn ${dk === activeExpDom ? "active" : ""}" data-exp-dom="${M.esc(dk)}">
+                  ${M.esc(lbl)} (${cnt})
+                </button>
+              `).join("")}
+          </div>
+          <input type="search" class="search-input" id="exp-filter-input" style="max-width:290px;padding:7px 12px;font-size:13.5px" placeholder="${I.t("筛选故障词：死区、WPE、Hold、Kickback…", "Filter: Dead Zone, WPE, Hold, Kickback…")}" autocomplete="off">
+        </div>
+        <div id="exp-atlas-list" style="display:grid;gap:16px"></div>
+      </section>` : ""}
     `;
 
     function renderBlockerRx(bid) {
@@ -697,7 +736,107 @@
 
     renderBlockerRx(savedBlocker);
     renderLevelCard(activeLevelIdx);
+
+    function renderExpAtlas() {
+      const listEl = container.querySelector("#exp-atlas-list");
+      if (!listEl) return;
+      const q = activeExpQuery.trim().toLowerCase();
+      const filtered = expCards.filter(ec => {
+        if (activeExpDom !== "all" && ec.domain !== activeExpDom) return false;
+        if (!q) return true;
+        const hay = [
+          ec.id, ec.title_zh, ec.title_en, ec.symptom_zh, ec.symptom_en,
+          ec.root_cause_zh, ec.root_cause_en, ec.fix_zh, ec.fix_en,
+          ...(ec.keywords || []), ...(ec.evidence_refs || []), ...(ec.nodes || []),
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="panel muted" style="text-align:center;padding:24px">${I.t("未匹配到对应排障经验卡，请清空筛选词或切换领域。", "No matching debug experience cards — try clearing the filter or switching volumes.")}</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(ec => {
+        const dInfo = I.domainInfo ? I.domainInfo(ec.domain) : { vol: "", name: ec.domain.toUpperCase() };
+        const title = I.isEn() ? ec.title_en : ec.title_zh;
+        const symp = I.isEn() ? ec.symptom_en : ec.symptom_zh;
+        const root = I.isEn() ? ec.root_cause_en : ec.root_cause_zh;
+        const fix = I.isEn() ? ec.fix_en : ec.fix_zh;
+        const refs = (ec.evidence_refs || []).map(r => `<code>${M.esc(r)}</code>`).join(" ");
+        const nodeLinks = (ec.nodes || []).map(nid => {
+          const nObj = ctx.byId && ctx.byId[nid];
+          const nTitle = nObj ? (I.titleOf ? I.titleOf(nObj) : (nObj.title_zh || nid)) : nid;
+          return `<a class="chip-link" href="#lesson/${M.esc(nid)}">${M.esc(nTitle)} →</a>`;
+        }).join(" ");
+        return `<article class="exp-card" id="${M.esc(ec.id)}" data-d="${M.esc(ec.domain)}">
+          <div class="exp-head">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+              <span class="domain-tag" data-d="${M.esc(ec.domain)}">${M.esc(dInfo.vol ? `${dInfo.vol} · ${dInfo.name}` : dInfo.name)}</span>
+              <span class="exp-tag">${I.t("实战排障经验卡", "Debug Experience Card")}</span>
+            </div>
+            <h3>${M.esc(title)}</h3>
+          </div>
+          <div class="exp-grid">
+            <div class="exp-row exp-symp">
+              <span class="exp-lbl">${I.t("异常症状", "Symptom")}</span>
+              <div>${M.format(symp)}</div>
+            </div>
+            <div class="exp-row exp-root">
+              <span class="exp-lbl">${I.t("物理根因", "Root Cause")}</span>
+              <div>${M.format(root)}</div>
+            </div>
+            <div class="exp-row exp-fix">
+              <span class="exp-lbl">${I.t("工程修法", "Remedy & Sign-Off")}</span>
+              <div>${M.format(fix)}</div>
+            </div>
+          </div>
+          <div class="exp-refs" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <span>${refs ? `${I.t("证据锚点：", "Evidence: ")}${refs}` : ""}</span>
+            <span style="display:flex;gap:6px;flex-wrap:wrap">${nodeLinks}</span>
+          </div>
+        </article>`;
+      }).join("");
+      M.upgradeKatex(listEl);
+    }
+
+    container.querySelectorAll("[data-exp-dom]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeExpDom = btn.getAttribute("data-exp-dom");
+        container.querySelectorAll("[data-exp-dom]").forEach(b => b.classList.toggle("active", b === btn));
+        renderExpAtlas();
+      });
+    });
+
+    const expInput = container.querySelector("#exp-filter-input");
+    if (expInput) {
+      expInput.addEventListener("input", () => {
+        activeExpQuery = expInput.value || "";
+        renderExpAtlas();
+      });
+    }
+
+    const jumpAuditBtn = container.querySelector("#ai-jump-audit-btn");
+    if (jumpAuditBtn) {
+      jumpAuditBtn.addEventListener("click", () => {
+        const el = container.querySelector("#ai-audit-section");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    const jumpDebugBtn = container.querySelector("#ai-jump-debug-btn");
+    if (jumpDebugBtn) {
+      jumpDebugBtn.addEventListener("click", () => {
+        const el = container.querySelector("#silicon-debug-atlas");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    renderExpAtlas();
     M.upgradeKatex(container);
+    if (focusDebug || (params && params.get && params.get("tab") === "debug")) {
+      setTimeout(() => {
+        const el = container.querySelector("#silicon-debug-atlas");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 40);
+    }
   }
 
   const api = { MATURITY_LEVELS, READINESS_BLOCKERS, FAULT_CHALLENGES, gradeChallenge, render };

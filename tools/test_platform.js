@@ -98,6 +98,10 @@ assert.deepStrictEqual(dueReviewItems(qTest, t0 + 10000), ["a", "b"]);
 const animList = anim.list();
 assert.strictEqual(animList.length, 11, `expected 11 animations, got ${animList.length}`);
 const animIds = new Set(animList.map(x => x.id));
+const appJsSrc = fs.readFileSync(path.join(ROOT, "site", "app.js"), "utf8");
+animList.forEach(a => {
+  assert(appJsSrc.includes(`id: "${a.id}"`), `site/app.js renderAnimations() missing gallery entry for ${a.id}`);
+});
 const P = anim.physics;
 
 // 3.0 millerBodeModel (Vol I Analog Two-Stage Miller Op-Amp)
@@ -314,6 +318,10 @@ const SEARCH_CASES = [
   ["噪声折叠", "pll.fractional-n-sigma-delta"],
   ["Bondwire", "rf.lna-design"],
   ["Error Propagation", "digital.serdes-equalization"],
+  ["CMFB", "analog.ota-and-opamp"],
+  ["鉴相死区", "pll.divider-and-pfd"],
+  ["Kickback", "adc.comparator-design"],
+  ["总线撕裂", "digital.clock-tree-cdc"],
 ];
 
 SEARCH_CASES.forEach(([q, expectedId]) => {
@@ -346,9 +354,13 @@ AiLab.FAULT_CHALLENGES.forEach(ch => {
 // 7. Experience Cards Coverage & Node-Anchor Audit
 // ============================================================================
 const expCards = lessonsBundle.experienceCards || [];
-assert.strictEqual(expCards.length, 15, `expected 15 experience cards, got ${expCards.length}`);
+assert.strictEqual(expCards.length, 20, `expected 20 experience cards, got ${expCards.length}`);
 const expDomains = new Set(expCards.map(c => c.domain));
 assert.strictEqual(expDomains.size, 5, "experience cards must span all 5 domains");
+["analog", "pll", "adc", "rf", "digital"].forEach(dk => {
+  const cnt = expCards.filter(c => c.domain === dk).length;
+  assert.strictEqual(cnt, 4, `expected 4 experience cards in domain ${dk}, got ${cnt}`);
+});
 expCards.forEach(c => {
   scanStrings(c, c.id);
   assert(Array.isArray(c.nodes) && c.nodes.length >= 1, `${c.id}: empty nodes`);

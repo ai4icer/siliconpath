@@ -910,8 +910,20 @@
         ],
       },
       {
+        id: "pfd-cp-spur",
+        title: I.t("4. PFD 死区、电荷泵失配与参考杂散频谱仿真", "4. PFD Dead Zone, CP Mismatch & Reference Spur Simulator"),
+        description: I.t(
+          "拖动复位延迟 t_rst、电荷泵失配率 ΔI/I_CP、VCO 增益 K_VCO 与并联电容 C₂，实时观察死区盲区、控制线微伏纹波与 ±f_ref 参考杂散边带（对齐卷二第 7 章）。",
+          "Drag reset delay t_rst, CP mismatch ΔI/I_CP, VCO gain K_VCO, and shunt C₂ to inspect PFD dead zone, microvolt V_ctrl ripple, and ±f_ref reference spurs (Vol II Ch 7)."
+        ),
+        links: [
+          { href: "#lesson/pll.divider-and-pfd", label: I.t("Divider 与 PFD 死区", "Divider & PFD Dead Zone") },
+          { href: "#lesson/pll.reference-spurs", label: I.t("参考杂散与非理想效应", "Reference Spurs & Non-Idealities") },
+        ],
+      },
+      {
         id: "sampling-quantization",
-        title: I.t("4. 采样混叠折叠与量化阶梯仿真", "4. Sampling, Aliasing & Quantization"),
+        title: I.t("5. 采样混叠折叠与量化阶梯仿真", "5. Sampling, Aliasing & Quantization"),
         description: I.t(
           "拖动输入频率 f_in、采样率 f_s 与量化位数 N，直观观察混叠倒转波形、±0.5 LSB 量化误差带与 256 点 DFT 量化噪底。",
           "Vary input frequency f_in, sample rate f_s, and resolution N to observe Nyquist aliasing, ±0.5 LSB error band, and 256-pt DFT quantization floor."
@@ -923,7 +935,7 @@
       },
       {
         id: "sar-cdac-search",
-        title: I.t("5. SAR ADC 二分搜索、CDAC 电荷重分配与基准塌陷失码", "5. SAR Binary Search, CDAC Redistribution & Missing Codes"),
+        title: I.t("6. SAR ADC 二分搜索、CDAC 电荷重分配与基准塌陷失码", "6. SAR Binary Search, CDAC Redistribution & Missing Codes"),
         description: I.t(
           "拖动输入电压 V_in、位数 N 与 MSB 基准塌陷率，逐拍观察二分试探收敛过程以及高位误判引发的中点死区跳码（DNL = −1 LSB）。",
           "Explore cycle-by-cycle SAR binary search trials and see why incomplete MSB reference settling causes irreversible mid-scale missing codes."
@@ -935,7 +947,7 @@
       },
       {
         id: "sigma-delta-shaping",
-        title: I.t("6. Sigma-Delta 调制与噪声整形仿真", "6. Sigma-Delta Noise Shaping"),
+        title: I.t("7. Sigma-Delta 调制与噪声整形仿真", "7. Sigma-Delta Noise Shaping"),
         description: I.t(
           "切换 0/1/2 阶调制与过采样比 OSR，观察 1-bit 脉冲密度流还原正弦波及 NTF = (1 − z⁻¹)^L 推噪频谱。",
           "Switch 0/1/2-order modulators and OSR to inspect 1-bit pulse density streams and NTF = (1 − z⁻¹)^L high-pass noise shaping."
@@ -947,7 +959,7 @@
       },
       {
         id: "smith-l-match",
-        title: I.t("7. 50 Ω Smith Chart 阻抗轨迹与 L 型无源匹配带宽", "7. 50 Ω Smith Chart Impedance Trajectory & L-Match S11"),
+        title: I.t("8. 50 Ω Smith Chart 阻抗轨迹与 L 型无源匹配带宽", "8. 50 Ω Smith Chart Impedance Trajectory & L-Match S11"),
         description: I.t(
           "拖动负载 R_L、并联电容 C_p、串联电感 L_s 与电感 Q 值，观察等电导圆 + 等电阻圆两步归心轨迹、−10 dB 带宽与欧姆插损。",
           "Trace shunt-C constant-g and series-L constant-r arcs onto the 50 Ω Smith Chart center and inspect S11 bandwidth vs inductor-Q loss."
@@ -959,7 +971,7 @@
       },
       {
         id: "rf-link-linearity",
-        title: I.t("8. RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）", "8. RF Cascade Friis NF & Two-Tone IIP3 / SFDR"),
+        title: I.t("9. RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）", "9. RF Cascade Friis NF & Two-Tone IIP3 / SFDR"),
         description: I.t(
           "拖动 LNA 增益 G₁ 与输入功率 P_in，直观感受 Friis 噪声系数与混频器 IIP3 的跷跷板及 3:1 交调增长。",
           "Sweep LNA gain G₁ and input power P_in to explore the Friis noise-figure vs mixer IIP3 trade-off and 3:1 IM3 intercept."
@@ -971,8 +983,20 @@
         ],
       },
       {
+        id: "sta-setup-hold",
+        title: I.t("10. STA 静态时序分析：Setup / Hold 时间窗与时钟偏斜仿真", "10. Static Timing Analysis (STA): Setup vs Hold & Clock Skew"),
+        description: I.t(
+          "拖动时钟周期 T_clk、长短路径组合逻辑延迟与时钟偏斜 t_skew，直观验证为什么拉长 T_clk（降频）能救 Setup 却丝毫改不了 Hold 裕量。",
+          "Sweep clock period T_clk, max/min combinational delays, and clock skew t_skew to see why stretching T_clk rescues Setup yet leaves same-edge Hold unchanged."
+        ),
+        links: [
+          { href: "#lesson/digital.static-timing-analysis", label: I.t("STA 静态时序分析", "Static Timing Analysis") },
+          { href: "#lesson/digital.clock-tree-cdc", label: I.t("CTS 时钟树与 CDC", "CTS & Clock-Domain Crossing") },
+        ],
+      },
+      {
         id: "serdes-eye-sta",
-        title: I.t("9. 高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图", "9. High-Speed SerDes Channel, CTLE/DFE & Eye Diagram"),
+        title: I.t("11. 高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图", "11. High-Speed SerDes Channel, CTLE/DFE & Eye Diagram"),
         description: I.t(
           "切换未均衡闭眼与 CTLE + 1-Tap DFE 协同开眼，直观对比单比特脉冲 ISI 拖尾消除与 PRBS-7 眼图余辉。",
           "Compare a closed 18 dB channel eye against CTLE + 1-tap DFE equalization across single-bit ISI pulse response and PRBS-7 eye persistence."
@@ -1029,6 +1053,7 @@
     const volsMeta = (lessons.anchors && lessons.anchors.volumes) || stats.volumes || {};
     const anchorsMap = (lessons.anchors && lessons.anchors.anchors) || {};
     const totalPages = stats.total_pdf_pages || Object.values(volsMeta).reduce((s, v) => s + (v.pages || 0), 0);
+    const expCount = (lessons.experienceCards && lessons.experienceCards.length) || 0;
 
     appEl.innerHTML = `
       <div class="view-header">
@@ -1036,6 +1061,7 @@
           <h1>${I.t("五卷同源教材", "Five-Volume Textbook Shelf")}</h1>
           <p>${I.t(`共 ${totalPages} 页 Typst 宽留白排版 PDF，与站内 ${data.nodes.length} 节互动课双向精确到页锚定。`, `${totalPages} pages of spacious Typst PDFs across 5 volumes, bidirectionally page-anchored to all ${data.nodes.length} interactive lessons.`)}</p>
         </div>
+        ${expCount ? `<div><a class="btn btn-ghost btn-sm" href="#debug">${I.t(`实战排障图鉴（${expCount} 张）→`, `Silicon Debug Atlas (${expCount}) →`)}</a></div>` : ""}
       </div>
       <div class="books-shelf">
         ${DOMAINS.map(d => {
@@ -1087,8 +1113,9 @@
       renderGraph(params);
     } else if (path === "animations") {
       renderAnimations();
-    } else if (path === "ai-lab") {
-      if (window.SiliconAiLab) window.SiliconAiLab.render(appEl, ctx);
+    } else if (path === "ai-lab" || path === "debug") {
+      updateNav("ai-lab");
+      if (window.SiliconAiLab) window.SiliconAiLab.render(appEl, ctx, params, path === "debug");
     } else if (path === "books") {
       renderBooks();
     } else if (path.startsWith("lesson/")) {
