@@ -48,5 +48,5 @@ node tools/test_platform.js
 
 ## 贡献与许可
 
-贡献规范见 [CONTRIBUTING.md](CONTRIBUTING.md)。  
+贡献规范见 [CONTRIBUTING.md](CONTRIBUTING.md)；文献如何经质量分级、原创转化与审阅门禁进入教材，见 [docs/EVIDENCE-PIPELINE.md](docs/EVIDENCE-PIPELINE.md)。  
 教材与课程内容采用 CC BY-SA 4.0 许可，代码采用 MIT 许可，详见 [LICENSE.md](LICENSE.md)。
