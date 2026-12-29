@@ -1,6 +1,6 @@
 // SiliconPath Offline Service Worker (app shell + visited lessons/figures runtime cache)
 // CACHE_VERSION and APP_SHELL are automatically synced by tools/build_site_data.py.
-const CACHE_VERSION = "e77c8e0c";
+const CACHE_VERSION = "cd3ea849";
 const SHELL_CACHE = `siliconpath-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = "siliconpath-runtime-v1";
 
@@ -17,13 +17,13 @@ const APP_SHELL = [
   "./compiler.js?v=1abb4bbf",
   "./review.js?v=d96c7cd7",
   "./site/math.js?v=f8b796f8",
-  "./site/i18n.js?v=be5c994d",
+  "./site/i18n.js?v=d8e1a092",
   "./site/search.js?v=d8ed9a0c",
   "./site/graph.js?v=7fc5c65c",
   "./site/animations.js?v=a6bf8e2d",
   "./site/ai-lab.js?v=4cb18595",
   "./site/lesson.js?v=5fd25b1c",
-  "./site/app.js?v=ce7fd9a6"
+  "./site/app.js?v=e7996b36"
 ];
 
 self.addEventListener("install", event => {

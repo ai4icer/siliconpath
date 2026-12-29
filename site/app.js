@@ -571,6 +571,16 @@
         <p class="muted" style="margin-top:0;font-size:14px">${I.t("按 1 / 3 / 7 / 21 天安排，每轮换一道题；答对拉长间隔，答错明天再来。", "Scheduled on 1 / 3 / 7 / 21-day intervals with rotating questions.")}</p>
         <div id="pl-review"></div>
       </div>
+      <div class="panel">
+        <h2>${I.t("进度备份与跨设备迁移", "Progress Backup & Device Sync")}</h2>
+        <p class="muted" style="margin-top:0;font-size:14px">${I.t("无需注册账号，一键导出本地学习记录与复习队列（JSON），在手机桌面 PWA 或另一台电脑导入即可无缝续学。", "No account required — export your mastery & spaced-review state as JSON to back up or continue on your mobile PWA.")}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn btn-ghost btn-sm" id="pl-export-btn">${I.t("导出进度 JSON", "Export Progress JSON")}</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="pl-import-btn">${I.t("导入备份 JSON", "Import Backup JSON")}</button>
+          <input type="file" id="pl-import-file" accept="application/json,.json" hidden>
+        </div>
+        <div class="quiz-fb" id="pl-backup-fb"></div>
+      </div>
       </div>
       </div>`;
 
@@ -807,6 +817,55 @@
 
     sel.addEventListener("change", () => { syncCapButtons(); renderPath(); });
     appEl.querySelectorAll("#pl-known input").forEach(cb => cb.addEventListener("change", renderPath));
+
+    const expBtn = document.getElementById("pl-export-btn");
+    const impBtn = document.getElementById("pl-import-btn");
+    const impFile = document.getElementById("pl-import-file");
+    const backupFb = document.getElementById("pl-backup-fb");
+    if (expBtn) {
+      expBtn.addEventListener("click", () => {
+        const payload = ctx.exportProgressData();
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `siliconpath-progress-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+        backupFb.className = "quiz-fb ok";
+        backupFb.textContent = I.t("✓ 已导出进度备份文件。", "✓ Progress backup JSON downloaded.");
+      });
+    }
+    if (impBtn && impFile) {
+      impBtn.addEventListener("click", () => impFile.click());
+      impFile.addEventListener("change", () => {
+        const file = impFile.files && impFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ""));
+            ctx.importProgressData(parsed);
+            renderPlanner();
+            const fb2 = document.getElementById("pl-backup-fb");
+            if (fb2) {
+              fb2.className = "quiz-fb ok";
+              fb2.textContent = I.t(
+                `✓ 导入成功：当前共掌握 ${ctx.knownNodeIds().length} 课、${state.microMastered.length} 个微切片。`,
+                `✓ Backup merged: ${ctx.knownNodeIds().length} lessons & ${state.microMastered.length} micro-slices mastered.`
+              );
+            }
+          } catch (err) {
+            backupFb.className = "quiz-fb bad";
+            backupFb.textContent = I.t("✗ 无法解析该备份 JSON 文件，请检查文件格式。", "✗ Invalid backup JSON file.");
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
     renderPath();
     renderDiag();
     renderReview();

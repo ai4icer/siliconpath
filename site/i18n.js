@@ -136,6 +136,8 @@
     if (fl) fl.textContent = t("内容 CC BY-SA 4.0 · 代码 MIT", "Content CC BY-SA 4.0 · Code MIT");
     const fp = document.querySelector("[data-i18n='footer-privacy']");
     if (fp) fp.textContent = t("学习进度只保存在本机浏览器 · ", "Progress stays in your browser · ");
+    const fb = document.querySelector("[data-i18n='footer-backup']");
+    if (fb) fb.textContent = t("备份进度", "Backup");
     const btn = document.getElementById("lang-toggle");
     if (btn) {
       btn.textContent = isEn() ? "中文" : "EN";

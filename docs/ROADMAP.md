@@ -127,7 +127,9 @@ to stage 100 (72 concept nodes + 52 micro-nodes = 124 validated nodes).
       (math/physics/circuit primitives, 3–8 min each)
 - [x] Diagnostic placement (auto-graded MCQ/numeric micro-slices, zero self-reporting)
 - [x] Spaced-review queue (1/3/7/21 days) + interleaved checkpoints (auto-graded, rotates lesson questions)
-- [x] L3 numeric checks (`tools/test_platform.js` asserting all 6 physics models + 5 capstones + 340 quizzes in CI)
-- [x] Path compiler on the site (pick target + known nodes → path + micro-slices)
-- [x] Bilingual node bodies (EN nodes + 72/72 中文互动详课 + 52/52 中文微切片)
+- [x] L3 numeric checks (`tools/test_platform.js` asserting all 7 physics models across 5 volumes + 5 capstones + 340 quizzes + 17 bilingual search cases + 5 AI fault-audit checks in CI)
+- [x] Path compiler on the site (pick target + known nodes → path + micro-slices + JSON progress backup/sync)
+- [x] Bilingual node bodies & full ZH/EN UI (72/72 中文互动详课 + 52/52 中文微切片 + 72/72 英文同源概念导读页 + 7/7 双语交互仿真)
+- [x] Instant bilingual IC terminology search (`/` or `⌘K`) & offline-installable PWA (`manifest.webmanifest` + `sw.js`)
+- [x] Two-axis AI Collaboration & Planted-Fault Audit Lab (`#ai-lab`: L1–L5 same-task PLL walkthrough, readiness prescriptions, and 5 machine-graded IC fault audits)
 - [ ] Experience cards
