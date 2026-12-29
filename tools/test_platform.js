@@ -92,12 +92,25 @@ const qTest = {
 assert.deepStrictEqual(dueReviewItems(qTest, t0 + 10000), ["a", "b"]);
 
 // ============================================================================
-// 3. L3 Physics Model Assertions (all 6 real-time Canvas models)
+// 3. L3 Physics Model Assertions (all 7 real-time Canvas models across 5 volumes)
 // ============================================================================
 const animList = anim.list();
-assert.strictEqual(animList.length, 6, `expected 6 animations, got ${animList.length}`);
+assert.strictEqual(animList.length, 7, `expected 7 animations, got ${animList.length}`);
 const animIds = new Set(animList.map(x => x.id));
 const P = anim.physics;
+
+// 3.0 millerBodeModel (Vol I Analog Two-Stage Miller Op-Amp)
+const milUncomp = P.millerBodeModel({ ccPf: 0.0, rzOhm: 0, gm2Ms: 11.0, clPf: 10.0 });
+const milRhp = P.millerBodeModel({ ccPf: 2.0, rzOhm: 0, gm2Ms: 3.5, clPf: 4.0 });
+const milNull = P.millerBodeModel({ ccPf: 2.0, rzOhm: 90.909, gm2Ms: 11.0, clPf: 10.0 });
+assert(milUncomp.pmDeg < 15, `uncompensated two-stage must have poor PM, got ${milUncomp.pmDeg}`);
+assert(milNull.fp1ApproxHz < milUncomp.fp1UncompHz * 0.01, "Miller Cc must push dominant pole down >100x");
+assert(milNull.fp2ApproxHz > milUncomp.fp2UncompHz * 50, "Miller Cc must split non-dominant pole up >50x");
+assert.strictEqual(milRhp.zeroType, "rhp", "Rz=0 must create RHP feedforward zero");
+assert(milRhp.undershootMv > 5, `RHP zero must produce negative initial step undershoot, got ${milRhp.undershootMv} mV`);
+assert(milNull.pmDeg >= 58 && milNull.pmDeg <= 72, `Rz=1/gm2 worked-example preset must achieve PM~60-65°, got ${milNull.pmDeg}`);
+assert(Math.abs(milNull.ugbwHz / 1e6 - 79.6) <= 10, `worked-example UGBW should be near 79.6 MHz, got ${milNull.ugbwHz / 1e6}`);
+assert(milNull.overshootPct < 15, `well-compensated step overshoot should be <15%, got ${milNull.overshootPct}`);
 
 // 3.1 pllLockModel
 const pll = P.pllLockModel({ fcHz: 500e3, zeta: 0.707, dfOutHz: 40e6 });
@@ -231,7 +244,7 @@ const totalQuizzes = lessonQuizCount + microQuizCount;
 assert.strictEqual(lessonQuizCount, 288, `expected 288 lesson quizzes, got ${lessonQuizCount}`);
 assert.strictEqual(microQuizCount, 52, `expected 52 micro quizzes, got ${microQuizCount}`);
 assert.strictEqual(totalQuizzes, 340, `expected 340 total quizzes, got ${totalQuizzes}`);
-assert.strictEqual(animMounts, 13, `expected 13 anim_slot mounts, got ${animMounts}`);
+assert.strictEqual(animMounts, 15, `expected 15 anim_slot mounts, got ${animMounts}`);
 
 // ============================================================================
 // 5. Bilingual Instant Search & Alias Recall Audit
@@ -270,6 +283,6 @@ SEARCH_CASES.forEach(([q, expectedId]) => {
 
 console.log(
   `PASS (test_platform): 5/5 capstone paths, review 1/3/7/21d ok, ` +
-  `6/6 L3 physics models ok, 72 lessons + 52 micro = ${totalQuizzes} auto-graded quizzes ok ` +
+  `7/7 L3 physics models ok, 72 lessons + 52 micro = ${totalQuizzes} auto-graded quizzes ok ` +
   `(figs=${figRefs}, animMounts=${animMounts}, search=${SEARCH_CASES.length}/${SEARCH_CASES.length})`
 );

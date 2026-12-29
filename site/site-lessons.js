@@ -3130,7 +3130,12 @@ const SILICONPATH_LESSONS = {
        "src": "book/figs/fig_v1_12-miller-split.svg",
        "caption": "图 2：两级运放跨接 Miller 电容 C_c 实现极点反向分裂及 Nulling Resistor R_z 消除 RHP 零点。"
       }
-     ]
+     ],
+     "anim_slot": {
+      "id": "miller-bode-step",
+      "title": "两级 Miller Op-Amp 极点分裂、RHP 零点与阶跃响应",
+      "description": "拖动补偿电容 C_c、消零电阻 R_z、第二级跨导 g_m2 与负载电容 C_L，实时观察极点分裂、RHP 零点吞噬相位裕度及闭环单位增益阶跃振铃。"
+     }
     },
     {
      "kind": "callout_warning",
@@ -4155,7 +4160,12 @@ const SILICONPATH_LESSONS = {
        "src": "book/figs/fig_v1_13-folded-vs-twostage.svg",
        "caption": "图：单级 Folded-Cascode OTA 与两级 Miller Op-Amp 拓扑及低压摆幅对比。"
       }
-     ]
+     ],
+     "anim_slot": {
+      "id": "miller-bode-step",
+      "title": "两级 Miller Op-Amp 极点分裂与重容性负载稳定性仿真",
+      "description": "尝试点击“重容性负载危机 (C_L=24 pF)”预设或拉大 C_L，直观验证为什么两级 Miller Op-Amp 在大容性负载下次极点压迫 UGBW 引发振铃。"
+     }
     },
     {
      "kind": "callout_warning",

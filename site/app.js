@@ -751,8 +751,20 @@
   function renderAnimations() {
     const items = [
       {
+        id: "miller-bode-step",
+        title: I.t("1. 两级 Miller Op-Amp 极点分裂、RHP 零点与阶跃响应", "1. Two-Stage Miller Op-Amp Pole Splitting, RHP Zero & Step"),
+        description: I.t(
+          "拖动补偿电容 C_c、消零电阻 R_z、次级跨导 g_m2 与负载电容 C_L，实时观察极点分裂、RHP 零点相移及闭环单位增益阶跃建立。",
+          "Sweep Miller C_c, nulling R_z, stage-2 g_m2, and load C_L to observe pole splitting, RHP-zero phase lag, and unity-gain step transient."
+        ),
+        links: [
+          { href: "#lesson/analog.feedback-stability", label: I.t("负反馈与 Phase Margin", "Feedback & Phase Margin") },
+          { href: "#lesson/analog.ota-and-opamp", label: I.t("OTA 与两级 Miller Op-Amp", "OTA & Two-Stage Miller Op-Amp") },
+        ],
+      },
+      {
         id: "pll-lock",
-        title: I.t("1. PLL 频率跳变锁定过程", "1. PLL Frequency-Step Lock Transient"),
+        title: I.t("2. PLL 频率跳变锁定过程", "2. PLL Frequency-Step Lock Transient"),
         description: I.t(
           "拖动环路带宽 f_c、阻尼因子 ζ 与目标频跳 Δf_out，实时观察控制电压 ΔV_ctrl、PFD 相位误差 φ_e 与锁相表盘如何收敛。",
           "Drag loop bandwidth f_c, damping factor ζ, and frequency step Δf_out to watch control voltage ΔV_ctrl, phase error φ_e, and lock convergence live."
@@ -764,7 +776,7 @@
       },
       {
         id: "phase-noise-bw",
-        title: I.t("2. 相位噪声带宽分工与实时积分抖动", "2. Phase Noise & Loop-Bandwidth Trade-off"),
+        title: I.t("3. 相位噪声带宽分工与实时积分抖动", "3. Phase Noise & Loop-Bandwidth Trade-off"),
         description: I.t(
           "拖动环路带宽 f_BW，切换“二型二阶环路 / 例 3.2 砖墙近似”，实时计算 10 kHz–20 MHz 积分抖动（fs）与示波器边沿余辉。",
           "Sweep loop bandwidth f_BW to see in-band reference vs out-of-band VCO noise balance and live 10 kHz–20 MHz integrated RMS jitter (fs)."
@@ -776,7 +788,7 @@
       },
       {
         id: "sampling-quantization",
-        title: I.t("3. 采样混叠折叠与量化阶梯仿真", "3. Sampling, Aliasing & Quantization"),
+        title: I.t("4. 采样混叠折叠与量化阶梯仿真", "4. Sampling, Aliasing & Quantization"),
         description: I.t(
           "拖动输入频率 f_in、采样率 f_s 与量化位数 N，直观观察混叠倒转波形、±0.5 LSB 量化误差带与 256 点 DFT 量化噪底。",
           "Vary input frequency f_in, sample rate f_s, and resolution N to observe Nyquist aliasing, ±0.5 LSB error band, and 256-pt DFT quantization floor."
@@ -788,7 +800,7 @@
       },
       {
         id: "sigma-delta-shaping",
-        title: I.t("4. Sigma-Delta 调制与噪声整形仿真", "4. Sigma-Delta Noise Shaping"),
+        title: I.t("5. Sigma-Delta 调制与噪声整形仿真", "5. Sigma-Delta Noise Shaping"),
         description: I.t(
           "切换 0/1/2 阶调制与过采样比 OSR，观察 1-bit 脉冲密度流还原正弦波及 NTF = (1 − z⁻¹)^L 推噪频谱。",
           "Switch 0/1/2-order modulators and OSR to inspect 1-bit pulse density streams and NTF = (1 − z⁻¹)^L high-pass noise shaping."
@@ -800,7 +812,7 @@
       },
       {
         id: "rf-link-linearity",
-        title: I.t("5. RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）", "5. RF Cascade Friis NF & Two-Tone IIP3 / SFDR"),
+        title: I.t("6. RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）", "6. RF Cascade Friis NF & Two-Tone IIP3 / SFDR"),
         description: I.t(
           "拖动 LNA 增益 G₁ 与输入功率 P_in，直观感受 Friis 噪声系数与混频器 IIP3 的跷跷板及 3:1 交调增长。",
           "Sweep LNA gain G₁ and input power P_in to explore the Friis noise-figure vs mixer IIP3 trade-off and 3:1 IM3 intercept."
@@ -813,7 +825,7 @@
       },
       {
         id: "serdes-eye-sta",
-        title: I.t("6. 高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图", "6. High-Speed SerDes Channel, CTLE/DFE & Eye Diagram"),
+        title: I.t("7. 高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图", "7. High-Speed SerDes Channel, CTLE/DFE & Eye Diagram"),
         description: I.t(
           "切换未均衡闭眼与 CTLE + 1-Tap DFE 协同开眼，直观对比单比特脉冲 ISI 拖尾消除与 PRBS-7 眼图余辉。",
           "Compare a closed 18 dB channel eye against CTLE + 1-tap DFE equalization across single-bit ISI pulse response and PRBS-7 eye persistence."

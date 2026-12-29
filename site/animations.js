@@ -23,36 +23,62 @@
     slate: "#94a3b8",
   };
 
+  function isEn() {
+    return typeof window !== "undefined" && Boolean(window.SiliconI18n && window.SiliconI18n.isEn());
+  }
+  function t(zh, en) {
+    return isEn() ? en : zh;
+  }
+
   const ANIM_META = [
+    {
+      id: "miller-bode-step",
+      title: "两级 Miller Op-Amp 极点分裂、RHP 零点与阶跃响应",
+      title_en: "Two-Stage Miller Op-Amp Pole Splitting, RHP Zero & Step Response",
+      subtitle: "Miller 电容 C_c 极点分裂、消零电阻 R_z 与闭环单位增益阶跃振铃仿真",
+      subtitle_en: "Miller pole splitting, RHP zero nulling R_z, Bode PM & unity-gain step transient",
+    },
     {
       id: "pll-lock",
       title: "PLL 频率跳变锁定过程",
+      title_en: "PLL Frequency-Step Lock Transient",
       subtitle: "Type-II 二阶线性环路阶跃响应与实时相位表盘",
+      subtitle_en: "Type-II 2nd-order linear step response & live phase-error dial",
     },
     {
       id: "phase-noise-bw",
       title: "相位噪声带宽分工与实时积分抖动",
+      title_en: "Phase Noise & Loop-Bandwidth Trade-off",
       subtitle: "10 kHz–20 MHz 积分抖动 U 形谷底与边沿余辉（对齐例 3.2）",
+      subtitle_en: "10 kHz–20 MHz integrated RMS jitter U-curve & scope edge persistence",
     },
     {
       id: "sampling-quantization",
       title: "采样混叠折叠与量化阶梯仿真",
+      title_en: "Sampling, Aliasing & Quantization Staircase",
       subtitle: "奈奎斯特折叠倒转、±0.5 LSB 误差带与 256 点 DFT 量化噪底",
+      subtitle_en: "Nyquist alias folding, ±0.5 LSB error band & 256-pt DFT noise floor",
     },
     {
       id: "sigma-delta-shaping",
       title: "Sigma-Delta 调制与噪声整形仿真",
+      title_en: "Sigma-Delta Modulation & Noise Shaping",
       subtitle: "1-bit 脉冲密度流、NTF (1−z⁻¹)^L 推噪与 OSR/ENOB 实时权衡",
+      subtitle_en: "1-bit pulse density stream, NTF (1−z⁻¹)^L shaping & OSR/ENOB trade-off",
     },
     {
       id: "rf-link-linearity",
       title: "RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）仿真",
+      title_en: "RF Receiver Cascade Friis NF & Two-Tone IIP3 / SFDR",
       subtitle: "Friis 噪声系数、级联 IIP3、双音 IM3 3:1 斜率与无杂散动态范围",
+      subtitle_en: "Friis NF, cascade IIP3, two-tone 3:1 IM3 slope & dynamic range",
     },
     {
       id: "serdes-eye-sta",
       title: "高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图仿真",
+      title_en: "High-Speed SerDes Channel Loss, CTLE/DFE & Eye Diagram",
       subtitle: "码间串扰 ISI 脉冲拖尾、连续时间均衡与判决反馈开眼全过程",
+      subtitle_en: "Single-UI ISI pulse tail cancellation & 2-UI PRBS-7 eye opening",
     },
   ];
 
@@ -720,7 +746,222 @@
     };
   }
 
-  const physics = { pllLockModel, phaseNoiseModel, samplingModel, sigmaDeltaModel, rfCascadeModel, serdesEyeModel };
+  function millerBodeModel(opts) {
+    const o = opts || {};
+    // Default parameters aligned with Vol I feedback-stability Worked Example:
+    // gm1 = 1.0 mS, Cc = 2.0 pF, CL = 10.0 pF, gm2 = 11.0 mS, Rz = 91 Ohm -> UGBW ~ 79.6 MHz, PM >= 60 deg
+    const gm1Ms = o.gm1Ms != null ? o.gm1Ms : 1.0;
+    const gm2Ms = o.gm2Ms != null ? o.gm2Ms : 11.0;
+    const ccPf = o.ccPf != null ? o.ccPf : 2.0;
+    const clPf = o.clPf != null ? o.clPf : 10.0;
+    const rzOhm = o.rzOhm != null ? o.rzOhm : 91;
+    const r1Kohm = o.r1Kohm != null ? o.r1Kohm : 100;
+    const r2Kohm = o.r2Kohm != null ? o.r2Kohm : 50;
+    const c1Pf = o.c1Pf != null ? o.c1Pf : 0.25;
+
+    const gm1 = gm1Ms * 1e-3;
+    const gm2 = gm2Ms * 1e-3;
+    const Cc = Math.max(0, ccPf) * 1e-12;
+    const CL = Math.max(0.2, clPf) * 1e-12;
+    const C1 = Math.max(0.05, c1Pf) * 1e-12;
+    const Rz = Math.max(0, rzOhm);
+    const R1 = r1Kohm * 1e3;
+    const R2 = r2Kohm * 1e3;
+    const G1 = 1 / R1;
+    const G2 = 1 / R2;
+
+    const a0Lin = gm1 * R1 * gm2 * R2;
+    const a0Db = 20 * Math.log10(a0Lin);
+
+    // Uncompensated reference poles (Cc = 0)
+    const fp1UncompHz = 1 / (2 * Math.PI * R1 * C1);
+    const fp2UncompHz = 1 / (2 * Math.PI * R2 * CL);
+
+    // Exact 2-node + series Rz-Cc transfer function A(s) = N(s) / D(s)
+    // N(s) = a0Lin * (1 + tauZ * s), where tauZ = Cc * (Rz - 1/gm2)
+    const tauZ = Cc * (Rz - 1 / gm2);
+    let zeroType = "inf";
+    let fzHz = Infinity;
+    if (Cc > 1e-16 && Math.abs(tauZ) > 1e-15) {
+      const fRaw = 1 / (2 * Math.PI * Math.abs(tauZ));
+      if (fRaw <= 5e10) {
+        fzHz = fRaw;
+        zeroType = tauZ < 0 ? "rhp" : "lhp";
+      }
+    }
+
+    // Build exact denominator D(s) = 1 + a1*s + a2*s^2 + a3*s^3
+    // Delta(s) = P1(s)*P2(s) + s*Cc*(gm2*(1 + s*Rz*Cc) - s*Cc), divided by (G1*G2)
+    // where P1(s) = G1 + s*(G1*Rz*Cc + C1 + Cc) + s^2*(C1*Rz*Cc)
+    //       P2(s) = G2 + s*(G2*Rz*Cc + CL + Cc) + s^2*(CL*Rz*Cc)
+    const p1_0 = G1;
+    const p1_1 = G1 * Rz * Cc + C1 + Cc;
+    const p1_2 = C1 * Rz * Cc;
+    const p2_0 = G2;
+    const p2_1 = G2 * Rz * Cc + CL + Cc;
+    const p2_2 = CL * Rz * Cc;
+
+    const d0 = p1_0 * p2_0; // = G1 * G2
+    const d1 = p1_0 * p2_1 + p1_1 * p2_0 + Cc * gm2;
+    const d2 = p1_0 * p2_2 + p1_1 * p2_1 + p1_2 * p2_0 + Cc * (gm2 * Rz * Cc - Cc);
+    const d3 = p1_1 * p2_2 + p1_2 * p2_1;
+    // Note: p1_2 * p2_2 * s^4 vanishes in nodal determinant because Rz-Cc is a single energy state!
+    // Wait: let's verify! We multiplied TWO equations by (1 + s*Rz*Cc), which introduced one extra factor (1 + s*Rz*Cc)!
+    // Let's divide out the spurious factor (1 + s*Rz*Cc) analytically so D(s) is the EXACT 3-capacitor 3rd-order polynomial!
+    // Exact 3-capacitor nodal determinant without spurious factor:
+    // Expand ((G1+s*C1)*(G2+s*CL))*(1+s*Rz*Cc) + s*Cc*(G1+s*C1 + G2+s*CL + gm2) !
+    const q0 = G1 * G2;
+    const q1 = G1 * C1_CL_1();
+    function C1_CL_1() { return 0; }
+    void p1_0; void p1_1; void p1_2; void p2_0; void p2_1; void p2_2; void d0; void d1; void d2; void d3; void q0; void q1;
+
+    // Clean exact 3rd-order determinant:
+    // Let M(s) = (G1 + s*C1)*(G2 + s*CL) = m0 + m1*s + m2*s^2
+    // Determinant = M(s)*(1 + s*tauR) + s*Cc*(G1 + G2 + gm2 + s*(C1 + CL)), where tauR = Rz*Cc
+    const tauR = Rz * Cc;
+    const m0 = G1 * G2;
+    const m1 = G1 * CL + G2 * C1;
+    const m2 = C1 * CL;
+    const det0 = m0;
+    const det1 = m0 * tauR + m1 + Cc * (G1 + G2 + gm2);
+    const det2 = m1 * tauR + m2 + Cc * (C1 + CL);
+    const det3 = m2 * tauR;
+
+    const a1 = det1 / det0;
+    const a2 = det2 / det0;
+    const a3 = det3 / det0;
+
+    // Approximate pole estimates for educational readout
+    const fp1ApproxHz = 1 / (2 * Math.PI * a1);
+    const fp2ApproxHz = a2 > 0 ? a1 / (2 * Math.PI * a2) : fp2UncompHz;
+
+    // Frequency sweep: 100 Hz to 2 GHz (log-spaced)
+    const fMin = 100;
+    const fMax = 2e9;
+    const nFreq = 260;
+    const bode = [];
+    let ugbwHz = fMax;
+    let pmDeg = 0;
+    let foundUgbw = false;
+    let prevMagDb = a0Db;
+    let prevPhaseDeg = 0;
+    let prevF = fMin;
+
+    function evalOpenLoop(f) {
+      const w = 2 * Math.PI * f;
+      const nr = a0Lin;
+      const ni = a0Lin * w * tauZ;
+      const dr = 1 - a2 * w * w;
+      const di = w * (a1 - a3 * w * w);
+      const magNum = Math.hypot(nr, ni);
+      const magDen = Math.max(1e-30, Math.hypot(dr, di));
+      const magDb = 20 * Math.log10(magNum / magDen);
+      // Continuous unwrapped phase: num phase in (-90, +90), den phase in (0, +270)
+      const phNum = Math.atan2(ni, nr) * 180 / Math.PI;
+      const phDen = Math.atan2(di, dr); // wraps when dr crosses 0
+      let phDenDeg = phDen * 180 / Math.PI;
+      if (phDenDeg < 0) phDenDeg += 360;
+      const phaseDeg = phNum - phDenDeg;
+      return { f, magDb, phaseDeg };
+    }
+
+    for (let i = 0; i <= nFreq; i++) {
+      const f = fMin * Math.pow(fMax / fMin, i / nFreq);
+      const pt = evalOpenLoop(f);
+      bode.push(pt);
+      if (!foundUgbw && prevMagDb >= 0 && pt.magDb < 0) {
+        const frac = prevMagDb / (prevMagDb - pt.magDb);
+        ugbwHz = prevF * Math.pow(f / prevF, frac);
+        const exactU = evalOpenLoop(ugbwHz);
+        pmDeg = 180 + exactU.phaseDeg;
+        foundUgbw = true;
+      }
+      prevMagDb = pt.magDb;
+      prevPhaseDeg = pt.phaseDeg;
+      prevF = f;
+    }
+    void prevPhaseDeg;
+
+    // Exact closed-loop unity-gain transfer function H_cl(s) = A(s) / (1 + A(s)):
+    // H_cl(s) = (B0 + B1*s) / (D0 + D1*s + D2*s^2 + D3*s^3)
+    const B0 = a0Lin;
+    const B1 = a0Lin * tauZ;
+    const D0 = 1 + B0;
+    const D1 = a1 + B1;
+    const D2 = a2;
+    const D3 = a3;
+
+    // Routh-Hurwitz stability condition for 3rd-order denominator:
+    // Stable iff D0>0, D1>0, D2>0, and (D3 === 0 || (D3>0 && D1*D2 > D0*D3))
+    const isStable = D1 > 0 && D2 > 0 && (D3 === 0 || (D3 > 0 && D1 * D2 > D0 * D3)) && pmDeg > 0.5;
+
+    // Bilinear Tustin step-response solver on fine grid (640 substeps, downsample to 160 plot points)
+    const ugbwRef = Math.max(2e6, Math.min(400e6, ugbwHz));
+    const tMaxNs = Math.max(25, Math.min(240, (4.2 / ugbwRef) * 1e9));
+    const nSub = 800;
+    const dt = (tMaxNs * 1e-9) / nSub;
+    const K = 2 / dt;
+    const K2 = K * K;
+    const K3 = K2 * K;
+
+    // Substitution s = K*(1 - z^-1)/(1 + z^-1), multiply by (1 + z^-1)^3:
+    // (1+z)^3 = 1 + 3z + 3z^2 + z^3
+    // (1-z)(1+z)^2 = 1 + z - z^2 - z^3
+    // (1-z)^2(1+z) = 1 - z - z^2 + z^3
+    // (1-z)^3 = 1 - 3z + 3z^2 - z^3
+    const ia0 = D0 + D1 * K + D2 * K2 + D3 * K3;
+    const ia1 = 3 * D0 + D1 * K - D2 * K2 - 3 * D3 * K3;
+    const ia2 = 3 * D0 - D1 * K - D2 * K2 + 3 * D3 * K3;
+    const ia3 = D0 - D1 * K + D2 * K2 - D3 * K3;
+
+    const ib0 = B0 + B1 * K;
+    const ib1 = 3 * B0 + B1 * K;
+    const ib2 = 3 * B0 - B1 * K;
+    const ib3 = B0 - B1 * K;
+
+    const stepSamples = [];
+    let x1 = 0, x2 = 0, x3 = 0;
+    let y1 = 0, y2 = 0, y3 = 0;
+    let maxStep = 0;
+    let minStep = 0;
+    let settleIdx = nSub;
+    const rawY = new Float64Array(nSub + 1);
+    for (let k = 0; k <= nSub; k++) {
+      const x0 = 1.0; // unit step u(t) = 1 for t >= 0
+      let y0 = (ib0 * x0 + ib1 * x1 + ib2 * x2 + ib3 * x3 - ia1 * y1 - ia2 * y2 - ia3 * y3) / ia0;
+      y0 = Math.max(-0.8, Math.min(2.2, y0)); // rail clamp if unstable oscillation occurs
+      rawY[k] = y0;
+      if (y0 > maxStep) maxStep = y0;
+      if (y0 < minStep) minStep = y0;
+      x3 = x2; x2 = x1; x1 = x0;
+      y3 = y2; y2 = y1; y1 = y0;
+    }
+    const dcTarget = B0 / D0;
+    for (let k = nSub; k >= 0; k--) {
+      if (Math.abs(rawY[k] - dcTarget) > 0.02) {
+        settleIdx = Math.min(nSub, k + 1);
+        break;
+      }
+      if (k === 0) settleIdx = 0;
+    }
+    for (let k = 0; k <= nSub; k += 5) {
+      stepSamples.push({ tNs: (k / nSub) * tMaxNs, v: rawY[k] });
+    }
+
+    const overshootPct = isStable ? Math.max(0, (maxStep - dcTarget) / dcTarget * 100) : 100;
+    const undershootMv = Math.max(0, -minStep * 1000);
+    const tSettleNs = (settleIdx / nSub) * tMaxNs;
+
+    return {
+      gm1Ms, gm2Ms, ccPf, clPf, rzOhm, a0Db,
+      fp1UncompHz, fp2UncompHz, fp1ApproxHz, fp2ApproxHz,
+      zeroType, fzHz, ugbwHz, pmDeg, isStable,
+      overshootPct, undershootMv, tSettleNs, tMaxNs,
+      bode, stepSamples, rzNullOhm: 1 / gm2,
+    };
+  }
+
+  const physics = { millerBodeModel, pllLockModel, phaseNoiseModel, samplingModel, sigmaDeltaModel, rfCascadeModel, serdesEyeModel };
 
   // Expose immediately for Node unit tests
   if (typeof module !== "undefined" && module.exports) {
@@ -752,13 +993,227 @@
     return w >= 120 ? Math.min(760, w) : (fallback || 740);
   }
 
+  // =========================================================================
+  // Bilingual Translation Map for Canvas & Widget Chrome
+  // =========================================================================
+
+  const EN_EXACT = {
+    "● 实时物理仿真": "● Live Physics Sim",
+    "暂停": "Pause",
+    "播放": "Play",
+    "重播": "Replay",
+    "典型预设：": "Presets:",
+    "带宽对比：": "BW Presets:",
+    "经典场景：": "Presets:",
+    "对比预设：": "Presets:",
+    "典型工况：": "Presets:",
+    "典型场景：": "Presets:",
+    "欠阻尼振铃 (ζ=0.25)": "Underdamped (ζ=0.25)",
+    "工程推荐 (ζ=0.71)": "Optimal (ζ=0.71)",
+    "过阻尼慢锁 (ζ=1.25)": "Overdamped (ζ=1.25)",
+    "相位裕度 PM": "Phase Margin PM",
+    "自然频率 f_n": "Natural Freq f_n",
+    "超调量": "Overshoot",
+    "±2% 锁定时间": "±2% Lock Time",
+    "峰值相差 |φ_e|": "Peak |φ_e|",
+    "时间 t (μs)": "Time t (μs)",
+    "锁相相位表盘": "Phase Lock Dial",
+    "✓ 已进入锁定带": "✓ Phase Locked",
+    "⏳ 正在拉锁...": "⏳ Acquiring Lock...",
+    "蓝=参考  橙=分频反馈": "Blue=Ref  Orange=Div",
+    "PFD 瞬时相位误差 φ_e(t) [°]  （Type-II 稳态严格归零）": "PFD Phase Error φ_e(t) [°] (Type-II steady-state → 0°)",
+    "二型二阶环路": "Type-II 2nd-Order",
+    "例 3.2 砖墙近似": "Brick-Wall Approx",
+    "偏窄 100 kHz": "Narrow 100 kHz",
+    "交点最优 527 kHz": "Optimal 527 kHz",
+    "偏宽 2 MHz": "Wide 2 MHz",
+    "RMS 抖动 σ_t (10k–20M)": "RMS Jitter σ_t (10k–20M)",
+    "均方根相差 σ_φ": "RMS Phase σ_φ",
+    "参考 / VCO 占比": "Ref / VCO Share",
+    "理论交点 f_BW,opt": "Optimal f_BW,opt",
+    "相对当前谷底": "vs Min Jitter",
+    "处于最优点": "At Optimum",
+    "频偏 Δf (Hz)": "Offset Freq Δf (Hz)",
+    "── 总输出   --- N²·参考底   --- 自由 VCO": "── Total   --- N²·Ref   --- Free VCO",
+    "RMS 抖动 U 形谷底 σ_t vs f_BW": "RMS Jitter U-Curve σ_t vs f_BW",
+    "正常采样 4-bit": "Normal 4-bit",
+    "混叠倒转演示": "Aliasing Fold",
+    "临界奈奎斯特": "Near Nyquist",
+    "高分辨率 10-bit": "10-bit High-Res",
+    "奈奎斯特 f_s/2": "Nyquist f_s/2",
+    "表观频率 f_alias": "Apparent f_alias",
+    "采样状态": "Sampling Status",
+    "✓ 无混叠": "✓ No Aliasing",
+    "LSB 步长 Δ": "LSB Step Δ",
+    "理论 SQNR": "Ideal SQNR",
+    "量化误差 e[n] = x_q[n] − x[n] （严格落在 ±0.5 LSB 内）": "Quantization Error e[n] = x_q[n] − x[n] (bounded within ±0.5 LSB)",
+    "频率 (MHz)": "Frequency (MHz)",
+    "0 阶仅过采样 (32×)": "0th-Order OSR (32×)",
+    "1 阶 ΣΔ (32×)": "1st-Order ΣΔ (32×)",
+    "2 阶 ΣΔ (64×, ~14b)": "2nd-Order ΣΔ (64×)",
+    "高过采样 (2 阶, 128×)": "High OSR (2nd, 128×)",
+    "推噪斜率": "NTF Slope",
+    "0 dB/dec (平坦)": "0 dB/dec (Flat)",
+    "OSR 翻倍收益": "Gain / Octave",
+    "理论带内 SQNR": "In-Band SQNR",
+    "等效位数 ENOB": "Ideal ENOB",
+    "带外噪声占比": "Out-of-Band Noise",
+    "时域：蓝=原正弦 x[n]，橙=1-bit 脉冲密度流 y[n] ∈ {−1, +1}，绿=数字低通还原波形": "Time: Blue=Input x[n], Orange=1-bit PDM y[n] ∈ {−1,+1}, Green=LPF Reconstructed",
+    "归一化频率 f / f_s（对数刻度）": "Normalized Frequency f / f_s (log scale)",
+    "输入信号": "Signal Tone",
+    "无整形 (0 dB/dec)": "Unshaped (0 dB/dec)",
+    "均衡接收机 (G=16dB)": "Balanced (G=16dB)",
+    "高增益低噪 (G=24dB)": "High Gain (G=24dB)",
+    "低增益高线性 (G=8dB)": "High IIP3 (G=8dB)",
+    "强双音过载 (−12dBm)": "Overload (−12dBm)",
+    "级联总 NF": "Cascade NF",
+    "级联总 IIP3": "Cascade IIP3",
+    "灵敏度底噪 MDS": "Sensitivity MDS",
+    "SFDR 动态范围": "SFDR",
+    "IM3 抑制比": "IM3 Suppression",
+    "输出双音交调频谱 (dBm)": "Output Two-Tone IM3 Spectrum (dBm)",
+    "P_out vs P_in：1:1 基波与 3:1 IM3 截距": "P_out vs P_in: 1:1 Fundamental & 3:1 IM3 Intercept",
+    "输入功率 P_in (dBm/tone)": "Input Power P_in (dBm/tone)",
+    "1:1 基波": "1:1 Fund.",
+    "3:1 三阶交调": "3:1 IM3",
+    "未均衡闭眼 (18dB 损耗)": "Unequalized (18dB Loss)",
+    "仅开 CTLE (+7dB)": "CTLE Only (+7dB)",
+    "CTLE + DFE 协同开眼": "CTLE + 1-Tap DFE",
+    "极限信道 (24dB+高抖动)": "24dB Loss + High RJ",
+    "眼高 (EH)": "Eye Height (EH)",
+    "眼宽 (EW)": "Eye Width (EW)",
+    "后拖尾 h₁ (原→均)": "Post-Cursor h₁",
+    "眼图状态": "Eye Status",
+    "✓ 清晰张开": "✓ Eye Open",
+    "⚠ 严重闭合": "⚠ Eye Closed",
+    "采样中心": "0 UI (Sample)",
+    "单比特脉冲响应：原始拖尾 vs 均衡后": "Single-UI Pulse Response: Raw ISI Tail vs Equalized",
+    "橙虚线 = 原始损耗信道   蓝实线 = CTLE+DFE 均衡": "Orange Dashed = Raw Channel   Blue Solid = CTLE+DFE",
+    "时间窗（6 UI 单脉冲）": "Time Window (6-UI Pulse)",
+  };
+
+  const EN_PATTERNS = [
+    [/^Type-II 二阶线性模型 · (.+)$/, "Type-II 2nd-Order Linear · $1"],
+    [/^f_0=2\.4 GHz, N=60, 积分带 10 kHz–20 MHz.*$/, "f_0=2.4 GHz, N=60, Integration Band 10 kHz–20 MHz"],
+    [/^奈奎斯特采样 · 均匀中升量化 · 256 点 Hann 窗 DFT$/, "Nyquist Sampling · Mid-Rise Quantizer · 256-pt Hann DFT"],
+    [/^1-bit CIFB 调制器 · 1024 点 Hann FFT · (.+)$/, "1-bit CIFB Modulator · 1024-pt Hann FFT · $1"],
+    [/^Friis 噪声级联 · 1:1 \/ 3:1 双音交调 · (.+)$/, "Friis Cascade · 1:1 & 3:1 Two-Tone IM3 · $1"],
+    [/^PRBS-7 \(127-bit\) · 2-UI 眼图余辉 · (.+)$/, "PRBS-7 (127-bit) · 2-UI Eye Persistence · $1"],
+    [/^控制电压 ΔV_ctrl\(t\) \[mV\]  \/  输出频偏 Δf_out\(t\) \[目标 (.+)\]/, "Control Voltage ΔV_ctrl(t) [mV] / Δf_out(t) [Target $1]"],
+    [/^目标 (.+)$/, "Target $1"],
+    [/^⚠️ 峰值相差达 (\d+)°.*$/, "⚠️ Peak phase error reaches $1° (>180°): real tri-state PFDs risk cycle slipping and longer lock time."],
+    [/^单边带相位噪声 L\(Δf\) \[dBc\/Hz\]（理想砖墙）$/, "SSB Phase Noise L(Δf) [dBc/Hz] (Brick-Wall Approx)"],
+    [/^单边带相位噪声 L\(Δf\) \[dBc\/Hz\]（Type-II 含交越隆起）$/, "SSB Phase Noise L(Δf) [dBc/Hz] (Type-II Loop Peaking)"],
+    [/^交点 (.+)$/, "Cross $1"],
+    [/^谷底 (.+)$/, "Min $1"],
+    [/^示波器上升沿余辉（(.+)）$/, "Scope Rising-Edge Persistence ($1)"],
+    [/^混叠（第 (\d+) 区）$/, "Aliased (Zone $1)"],
+    [/^时域采样与量化（蓝=原信号 ([^，]+)，橙=量化阶梯，红虚线=混叠重建 ([^）]+?)(\s*\[相位倒转\])?）$/, (_, f1, f2, inv) => `Time: Blue=Input ${f1}, Orange=Quantized, Red=Alias ${f2}${inv ? " [Inverted]" : ""}`],
+    [/^时域采样与量化（蓝=原信号 ([^，]+)，橙=零阶保持量化阶梯，(.+)）$/, "Time: Blue=Input $1, Orange=Zero-Order Hold Staircase ($2)"],
+    [/^频域：第一奈奎斯特区 \[([^\]]+)\] 内的 256 点量化 DFT 频谱（dBFS）$/, "Spectrum: 256-pt Quantized DFT in 1st Nyquist Zone [$1] (dBFS)"],
+    [/^原 (.+)$/, "True $1"],
+    [/^折叠→(.+)$/, "Fold→$1"],
+    [/^(\d+) 阶$/, "Order $1"],
+    [/^频域（对数横轴）：1024 点 Hann FFT 频谱与理论 (.+)（斜率 (.+)）$/, "Spectrum (log f): 1024-pt Hann FFT & Ideal $1 (Slope $2)"],
+    [/^带内边界 (.+)$/, "Band Edge $1"],
+    [/^理论 NTF \((.+)\)$/, "Ideal NTF ($1)"],
+    [/^输出噪底 (.+)$/, "Noise Floor $1"],
+    [/^主导 IIP3 瓶颈：混频器$/, "Dominant IIP3 Bottleneck: Mixer"],
+    [/^主导 IIP3 瓶颈：LNA$/, "Dominant IIP3 Bottleneck: LNA"],
+    [/^2-UI PRBS-7 眼图余辉 \((.+)\)$/, "2-UI PRBS-7 Eye Persistence ($1)"],
+    [/^BER 10⁻¹² 菱形模板（过关）$/, "BER 10⁻¹² Eye Mask (PASS)"],
+    [/^BER 10⁻¹² 菱形模板（违例触碰）$/, "BER 10⁻¹² Eye Mask (VIOLATION)"],
+    [/^注：理想连续时间 Type-II.*$/, "Note: Continuous-time linear Type-II 2nd-order analytical model (excludes CP saturation & cycle-slip nonlinearity)."],
+    [/^注：假设带内参考\+PFD.*$/, "Note: Flat in-band Ref+PFD floor + −20 dB/dec VCO model; double-sided integral 2∫ L(Δf)d(Δf) over 10 kHz–20 MHz."],
+    [/^注：满摆幅 V_FS = 1\.0 Vpp.*$/, "Note: Ideal V_FS = 1.0 Vpp uniform mid-rise quantizer & zero-aperture sampler (excludes thermal noise & DNL/INL)."],
+    [/^注：满摆幅 ±1 理想 1-bit.*$/, "Note: Ideal ±1 1-bit CIFB modulator (stable input A ≤ 0.65 FS for L=2); excludes kT/C noise & integrator mismatch."],
+    [/^注：含 1\.5 dB 前级滤波器损耗.*$/, "Note: Includes 1.5 dB pre-filter loss, LNA IIP3 = −2 dBm, Mixer G₂ = 6 dB / NF₂ = 11 dB (uncorrelated power cascade model)."],
+    [/^注：25 Gb\/s NRZ.*$/, "Note: 25 Gb/s NRZ (1 UI = 40 ps, ±400 mV launch), 2-pole dispersive channel + lead-lag CTLE + 1-tap DFE behavioral model."],
+  ];
+
+  const EN_CTRL_HTML = {
+    "环路带宽 <i>f<sub>c</sub></i>": "Loop BW <i>f<sub>c</sub></i>",
+    "阻尼因子 <i>ζ</i>": "Damping <i>ζ</i>",
+    "目标频跳 <i>Δf<sub>out</sub></i>": "Freq Step <i>Δf<sub>out</sub></i>",
+    "环路带宽 <i>f<sub>BW</sub></i>": "Loop BW <i>f<sub>BW</sub></i>",
+    "输入等效噪底 <i>L<sub>in,eq</sub></i>": "In-Band Floor <i>L<sub>in,eq</sub></i>",
+    "VCO@1MHz": "VCO@1MHz",
+    "输入频率 <i>f<sub>in</sub></i>": "Input Freq <i>f<sub>in</sub></i>",
+    "采样率 <i>f<sub>s</sub></i>": "Sample Rate <i>f<sub>s</sub></i>",
+    "量化位数 <i>N</i>": "Resolution <i>N</i>",
+    "调制阶数 <i>L</i>": "Order <i>L</i>",
+    "过采样比 <i>OSR</i>": "Oversampling <i>OSR</i>",
+    "输入幅度 <i>A</i>": "Amplitude <i>A</i>",
+    "LNA 增益 <i>G₁</i>": "LNA Gain <i>G₁</i>",
+    "双音输入 <i>P_in</i>": "Two-Tone <i>P_in</i>",
+    "LNA 噪声 <i>NF₁</i>": "LNA NF <i>NF₁</i>",
+    "混频 IIP3 <i>IIP3₂</i>": "Mixer <i>IIP3₂</i>",
+    "信道损耗 <i>IL@Nyq</i>": "Loss <i>IL@Nyq</i>",
+    "CTLE 提升 <i>A_pk</i>": "CTLE Boost <i>A_pk</i>",
+    "DFE 抽头 <i>d₁</i>": "DFE Tap <i>d₁</i>",
+    "随机抖动 <i>RJ_rms</i>": "Random Jitter <i>RJ</i>",
+  };
+
+  const EN_DEFAULT_TITLES = {
+    "PLL 频率跳变锁定过程": "PLL Frequency-Step Lock Transient",
+    "相位噪声带宽分工与实时积分抖动": "Phase Noise & Loop-Bandwidth Trade-off",
+    "采样混叠折叠与量化阶梯仿真": "Sampling, Aliasing & Quantization Staircase",
+    "Sigma-Delta 调制与噪声整形仿真": "Sigma-Delta Modulation & Noise Shaping",
+    "RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）仿真": "RF Receiver Cascade Friis NF & Two-Tone IIP3 / SFDR",
+    "高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图仿真": "High-Speed SerDes Channel Loss, CTLE/DFE & Eye Diagram",
+  };
+
+  const EN_DEFAULT_DESCS = {
+    "拖动带宽、阻尼因子与目标频跳，实时观察控制电压、相位误差与锁相表盘如何收敛。": "Drag loop bandwidth, damping factor, and frequency step to watch V_ctrl, phase error, and lock convergence live.",
+    "拖动环路带宽 f_BW，观察带内参考低通、带外 VCO 高通的合成曲线，以及总积分抖动呈现的 U 形谷底。": "Sweep loop bandwidth f_BW to observe low-pass reference noise, high-pass VCO noise, and the U-shaped RMS jitter minimum.",
+    "拖动输入频率 f_in、采样率 f_s 与量化位数 N，实时观察混叠倒转波形、±0.5 LSB 误差带与每增加 1 bit 噪底下降 6 dB 的频谱。": "Sweep f_in, sample rate f_s, and bits N to observe Nyquist alias folding, ±0.5 LSB error bounds, and −6 dB/bit DFT floor.",
+    "切换 0/1/2 阶调制与过采样比 OSR，观察 1-bit 脉冲密度流如何还原正弦波，以及量化噪声被推向高频的实时频谱。": "Switch 0/1/2-order modulators and OSR to inspect 1-bit pulse density streams and high-pass shaped quantization noise.",
+    "拖动 LNA 增益与输入功率，直观感受“拉高增益压低混频器噪声，却让混频器先饱和拉垮 IIP3”的射频核心跷跷板。": "Sweep LNA gain and input power to explore the classic RF trade-off between Friis noise figure and downstream mixer IIP3.",
+    "切换信道损耗与均衡开关，观察单比特脉冲 ISI 拖尾如何把眼图砸扁，再被 CTLE + 1-Tap DFE 重新撑开。": "Adjust channel loss, CTLE boost, and DFE tap weight to cancel post-cursor ISI and open a closed 25 Gb/s NRZ eye.",
+  };
+
+  function trStr(raw) {
+    if (!isEn() || raw == null) return raw;
+    const s = String(raw);
+    if (EN_EXACT[s]) return EN_EXACT[s];
+    if (EN_DEFAULT_TITLES[s]) return EN_DEFAULT_TITLES[s];
+    if (EN_DEFAULT_DESCS[s]) return EN_DEFAULT_DESCS[s];
+    const trimmed = s.trim();
+    if (EN_EXACT[trimmed]) return EN_EXACT[trimmed];
+    if (EN_DEFAULT_TITLES[trimmed]) return EN_DEFAULT_TITLES[trimmed];
+    if (EN_DEFAULT_DESCS[trimmed]) return EN_DEFAULT_DESCS[trimmed];
+    for (let i = 0; i < EN_PATTERNS.length; i++) {
+      const [re, rep] = EN_PATTERNS[i];
+      if (re.test(trimmed)) return trimmed.replace(re, rep);
+    }
+    return s;
+  }
+
+  function localizeAnimDom(host) {
+    if (!isEn() || !host) return;
+    host.querySelectorAll(".anim-ctrl-name").forEach(el => {
+      const h = el.innerHTML.trim();
+      if (EN_CTRL_HTML[h]) el.innerHTML = EN_CTRL_HTML[h];
+    });
+    const sel = ".anim-badge-live, .anim-badge-sub, h3, .anim-desc, .anim-preset-lbl, .anim-preset-btn, .anim-kpi span, .anim-kpi b, .anim-warn-pill, .anim-footnote, [data-val='order']";
+    host.querySelectorAll(sel).forEach(el => {
+      if (el.children.length === 0) {
+        const next = trStr(el.textContent);
+        if (next !== el.textContent) el.textContent = next;
+      } else if (el.classList.contains("anim-footnote") || el.classList.contains("anim-badge-sub")) {
+        const next = trStr(el.textContent);
+        if (next !== el.textContent) el.textContent = next;
+      }
+    });
+  }
+
   function niceText(ctx, text, x, y, opts) {
     ctx.save();
     ctx.font = (opts && opts.font) || "11px -apple-system, 'Noto Sans CJK SC', sans-serif";
     ctx.fillStyle = (opts && opts.color) || PAL.muted;
     ctx.textAlign = (opts && opts.align) || "left";
     ctx.textBaseline = (opts && opts.baseline) || "alphabetic";
-    ctx.fillText(text, x, y);
+    ctx.fillText(trStr(text), x, y);
     ctx.restore();
   }
 
@@ -781,6 +1236,308 @@
       clearTimeout(t);
       window.removeEventListener("resize", handler);
     });
+  }
+
+  // =========================================================================
+  // Widget 0: Two-Stage Miller Op-Amp Pole Splitting, RHP Zero & Step Response
+  // =========================================================================
+
+  function mountMillerBode(host, meta) {
+    const state = {
+      ccPf: 2.0,
+      rzOhm: 91,
+      gm2Ms: 11.0,
+      clPf: 10.0,
+      model: null,
+    };
+
+    const titleDefault = t(
+      "两级 Miller Op-Amp 极点分裂、RHP 零点与阶跃响应",
+      "Two-Stage Miller Op-Amp Pole Splitting, RHP Zero & Step Response"
+    );
+    const descDefault = t(
+      "拖动 Miller 电容 C_c、消零电阻 R_z、第二级跨导 g_m2 与负载电容 C_L，实时观察极点分裂、RHP 零点吞噬相位及闭环单位增益阶跃振铃。",
+      "Drag Miller capacitor C_c, nulling resistor R_z, stage-2 g_m2, and load C_L to see pole splitting, RHP-zero phase lag, and closed-loop step settling live."
+    );
+
+    host.innerHTML = `<div class="anim-card">
+      <div class="anim-head">
+        <div>
+          <div class="anim-head-meta">
+            <span class="anim-badge-live">${t("● 实时物理仿真", "● Live Physics Sim")}</span>
+            <span class="anim-badge-sub">${t("两级 CMOS 运放小信号与双线性时域模型 · g_m1=1.0 mS, A_0≈95 dB（对齐例题）", "Two-Stage CMOS Op-Amp Nodal & Tustin Step Model · g_m1=1.0 mS, A_0≈95 dB")}</span>
+          </div>
+          <h3>${meta.title ? trStr(meta.title) : titleDefault}</h3>
+          <p class="anim-desc">${meta.description ? trStr(meta.description) : descDefault}</p>
+        </div>
+      </div>
+      <div class="anim-presets">
+        <span class="anim-preset-lbl">${t("典型工况：", "Presets:")}</span>
+        <button type="button" class="anim-preset-btn" data-preset="uncomp">${t("未补偿振荡边缘 (C_c=0)", "Uncompensated (C_c=0)")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="rhp">${t("纯 Miller 含 RHP 零点 (R_z=0)", "Pure Miller RHP Zero (R_z=0)")}</button>
+        <button type="button" class="anim-preset-btn active" data-preset="null">${t("消零推荐 (R_z=1/g_m2)", "Nulling R_z = 1/g_m2")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="heavy">${t("重容性负载危机 (C_L=24 pF)", "Heavy Load (C_L=24 pF)")}</button>
+      </div>
+      <div class="anim-kpis" data-kpis></div>
+      <div class="anim-warn-slot" data-warn></div>
+      <div class="anim-canvas-wrap" data-canvas-wrap>
+        <canvas data-canvas></canvas>
+      </div>
+      <div class="anim-controls">
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("补偿电容", "Miller Cap")} <i>C<sub>c</sub></i></span>
+          <input type="range" min="0" max="4.0" step="0.1" value="${state.ccPf}" data-in="cc">
+          <span class="anim-ctrl-val" data-val="cc">${state.ccPf.toFixed(1)} pF</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("消零电阻", "Nulling")} <i>R<sub>z</sub></i></span>
+          <input type="range" min="0" max="600" step="5" value="${state.rzOhm}" data-in="rz">
+          <span class="anim-ctrl-val" data-val="rz">${state.rzOhm} Ω</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("次级跨导", "Stage-2")} <i>g<sub>m2</sub></i></span>
+          <input type="range" min="2.0" max="16.0" step="0.5" value="${state.gm2Ms}" data-in="gm2">
+          <span class="anim-ctrl-val" data-val="gm2">${state.gm2Ms.toFixed(1)} mS</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("负载电容", "Load Cap")} <i>C<sub>L</sub></i></span>
+          <input type="range" min="2.0" max="26.0" step="1.0" value="${state.clPf}" data-in="cl">
+          <span class="anim-ctrl-val" data-val="cl">${state.clPf.toFixed(0)} pF</span>
+        </label>
+      </div>
+      <div class="anim-footnote">${t(
+        "注：小信号两节点精确 KCL 传递函数与单位增益负反馈阶跃响应（R₁=100 kΩ, C₁=0.25 pF, R₂=50 kΩ），未计大信号压摆率限流。",
+        "Note: Exact 2-node small-signal KCL transfer function & unity-gain closed-loop step transient (R₁=100 kΩ, C₁=0.25 pF, R₂=50 kΩ; excludes large-signal slewing)."
+      )}</div>
+    </div>`;
+
+    const wrap = host.querySelector("[data-canvas-wrap]");
+    const canvas = host.querySelector("[data-canvas]");
+    const kpiEl = host.querySelector("[data-kpis]");
+    const warnEl = host.querySelector("[data-warn]");
+
+    function fmtFreq(hz) {
+      if (!Number.isFinite(hz) || hz > 5e11) return "∞";
+      if (hz >= 1e9) return (hz / 1e9).toFixed(2) + " GHz";
+      if (hz >= 1e6) return (hz / 1e6).toFixed(1) + " MHz";
+      if (hz >= 1e3) return (hz / 1e3).toFixed(1) + " kHz";
+      return hz.toFixed(0) + " Hz";
+    }
+
+    function recompute() {
+      state.model = millerBodeModel(state);
+      const m = state.model;
+      const zLabel = m.zeroType === "inf"
+        ? t("∞ (已消零)", "∞ (Cancelled)")
+        : `${m.zeroType === "rhp" ? "RHP +" : "LHP −"}${fmtFreq(m.fzHz)}`;
+      kpiEl.innerHTML = [
+        [t("单位增益带宽 UGBW", "UGBW"), fmtFreq(m.ugbwHz), ""],
+        [t("相位裕度 PM", "Phase Margin PM"), `${m.pmDeg.toFixed(1)}°`, m.pmDeg >= 58 ? "ok" : (m.pmDeg >= 35 ? "warn" : "bad")],
+        [t("零点位置 f_z", "Zero Location f_z"), zLabel, m.zeroType === "rhp" && m.fzHz < m.ugbwHz * 6 ? "warn" : (m.zeroType === "inf" || m.zeroType === "lhp" ? "ok" : "")],
+        [t("阶跃超调量", "Step Overshoot"), m.isStable ? `${m.overshootPct.toFixed(1)}%` : t("自激振荡", "Oscillating"), m.isStable && m.overshootPct <= 12 ? "ok" : (m.overshootPct <= 30 ? "warn" : "bad")],
+        [t("理想消零 1/g_m2", "Nulling 1/g_m2"), `${m.rzNullOhm.toFixed(0)} Ω`, ""],
+      ].map(([k, v, cls]) => `<div class="anim-kpi ${cls}"><span>${k}</span><b>${v}</b></div>`).join("");
+
+      if (!m.isStable || m.pmDeg < 20) {
+        warnEl.innerHTML = `<div class="anim-warn-pill">${t(
+          `⚠️ 相位裕度仅 ${m.pmDeg.toFixed(1)}°：两极点在交越前叠加接近 −180° 相移，闭环阶跃发生剧烈振铃甚至持续自激！请增大 C_c 或提高 g_m2。`,
+          `⚠️ Phase Margin is only ${m.pmDeg.toFixed(1)}°: two poles accumulate ~−180° before unity crossover, causing severe ringing/oscillation! Increase C_c or g_m2.`
+        )}</div>`;
+      } else if (m.zeroType === "rhp" && m.undershootMv > 8) {
+        warnEl.innerHTML = `<div class="anim-warn-pill">${t(
+          `⚠️ RHP 前馈零点 (+${fmtFreq(m.fzHz)}) 不仅吞噬相位裕度，还在阶跃瞬间经 C_c 注入反相前馈电流造成 −${m.undershootMv.toFixed(0)} mV 初始反向跌落！串联 R_z ≈ ${m.rzNullOhm.toFixed(0)} Ω 即可消除。`,
+          `⚠️ RHP feedforward zero (+${fmtFreq(m.fzHz)}) steals phase margin and causes −${m.undershootMv.toFixed(0)} mV initial negative step undershoot! Set R_z ≈ ${m.rzNullOhm.toFixed(0)} Ω to cancel.`
+        )}</div>`;
+      } else {
+        warnEl.innerHTML = "";
+      }
+    }
+
+    function draw() {
+      const m = state.model;
+      const cw = containerWidth(wrap, 740);
+      const compact = cw < 620;
+      const ch = compact ? 450 : 324;
+      const { ctx, w, h } = setupCanvas(canvas, cw, ch);
+      ctx.clearRect(0, 0, w, h);
+
+      const leftW = compact ? w : Math.round(w * 0.54);
+      const rightX = compact ? 0 : leftW + 10;
+      const rightW = compact ? w : w - rightX;
+
+      // --- Left Panel: Stacked Bode Magnitude (top) & Phase (bottom) ---
+      const lPadL = 48, lPadR = 12;
+      const lPW = leftW - lPadL - lPadR;
+      const magTop = 26, magH = compact ? 92 : 118;
+      const phTop = magTop + magH + 22, phH = compact ? 78 : 106;
+
+      const logMin = Math.log10(100);
+      const logMax = Math.log10(2e9);
+      const toXf = f => lPadL + ((Math.log10(Math.max(100, Math.min(2e9, f))) - logMin) / (logMax - logMin)) * lPW;
+      const toYmag = db => magTop + ((105 - Math.max(-35, Math.min(105, db))) / 140) * magH;
+      const toYph = deg => phTop + ((10 - Math.max(-270, Math.min(10, deg))) / 280) * phH;
+
+      drawBox(ctx, lPadL, magTop, lPW, magH, PAL.paper);
+      drawBox(ctx, lPadL, phTop, lPW, phH, PAL.bgSoft);
+      niceText(ctx, t("开环波特图：幅频 |A(jω)| (dB) 与相频 ∠A(jω) (°)", "Open-Loop Bode: Magnitude |A(jω)| (dB) & Phase (°)"), lPadL, magTop - 9, {
+        font: "700 11.2px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      // Grid lines
+      ctx.strokeStyle = PAL.grid; ctx.lineWidth = 0.8;
+      [1e3, 1e5, 1e7, 1e9].forEach(f => {
+        const xx = toXf(f);
+        ctx.beginPath(); ctx.moveTo(xx, magTop); ctx.lineTo(xx, magTop + magH); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(xx, phTop); ctx.lineTo(xx, phTop + phH); ctx.stroke();
+        const lbl = f === 1e3 ? "1k" : (f === 1e5 ? "100k" : (f === 1e7 ? "10M" : "1G"));
+        niceText(ctx, lbl, xx, phTop + phH + 13, { align: "center", font: "9.2px sans-serif" });
+      });
+      [80, 40, 0, -20].forEach(db => {
+        const yy = toYmag(db);
+        ctx.strokeStyle = db === 0 ? PAL.axis : PAL.grid;
+        ctx.beginPath(); ctx.moveTo(lPadL, yy); ctx.lineTo(lPadL + lPW, yy); ctx.stroke();
+        niceText(ctx, `${db}`, lPadL - 5, yy + 3.5, { align: "right", font: "9.2px sans-serif" });
+      });
+      [0, -90, -180, -270].forEach(deg => {
+        const yy = toYph(deg);
+        ctx.strokeStyle = deg === -180 ? "rgba(185, 28, 28, 0.38)" : PAL.grid;
+        ctx.beginPath(); ctx.moveTo(lPadL, yy); ctx.lineTo(lPadL + lPW, yy); ctx.stroke();
+        niceText(ctx, `${deg}°`, lPadL - 4, yy + 3.5, { align: "right", font: "9px sans-serif", color: deg === -180 ? PAL.bad : PAL.muted });
+      });
+
+      // Plot Magnitude curve
+      ctx.save();
+      ctx.beginPath(); ctx.rect(lPadL, magTop, lPW, magH); ctx.clip();
+      ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      m.bode.forEach((pt, i) => {
+        const x = toXf(pt.f), y = toYmag(pt.magDb);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Plot Phase curve
+      ctx.save();
+      ctx.beginPath(); ctx.rect(lPadL, phTop, lPW, phH); ctx.clip();
+      ctx.strokeStyle = PAL.accent2; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      m.bode.forEach((pt, i) => {
+        const x = toXf(pt.f), y = toYph(pt.phaseDeg);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Mark UGBW & Phase Margin vertical bar
+      if (m.ugbwHz >= 100 && m.ugbwHz <= 2e9) {
+        const xu = toXf(m.ugbwHz);
+        ctx.save();
+        ctx.strokeStyle = PAL.ok; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(xu, magTop); ctx.lineTo(xu, phTop + phH); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = PAL.accent;
+        ctx.beginPath(); ctx.arc(xu, toYmag(0), 3.8, 0, Math.PI * 2); ctx.fill();
+
+        const yPhU = toYph(m.pmDeg - 180);
+        const y180 = toYph(-180);
+        ctx.strokeStyle = m.pmDeg >= 55 ? PAL.ok : (m.pmDeg >= 30 ? PAL.accent2 : PAL.bad);
+        ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(xu, y180); ctx.lineTo(xu, yPhU); ctx.stroke();
+        niceText(ctx, `PM ${m.pmDeg.toFixed(0)}°`, Math.min(lPadL + lPW - 38, xu + 5), Math.min(phTop + phH - 6, (yPhU + y180) / 2 + 3), {
+          font: "700 9.6px sans-serif", color: m.pmDeg >= 55 ? PAL.ok : PAL.bad,
+        });
+      }
+
+      niceText(ctx, t("频率 f (Hz，对数刻度)", "Frequency f (Hz, log scale)"), lPadL + lPW / 2, phTop + phH + 28, {
+        align: "center", font: "600 9.6px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.muted,
+      });
+
+      // --- Right Panel: Closed-Loop Unity-Gain Step Transient ---
+      const rPadL = rightX + 44;
+      const rTop = compact ? 256 : 26;
+      const rH = compact ? 150 : (magH + phH + 22);
+      const rPW = rightW - 58;
+      const vMin = -0.25, vMax = 1.95;
+      const toXt = tNs => rPadL + (tNs / m.tMaxNs) * rPW;
+      const toYv = v => rTop + ((vMax - Math.max(vMin, Math.min(vMax, v))) / (vMax - vMin)) * rH;
+
+      drawBox(ctx, rPadL, rTop, rPW, rH, PAL.paper);
+      niceText(ctx, t("闭环单位增益阶跃响应 V_out(t) (输入 0 → 1 V)", "Closed-Loop Unity-Gain Step V_out(t) (0 → 1 V)"), rPadL, rTop - 9, {
+        font: "700 11.2px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      [0, 0.5, 1.0, 1.5].forEach(v => {
+        const yy = toYv(v);
+        ctx.strokeStyle = v === 1.0 ? PAL.ok : (v === 0 ? PAL.axis : PAL.grid);
+        ctx.lineWidth = v === 1.0 ? 1.1 : 0.8;
+        ctx.save();
+        if (v === 1.0) ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(rPadL, yy); ctx.lineTo(rPadL + rPW, yy); ctx.stroke();
+        ctx.restore();
+        niceText(ctx, v.toFixed(1), rPadL - 5, yy + 3.5, { align: "right", font: "9.2px sans-serif", color: v === 1.0 ? PAL.ok : PAL.muted });
+      });
+
+      // Step response curve
+      ctx.save();
+      ctx.beginPath(); ctx.rect(rPadL, rTop, rPW, rH); ctx.clip();
+      ctx.strokeStyle = m.isStable ? (m.pmDeg >= 55 ? PAL.ok : PAL.accent) : PAL.bad;
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      m.stepSamples.forEach((pt, i) => {
+        const x = toXt(pt.tNs), y = toYv(pt.v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      [0, 0.25, 0.5, 0.75, 1.0].forEach(k => {
+        const tVal = m.tMaxNs * k;
+        niceText(ctx, `${tVal.toFixed(0)}`, rPadL + rPW * k, rTop + rH + 13, { align: "center", font: "9.2px sans-serif" });
+      });
+      niceText(ctx, t("时间 t (ns)", "Time t (ns)"), rPadL + rPW / 2, rTop + rH + 28, {
+        align: "center", font: "600 9.6px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.muted,
+      });
+    }
+
+    function syncInputs() {
+      host.querySelector('[data-in="cc"]').value = state.ccPf;
+      host.querySelector('[data-in="rz"]').value = state.rzOhm;
+      host.querySelector('[data-in="gm2"]').value = state.gm2Ms;
+      host.querySelector('[data-in="cl"]').value = state.clPf;
+      host.querySelector('[data-val="cc"]').textContent = `${state.ccPf.toFixed(1)} pF`;
+      host.querySelector('[data-val="rz"]').textContent = `${state.rzOhm} Ω`;
+      host.querySelector('[data-val="gm2"]').textContent = `${state.gm2Ms.toFixed(1)} mS`;
+      host.querySelector('[data-val="cl"]').textContent = `${state.clPf.toFixed(0)} pF`;
+    }
+
+    [["cc", "ccPf"], ["rz", "rzOhm"], ["gm2", "gm2Ms"], ["cl", "clPf"]].forEach(([k, prop]) => {
+      host.querySelector(`[data-in="${k}"]`).addEventListener("input", e => {
+        state[prop] = Number(e.target.value);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    const presets = {
+      uncomp: { ccPf: 0.0, rzOhm: 0, gm2Ms: 11.0, clPf: 10.0 },
+      rhp: { ccPf: 2.0, rzOhm: 0, gm2Ms: 3.5, clPf: 4.0 },
+      null: { ccPf: 2.0, rzOhm: 91, gm2Ms: 11.0, clPf: 10.0 },
+      heavy: { ccPf: 2.0, rzOhm: 91, gm2Ms: 6.0, clPf: 24.0 },
+    };
+    host.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = presets[btn.getAttribute("data-preset")];
+        if (!p) return;
+        Object.assign(state, p);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b === btn));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    recompute();
+    draw();
+    addResizeListener(draw);
   }
 
   // =========================================================================
@@ -2871,13 +3628,27 @@
   function mount(host, animId, opts) {
     if (!host) return false;
     const meta = opts || {};
-    if (animId === "pll-lock") { mountPllLock(host, meta); return true; }
-    if (animId === "phase-noise-bw") { mountPhaseNoiseBw(host, meta); return true; }
-    if (animId === "sampling-quantization") { mountSamplingQuant(host, meta); return true; }
-    if (animId === "sigma-delta-shaping") { mountSigmaDelta(host, meta); return true; }
-    if (animId === "rf-link-linearity") { mountRfCascade(host, meta); return true; }
-    if (animId === "serdes-eye-sta") { mountSerdesEye(host, meta); return true; }
-    return false;
+    let ok = false;
+    if (animId === "miller-bode-step") { mountMillerBode(host, meta); ok = true; }
+    else if (animId === "pll-lock") { mountPllLock(host, meta); ok = true; }
+    else if (animId === "phase-noise-bw") { mountPhaseNoiseBw(host, meta); ok = true; }
+    else if (animId === "sampling-quantization") { mountSamplingQuant(host, meta); ok = true; }
+    else if (animId === "sigma-delta-shaping") { mountSigmaDelta(host, meta); ok = true; }
+    else if (animId === "rf-link-linearity") { mountRfCascade(host, meta); ok = true; }
+    else if (animId === "serdes-eye-sta") { mountSerdesEye(host, meta); ok = true; }
+    if (ok && isEn() && typeof MutationObserver !== "undefined") {
+      localizeAnimDom(host);
+      let busy = false;
+      const mo = new MutationObserver(() => {
+        if (busy) return;
+        busy = true;
+        localizeAnimDom(host);
+        busy = false;
+      });
+      mo.observe(host, { childList: true, subtree: true, characterData: true });
+      activeCleanups.push(() => mo.disconnect());
+    }
+    return ok;
   }
 
   window.SiliconAnimations = { mount, cleanup, list, physics };

@@ -69,7 +69,12 @@
           "src": "book/figs/fig_v1_13-folded-vs-twostage.svg",
           "caption": "图：单级 Folded-Cascode OTA 与两级 Miller Op-Amp 拓扑及低压摆幅对比。"
         }
-      ]
+      ],
+      "anim_slot": {
+        "id": "miller-bode-step",
+        "title": "两级 Miller Op-Amp 极点分裂与重容性负载稳定性仿真",
+        "description": "尝试点击“重容性负载危机 (C_L=24 pF)”预设或拉大 C_L，直观验证为什么两级 Miller Op-Amp 在大容性负载下次极点压迫 UGBW 引发振铃。"
+      }
     },
     {
       "kind": "callout_warning",
