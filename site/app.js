@@ -84,48 +84,95 @@
     { key: "digital", vol: "卷五", volKey: "vol5", pdf: "book/siliconpath-vol5-digital.pdf", name: "数字与系统", desc: "STA、CTS / CDC、PDN / IR Drop、SerDes 与 RTL-to-GDSII Sign-Off", start: "digital.landscape" },
   ];
 
-  function heroArtSvg() {
-    const rows = [
-      ["analog", "模拟", ["MOS", "放大器", "反馈", "LDO"]],
-      ["pll", "PLL", ["鉴相器", "环路", "VCO", "ADPLL"]],
-      ["adc", "ADC", ["采样", "SAR", "ΣΔ", "校准"]],
-      ["rf", "RF", ["匹配", "LNA", "混频", "PA"]],
-      ["digital", "数字", ["STA", "CDC", "SerDes", "签核"]],
-    ];
-    const colors = { analog: "#d97706", pll: "#3b5bdb", adc: "#0d9488", rf: "#db2777", digital: "#7c3aed" };
-    const cx = [128, 228, 328, 428];
-    const ry = r => 64 + r * 50;
-    const W = 74, H = 28;
-    const edge = (r1, c1, r2, c2, flow) => {
-      const x1 = cx[c1] + W / 2, y1 = ry(r1), x2 = cx[c2] - W / 2, y2 = ry(r2);
-      if (c1 === c2) {
-        const xa = cx[c1], ya = ry(r1) + H / 2, yb = ry(r2) - H / 2;
-        return `<path d="M${xa} ${ya} L${xa} ${yb}" class="${flow ? "flow" : ""}" stroke="${flow ? "#3b5bdb" : "#cbd5e1"}" stroke-width="${flow ? 1.8 : 1.4}" fill="none"/>`;
-      }
-      const dx = (x2 - x1) * 0.5;
-      return `<path d="M${x1} ${y1} C${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}" class="${flow ? "flow" : ""}" stroke="${flow ? "#3b5bdb" : "#cbd5e1"}" stroke-width="${flow ? 1.8 : 1.4}" fill="none"/>`;
-    };
-    let edges = "";
-    rows.forEach((_, r) => { for (let c = 0; c < 3; c++) edges += edge(r, c, r, c + 1, false); });
-    edges += edge(0, 1, 3, 2, false) + edge(0, 2, 1, 3, true) + edge(1, 2, 3, 3, false)
-      + edge(0, 0, 2, 1, true) + edge(2, 2, 4, 3, false) + edge(1, 1, 4, 2, true);
-    let nodes = "";
-    const lit = { "0-0": "m", "0-1": "m", "1-0": "m", "0-2": "l", "1-1": "l", "2-0": "l" };
-    rows.forEach(([d, label, items], r) => {
-      const col = colors[d];
-      nodes += `<text x="18" y="${ry(r) + 4}" font-size="12.5" font-weight="700" fill="${col}">${label}</text>`;
-      items.forEach((t, c) => {
-        const st = lit[`${r}-${c}`];
-        const fill = st === "m" ? "#f0fdf4" : (st === "l" ? "#fffbeb" : "#ffffff");
-        const stroke = st === "m" ? "#86efac" : (st === "l" ? "#fcd34d" : "#e2e8f0");
-        nodes += `<g><rect x="${cx[c] - W / 2}" y="${ry(r) - H / 2}" width="${W}" height="${H}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>
-          <rect x="${cx[c] - W / 2}" y="${ry(r) - 7}" width="3" height="14" rx="1.5" fill="${col}"/>
-          <text x="${cx[c] + 2}" y="${ry(r) + 4}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">${t}</text></g>`;
-      });
+  // Dynamic hero: five-domain concept network on canvas (no external assets).
+  // Hubs light up in sequence, pulses travel the prereq edges; static frame
+  // under prefers-reduced-motion. Stops itself when the home view unmounts.
+  function initHeroFx() {
+    const canvas = appEl.querySelector("#hero-canvas");
+    const counters = appEl.querySelectorAll("[data-count]");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    counters.forEach(el => {
+      const target = parseInt(el.getAttribute("data-count"), 10) || 0;
+      if (reduced || !target) { el.textContent = target; return; }
+      const t0 = performance.now(), dur = 1300;
+      const tick = now => {
+        if (!el.isConnected) return;
+        const k = Math.min(1, (now - t0) / dur);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     });
-    const heads = ["入门", "机制", "权衡", "前沿"].map((h, i) =>
-      `<text x="${cx[i]}" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#94a3b8" letter-spacing="1">${h}</text>`).join("");
-    return `<svg viewBox="0 0 480 300" role="img" aria-label="五个领域的知识图谱示意">${heads}${edges}${nodes}</svg>`;
+    if (!canvas) return;
+    const ctx2d = canvas.getContext("2d");
+    const hubs = [
+      { label: "模拟", sub: "Analog", color: "#d97706", x: 0.16, y: 0.30 },
+      { label: "PLL", sub: "锁相环", color: "#3b5bdb", x: 0.38, y: 0.62 },
+      { label: "ADC", sub: "数据转换", color: "#0d9488", x: 0.58, y: 0.28 },
+      { label: "RF", sub: "射频前端", color: "#db2777", x: 0.78, y: 0.60 },
+      { label: "数字", sub: "Digital", color: "#7c3aed", x: 0.90, y: 0.30 },
+    ];
+    const sats = ["MOS", "VCO", "SAR", "LNA", "STA", "LDO", "ADPLL", "ΣΔ", "PA", "SerDes", "反馈", "TDC", "采样", "匹配", "CDC"];
+    const nodes = hubs.map((h, i) => ({ ...h, hub: true, phase: i * 1.3 }));
+    sats.forEach((t, i) => {
+      const h = hubs[i % 5], a = (i * 2.4) % (Math.PI * 2), r = 0.13 + (i % 3) * 0.035;
+      nodes.push({ label: t, color: h.color, hub: false, phase: i * 0.7,
+        x: Math.min(0.96, Math.max(0.04, h.x + Math.cos(a) * r)),
+        y: Math.min(0.92, Math.max(0.08, h.y + Math.sin(a) * r * 1.25)) });
+    });
+    const edges = [];
+    sats.forEach((_, i) => edges.push([i % 5, 5 + i]));
+    [[0,1],[1,2],[2,3],[3,4],[0,2],[1,3]].forEach(e => edges.push(e));
+    let W = 0, H = 0;
+    function resize() {
+      const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = r.width; H = r.height;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    const pos = (n, t) => [n.x * W + Math.sin(t / 1600 + n.phase) * 4, n.y * H + Math.cos(t / 1900 + n.phase) * 4];
+    function draw(t) {
+      ctx2d.clearRect(0, 0, W, H);
+      const litHub = Math.floor(t / 1400) % 5;
+      edges.forEach(([a, b], i) => {
+        const [x1, y1] = pos(nodes[a], t), [x2, y2] = pos(nodes[b], t);
+        ctx2d.strokeStyle = "rgba(148,163,184,0.35)"; ctx2d.lineWidth = 1.2;
+        ctx2d.beginPath(); ctx2d.moveTo(x1, y1); ctx2d.lineTo(x2, y2); ctx2d.stroke();
+        if (!reduced) {
+          const k = ((t / 2600) + i * 0.17) % 1;
+          ctx2d.fillStyle = nodes[a].color;
+          ctx2d.beginPath(); ctx2d.arc(x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, 2.2, 0, 7); ctx2d.fill();
+        }
+      });
+      nodes.forEach((n, i) => {
+        const [x, y] = pos(n, t), lit = n.hub && i === litHub;
+        if (n.hub) {
+          ctx2d.fillStyle = lit ? n.color : "#ffffff";
+          ctx2d.strokeStyle = n.color; ctx2d.lineWidth = 2;
+          ctx2d.beginPath(); ctx2d.arc(x, y, lit ? 27 : 24, 0, 7); ctx2d.fill(); ctx2d.stroke();
+          ctx2d.fillStyle = lit ? "#ffffff" : n.color;
+          ctx2d.font = "800 13px system-ui, sans-serif"; ctx2d.textAlign = "center";
+          ctx2d.fillText(n.label, x, y + 1);
+          ctx2d.font = "600 9px system-ui, sans-serif";
+          ctx2d.fillStyle = lit ? "rgba(255,255,255,0.85)" : "#94a3b8";
+          ctx2d.fillText(n.sub, x, y + 13);
+        } else {
+          ctx2d.fillStyle = "#ffffff"; ctx2d.strokeStyle = n.color; ctx2d.lineWidth = 1.3;
+          ctx2d.beginPath(); ctx2d.arc(x, y, 3.4, 0, 7); ctx2d.fill(); ctx2d.stroke();
+          ctx2d.fillStyle = "#64748b"; ctx2d.font = "600 9.5px system-ui, sans-serif"; ctx2d.textAlign = "center";
+          ctx2d.fillText(n.label, x, y - 8);
+        }
+      });
+    }
+    if (reduced) { draw(0); return; }
+    const frame = t => {
+      if (!canvas.isConnected) return;
+      if (canvas.getBoundingClientRect().width !== W) resize();
+      draw(t);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   }
 
   function renderHome() {
@@ -146,24 +193,25 @@
     appEl.innerHTML = `
       <section class="home-hero">
         <div>
-          <div class="eyebrow"><i>开源</i> 零基础到前沿论文 · 全中文互动教材</div>
-          <h1>把芯片设计<br>学成<span class="hl">一张图</span></h1>
-          <p class="hero-lead">从高中数理出发，一节课讲透一个概念：问题开场、直觉、公式、能拖动的物理动画、例题，最后用判分题确认真的学会。缺什么前置知识，课里随手补，不用先啃完整门课。</p>
-          <p class="hero-manifesto">SiliconPath 为 AI 时代而生：让每一个人——从高中生到跨界工程师——都能借助 AI 学会芯片设计。不是把四年课程压缩，而是重构路径本身：概念图谱导航、按需微切片补齐前置、动画与例题把抽象变可见、即时判分验证掌握。目标只有一个：人人都能设计芯片的大发展时代。</p>
+          <div class="eyebrow"><i>开源</i> AI 时代的芯片设计学习路径</div>
+          <h1>人人都能利用 <span class="hl">AI</span><br>设计<span class="hl">芯片</span></h1>
+          <p class="hero-en" lang="en">Everyone can design chips with AI.</p>
+          <p class="hero-lead">SiliconPath 为 AI 时代而生——从高中生到跨界工程师，借助 AI 学会芯片设计。不是压缩四年课程，而是重构路径本身：概念图谱导航、按需微切片、动画与例题、即时判分验证掌握。</p>
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="#lesson/pll.what-is-a-pll">从第一课开始 →</a>
             <a class="btn btn-ghost btn-lg" href="#graph?domain=all">浏览知识图谱</a>
           </div>
           <div class="hero-stats">
-            <div class="stat"><b>${DOMAINS.length}</b><span>卷同源教材${totalPdfPages ? ` (${totalPdfPages} 页)` : ""}</span></div>
-            <div class="stat"><b>${data.nodes.length}</b><span>节图文互动课</span></div>
-            <div class="stat"><b>${lessonQuiz + microQuiz}</b><span>道判分题</span></div>
-            <div class="stat"><b>${animCount}</b><span>个交互仿真</span></div>
+            <div class="stat"><b data-count="${data.nodes.length + data.micro.length}">0</b><span>概念节点</span></div>
+            <div class="stat"><b data-count="${data.nodes.length}">0</b><span>节互动课</span></div>
+            <div class="stat"><b data-count="${lessonQuiz + microQuiz}">0</b><span>道判分题</span></div>
+            <div class="stat"><b data-count="${totalPdfPages}">0</b><span>页五卷教材</span></div>
+            <div class="stat"><b data-count="${animCount}">0</b><span>个仿真动画</span></div>
           </div>
         </div>
         <a class="hero-art" href="#graph?domain=all" aria-label="打开五领域知识图谱">
-          ${heroArtSvg()}
-          <div class="hero-art-cap"><span>${data.nodes.length} 个概念 · ${edgeCount} 条先修关系</span><span style="color:var(--brand);font-weight:600">打开全景 →</span></div>
+          <canvas id="hero-canvas" role="img" aria-label="五领域概念图谱动态示意：模拟、PLL、ADC、RF、数字节点依次点亮"></canvas>
+          <div class="hero-art-cap"><span>${data.nodes.length + data.micro.length} 个节点 · ${edgeCount} 条先修关系 · 五领域</span><span style="color:var(--brand);font-weight:600">打开全景 →</span></div>
         </a>
       </section>
 
@@ -228,6 +276,7 @@
         </div>
       </section>`;
 
+    initHeroFx();
     appEl.querySelectorAll("[data-suggest]").forEach(btn => {
       btn.addEventListener("click", () => {
         const inp = appEl.querySelector("#home-search");
