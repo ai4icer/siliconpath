@@ -121,3 +121,21 @@ See also: [GROK-UNIVERSITY-LESSONS.md](GROK-UNIVERSITY-LESSONS.md)
 (2026-12-29) — learner AI-collaboration levels, durable-skill
 exercise types, and directing-agents contributor workflow,
 adapted from SpaceXSI's Grok University frameworks.
+
+## 文风定版（2026-12-29 定版）
+
+教材面向**高中生直通**：读者只有高中数理基础，也要能一路跟上。
+文风取 **Razavi 式初级介绍体**，两条边界：
+
+- **不是学术论文腔**：不堆术语、不装正式、不为显得严谨而绕。
+  新术语先用平实语言讲清它是什么、为什么需要它，再给名字
+  （现象先于命名）；公式出现前先有直觉，出现后立刻用具体数字
+  算一遍。
+- **也不是碎片笔记**：每章是完整叙事——问题 → 直觉 → 公式 →
+  例题 → 误区 → 练习，环环相扣，读者不需要在别处补上下文。
+
+执行口径：直觉先行、语言平实、数字具体（量级锚定：每个关键
+结论都落到一个可感知的数）；理想模型先行、非理想逐层剥开；
+误区显式点破（「初看起来似乎……然而……」）；练习带答案与
+判分口径。凡高中数理跟不上的推导，要么补 3–8 分钟微切片
+前置，要么降为结论加直觉解释，不留跳步。
