@@ -2,8 +2,8 @@
 id: digital.ams-soc-verification
 domain: digital
 stage: 100
-title_en: "AMS SoC Co-Verification, DFT, and AI-Assisted Design"
-title_zh: "数模混合（AMS）全芯片协同验证、DFT 与 AI 辅助设计"
+title_en: "AMS SoC Co-Verification and DFT Sign-Off"
+title_zh: "数模混合（AMS）全芯片协同验证与 DFT 量产测试"
 prereqs:
   - id: digital.rtl-to-gds-flow
     type: hard
@@ -67,4 +67,4 @@ If fab yield is `Y = 0.90` and test fault coverage is `FC = 99.0%`, estimate the
 
 ## Frontier
 
-AI-assisted schematic/layout copilots, machine-validated cross-domain design graphs (like SiliconPath!), formal equivalence proofs, and self-healing on-chip telemetry close the loop from spec sheet to verified silicon yield.
+Automated regression gates, machine-validated cross-domain design graphs, formal equivalence proofs, and self-healing on-chip telemetry close the loop from spec sheet to verified silicon yield.

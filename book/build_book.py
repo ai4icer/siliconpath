@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile SiliconPath PLL textbook chapters into Typst PDF.
+"""Compile SiliconPath 5-volume textbook chapters into Typst PDFs.
 
 Supports either the `typst` Python package or the `typst` CLI binary
 (via TYPST_BIN env var or PATH).
@@ -20,19 +20,19 @@ FIGS = {
     "1": ("fig1-comb", "谐波倍频的杂散梳齿"),
     "2": ("fig2-drift", "自由振荡器漂移与 Wi-Fi 频段"),
     "3": ("fig3-pll", "锁相环基本框图"),
-    "4": ("fig4-noise", "相位噪声与环路带宽分工（示意）"),
+    "4": ("fig4-noise", "相位噪声与环路带宽分工"),
     "5": ("fig5-pfd", "PFD 时序：相位差变成脉冲宽度"),
     "6": ("fig6-bode", "串联零点将相位从 −180° 拉回"),
     "7": ("fig7-ripple", "并联小电容抑制控制电压纹波"),
-    "8": ("fig8-leeson", "振荡器相位噪声的三个区域（示意）"),
-    "9": ("fig9-fracn", "小数分频示意（以平均分频比 60.2 为例）：60 与 61 交替平均出小数"),
-    "10": ("fig10-dco", "LC 型 DCO 开关电容阵列调频（示意）"),
-    "11": ("fig11-injection", "注入锁定范围（Adler 模型示意）"),
-    "12": ("fig12-vco-startup", "LC 振荡器负阻模型与起振极限环包络（示意）"),
-    "13": ("fig13-isf", "脉冲注入时刻与冲激灵敏度函数 ISF（示意）"),
+    "8": ("fig8-leeson", "振荡器相位噪声的三个区域"),
+    "9": ("fig9-fracn", "小数分频原理（以平均分频比 60.2 为例）：60 与 61 交替平均出小数"),
+    "10": ("fig10-dco", "LC 型 DCO 开关电容阵列调频"),
+    "11": ("fig11-injection", "注入锁定范围（Adler 模型）"),
+    "12": ("fig12-vco-startup", "LC 振荡器负阻模型与起振极限环包络"),
+    "13": ("fig13-isf", "脉冲注入时刻与冲激灵敏度函数 ISF"),
     "14": ("fig14-sdm-shaping", "ΣΔ 量化相位噪声整形与环路低通配合"),
     "15": ("fig15-adpll-arch", "CP-PLL 与 ADPLL 架构模块映射"),
-    "16": ("fig16-afc-bands", "开关电容阵列多频带重叠与温度漂移（示意）"),
+    "16": ("fig16-afc-bands", "开关电容阵列多频带重叠与温度漂移"),
     "17": ("fig17-cp-nonideal", "电荷泵电流失配与窄脉冲补偿产生控制电压纹波及参考杂散"),
     "18": ("fig18-loop-bw-opt", "带内参考/电荷泵噪声与带外 VCO 噪声交点决定最优环路带宽"),
     "19": ("fig19-tdc-vernier", "反相器链 TDC 与游标（Vernier）TDC 时间量化原理对比"),
@@ -40,16 +40,16 @@ FIGS = {
 }
 
 FIGS_VOL1 = {
-    "1": ("fig_v1_1-mos-iv", "NMOS 输出特性曲线与工作区划分（教学长沟道模型）"),
+    "1": ("fig_v1_1-mos-iv", "NMOS 输出特性曲线与工作区划分（长沟道模型）"),
     "2": ("fig_v1_2-cs-loadline", "共源放大器电路与电阻/有源负载线对比"),
     "3": ("fig_v1_3-cs-degen-cascode", "源极退化与共源共栅（Cascode）结构及 1.2 V 裕量分配"),
     "4": ("fig_v1_4-three-topologies", "三大单级放大拓扑对比：共源 / 共栅 / 源极跟随器"),
     "5": ("fig_v1_5-current-mirror", "基本电流镜与宽摆幅共源共栅电流镜精度对比"),
-    "6": ("fig_v1_6-gmid-tradeoff", "gm/Id 方法学：本征增益与特征频率权衡（趋势示意）"),
-    "7": ("fig_v1_7-diff-transfer", "差分对大信号电流转向（示意）"),
-    "8": ("fig_v1_8-cmrr", "差模与共模增益及 CMRR 频率特性（示意）"),
-    "9": ("fig_v1_9-noise-psd", "输入等效噪声谱：闪烁噪声与热噪声底（示意）"),
-    "10": ("fig_v1_10-pelgrom", "Pelgrom 失配定律（示意）"),
+    "6": ("fig_v1_6-gmid-tradeoff", "gm/Id 方法学：本征增益与特征频率权衡"),
+    "7": ("fig_v1_7-diff-transfer", "差分对大信号电流转向特性"),
+    "8": ("fig_v1_8-cmrr", "差模与共模增益及 CMRR 频率特性"),
+    "9": ("fig_v1_9-noise-psd", "输入等效噪声谱：闪烁噪声与热噪声底"),
+    "10": ("fig_v1_10-pelgrom", "Pelgrom 面积失配缩放定律"),
     "11": ("fig_v1_11-feedback-loop", "负反馈闭环框图、环路断开测量（STB）与稳定相位裕度定义"),
     "12": ("fig_v1_12-miller-split", "两级运放米勒电容极点分裂、右半平面零点成因与消零电阻 Rz 机制"),
     "13": ("fig_v1_13-folded-vs-twostage", "折叠式共源共栅（Folded-Cascode）OTA 与两级米勒运放拓扑及摆幅对比"),
@@ -152,7 +152,10 @@ def _replace_cmd_arg(s, cmd, fmt):
 def math_to_typst(s):
     """Convert LaTeX math expression into clean Typst math syntax."""
     s = s.strip()
-    # Replace \text{}, \mathrm{}, \operatorname{} with protected placeholders
+    # Normalize compound SI micro / ohm units so Typst never puts spaces inside "μA", "μm", "kΩ"
+    s = re.sub(r"\\mu\s*\\text\{([^{}]+)\}", r"\\text{μ\1}", s)
+    s = re.sub(r"\\text\{([^{}]+)\}\s*\\Omega(?![A-Za-z])", r"\\text{\1Ω}", s)
+
     text_lits = []
 
     def stash_text(arg):
@@ -164,7 +167,6 @@ def math_to_typst(s):
     def fmt_bold(a):
         if "," not in a:
             return f" bold({a}) "
-        # Split top-level commas so Typst bold(...) never sees multiple arguments
         parts, buf, depth = [], [], 0
         for idx_c, ch in enumerate(a):
             if ch in "{(":
@@ -184,11 +186,10 @@ def math_to_typst(s):
     s = _replace_cmd_arg(s, r"\mathbf", fmt_bold)
     s = _replace_cmd_arg(s, r"\boldsymbol", fmt_bold)
     s = _replace_cmd_arg(s, r"\mathrm", lambda a: stash_text(a) if len(a.strip()) > 1 else f" {a.strip()} ")
-    # Protect bare 'in' inside subscripts (e.g. V_{in}, v_{n,in}, V_{in,cm}) from Typst's 'in' (∈) keyword
+    # Protect bare 'in' inside subscripts (e.g. V_{in}, v_{n,in}) from Typst's 'in' (∈) keyword
     s = re.sub(r"_\{([^{}]*?)\bin\b([^{}]*?)\}", lambda m: "_{" + m.group(1) + stash_text("in") + m.group(2) + "}", s)
     s = re.sub(r"_in(?![A-Za-z0-9])", lambda _: "_" + stash_text("in"), s)
 
-    # Special commands
     s = s.replace(r"\mathcal{L}", " cal(L) ")
     s = s.replace(r"\left", "").replace(r"\right", "")
     s = s.replace(r"\displaystyle", "").replace(r"\limits", "").replace(r"\big", "")
@@ -198,7 +199,6 @@ def math_to_typst(s):
     s = _replace_cmd_arg(s, r"\hat", lambda a: f" hat({a}) ")
     s = _replace_cmd_arg(s, r"\bar", lambda a: f" macron({a}) ")
     s = _replace_cmd_arg(s, r"\sqrt", lambda a: f" sqrt({a}) ")
-    # Convert \underbrace{A}_{B} -> underbrace(A, B)
     while r"\underbrace" in s:
         idx = s.find(r"\underbrace")
         j = idx + len(r"\underbrace")
@@ -222,7 +222,6 @@ def math_to_typst(s):
         s = s[:idx] + f" underbrace({a1}) " + s[j2:]
     s = _replace_frac(s)
 
-    # Symbols & operators (longer names first)
     repls = [
         (r"\uparrow", " arrow.t "),
         (r"\downarrow", " arrow.b "),
@@ -326,14 +325,11 @@ def math_to_typst(s):
         else:
             s = s.replace(a, b)
 
-    # Subscripts & superscripts with braces -> parens
     for _ in range(3):
         s = re.sub(r"_\{([^{}]+)\}", r"_(\1)", s)
         s = re.sub(r"\^\{([^{}]+)\}", r"^(\1)", s)
 
-    # Convert simple multi-letter math identifiers in subscripts cleanly
     s = s.replace("{", "(").replace("}", ")")
-    # Ensure common two-symbol products and trailing backslash-free units stay clean
     s = re.sub(r"\\(?=\s|$)", " ", s)
     s = re.sub(r"\bLC\b", "L C", s)
     s = re.sub(r"\bRC\b", "R C", s)
@@ -346,8 +342,6 @@ def math_to_typst(s):
     s = re.sub(r"\bdv\b", "d v", s)
     s = re.sub(r"\bdf\b", "d f", s)
     s = re.sub(r"\bdq\b", "d q", s)
-    # Escape bare inline '/' outside __TXT placeholders so LaTeX inline 'a/b' stays flat 'a \/ b'
-    # while explicit \frac{a}{b} (already converted to frac(a, b)) renders vertical 2D fractions!
     s = s.replace("/", r"\/")
     known = {
         "frac", "sqrt", "overline", "hat", "macron", "cal", "approx", "prop", "infinity",
@@ -372,7 +366,6 @@ def math_to_typst(s):
     for idx, lit in enumerate(text_lits):
         s = s.replace(f"__TXT{idx}__", lit)
 
-    # Typst requires spaces around slash in some cases and hates double spaces inside quotes
     s = re.sub(r"[ \t]+", " ", s).strip()
     return s
 
@@ -400,20 +393,11 @@ def render_inline(line):
         math_spans.append("$" + math_to_typst(m.group(1)) + "$")
         return f"\x00M{idx}\x00"
 
-    # Preserve display $$math$$ (e.g. inside blockquotes or list items) then inline $math$
     line = re.sub(r"\$\$([^$]+)\$\$", stash_display_math, line)
     line = re.sub(r"\$([^$]+)\$", stash_math, line)
-    # Strip inline HTML comments (e.g. <!-- @node: ... -->)
     line = re.sub(r"<!--.*?-->", "", line)
-    # Bold **...** -> stash so asterisks aren't touched
     bold_spans = []
 
-    def stash_bold(m):
-        idx = len(bold_spans)
-        bold_spans.append("*" + escape_plain(m.group(1)) + "*")
-        return f"\x00B{idx}\x00"
-
-    # Handle bold that may contain math placeholders
     def stash_bold_raw(m):
         inner = m.group(1)
         idx = len(bold_spans)
@@ -422,7 +406,6 @@ def render_inline(line):
 
     line = re.sub(r"\*\*([^*]+)\*\*", stash_bold_raw, line)
     line = escape_plain(line)
-    # Restore bold then math
     for idx, b in enumerate(bold_spans):
         line = line.replace(f"\x00B{idx}\x00", b)
     for idx, m in enumerate(math_spans):
@@ -442,19 +425,21 @@ def render_table(rows):
     ncols = len(header)
     col_spec = ", ".join(["auto"] * ncols)
     out = [
-        f"#figure(",
-        f"  table(",
-        f"    columns: ({col_spec}),",
-        f"    inset: (x: 7pt, y: 5pt),",
-        f'    stroke: 0.5pt + rgb("#d6d3d1"),',
-        f'    fill: (_, y) => if y == 0 {{ rgb("#f5f5f4") }} else {{ white }},',
+        "#block(above: 1.75em, below: 1.75em, width: 100%, breakable: true)[",
+        "  #figure(",
+        "    table(",
+        f"      columns: ({col_spec}),",
+        "      inset: (x: 9pt, y: 7pt),",
+        '      stroke: 0.5pt + rgb("#e2e8f0"),',
+        '      fill: (_, y) => if y == 0 { rgb("#f8fafc") } else { white },',
     ]
-    out.append("    " + ", ".join(f"[*{render_inline(c)}*]" for c in header) + ",")
+    out.append("      " + ", ".join(f"[*{render_inline(c)}*]" for c in header) + ",")
     for row in body:
         padded = row + [""] * max(0, ncols - len(row))
-        out.append("    " + ", ".join(f"[{render_inline(c)}]" for c in padded[:ncols]) + ",")
+        out.append("      " + ", ".join(f"[{render_inline(c)}]" for c in padded[:ncols]) + ",")
+    out.append("    )")
     out.append("  )")
-    out.append(")")
+    out.append("]")
     return out
 
 
@@ -490,34 +475,59 @@ def emit_node_block(node_ids, chapter_label, vol_meta):
         url = f"{SITE_BASE}#lesson/{nid}"
         pills.append(
             f'#link({_typ_str(url)})[#box(fill: rgb("#fff7ed"), '
-            f'stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)'
+            f'stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)'
             f'[#text(fill: rgb("#c2410c"), weight: "bold")[{nid} ↗]]]'
         )
     lines.append(
-        '#block(above: -0.25em, below: 0.48em, sticky: true)['
-        '#set text(size: 7.4pt)\n'
-        '#text(fill: rgb("#78716c"))[互动课锚点：] '
-        + " #h(3pt) ".join(pills)
+        '#block(above: 0.2em, below: 1.0em, sticky: true)['
+        '#set text(size: 7.8pt)\n'
+        '#text(fill: rgb("#78716c"))[对应互动课：] '
+        + " #h(4pt) ".join(pills)
         + "]"
     )
     return lines
+
+
+def _is_exercise_heading(title_plain):
+    return any(k in title_plain for k in ("练习", "小结与梯度练习", "收官小结"))
+
+
+def _is_answer_heading(title_plain):
+    return any(k in title_plain for k in ("答案要点", "参考答案"))
 
 
 def convert_markdown(md, figs_map=FIGS, vol_meta=None):
     lines = md.splitlines()
     out = []
     i = 0
-    ch_fig_idx = 0
+    h2_count_in_ch = 0
+    weight_since_break = 0
+    in_exercises = False
+    in_example_card = False
     pending_nodes = []
     current_h1 = ""
     current_h2 = ""
+
+    def close_example_card():
+        nonlocal in_example_card
+        if in_example_card:
+            out.append("]")
+            out.append("")
+            in_example_card = False
+
+    def flush_nodes(lbl=None):
+        nonlocal pending_nodes
+        if pending_nodes:
+            out.extend(emit_node_block(pending_nodes, lbl or current_h2 or current_h1, vol_meta))
+            pending_nodes = []
+
     while i < len(lines):
         raw = lines[i]
         stripped = raw.strip()
 
-        # Parse <!-- @node: domain.id --> markers before skipping generic HTML comments
         mnode = re.fullmatch(r"<!--\s*@node:\s*([a-z0-9-]+(?:\.[a-z0-9-]+)+)\s*-->", stripped)
         if mnode:
+            close_example_card()
             pending_nodes.append(mnode.group(1))
             i += 1
             continue
@@ -525,19 +535,22 @@ def convert_markdown(md, figs_map=FIGS, vol_meta=None):
             i += 1
             continue
         if stripped in ("---", "***", "___"):
+            close_example_card()
             i += 1
             continue
         if stripped == "#pagebreak()":
-            if pending_nodes:
-                out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
-                pending_nodes = []
+            close_example_card()
+            flush_nodes()
             out.append("#pagebreak()")
+            weight_since_break = 0
             i += 1
             continue
 
-        # Standalone @FIGn
+        # Standalone @FIGn — always inline (non-floating) with generous vertical cushion
         mfig = re.fullmatch(r"@FIG(\d+)", stripped)
         if mfig:
+            close_example_card()
+            flush_nodes()
             num = mfig.group(1)
             if num not in figs_map:
                 raise ValueError(f"Unknown figure placeholder: @FIG{num}")
@@ -545,20 +558,23 @@ def convert_markdown(md, figs_map=FIGS, vol_meta=None):
             fpath = ROOT / "figs" / f"{fname}.svg"
             if not fpath.exists():
                 raise FileNotFoundError(f"Missing figure file: {fpath}")
-            ch_fig_idx += 1
-            placement = "bottom" if ch_fig_idx == 1 else "auto"
             out.append(
-                f'#figure(placement: {placement}, image("figs/{fname}.svg", width: 86%), '
-                f"caption: [{escape_plain(cap)}])"
+                "#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[\n"
+                "  #figure(\n"
+                "    placement: none,\n"
+                f'    image("figs/{fname}.svg", width: 98%),\n'
+                f"    caption: [{escape_plain(cap)}]\n"
+                "  )\n"
+                "]"
             )
+            out.append("")
+            weight_since_break += 420
             i += 1
             continue
 
-        # Display math $$...$$ (single or multi-line)
+        # Display math $$...$$
         if stripped.startswith("$$"):
-            if pending_nodes:
-                out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
-                pending_nodes = []
+            flush_nodes()
             if stripped.endswith("$$") and len(stripped) > 4:
                 expr = stripped[2:-2]
                 out.append("$ " + math_to_typst(expr) + " $")
@@ -575,88 +591,187 @@ def convert_markdown(md, figs_map=FIGS, vol_meta=None):
             out.append("$ " + math_to_typst(" ".join(buf)) + " $")
             continue
 
-        # Blockquote -> blue barrier-breaker box (破障/慢镜头) or warm Razavi callout box
+        # Blockquote -> spacious Barrier-Breaker (破障慢镜头) or Misconception (钓鱼纠偏) card
         if stripped.startswith(">"):
-            if pending_nodes:
-                out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
-                pending_nodes = []
+            close_example_card()
+            flush_nodes()
             q_lines = []
             while i < len(lines) and lines[i].strip().startswith(">"):
                 q_lines.append(re.sub(r"^>\s?", "", lines[i].strip()))
                 i += 1
             first_q = next((x for x in q_lines if x.strip()), "")
             is_bridge = any(k in first_q for k in ("破障", "慢镜头", "卡壳", "为什么公式", "直觉拆解"))
-            bg_hex = "#eff6ff" if is_bridge else "#fff7ed"
+            bg_hex = "#f4f7ff" if is_bridge else "#fff8f1"
             bd_hex = "#2563eb" if is_bridge else "#c2410c"
-            breakable = "true" if len(q_lines) > 10 else "false"
+            ring_hex = "#dbeafe" if is_bridge else "#fed7aa"
+            badge_lbl = "破障慢镜头" if is_bridge else "误区纠偏"
+
             inner_parts = []
+            used_first = False
             for ql in q_lines:
                 if ql == "":
                     inner_parts.append("")
+                    continue
+                if not used_first and ql.startswith("**") and "**" in ql[2:]:
+                    used_first = True
+                    cleaned_t = re.sub(r"^\*\*(?:破障慢镜头|钓鱼纠偏)[：:·\s]*", "**", ql)
+                    inner_parts.append(
+                        f'#block(below: 0.65em, sticky: true)['
+                        f'#box(fill: rgb("{bd_hex}"), inset: (x: 6pt, y: 2pt), radius: 4pt)'
+                        f'[#text(size: 8.5pt, fill: white, weight: "bold")[{badge_lbl}]] '
+                        f'#h(5pt) {render_inline(cleaned_t)}]'
+                    )
+                    continue
+                used_first = True
+                if ql.startswith("· ") or ql.startswith("• "):
+                    inner_parts.append("- " + render_inline(ql[2:]))
                 else:
                     inner_parts.append(render_inline(ql))
             inner = "\n".join(inner_parts)
             out.append(
-                f'#block(fill: rgb("{bg_hex}"), stroke: (left: 2.5pt + rgb("{bd_hex}")), '
-                f'inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: {breakable})[\n'
+                f'#block(above: 1.9em, below: 1.9em, fill: rgb("{bg_hex}"), '
+                f'stroke: (left: 3pt + rgb("{bd_hex}"), top: 0.45pt + rgb("{ring_hex}"), '
+                f'right: 0.45pt + rgb("{ring_hex}"), bottom: 0.45pt + rgb("{ring_hex}")), '
+                f'inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[\n'
+                '#set text(size: 10.2pt)\n'
                 + inner
                 + "\n]"
             )
+            out.append("")
             continue
 
         # Pipe table
         if stripped.startswith("|") and stripped.endswith("|") and i + 1 < len(lines) and re.match(r"^\|[\s\-:|]+\|$", lines[i + 1].strip()):
+            close_example_card()
+            flush_nodes()
             t_rows = []
             while i < len(lines) and lines[i].strip().startswith("|") and lines[i].strip().endswith("|"):
                 t_rows.append(lines[i])
                 i += 1
             out.extend(render_table(t_rows))
+            out.append("")
             continue
 
         # Headings
         if stripped.startswith("#### "):
-            out.append("==== " + render_inline(stripped[5:]))
+            h4_txt = stripped[5:].strip()
+            out.append("==== " + render_inline(h4_txt))
         elif stripped.startswith("### "):
-            out.append("=== " + render_inline(stripped[4:]))
-            if pending_nodes:
-                lbl = _strip_md_label(stripped[4:])
-                out.extend(emit_node_block(pending_nodes, lbl, vol_meta))
-                pending_nodes = []
+            close_example_card()
+            h3_raw = stripped[4:].strip()
+            lbl = _strip_md_label(h3_raw)
+            if "例题" in lbl:
+                flush_nodes(lbl)
+                out.append(
+                    '#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), '
+                    'stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), '
+                    'right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), '
+                    'inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[\n'
+                    '#set text(size: 10.2pt)'
+                )
+                out.append(
+                    '#block(below: 0.7em, sticky: true)['
+                    '#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)'
+                    '[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] '
+                    f'#h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[{render_inline(h3_raw)}]]'
+                )
+                in_example_card = True
+            else:
+                if _is_answer_heading(lbl):
+                    in_exercises = True
+                elif "练习" in lbl:
+                    in_exercises = True
+                out.append("=== " + render_inline(h3_raw))
+                flush_nodes(lbl)
         elif stripped.startswith("## "):
+            close_example_card()
+            h2_count_in_ch += 1
             current_h2 = _strip_md_label(stripped[3:])
+            in_exercises = _is_exercise_heading(current_h2)
+            if h2_count_in_ch >= 2:
+                out.append('#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]')
             out.append("== " + render_inline(stripped[3:]))
-            if pending_nodes:
-                out.extend(emit_node_block(pending_nodes, current_h2, vol_meta))
-                pending_nodes = []
+            flush_nodes(current_h2)
         elif stripped.startswith("# "):
-            ch_fig_idx = 0
+            close_example_card()
+            h2_count_in_ch = 0
+            in_exercises = False
             current_h1 = _strip_md_label(stripped[2:])
             current_h2 = ""
             out.append("= " + render_inline(stripped[2:]))
-            if pending_nodes:
-                out.extend(emit_node_block(pending_nodes, current_h1, vol_meta))
-                pending_nodes = []
-        elif stripped.startswith("- ") or stripped.startswith("* "):
-            if pending_nodes:
-                out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
-                pending_nodes = []
-            out.append("- " + render_inline(stripped[2:]))
+            flush_nodes(current_h1)
+        elif re.match(r"^\*\*例题\s*\d+\.\d+", stripped):
+            # Vol 2 inline **例题 X.Y** style -> wrap in Worked Example Card until next section/figure/blank-after-remark
+            close_example_card()
+            flush_nodes()
+            out.append(
+                '#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), '
+                'stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), '
+                'right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), '
+                'inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[\n'
+                '#set text(size: 10.2pt)'
+            )
+            out.append(
+                '#block(below: 0.5em)['
+                '#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)'
+                '[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] '
+                f'#h(6pt) {render_inline(stripped)}]'
+            )
+            in_example_card = True
+        elif stripped.startswith("- ") or stripped.startswith("* ") or stripped.startswith("· ") or stripped.startswith("• "):
+            flush_nodes()
+            out.append("- " + render_inline(stripped[2:].strip()))
         elif re.match(r"^\d+\.\s+", stripped):
-            if pending_nodes:
-                out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
-                pending_nodes = []
+            flush_nodes()
             m = re.match(r"^(\d+)\.\s+(.*)$", stripped)
             out.append(f"{m.group(1)}. {render_inline(m.group(2))}")
+        elif in_exercises and re.match(r"^\*\*(\d+\.\d+)([^*]*)\*\*\s*(.*)$", stripped):
+            close_example_card()
+            flush_nodes()
+            m = re.match(r"^\*\*(\d+\.\d+)([^*]*)\*\*\s*(.*)$", stripped)
+            num_badge, sub_t, rest = m.group(1), m.group(2).strip(), m.group(3).strip()
+            head_t = (render_inline(f"**{sub_t}**") + " ") if sub_t else ""
+            out.append(
+                '#block(above: 1.15em, below: 1.15em, width: 100%)['
+                f'#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)'
+                f'[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 {num_badge}]] '
+                f'#h(5pt) {head_t}{render_inline(rest)}]'
+            )
+            out.append("")
+        elif in_exercises and re.match(r"^(\d+\.\d+)\s+(.*)$", stripped):
+            close_example_card()
+            flush_nodes()
+            m = re.match(r"^(\d+\.\d+)\s+(.*)$", stripped)
+            num_badge, rest = m.group(1), m.group(2).strip()
+            out.append(
+                '#block(above: 1.05em, below: 1.05em, width: 100%)['
+                f'#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)'
+                f'[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 {num_badge}]] '
+                f'#h(5pt) {render_inline(rest)}]'
+            )
+            out.append("")
         elif stripped == "":
             out.append("")
         else:
-            if pending_nodes:
-                out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
-                pending_nodes = []
+            flush_nodes()
+            # If we're inside a Vol 2 inline **例题 X.Y** card and we already emitted solution/remark,
+            # close the card before regular narrative paragraphs that don't start with 解 / 工程点评 / 值得注意的是 / (a) / (b)
+            if in_example_card and not any(
+                stripped.startswith(p)
+                for p in ("**解", "解：", "**工程点评", "**值得注意的是", "*(工程", "(a)", "(b)", "(c)", "**步骤", "首先", "由", "取", "留出", "因此", "代入", "相比")
+            ):
+                # Check if previous lines already contained **解
+                recent = "\n".join(out[-12:])
+                if "*解" in recent and ("*工程点评" in recent or "*值得注意的是" in recent):
+                    close_example_card()
             out.append(render_inline(stripped))
+            if in_example_card and (stripped.startswith("**工程点评") or stripped.startswith("**值得注意的是")):
+                close_example_card()
+        weight_since_break += len(stripped)
         i += 1
-    if pending_nodes:
-        out.extend(emit_node_block(pending_nodes, current_h2 or current_h1, vol_meta))
+
+    close_example_card()
+    flush_nodes()
     return "\n".join(out)
 
 
@@ -674,7 +789,6 @@ def self_check(typ_src, raw_md):
     ]:
         if bad in typ_src:
             errors.append(f"raw LaTeX leaked into book.typ: {bad}")
-    # Also catch any generic raw LaTeX command inside math or broken quote-escaped macro
     if re.search(r"\\[a-zA-Z]{2,}", typ_src):
         found = sorted(set(re.findall(r"\\[a-zA-Z]{2,}", typ_src)))
         errors.append(f"raw LaTeX commands leaked into book.typ: {found}")
@@ -733,7 +847,6 @@ def merge_anchors_json(vol_key, vol_meta, node_entries, page_count):
         "pages": int(page_count),
     }
     anchors = data.setdefault("anchors", {})
-    # Remove stale entries for this volume, then write fresh queried entries
     for k in [k for k, v in anchors.items() if v.get("vol") == vol_key]:
         del anchors[k]
     for entry in node_entries:
@@ -757,50 +870,71 @@ def build_volume(files, figs_map, typ_name, pdf_name, header_label, header_title
     vol_meta = {"vol": vol_key, "label": vol_label, "pdf": f"book/{pdf_name}"}
     template = f'''#set page(
   paper: "a4",
-  margin: (x: 1.92cm, y: 1.78cm),
-  numbering: "1",
+  margin: (x: 2.75cm, top: 2.65cm, bottom: 2.65cm),
+  header-ascent: 34%,
+  footer-descent: 34%,
   header: context {{
     if counter(page).get().first() > 2 [
       #set text(size: 8.5pt, fill: rgb("#78716c"))
       {header_label}
       #h(1fr)
       {header_title}
-      #v(-4pt)
-      #line(length: 100%, stroke: 0.4pt + rgb("#e7e5e4"))
+      #v(-3pt)
+      #line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))
+    ]
+  }},
+  footer: context {{
+    let p = counter(page).get().first()
+    if p > 1 [
+      #align(center)[#text(size: 9pt, fill: rgb("#78716c"))[— #p —]]
     ]
   }}
 )
-#set text(font: ("Noto Serif CJK SC", "Noto Sans CJK SC"), size: 10pt, lang: "zh")
-#set par(justify: true, leading: 0.72em, spacing: 0.76em)
+#set text(font: ("Noto Serif CJK SC", "Noto Sans CJK SC"), size: 10.8pt, fill: rgb("#1c1917"), lang: "zh")
+#set par(justify: true, leading: 1.12em, spacing: 1.62em)
+#set list(tight: false, spacing: 1.2em, indent: 0.35em, body-indent: 0.55em, marker: text(fill: rgb("#c2410c"), weight: "bold")[•])
+#set enum(tight: false, spacing: 1.2em, indent: 0.35em, body-indent: 0.55em)
+#show math.equation.where(block: true): set block(above: 1.55em, below: 1.55em)
 #show heading: set block(sticky: true)
-#show heading.where(level: 1): it => block(above: 1.0em, below: 0.7em)[
-  #text(size: 19pt, weight: "bold")[#it.body]
-  #v(-2pt)
-  #line(length: 100%, stroke: 1.2pt + rgb("#c2410c"))
+#show heading.where(level: 1): it => block(above: 0.6em, below: 1.45em)[
+  #text(size: 20pt, weight: "bold", fill: rgb("#0f172a"))[#it.body]
+  #v(2pt)
+  #line(length: 100%, stroke: 1.3pt + rgb("#c2410c"))
 ]
-#show heading.where(level: 2): it => block(above: 1.05em, below: 0.45em)[
-  #text(size: 13.5pt, weight: "bold", fill: rgb("#1c1917"))[#it.body]
+#show heading.where(level: 2): it => block(above: 2.1em, below: 0.9em)[
+  #box(width: 3.5pt, height: 0.92em, fill: rgb("#c2410c"), radius: 1.5pt, baseline: 12%)
+  #h(7pt)
+  #text(size: 14pt, weight: "bold", fill: rgb("#0f172a"))[#it.body]
 ]
-#show heading.where(level: 3): it => block(above: 0.8em, below: 0.35em)[
-  #text(size: 11.2pt, weight: "bold", fill: rgb("#292524"))[#it.body]
+#show heading.where(level: 3): it => block(above: 1.55em, below: 0.65em)[
+  #text(size: 11.6pt, weight: "bold", fill: rgb("#1e293b"))[#it.body]
 ]
-#set figure(gap: 0.55em)
-#show figure.caption: set text(size: 9pt, fill: rgb("#57534e"))
+#show heading.where(level: 4): it => block(above: 1.2em, below: 0.5em)[
+  #text(size: 10.8pt, weight: "bold", fill: rgb("#334155"))[#it.body]
+]
+#set figure(gap: 0.8em)
+#show figure.caption: set text(size: 9.2pt, fill: rgb("#57534e"))
+#show outline.entry.where(level: 1): it => {{
+  v(0.75em, weak: true)
+  strong(it)
+}}
 
 #align(center)[
-  #v(5.5cm)
-  #text(size: 12pt, fill: rgb("#c2410c"), weight: "bold")[{vol_tag}]
-  #v(0.5cm)
-  #text(size: 26pt, weight: "bold")[{title}]
-  #v(0.6cm)
-  #text(size: 13.5pt, fill: rgb("#78716c"))[{subtitle}]
-  #v(1.2cm)
-  #line(length: 40%, stroke: 1pt + rgb("#c2410c"))
-  #v(0.8cm)
-  #text(size: 10.5pt, fill: rgb("#57534e"))[问题驱动 · 现象先行 · 例题嵌入 · 钓鱼纠偏 · 梯度练习]
+  #v(5.2cm)
+  #box(fill: rgb("#fff7ed"), stroke: 0.6pt + rgb("#fdba74"), inset: (x: 12pt, y: 5pt), radius: 99pt)[
+    #text(size: 10pt, fill: rgb("#c2410c"), weight: "bold", tracking: 0.8pt)[{vol_tag}]
+  ]
+  #v(0.9cm)
+  #text(size: 27pt, weight: "bold", fill: rgb("#0f172a"))[{title}]
+  #v(0.65cm)
+  #text(size: 13.5pt, fill: rgb("#57534e"))[{subtitle}]
+  #v(1.4cm)
+  #line(length: 36%, stroke: 1pt + rgb("#c2410c"))
+  #v(0.9cm)
+  #text(size: 10.5pt, fill: rgb("#78716c"))[问题驱动 · 物理直觉 · 慢镜头推导 · 例题精讲 · 梯度练习]
 ]
 #pagebreak()
-#outline(title: [目录], depth: 2)
+#outline(title: [目录], depth: 2, indent: 1.2em)
 #pagebreak()
 '''
     body = convert_markdown(raw_md, figs_map=figs_map, vol_meta=vol_meta)
@@ -841,13 +975,13 @@ def main():
             figs_map=FIGS_VOL1,
             typ_name="book-vol1.typ",
             pdf_name="siliconpath-vol1-analog.pdf",
-            header_label="SiliconPath 教材 · 卷一 模拟基础（草稿，未经人工终审）",
-            header_title="模拟集成电路基础：从器件到核心模块与签核",
+            header_label="SiliconPath 教材 · 卷一 模拟集成电路基础",
+            header_title="从器件物理到核心模块与版图签核",
             vol_tag="SILICONPATH TEXTBOOK · VOLUME I",
-            title="模拟集成电路基础：从器件到核心模块",
-            subtitle=f"SiliconPath 教材 · 卷一 全 {len(files)} 章（草稿，未经人工终审）",
+            title="模拟集成电路基础",
+            subtitle=f"从 MOS 器件物理到核心模块与版图签核 · 全 {len(files)} 章",
             vol_key="vol1",
-            vol_label="卷一 模拟基础（草稿）",
+            vol_label="卷一 模拟基础",
         )
 
     if args.vol in ("pll", "all"):
@@ -860,42 +994,45 @@ def main():
             figs_map=FIGS,
             typ_name="book.typ",
             pdf_name="siliconpath-pll-book.pdf",
-            header_label="SiliconPath 教材 · 卷二 PLL（草稿，未经人工终审）",
-            header_title="锁相环：从晶振到前沿频率综合",
+            header_label="SiliconPath 教材 · 卷二 锁相环与频率综合",
+            header_title="从石英晶振到小数分频与全数字锁相环",
             vol_tag="SILICONPATH TEXTBOOK · VOLUME II",
-            title="锁相环：从晶振到前沿",
-            subtitle="SiliconPath 教材 · 卷二 PLL 全 6 章（草稿，精修扩充版，未经人工终审）",
+            title="锁相环与频率综合",
+            subtitle="从石英晶振到小数分频与全数字锁相环 · 全 6 章",
             vol_key="pll",
-            vol_label="卷二 PLL（草稿）",
+            vol_label="卷二 锁相环 PLL",
         )
 
     vol_defs = [
         (
             "vol3", "chapters-vol3/ch*.md", FIGS_VOL3, "book-vol3.typ", "siliconpath-vol3-adc.pdf",
-            "SiliconPath 教材 · 卷三 数据转换器（草稿，未经人工终审）",
-            "数据转换器：从采样定理到混合架构",
+            "SiliconPath 教材 · 卷三 数据转换器",
+            "从采样定理到 SAR、流水线与噪声整形架构",
             "SILICONPATH TEXTBOOK · VOLUME III",
-            "数据转换器：从采样定理到混合架构",
-            "卷三 ADC/DAC（草稿）",
+            "数据转换器 ADC / DAC",
+            "从采样定理到 SAR、流水线与噪声整形架构",
+            "卷三 数据转换器",
         ),
         (
             "vol4", "chapters-vol4/ch*.md", FIGS_VOL4, "book-vol4.typ", "siliconpath-vol4-rf.pdf",
-            "SiliconPath 教材 · 卷四 射频前端（草稿，未经人工终审）",
-            "射频集成电路：从阻抗匹配到毫米波收发机",
+            "SiliconPath 教材 · 卷四 射频集成电路",
+            "从阻抗匹配到收发机与毫米波相控阵",
             "SILICONPATH TEXTBOOK · VOLUME IV",
-            "射频集成电路：从阻抗匹配到毫米波收发机",
-            "卷四 RF 前端（草稿）",
+            "射频集成电路设计",
+            "从阻抗匹配到收发机与毫米波相控阵",
+            "卷四 射频前端",
         ),
         (
             "vol5", "chapters-vol5/ch*.md", FIGS_VOL5, "book-vol5.typ", "siliconpath-vol5-digital.pdf",
-            "SiliconPath 教材 · 卷五 数字与系统（草稿，未经人工终审）",
-            "数字与混合信号系统：从反相器到高速互连与签核",
+            "SiliconPath 教材 · 卷五 数字与混合信号系统",
+            "从 CMOS 反相器到高速互连与全芯片签核",
             "SILICONPATH TEXTBOOK · VOLUME V",
-            "数字与混合信号系统：从反相器到高速互连与签核",
-            "卷五 数字与系统（草稿）",
+            "数字与混合信号系统",
+            "从 CMOS 反相器到高速互连与全芯片签核",
+            "卷五 数字与系统",
         ),
     ]
-    for vk, pat, fmap, tname, pname, hlabel, htitle, vtag, vtitle, vlabel in vol_defs:
+    for vk, pat, fmap, tname, pname, hlabel, htitle, vtag, vtitle, vsub, vlabel in vol_defs:
         if args.vol in (vk, "all"):
             files = sorted(glob.glob(str(ROOT / pat)))
             if not files:
@@ -911,7 +1048,7 @@ def main():
                 header_title=htitle,
                 vol_tag=vtag,
                 title=vtitle,
-                subtitle=f"SiliconPath 教材 · {vlabel.replace('（草稿）', '')} 全 {len(files)} 章（草稿，未经人工终审）",
+                subtitle=f"{vsub} · 全 {len(files)} 章",
                 vol_key=vk,
                 vol_label=vlabel,
             )

@@ -1,4 +1,4 @@
-// In-site lesson renderer + instant grading + slide-over micro-slice drawer
+// In-site paged & full-scroll lesson renderer + instant grading + slide-over micro-slice drawer
 (function () {
   const M = window.SiliconMath;
 
@@ -8,31 +8,14 @@
 
   const DOMAIN_ZH = { analog: "模拟基础", pll: "锁相环 PLL", adc: "数据转换器 ADC", rf: "RF 前端", digital: "数字与系统" };
   let tocObserver = null;
+  let keyHandler = null;
 
-  function bindToc(container) {
-    if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
-    const items = Array.from(container.querySelectorAll("[data-toc]"));
-    if (!items.length) return;
-    items.forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = document.getElementById(btn.getAttribute("data-toc"));
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    });
-    if (!("IntersectionObserver" in window)) return;
-    const byId = {};
-    items.forEach(b => { byId[b.getAttribute("data-toc")] = b; });
-    tocObserver = new IntersectionObserver(entries => {
-      entries.forEach(en => {
-        if (en.isIntersecting && byId[en.target.id]) {
-          items.forEach(b => b.classList.toggle("active", b === byId[en.target.id]));
-        }
-      });
-    }, { rootMargin: "-20% 0px -70% 0px" });
-    Object.keys(byId).forEach(id => {
-      const el = document.getElementById(id);
-      if (el) tocObserver.observe(el);
-    });
+  function loadViewMode() {
+    try { return localStorage.getItem("siliconpath-lesson-mode") || "paged"; }
+    catch (e) { return "paged"; }
+  }
+  function saveViewMode(mode) {
+    try { localStorage.setItem("siliconpath-lesson-mode", mode); } catch (e) {}
   }
 
   function renderBodyBlocks(lines) {
@@ -121,15 +104,15 @@
     subEl.textContent = `微切片补齐 · 约 ${mins} 分钟 · ${isMastered ? "已掌握 ✓" : "即学即用"}`;
     titleEl.textContent = `${titleZh}`;
 
-    let html = `<p class="muted" style="margin-top:0;font-size:13px">${M.esc(titleEn)} · <code>${M.esc(microId)}</code></p>`;
+    let html = `<p class="muted" style="margin-top:0;font-size:13px">${M.esc(titleEn)}</p>`;
 
     if (zh) {
       html += `
-        <div class="drawer-block"><h3>直觉 Intuition</h3><p>${renderRichText(zh.intuition)}</p></div>
-        <div class="drawer-block"><h3>模型 Model</h3><p>${renderRichText(zh.model)}</p></div>
-        <div class="drawer-block worked-box" style="margin:12px 0"><div class="wtitle">算例</div><p style="margin:0">${renderRichText(zh.example)}</p></div>
-        <div class="drawer-block callout" style="margin:12px 0"><b class="ctitle">易错陷阱</b><p style="margin:0">${renderRichText(zh.misconception)}</p></div>
-        <div class="drawer-block"><h3>它会卡住哪里</h3><p>${renderRichText(zh.where_it_bites)}</p></div>
+        <div class="drawer-block"><h3>物理直觉</h3><p>${renderRichText(zh.intuition)}</p></div>
+        <div class="drawer-block"><h3>核心关系</h3><p>${renderRichText(zh.model)}</p></div>
+        <div class="drawer-block worked-box" style="margin:16px 0"><div class="wtitle">快速算例</div><p style="margin:0">${renderRichText(zh.example)}</p></div>
+        <div class="drawer-block callout" style="margin:16px 0"><b class="ctitle">易错陷阱</b><p style="margin:0">${renderRichText(zh.misconception)}</p></div>
+        <div class="drawer-block"><h3>工程落点</h3><p>${renderRichText(zh.where_it_bites)}</p></div>
       `;
       if (zh.quiz) {
         const q = zh.quiz;
@@ -146,19 +129,17 @@
             <span class="muted">${M.esc(q.unit || "")}</span>
           </div>`;
         }
-        html += `<div style="margin-top:10px"><button class="btn btn-accent btn-sm" id="micro-check-btn">提交判分</button></div>
+        html += `<div style="margin-top:12px"><button class="btn btn-accent btn-sm" id="micro-check-btn">提交判分</button></div>
             <div class="quiz-fb" id="micro-quiz-fb"></div>
           </div></div>`;
       }
     } else if (card) {
-      html += `<div class="callout" style="margin-top:0"><b class="ctitle">站内微切片卡（中文精修版撰写中）</b>
-        <p style="margin:0;font-size:13.5px">以下内容已从仓库节点直接加载，无需跳转 GitHub。</p></div>`;
       const labels = [
-        ["intuition", "直觉 Intuition"],
-        ["model", "模型 Model"],
-        ["worked_example", "算例 Worked example"],
-        ["misconceptions", "常见误区 Misconceptions"],
-        ["where_it_bites", "工程影响 Where it bites"],
+        ["intuition", "物理直觉"],
+        ["model", "核心模型"],
+        ["worked_example", "工程算例"],
+        ["misconceptions", "常见误区"],
+        ["where_it_bites", "工程影响"],
       ];
       labels.forEach(([k, label]) => {
         if (card.sections && card.sections[k]) {
@@ -168,14 +149,14 @@
       if (card.checkpoint) {
         html += `<div class="quiz-card"><p class="quiz-prompt">自测：${renderRichText(card.checkpoint.q)}</p>
           <button class="btn btn-ghost btn-sm" id="micro-reveal-btn">查看参考答案</button>
-          <div id="micro-ref-ans" style="display:none;margin-top:8px">
-            <p class="quiz-fb ok" style="margin:0 0 8px">${renderRichText(card.checkpoint.a || "对照上方模型自查")}</p>
-            <button class="btn btn-accent btn-sm" id="micro-mark-ok">答对了，标记已会</button>
+          <div id="micro-ref-ans" style="display:none;margin-top:10px">
+            <p class="quiz-fb ok" style="margin:0 0 10px">${renderRichText(card.checkpoint.a || "对照上方模型自查")}</p>
+            <button class="btn btn-accent btn-sm" id="micro-mark-ok">答对了，标记已掌握</button>
             <button class="btn btn-ghost btn-sm" id="micro-mark-rev">加入复习队列</button>
           </div></div>`;
       }
     } else {
-      html += `<p class="muted">该微切片内容正在补充。</p>`;
+      html += `<p class="muted">暂无微切片详情。</p>`;
     }
 
     bodyEl.innerHTML = html;
@@ -229,75 +210,47 @@
     drawer.classList.add("open");
   }
 
-  function renderMicroPills(microIds, ctx) {
-    if (!microIds.length) return "";
-    const pills = microIds.map(id => {
-      const m = ctx.byId[id];
-      const zh = ctx.lessons.zhMicro[id];
-      const title = (zh && zh.title_zh) || (m && m.title_zh) || id;
-      const mins = (zh && zh.minutes) || (m && m.minutes) || 5;
-      const done = ctx.isMicroMastered(id);
-      return `<button type="button" class="micro-pill ${done ? "mastered" : ""}" data-micro="${M.esc(id)}">
-        <span class="dot ${done ? "mastered" : ""}"></span>
-        <span>${M.esc(title)}</span>
-        <span class="min">${mins} min</span>
-      </button>`;
-    }).join("");
-    return `<div class="micro-strip">
-      <div class="micro-strip-title">
-        前置知识补给站
-        <span>${microIds.length} 个微切片，每个 3–8 分钟 · 点击在侧栏打开，学完即回</span>
-      </div>
-      <div class="micro-pills">${pills}</div>
-    </div>`;
-  }
+  // Split dense sections into calm, digestible single-screen pages
+  function buildLessonPages(lesson, nc) {
+    const pages = [];
 
-  function renderFullLesson(container, lesson, nodeMeta, ctx) {
-    const status = ctx.getNodeStatus(lesson.id);
-    const statusLabel = status === "mastered" ? "已掌握" : (status === "learning" ? "学习中" : "未学");
-    const statusCls = status === "mastered" ? "badge-ok" : "badge-warn";
-
-    // Soft-unlock prerequisite check
-    const missingPrereqs = (nodeMeta.prereqs || [])
-      .filter(p => p.type === "hard" && ctx.getNodeStatus(p.id) !== "mastered");
-    const prereqBanner = missingPrereqs.length
-      ? `<div class="prereq-banner">
-          <b>建议先学</b>
-          <div class="prereq-chips">${missingPrereqs.map(p => {
-            const target = ctx.byId[p.id];
-            return `<a class="chip-link" href="#lesson/${M.esc(p.id)}">${M.esc(target ? target.title_zh : p.id)}</a>`;
-          }).join("")}</div>
-          <span class="muted">不强制，也可以直接往下读</span>
-        </div>`
-      : "";
-
-    const ba = lesson.book_anchor;
-    const anchorHtml = ba
-      ? `<div class="book-anchor-bar">
-          <span>教材对应章节：<b>${M.esc(ba.volume)}</b> · ${M.esc(ba.chapter)} · 第 ${ba.page} 页</span>
-          <a class="btn btn-ghost btn-sm" href="${M.esc(ba.pdf)}#page=${ba.page}" target="_blank" rel="noopener">打开 PDF ↗</a>
-        </div>`
-      : "";
-
-    let sectionsHtml = "";
-    const tocItems = [];
-    lesson.sections.forEach((sec, si) => {
+    (lesson.sections || []).forEach(sec => {
       const cleanHeading = String(sec.heading || "").replace(/^\s*\d+[.、]\s*/, "");
-      tocItems.push({ id: `sec-${si}`, label: cleanHeading });
-      sectionsHtml += `<section class="lesson-section" id="sec-${si}"><h2><span class="sec-num">${si + 1}</span><span>${M.esc(cleanHeading)}</span></h2>`;
-      if (sec.body) sectionsHtml += renderBodyBlocks(sec.body);
       const obstacles = sec.obstacles || (sec.obstacle ? [sec.obstacle] : []);
+      const hasDeriv = Boolean(sec.derivation && Array.isArray(sec.derivation.steps) && sec.derivation.steps.length);
+      const hasWorked = Boolean(sec.worked_example);
+      const hasFigsOrAnim = Boolean((sec.figures && sec.figures.length) || sec.anim_slot);
+
+      // If a section contains BOTH a derivation/animation/figure AND a worked example,
+      // split the worked example onto its own dedicated, unhurried page!
+      const splitWorked = hasWorked && (hasDeriv || hasFigsOrAnim);
+
+      let mainHtml = "";
+      if (sec.body) mainHtml += renderBodyBlocks(sec.body);
       if (obstacles.length) {
-        sectionsHtml += obstacles.map(ob =>
+        mainHtml += obstacles.map(ob =>
           `<div class="obstacle-box">
             <div class="ob-q">${renderRichText(ob.q)}</div>
             <div class="ob-a">${renderRichText(ob.a)}</div>
           </div>`
         ).join("");
       }
-      if (sec.derivation && Array.isArray(sec.derivation.steps) && sec.derivation.steps.length) {
+      if (sec.figures && sec.figures.length) {
+        mainHtml += `<div class="fig-grid">` + sec.figures.map(f =>
+          `<figure class="fig-card"><img src="${M.esc(f.src)}" alt="${M.esc(f.caption)}"><figcaption>${renderRichText(f.caption)}</figcaption></figure>`
+        ).join("") + `</div>`;
+      }
+      if (sec.anim_slot) {
+        mainHtml += `<div class="anim-host" id="anim-${M.esc(sec.anim_slot.id)}" data-anim-id="${M.esc(sec.anim_slot.id)}" data-anim-title="${M.esc(sec.anim_slot.title)}" data-anim-desc="${M.esc(sec.anim_slot.description)}">
+          <div class="anim-slot">
+            <div class="anim-badge">交互仿真</div>
+            <div><h3>${M.esc(sec.anim_slot.title)}</h3><p>${M.esc(sec.anim_slot.description)}</p></div>
+          </div>
+        </div>`;
+      }
+      if (hasDeriv) {
         const d = sec.derivation;
-        sectionsHtml += `<div class="deriv-box">
+        mainHtml += `<div class="deriv-box">
           <div class="dtitle">${renderRichText(d.title || "慢镜头推导 · 公式是怎么一步步长出来的？")}</div>
           <ol class="deriv-steps">${d.steps.map((st, idx) =>
             `<li><span class="dstep-n">${idx + 1}</span><div class="dstep-body">${renderRichText(st)}</div></li>`
@@ -305,44 +258,71 @@
           ${d.check ? `<div class="deriv-check"><b>极限与量纲自检：</b>${renderRichText(d.check)}</div>` : ""}
         </div>`;
       }
-      if (sec.figures && sec.figures.length) {
-        sectionsHtml += `<div class="fig-grid">` + sec.figures.map(f =>
-          `<figure class="fig-card"><img src="${M.esc(f.src)}" alt="${M.esc(f.caption)}"><figcaption>${renderRichText(f.caption)}</figcaption></figure>`
-        ).join("") + `</div>`;
+      if (!splitWorked && sec.callout) {
+        mainHtml += `<div class="callout"><b class="ctitle">${M.esc(sec.callout.title)}</b><p style="margin:0">${renderRichText(sec.callout.text)}</p></div>`;
       }
-      if (sec.anim_slot) {
-        sectionsHtml += `<div class="anim-host" id="anim-${M.esc(sec.anim_slot.id)}" data-anim-id="${M.esc(sec.anim_slot.id)}" data-anim-title="${M.esc(sec.anim_slot.title)}" data-anim-desc="${M.esc(sec.anim_slot.description)}">
-          <div class="anim-slot">
-            <div class="anim-badge">交互动画</div>
-            <div><h3>${M.esc(sec.anim_slot.title)}</h3><p>${M.esc(sec.anim_slot.description)}</p></div>
-          </div>
-        </div>`;
-      }
-      if (sec.callout) {
-        sectionsHtml += `<div class="callout"><b class="ctitle">${M.esc(sec.callout.title)}</b><p style="margin:0">${renderRichText(sec.callout.text)}</p></div>`;
-      }
-      if (sec.worked_example) {
+      if (!splitWorked && hasWorked) {
         const w = sec.worked_example;
-        sectionsHtml += `<div class="worked-box">
+        mainHtml += `<div class="worked-box">
           <div class="wtitle">${M.esc(w.title)}</div>
           <p><b>题目：</b>${renderRichText(w.problem)}</p>
-          <p><b>解：</b>${renderRichText(w.solution)}</p>
+          <p><b>求解：</b>${renderRichText(w.solution)}</p>
           <div class="wremark"><b>工程点评：</b>${renderRichText(w.remark)}</div>
         </div>`;
       }
       if (sec.items && sec.items.length) {
-        sectionsHtml += sec.items.map(it =>
-          `<div class="bait-item"><div class="bait-q">${renderRichText(it.bait)}</div><div class="bait-a"><b>纠偏：</b>${renderRichText(it.truth)}</div></div>`
+        mainHtml += sec.items.map(it =>
+          `<div class="bait-item"><div class="bait-q">${renderRichText(it.bait)}</div><div class="bait-a">${renderRichText(it.truth)}</div></div>`
         ).join("");
       }
-      sectionsHtml += `</section>`;
+
+      pages.push({
+        id: `step-${pages.length}`,
+        shortLabel: cleanHeading.length > 14 ? cleanHeading.slice(0, 14) + "…" : cleanHeading,
+        heading: cleanHeading,
+        kind: "content",
+        html: mainHtml,
+      });
+
+      if (splitWorked) {
+        const w = sec.worked_example;
+        let exHtml = `<div class="worked-box worked-standalone">
+          <div class="wtitle">${M.esc(w.title)}</div>
+          <p><b>题目：</b>${renderRichText(w.problem)}</p>
+          <p><b>求解：</b>${renderRichText(w.solution)}</p>
+          <div class="wremark"><b>工程点评：</b>${renderRichText(w.remark)}</div>
+        </div>`;
+        if (sec.callout) {
+          exHtml += `<div class="callout"><b class="ctitle">${M.esc(sec.callout.title)}</b><p style="margin:0">${renderRichText(sec.callout.text)}</p></div>`;
+        }
+        pages.push({
+          id: `step-${pages.length}`,
+          shortLabel: "工程算例精讲",
+          heading: "工程算例与量级手算",
+          kind: "example",
+          html: exHtml,
+        });
+      }
     });
 
+    // Final Page: Interactive Quiz + quiet collapsible Symbol & Reference Drawer
     const symRows = (lesson.symbols || []).map(s =>
       `<tr><td><code>${M.esc(s.symbol)}</code></td><td>${M.esc(s.meaning)}</td><td>${M.esc(s.unit)}</td></tr>`
     ).join("");
+    const hasClaims = Boolean(nc && nc.claims && nc.claims.length);
+    const refDrawerHtml = (symRows || hasClaims)
+      ? `<details class="ref-drawer">
+          <summary>查阅本课符号速查表${hasClaims ? "与参考出处" : ""}</summary>
+          <div class="ref-drawer-body">
+            ${symRows ? `<table class="sym-table"><thead><tr><th>符号</th><th>物理含义</th><th>单位</th></tr></thead><tbody>${symRows}</tbody></table>` : ""}
+            ${hasClaims ? `<div class="claims-wrap"><div class="claims-head">参考教材与文献锚点</div><ul class="claims-list">${nc.claims.map(c =>
+              `<li>${M.esc(c.text)} ${(c.evidence_refs || []).map(r => `<code>${M.esc(r)}</code>`).join(" ")}</li>`
+            ).join("")}</ul></div>` : ""}
+          </div>
+        </details>`
+      : "";
 
-    const quizHtml = lesson.quiz.map((q, qi) => {
+    const quizCardsHtml = lesson.quiz.map((q, qi) => {
       let inputHtml = "";
       if (q.type === "mcq") {
         inputHtml = `<div class="quiz-opts">` + q.options.map((opt, oi) =>
@@ -355,106 +335,289 @@
         </div>`;
       }
       return `<div class="quiz-card" id="lq-card-${qi}">
-        <p class="quiz-prompt"><span class="muted" style="font-weight:700;margin-right:6px">Q${qi + 1}</span>${renderRichText(q.prompt)}</p>
+        <p class="quiz-prompt"><span class="q-idx">第 ${qi + 1} 题</span>${renderRichText(q.prompt)}</p>
         ${inputHtml}
         <div class="quiz-fb" id="lq-fb-${qi}"></div>
       </div>`;
     }).join("");
 
-    const nextLinks = (lesson.next_ids || []).map(nid => {
-      const target = ctx.byId[nid];
-      return `<a class="btn btn-accent btn-sm" href="#lesson/${M.esc(nid)}">下一课：${M.esc(target ? target.title_zh : nid)} →</a>`;
-    }).join("");
+    const quizPageHtml = `
+      <p class="quiz-sub">答对 ${lesson.pass_score} / ${lesson.quiz.length} 题即标记为「已掌握」，并自动排入 1 / 3 / 7 / 21 天间隔复习。</p>
+      ${quizCardsHtml}
+      <div class="quiz-actions">
+        <button class="btn btn-accent" id="lesson-grade-btn">提交并判分</button>
+      </div>
+      <div class="quiz-summary" id="lesson-quiz-summary"></div>
+      ${refDrawerHtml}
+    `;
 
-    // Merge declared micro_ids with serves-matched micro-nodes (preserving order & deduping)
+    pages.push({
+      id: "quiz-section",
+      shortLabel: "过关测试",
+      heading: "过关测试",
+      kind: "quiz",
+      html: quizPageHtml,
+    });
+
+    return pages;
+  }
+
+  function renderFullLesson(container, lesson, nodeMeta, ctx) {
+    if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
+    if (keyHandler) { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
+
+    const status = ctx.getNodeStatus(lesson.id);
+    const statusLabel = status === "mastered" ? "已掌握" : (status === "learning" ? "学习中" : "未学");
+    const statusCls = status === "mastered" ? "badge-ok" : "badge-warn";
+    const domZh = DOMAIN_ZH[lesson.domain] || lesson.domain.toUpperCase();
+
+    const missingPrereqs = (nodeMeta.prereqs || [])
+      .filter(p => p.type === "hard" && ctx.getNodeStatus(p.id) !== "mastered");
+
     const microSet = new Set(lesson.micro_ids || []);
     ctx.data.micro.forEach(m => {
       if ((m.serves || []).includes(lesson.id)) microSet.add(m.id);
     });
     const mergedMicroIds = Array.from(microSet);
 
-    // Pull evidence anchors from machine layer nodeCards
+    const bookIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+    const ba = lesson.book_anchor;
     const nc = ctx.lessons.nodeCards[lesson.id];
-    const hasClaims = Boolean(nc && nc.claims && nc.claims.length);
-    const baseNum = (lesson.sections || []).length + 1;
-    const symNum = baseNum;
-    const claimsNum = baseNum + 1;
-    const quizNum = baseNum + (hasClaims ? 2 : 1);
-    const claimsHtml = hasClaims
-      ? `<section class="lesson-section" id="sec-claims">
-          <h2><span class="sec-num">${claimsNum}</span><span>参考出处</span></h2>
-          <ul class="claims-list">${nc.claims.map(c =>
-            `<li>${M.esc(c.text)} ${(c.evidence_refs || []).map(r => `<code>${M.esc(r)}</code>`).join(" ")}</li>`
-          ).join("")}</ul>
-        </section>`
+    const pages = buildLessonPages(lesson, nc);
+    const nextLinks = (lesson.next_ids || []).map(nid => {
+      const target = ctx.byId[nid];
+      return `<a class="btn btn-accent btn-sm" href="#lesson/${M.esc(nid)}">下一课：${M.esc(target ? target.title_zh : nid)} →</a>`;
+    }).join("");
+
+    let viewMode = loadViewMode(); // "paged" | "full"
+    let curPage = 0;
+
+    const microPillsHtml = mergedMicroIds.map(id => {
+      const m = ctx.byId[id];
+      const zh = ctx.lessons.zhMicro[id];
+      const title = (zh && zh.title_zh) || (m && m.title_zh) || id;
+      const mins = (zh && zh.minutes) || (m && m.minutes) || 5;
+      const done = ctx.isMicroMastered(id);
+      return `<button type="button" class="micro-pill ${done ? "mastered" : ""}" data-micro="${M.esc(id)}">
+        <span class="dot ${done ? "mastered" : ""}"></span>
+        <span>${M.esc(title)}</span>
+        <span class="min">${mins}m</span>
+      </button>`;
+    }).join("");
+
+    const prereqInlineHtml = missingPrereqs.length
+      ? `<div class="prereq-inline">建议先修：${missingPrereqs.map(p => {
+          const target = ctx.byId[p.id];
+          return `<a href="#lesson/${M.esc(p.id)}">${M.esc(target ? target.title_zh : p.id)}</a>`;
+        }).join(" · ")}</div>`
       : "";
-    tocItems.push({ id: "sec-symbols", label: "符号速查" });
-    if (hasClaims) tocItems.push({ id: "sec-claims", label: "参考出处" });
-    const domZh = DOMAIN_ZH[lesson.domain] || lesson.domain.toUpperCase();
 
     container.innerHTML = `<div class="lesson-layout">
-      <aside class="lesson-toc" aria-label="本课目录">
-        <div class="toc-title">本课目录</div>
-        ${tocItems.map(t => `<button type="button" class="toc-item" data-toc="${t.id}">${M.esc(t.label)}</button>`).join("")}
-        <button type="button" class="toc-item quiz" data-toc="quiz-section">✓ 过关测试</button>
+      <aside class="lesson-toc" aria-label="本课导航">
+        <div class="toc-title">本课进度</div>
+        ${pages.map((p, idx) =>
+          `<button type="button" class="toc-item ${p.kind === "quiz" ? "quiz" : ""}" data-step-idx="${idx}">
+            <span class="toc-num">${idx + 1}</span><span>${M.esc(p.heading)}</span>
+          </button>`
+        ).join("")}
       </aside>
+
       <article class="lesson-wrap">
-      <div class="lesson-crumb">
-        <span><a href="#home">首页</a> / <a href="#graph?domain=${M.esc(lesson.domain)}">${M.esc(domZh)}</a></span>
-        <code>${M.esc(lesson.id)}</code>
-      </div>
-      <header class="lesson-hero">
-        <div class="lesson-tags">
-          <span class="domain-tag" data-d="${M.esc(lesson.domain)}">${M.esc(domZh)}</span>
-          <span class="badge badge-stage">Stage ${lesson.stage}</span>
-          <span class="badge ${statusCls}" id="lesson-status-badge"><span class="dot ${status}"></span>${statusLabel}</span>
-          <span class="badge">约 ${lesson.reading_minutes} 分钟</span>
-          <span class="draft-note">AI 起草 · 待人工终审</span>
+        <div class="lesson-topbar">
+          <div class="lesson-crumb">
+            <a href="#home">首页</a>
+            <span class="sep">/</span>
+            <a href="#graph?domain=${M.esc(lesson.domain)}">${M.esc(domZh)}</a>
+          </div>
+          <div class="mode-switch" role="group" aria-label="阅读模式">
+            <button type="button" class="mode-btn ${viewMode === "paged" ? "active" : ""}" data-mode="paged">分页精读</button>
+            <button type="button" class="mode-btn ${viewMode === "full" ? "active" : ""}" data-mode="full">全文连读</button>
+          </div>
         </div>
-        <h1>${M.esc(lesson.title_zh)}</h1>
-        <p class="lesson-en">${M.esc(lesson.title_en)}</p>
-        ${anchorHtml}
-      </header>
-      ${prereqBanner}
-      ${renderMicroPills(mergedMicroIds, ctx)}
-      ${sectionsHtml}
-      <section class="lesson-section" id="sec-symbols">
-        <h2><span class="sec-num">${symNum}</span><span>符号速查</span></h2>
-        <table class="sym-table"><thead><tr><th>符号</th><th>含义</th><th>单位</th></tr></thead><tbody>${symRows}</tbody></table>
-      </section>
-      ${claimsHtml}
-      <section class="lesson-section quiz-zone" id="quiz-section">
-        <h2><span class="sec-num">${quizNum}</span><span>过关测试</span></h2>
-        <p class="quiz-sub">答对 ${lesson.pass_score}/${lesson.quiz.length} 题即算掌握：图谱节点变绿，并自动安排 1 / 3 / 7 / 21 天后复习。</p>
-        ${quizHtml}
-        <div class="quiz-actions">
-          <button class="btn btn-accent" id="lesson-grade-btn">提交并判分</button>
-          <span class="muted" style="font-size:13px">掌握度只看判分结果，不靠自我感觉</span>
+
+        <header class="lesson-hero">
+          <div class="lesson-tags">
+            <span class="domain-tag" data-d="${M.esc(lesson.domain)}">${M.esc(domZh)}</span>
+            <span class="badge ${statusCls}" id="lesson-status-badge"><span class="dot ${status}"></span>${statusLabel}</span>
+            <span class="badge">约 ${lesson.reading_minutes} 分钟</span>
+            <span class="badge">共 ${pages.length} 页</span>
+          </div>
+          <h1>${M.esc(lesson.title_zh)}</h1>
+          <p class="lesson-en">${M.esc(lesson.title_en)}</p>
+
+          <div class="lesson-utility-row">
+            ${mergedMicroIds.length ? `<button type="button" class="util-chip" id="toggle-micro-tray">前置补给微切片（${mergedMicroIds.length}）▾</button>` : ""}
+            ${ba ? `<a class="util-chip" href="${M.esc(ba.pdf)}#page=${ba.page}" target="_blank" rel="noopener">${bookIcon}<span>${M.esc(ba.volume)} · 第 ${ba.page} 页 ↗</span></a>` : ""}
+            ${prereqInlineHtml}
+          </div>
+          ${mergedMicroIds.length ? `<div class="micro-tray" id="lesson-micro-tray" hidden><div class="micro-pills">${microPillsHtml}</div></div>` : ""}
+        </header>
+
+        <div class="step-progress" id="lesson-step-bar">
+          ${pages.map((p, idx) =>
+            `<button type="button" class="step-tab" data-step-idx="${idx}">
+              <span class="sn">${idx + 1}</span><span class="sl">${M.esc(p.shortLabel)}</span>
+            </button>`
+          ).join("")}
         </div>
-        <div class="quiz-summary" id="lesson-quiz-summary"></div>
-        <div class="next-steps" id="lesson-next-steps">
-          <a class="btn btn-ghost btn-sm" href="#graph?domain=${M.esc(lesson.domain)}">返回知识图谱</a>
-          ${status === "mastered" ? nextLinks : ""}
+
+        <div class="lesson-pages" id="lesson-pages">
+          ${pages.map((p, idx) => `
+            <section class="lesson-sheet ${p.kind === "quiz" ? "quiz-sheet" : ""}" id="${p.id}" data-page-idx="${idx}">
+              <div class="sheet-eyebrow">第 ${idx + 1} / ${pages.length} 页</div>
+              <h2 class="sheet-title"><span class="sec-num">${idx + 1}</span><span>${M.esc(p.heading)}</span></h2>
+              <div class="sheet-body">${p.html}</div>
+              <footer class="sheet-pager" data-pager="${idx}">
+                <div class="pager-left">
+                  ${idx > 0
+                    ? `<button type="button" class="btn btn-ghost btn-sm" data-goto="${idx - 1}">← 上一页</button>`
+                    : `<a class="btn btn-ghost btn-sm" href="#graph?domain=${M.esc(lesson.domain)}">← 知识图谱</a>`}
+                </div>
+                <span class="pager-pos">${idx + 1} / ${pages.length}</span>
+                <div class="pager-right" id="pager-right-${idx}">
+                  ${idx + 1 < pages.length
+                    ? `<button type="button" class="btn btn-primary btn-sm" data-goto="${idx + 1}">下一页：${M.esc(pages[idx + 1].shortLabel)} →</button>`
+                    : `<div class="next-steps" id="lesson-next-steps">
+                        <a class="btn btn-ghost btn-sm" href="#graph?domain=${M.esc(lesson.domain)}">返回图谱</a>
+                        ${status === "mastered" ? nextLinks : ""}
+                      </div>`}
+                </div>
+              </footer>
+            </section>
+          `).join("")}
         </div>
-      </section>
       </article>
     </div>`;
 
-    bindToc(container);
+    // Micro tray toggle
+    const trayBtn = container.querySelector("#toggle-micro-tray");
+    const trayEl = container.querySelector("#lesson-micro-tray");
+    if (trayBtn && trayEl) {
+      trayBtn.addEventListener("click", () => {
+        const open = trayEl.hasAttribute("hidden");
+        if (open) trayEl.removeAttribute("hidden");
+        else trayEl.setAttribute("hidden", "");
+        trayBtn.classList.toggle("open", open);
+      });
+    }
 
     container.querySelectorAll("[data-micro]").forEach(btn => {
       btn.addEventListener("click", () => openMicroDrawer(btn.getAttribute("data-micro"), ctx));
     });
 
-    if (window.SiliconAnimations) {
-      container.querySelectorAll("[data-anim-id]").forEach(el => {
-        window.SiliconAnimations.mount(el, el.getAttribute("data-anim-id"), {
+    const mountedAnims = new Set();
+    function mountVisibleAnimations() {
+      if (!window.SiliconAnimations) return;
+      container.querySelectorAll(".lesson-sheet:not([hidden]) [data-anim-id]").forEach(el => {
+        const aid = el.getAttribute("data-anim-id");
+        if (mountedAnims.has(el)) return;
+        mountedAnims.add(el);
+        window.SiliconAnimations.mount(el, aid, {
           title: el.getAttribute("data-anim-title"),
           description: el.getAttribute("data-anim-desc"),
         });
       });
     }
 
+    function applyViewState(scrollToSheet) {
+      const sheets = Array.from(container.querySelectorAll(".lesson-sheet"));
+      const tocBtns = Array.from(container.querySelectorAll(".lesson-toc [data-step-idx]"));
+      const stepTabs = Array.from(container.querySelectorAll(".step-tab"));
+      const stepBar = container.querySelector("#lesson-step-bar");
+
+      container.querySelectorAll(".mode-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-mode") === viewMode);
+      });
+
+      if (viewMode === "paged") {
+        if (stepBar) stepBar.removeAttribute("hidden");
+        sheets.forEach((sh, idx) => {
+          if (idx === curPage) sh.removeAttribute("hidden");
+          else sh.setAttribute("hidden", "");
+        });
+        container.querySelectorAll(".sheet-pager").forEach(p => p.removeAttribute("hidden"));
+        container.querySelectorAll(".sheet-eyebrow").forEach(e => e.removeAttribute("hidden"));
+        tocBtns.forEach((b, idx) => b.classList.toggle("active", idx === curPage));
+        stepTabs.forEach((b, idx) => {
+          b.classList.toggle("active", idx === curPage);
+          b.classList.toggle("done", idx < curPage);
+        });
+        if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
+        if (scrollToSheet) {
+          const target = stepBar || container.querySelector(".lesson-hero");
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      } else {
+        if (stepBar) stepBar.setAttribute("hidden", "");
+        sheets.forEach(sh => sh.removeAttribute("hidden"));
+        container.querySelectorAll(".sheet-pager").forEach((p, idx) => {
+          if (idx + 1 < pages.length) p.setAttribute("hidden", "");
+          else p.removeAttribute("hidden");
+        });
+        container.querySelectorAll(".sheet-eyebrow").forEach(e => e.setAttribute("hidden", ""));
+        if ("IntersectionObserver" in window && !tocObserver) {
+          tocObserver = new IntersectionObserver(entries => {
+            entries.forEach(en => {
+              if (en.isIntersecting) {
+                const pi = Number(en.target.getAttribute("data-page-idx"));
+                tocBtns.forEach((b, idx) => b.classList.toggle("active", idx === pi));
+              }
+            });
+          }, { rootMargin: "-20% 0px -68% 0px" });
+          sheets.forEach(sh => tocObserver.observe(sh));
+        }
+      }
+      mountVisibleAnimations();
+    }
+
+    container.querySelectorAll("[data-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        viewMode = btn.getAttribute("data-mode");
+        saveViewMode(viewMode);
+        applyViewState(false);
+      });
+    });
+
+    container.querySelectorAll("[data-step-idx]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-step-idx"));
+        if (viewMode === "paged") {
+          curPage = idx;
+          applyViewState(true);
+        } else {
+          const sh = container.querySelector(`[data-page-idx="${idx}"]`);
+          if (sh) sh.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    container.querySelectorAll("[data-goto]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        curPage = Number(btn.getAttribute("data-goto"));
+        applyViewState(true);
+      });
+    });
+
+    keyHandler = e => {
+      if (viewMode !== "paged") return;
+      if (!document.body.contains(container) || !container.querySelector(".lesson-pages")) {
+        document.removeEventListener("keydown", keyHandler);
+        return;
+      }
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (document.getElementById("sp-drawer") && document.getElementById("sp-drawer").classList.contains("open")) return;
+      if (e.key === "ArrowRight" && curPage + 1 < pages.length) {
+        curPage++;
+        applyViewState(true);
+      } else if (e.key === "ArrowLeft" && curPage > 0) {
+        curPage--;
+        applyViewState(true);
+      }
+    };
+    document.addEventListener("keydown", keyHandler);
+
+    // Quiz grading
     container.querySelector("#lesson-grade-btn").addEventListener("click", () => {
       let score = 0;
       lesson.quiz.forEach((q, qi) => {
@@ -487,19 +650,22 @@
       sumEl.className = "quiz-summary show " + (passed ? "pass" : "fail");
       if (passed) {
         ctx.markNodeMastered(lesson.id);
-        sumEl.innerHTML = `过关！得分 ${score}/${lesson.quiz.length}。本课已标记为「已掌握」，并安排了 1 / 3 / 7 / 21 天后的复习。`;
+        sumEl.innerHTML = `过关！得分 ${score} / ${lesson.quiz.length}。本课已标记为「已掌握」，并安排了 1 / 3 / 7 / 21 天后的复习。`;
         const badge = container.querySelector("#lesson-status-badge");
         badge.className = "badge badge-ok";
         badge.innerHTML = '<span class="dot mastered"></span>已掌握';
-        container.querySelector("#lesson-next-steps").innerHTML =
-          `<a class="btn btn-ghost btn-sm" href="#graph?domain=${M.esc(lesson.domain)}">返回知识图谱</a>` + nextLinks;
+        const ns = container.querySelector("#lesson-next-steps");
+        if (ns) {
+          ns.innerHTML = `<a class="btn btn-ghost btn-sm" href="#graph?domain=${M.esc(lesson.domain)}">返回图谱</a>` + nextLinks;
+        }
       } else {
         ctx.enqueueReview(lesson.id, false);
-        sumEl.innerHTML = `当前得分 ${score}/${lesson.quiz.length}（需至少 ${lesson.pass_score} 题通过）。可回看上方解析再试一次，本节已加入待复习队列。`;
+        sumEl.innerHTML = `当前得分 ${score} / ${lesson.quiz.length}（需至少 ${lesson.pass_score} 题通过）。可回看解析再试一次，本节已加入待复习队列。`;
       }
     });
 
     M.upgradeKatex(container);
+    applyViewState(false);
   }
 
   function renderCardFallback(container, nodeMeta, card, ctx) {
@@ -510,100 +676,52 @@
       .filter(m => (m.serves || []).includes(nodeMeta.id))
       .map(m => m.id);
 
-    const prereqs = (nodeMeta.prereqs || []).map(p => {
-      const target = ctx.byId[p.id];
-      return `<a class="chip-link" href="#lesson/${M.esc(p.id)}">${M.esc(target ? target.title_zh : p.id)}</a>`;
-    }).join("");
-
     const labels = [
-      ["intuition", "直觉 Intuition"],
-      ["model", "核心模型 Model"],
-      ["worked_example", "算例 Worked example"],
-      ["misconceptions", "常见误区 Misconceptions"],
-      ["frontier", "前沿延展 Frontier"],
+      ["intuition", "物理直觉"],
+      ["model", "核心模型"],
+      ["worked_example", "工程算例"],
+      ["misconceptions", "常见误区"],
+      ["frontier", "前沿延展"],
     ];
     let bodyHtml = "";
     if (card && card.sections) {
       labels.forEach(([k, label]) => {
         if (card.sections[k]) {
-          bodyHtml += `<section class="lesson-section"><h2>${label}</h2><p>${renderRichText(card.sections[k])}</p></section>`;
+          bodyHtml += `<section class="lesson-sheet"><h2>${label}</h2><p>${renderRichText(card.sections[k])}</p></section>`;
         }
       });
     }
 
-    const symRows = ((card && card.symbols) || nodeMeta.symbols || []).map(s =>
-      `<tr><td><code>${M.esc(s.symbol)}</code></td><td>${M.esc(s.meaning)}</td><td>${M.esc(s.unit)}</td></tr>`
-    ).join("");
-
-    const cp = card && card.checkpoint;
-    const cpHtml = cp
-      ? `<section class="lesson-section"><h2>自检问题 Checkpoint</h2>
-          <p class="quiz-prompt">${renderRichText(cp.q)}</p>
-          <p class="muted" style="font-size:13.5px">该节点中文互动详课按路线图持续扩充中；当前可先将本节点加入 1/3/7/21 天间隔复习队列。</p>
-          <button class="btn btn-accent btn-sm" id="card-add-review">加入间隔复习队列</button>
-          <span id="card-rev-msg" class="muted" style="margin-left:8px;font-size:13px"></span>
-        </section>`
-      : "";
-
     const ba = nodeMeta.book_anchor;
+    const fbBookIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
     const anchorHtml = ba
-      ? `<div class="book-anchor-bar" style="margin-bottom:12px">
-          <span>📖 同源教材锚点：<b>${M.esc(ba.volume)}</b> · ${M.esc(ba.chapter)}（第 ${ba.page} 页）</span>
-          <a class="btn btn-ghost btn-sm" href="${M.esc(ba.pdf)}#page=${ba.page}" target="_blank" rel="noopener">打开对应 PDF</a>
-        </div>`
+      ? `<a class="util-chip" href="${M.esc(ba.pdf)}#page=${ba.page}" target="_blank" rel="noopener">${fbBookIcon}<span>${M.esc(ba.volume)} · 第 ${ba.page} 页 ↗</span></a>`
       : "";
 
     container.innerHTML = `<div class="lesson-wrap">
-      <div class="lesson-crumb">
-        <a href="#home">← 首页</a>
-        <span><a href="#graph?domain=${M.esc(nodeMeta.domain)}">在图谱中查看</a> · <code>${M.esc(nodeMeta.id)}</code></span>
-      </div>
+      <div class="lesson-crumb"><a href="#home">← 首页</a> / <a href="#graph?domain=${M.esc(nodeMeta.domain)}">返回知识图谱</a></div>
       <div class="lesson-hero">
         <div class="lesson-tags">
-          <span class="badge badge-card">结构化节点卡 · 详课编写中</span>
           <span class="badge badge-stage">Stage ${nodeMeta.stage}</span>
           <span class="badge ${statusCls}"><span class="dot ${status}"></span>${statusLabel}</span>
-          <span class="badge badge-draft">${M.esc(nodeMeta.status)}</span>
         </div>
         <h1>${M.esc(nodeMeta.title_zh)}</h1>
         <p class="lesson-en">${M.esc(nodeMeta.title_en)}</p>
-        ${anchorHtml}
-        <div class="callout" style="margin:0"><b class="ctitle">站内直读（无需跳 GitHub）</b>
-          <p style="margin:0;font-size:13.5px">该节点中文互动详课按路线图持续扩充中；你也可以直接翻阅 <a href="book/siliconpath-pll-book.pdf" target="_blank" rel="noopener">PLL 卷 PDF 草稿</a> 对应章节，或先去 <a href="#animations">动画实验室</a> 体验实时物理仿真。</p>
-        </div>
-        ${prereqs ? `<div style="margin-top:12px;font-size:13px;color:var(--muted)">前置节点：</div><div class="prereq-chips">${prereqs}</div>` : ""}
+        <div class="lesson-utility-row">${anchorHtml}</div>
       </div>
-      ${renderMicroPills(servingMicro, ctx)}
+      ${servingMicro.length ? `<div class="micro-tray"><div class="micro-pills">${servingMicro.map(id => `<button type="button" class="micro-pill" data-micro="${M.esc(id)}">${M.esc((ctx.byId[id] && ctx.byId[id].title_zh) || id)}</button>`).join("")}</div></div>` : ""}
       ${bodyHtml}
-      ${symRows ? `<section class="lesson-section"><h2>符号表</h2><table class="sym-table"><thead><tr><th>符号</th><th>含义</th><th>单位</th></tr></thead><tbody>${symRows}</tbody></table></section>` : ""}
-      ${cpHtml}
     </div>`;
 
     container.querySelectorAll("[data-micro]").forEach(btn => {
       btn.addEventListener("click", () => openMicroDrawer(btn.getAttribute("data-micro"), ctx));
     });
-
-    if (window.SiliconAnimations) {
-      container.querySelectorAll("[data-anim-id]").forEach(el => {
-        window.SiliconAnimations.mount(el, el.getAttribute("data-anim-id"), {
-          title: el.getAttribute("data-anim-title"),
-          description: el.getAttribute("data-anim-desc"),
-        });
-      });
-    }
-    const revBtn = container.querySelector("#card-add-review");
-    if (revBtn) {
-      revBtn.addEventListener("click", () => {
-        ctx.enqueueReview(nodeMeta.id, false);
-        container.querySelector("#card-rev-msg").textContent = "✓ 已加入复习队列";
-      });
-    }
     M.upgradeKatex(container);
   }
 
   function render(container, nodeId, ctx, microParam) {
     const nodeMeta = ctx.byId[nodeId];
-    if (!nodeMeta || !nodeMeta.stage && nodeMeta.stage !== 0) {
+    if (!nodeMeta || (!nodeMeta.stage && nodeMeta.stage !== 0)) {
       container.innerHTML = `<div class="panel"><h2>未找到节点</h2><p>找不到 <code>${M.esc(nodeId)}</code>。</p><a class="btn btn-primary btn-sm" href="#home">返回首页</a></div>`;
       return;
     }

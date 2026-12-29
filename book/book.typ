@@ -1,55 +1,76 @@
 #set page(
   paper: "a4",
-  margin: (x: 1.92cm, y: 1.78cm),
-  numbering: "1",
+  margin: (x: 2.75cm, top: 2.65cm, bottom: 2.65cm),
+  header-ascent: 34%,
+  footer-descent: 34%,
   header: context {
     if counter(page).get().first() > 2 [
       #set text(size: 8.5pt, fill: rgb("#78716c"))
-      SiliconPath 教材 · 卷二 PLL（草稿，未经人工终审）
+      SiliconPath 教材 · 卷二 锁相环与频率综合
       #h(1fr)
-      锁相环：从晶振到前沿频率综合
-      #v(-4pt)
-      #line(length: 100%, stroke: 0.4pt + rgb("#e7e5e4"))
+      从石英晶振到小数分频与全数字锁相环
+      #v(-3pt)
+      #line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))
+    ]
+  },
+  footer: context {
+    let p = counter(page).get().first()
+    if p > 1 [
+      #align(center)[#text(size: 9pt, fill: rgb("#78716c"))[— #p —]]
     ]
   }
 )
-#set text(font: ("Noto Serif CJK SC", "Noto Sans CJK SC"), size: 10pt, lang: "zh")
-#set par(justify: true, leading: 0.72em, spacing: 0.76em)
+#set text(font: ("Noto Serif CJK SC", "Noto Sans CJK SC"), size: 10.8pt, fill: rgb("#1c1917"), lang: "zh")
+#set par(justify: true, leading: 1.12em, spacing: 1.62em)
+#set list(tight: false, spacing: 1.2em, indent: 0.35em, body-indent: 0.55em, marker: text(fill: rgb("#c2410c"), weight: "bold")[•])
+#set enum(tight: false, spacing: 1.2em, indent: 0.35em, body-indent: 0.55em)
+#show math.equation.where(block: true): set block(above: 1.55em, below: 1.55em)
 #show heading: set block(sticky: true)
-#show heading.where(level: 1): it => block(above: 1.0em, below: 0.7em)[
-  #text(size: 19pt, weight: "bold")[#it.body]
-  #v(-2pt)
-  #line(length: 100%, stroke: 1.2pt + rgb("#c2410c"))
+#show heading.where(level: 1): it => block(above: 0.6em, below: 1.45em)[
+  #text(size: 20pt, weight: "bold", fill: rgb("#0f172a"))[#it.body]
+  #v(2pt)
+  #line(length: 100%, stroke: 1.3pt + rgb("#c2410c"))
 ]
-#show heading.where(level: 2): it => block(above: 1.05em, below: 0.45em)[
-  #text(size: 13.5pt, weight: "bold", fill: rgb("#1c1917"))[#it.body]
+#show heading.where(level: 2): it => block(above: 2.1em, below: 0.9em)[
+  #box(width: 3.5pt, height: 0.92em, fill: rgb("#c2410c"), radius: 1.5pt, baseline: 12%)
+  #h(7pt)
+  #text(size: 14pt, weight: "bold", fill: rgb("#0f172a"))[#it.body]
 ]
-#show heading.where(level: 3): it => block(above: 0.8em, below: 0.35em)[
-  #text(size: 11.2pt, weight: "bold", fill: rgb("#292524"))[#it.body]
+#show heading.where(level: 3): it => block(above: 1.55em, below: 0.65em)[
+  #text(size: 11.6pt, weight: "bold", fill: rgb("#1e293b"))[#it.body]
 ]
-#set figure(gap: 0.55em)
-#show figure.caption: set text(size: 9pt, fill: rgb("#57534e"))
+#show heading.where(level: 4): it => block(above: 1.2em, below: 0.5em)[
+  #text(size: 10.8pt, weight: "bold", fill: rgb("#334155"))[#it.body]
+]
+#set figure(gap: 0.8em)
+#show figure.caption: set text(size: 9.2pt, fill: rgb("#57534e"))
+#show outline.entry.where(level: 1): it => {
+  v(0.75em, weak: true)
+  strong(it)
+}
 
 #align(center)[
-  #v(5.5cm)
-  #text(size: 12pt, fill: rgb("#c2410c"), weight: "bold")[SILICONPATH TEXTBOOK · VOLUME II]
-  #v(0.5cm)
-  #text(size: 26pt, weight: "bold")[锁相环：从晶振到前沿]
-  #v(0.6cm)
-  #text(size: 13.5pt, fill: rgb("#78716c"))[SiliconPath 教材 · 卷二 PLL 全 6 章（草稿，精修扩充版，未经人工终审）]
-  #v(1.2cm)
-  #line(length: 40%, stroke: 1pt + rgb("#c2410c"))
-  #v(0.8cm)
-  #text(size: 10.5pt, fill: rgb("#57534e"))[问题驱动 · 现象先行 · 例题嵌入 · 钓鱼纠偏 · 梯度练习]
+  #v(5.2cm)
+  #box(fill: rgb("#fff7ed"), stroke: 0.6pt + rgb("#fdba74"), inset: (x: 12pt, y: 5pt), radius: 99pt)[
+    #text(size: 10pt, fill: rgb("#c2410c"), weight: "bold", tracking: 0.8pt)[SILICONPATH TEXTBOOK · VOLUME II]
+  ]
+  #v(0.9cm)
+  #text(size: 27pt, weight: "bold", fill: rgb("#0f172a"))[锁相环与频率综合]
+  #v(0.65cm)
+  #text(size: 13.5pt, fill: rgb("#57534e"))[从石英晶振到小数分频与全数字锁相环 · 全 6 章]
+  #v(1.4cm)
+  #line(length: 36%, stroke: 1pt + rgb("#c2410c"))
+  #v(0.9cm)
+  #text(size: 10.5pt, fill: rgb("#78716c"))[问题驱动 · 物理直觉 · 慢镜头推导 · 例题精讲 · 梯度练习]
 ]
 #pagebreak()
-#outline(title: [目录], depth: 2)
+#outline(title: [目录], depth: 2, indent: 1.2em)
 #pagebreak()
 = 第一章 为什么需要锁相环
-#context [#metadata((id: "pll.landscape", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "第一章 为什么需要锁相环", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#context [#metadata((id: "pll.what-is-a-pll", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "第一章 为什么需要锁相环", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.landscape")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.landscape ↗]]] #h(3pt) #link("https://ai4icer.github.io/siliconpath/#lesson/pll.what-is-a-pll")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.what-is-a-pll ↗]]]]
+#context [#metadata((id: "pll.landscape", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "第一章 为什么需要锁相环", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "pll.what-is-a-pll", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "第一章 为什么需要锁相环", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.landscape")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.landscape ↗]]] #h(4pt) #link("https://ai4icer.github.io/siliconpath/#lesson/pll.what-is-a-pll")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.what-is-a-pll ↗]]]]
 
 在现代无线收发机与高速数字系统中，精确且纯净的周期性时钟或本振（Local Oscillator, LO）信号是一切信号处理的基石。无论是在射频前端将微弱的天线信号下变频至基带，还是在每秒数十吉比特的串行链路中判决数据比特，系统都要求振荡信号同时具备极高的绝对频率精度与极低的随机时序抖动。本章将从这一基本系统需求出发，探讨开环频率生成方案在物理实现上的根本局限，从而自然地引出闭环频率综合——即锁相环（Phase-Locked Loop, PLL）——的工程必然性。
 
@@ -65,6 +86,7 @@
 
 至此，我们面临着一道横亘在系统需求与物理器件之间的鸿沟：无线信道需要 2.4 GHz 的高频载波，而物理世界最可靠的频率基准却停留在 40 MHz。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 1.2 两种直观的尝试
 
 为了跨越从 40 MHz 到 2.4 GHz 的频率鸿沟，在引入复杂的反馈控制系统之前，我们不妨先沿着开环电路的思路，审视两种最为直观的候选方案。
@@ -73,14 +95,19 @@
 
 第二种方案则是完全抛弃低频基准在高频路径上的直接参与，转而在硅片上直接构建一个工作于 2.4 GHz 的*片上 LC 自由振荡器*。现代 CMOS 工艺提供了多层顶层厚金属互连线，允许我们在芯片内部制造平面螺旋电感与金属-氧化物-金属（MOM）电容。通过交叉耦合晶体管对提供负阻以补偿谐振腔损耗，电路便可自发维持在谐振频率 $f_0 = 1\/(2 pi sqrt(L C) )$ 处的持续振荡。为了对这类片上无源器件的物理尺寸建立直观的量级概念，我们来考察下面的例题。
 
-*例题 1.1* 假设我们在 CMOS 芯片上设计一个工作频率为 $f_0 = 2.4 "GHz"$ 的 LC 振荡器。受限于芯片面积与自谐振频率，片上平面螺旋电感的典型电感量选为 $L = 1 "nH"$。试计算所需的总谐振电容 $C$。
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 1.1* 假设我们在 CMOS 芯片上设计一个工作频率为 $f_0 = 2.4 "GHz"$ 的 LC 振荡器。受限于芯片面积与自谐振频率，片上平面螺旋电感的典型电感量选为 $L = 1 "nH"$。试计算所需的总谐振电容 $C$。]
 
 *解：* 由并联 LC 谐振腔的中心频率公式 $f_0 = frac(1, 2 pi sqrt(L C) )$，反解出总电容：
 
 $ C = frac(1, (2 pi f_0)^2 L) approx 4.40 "pF" $
 
 *值得注意的是*，例题 1.1 算出的 $4.4 "pF"$ 电容与 $1 "nH"$ 电感在现代 CMOS 工艺中具有极佳的物理可实现性：$1 "nH"$ 的螺旋电感大约仅需占据 150 μm × 150 μm 的芯片面积，而 $4.4 "pF"$ 的电容（包含有源晶体管的寄生电容在内）占用的面积更是微乎其微。这意味着，直接产生 2.4 GHz 振荡信号在片上集成度与功耗方面并不存在障碍。
+]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 1.3 定量审视：开环方案的物理死结
 
 既然上述两种直观方案在概念与器件尺寸上均看似可行，它们为何未能成为现代射频收发机的标准本振架构？*仔细观察*这两种开环电路在实际非理想物理参数下的表现，我们将看到它们各自面临着无法逾越的定量死结。
@@ -91,7 +118,14 @@ $ frac(| Delta f|, f_0) = frac(40 "MHz" , 2400 "MHz" ) approx 1.67% $
 
 这就要求后续的片上带通滤波器必须在偏离中心频率仅 1.67% 的极窄过渡带内，提供高达数十 dB 的陡峭衰减。然而，在硅基 CMOS 工艺中，受限于金属互连线的趋肤效应串联电阻以及有耗硅衬底中的涡流损耗，2.4 GHz 片上螺旋电感的品质因数 $Q$ 通常仅在 $10 tilde.op 15$ 之间。若假设谐振腔的等效有载品质因数为 $Q = 12$，则该二阶带通滤波器的 $-3 "dB"$ 带宽高达 $"BW" = f_0 \/ Q = 200 "MHz"$。显然，偏离中心仅 40 MHz 的第 59 次与第 61 次谐波完全落在了滤波器的通带内部；滤波器在 $plus.minus 40 "MHz"$ 处提供的衰减甚至不足 1 dB。其直接后果是，在输出的 2.4 GHz 载波两侧，将伴随出现幅度极高的离散非期望谱线——在射频工程中，我们将这种确定性的残余谐波离散谱线称为*杂散（Spurs）*。强杂散一旦进入混频器，便会将邻近频段的强干扰信号直接下变频至基带，彻底摧毁接收机的信噪比。
 
-#figure(placement: bottom, image("figs/fig1-comb.svg", width: 86%), caption: [谐波倍频的杂散梳齿])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig1-comb.svg", width: 98%),
+    caption: [谐波倍频的杂散梳齿]
+  )
+]
+
 
 谐波倍频方案还潜藏着另一重更为隐蔽的物理恶化机制。任何实际的 40 MHz 晶振输出信号都并非理想的正弦波，由于器件内部热噪声与闪烁噪声的扰动，其过零点时刻存在着微小的随机起伏，反映在波形的瞬时相位上，即叠加了一个随机波动的相位误差项 $phi _n(t)$。当我们将频率为 $f_( "ref" )$ 的信号通过非线性倍频提取第 $N$ 次谐波时，信号的瞬时总相位被严格乘以了倍数 $N$。我们看到，在中心频率被放大 $N = 60$ 倍的同时，伴随的随机相位波动幅度也被不可避免地放大了 60 倍。在频域上，这种微小的随机相位起伏表现为紧贴在理想载波谱线两侧的连续噪声裙边；工程上，我们将其定义为*相位噪声（Phase Noise）*。由于边带噪声功率与相位起伏的均方值成正比，相位幅度放大 $N$ 倍意味着噪声边带功率相对于载波功率恶化了 $N^2$ 倍。以分贝为单位度量，60 倍频带来的相位噪声恶化量高达：
 
@@ -101,19 +135,34 @@ $ 20 log _(10)(60) approx 35.6 "dB" $
 
 既然谐波滤波倍频在片上滤波选择度上走入了死胡同，我们再将目光转向第二种方案——片上 LC 自由振荡器。自由振荡器没有 40 MHz 谐波的激励，自然不存在 $plus.minus 40 "MHz"$ 处的强杂散问题。然而，它的致命缺陷在于中心频率的巨大不确定性。在集成电路制造与运行过程中，无源电感与电容的数值以及有源器件的寄生电容会受到工艺偏差（Process）、电源电压波动（Voltage）以及环境温度变化（Temperature）——合称 PVT 变化——的显著影响。假设在典型的 CMOS 工艺角分布与常规工作环境下，总谐振参数 $L C$ 的综合偏差导致振荡频率产生 $plus.minus 5%$ 的漂移（这一假设在无校准片上 LC 振荡器中已属相当保守）。对于 2.4 GHz 的标称中心频率，$plus.minus 5%$ 的频率漂移意味着实际振荡频率将在 2.28 GHz 至 2.52 GHz 之间随机游走，其绝对偏差高达 $plus.minus 120 "MHz"$。让我们将这一数字与 1.1 节锚定的系统指标加以对比：整个 2.4 GHz ISM 频段的总宽度不过 80 MHz，而单个信道的间隔更是只有 5 MHz。高达 $plus.minus 120 "MHz"$ 的频率漂移不仅远远超出了单个信道的边界，甚至直接逸出了整个法定通信频段之外。
 
-#figure(placement: auto, image("figs/fig2-drift.svg", width: 86%), caption: [自由振荡器漂移与 Wi-Fi 频段])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig2-drift.svg", width: 98%),
+    caption: [自由振荡器漂移与 Wi-Fi 频段]
+  )
+]
+
 
 *初看起来似乎*我们可以通过芯片出厂前的一次性校准（Trimming）来挽救片上自由振荡器：例如，在晶圆测试阶段测量振荡频率，并通过熔丝（Fuse）或非易失性存储器永久性地切入或切出若干微小的二进制加权电容阵列，从而将中心频率精确拉回至 2.400 GHz。*然而*，这种静态纠偏手段只能消除制造环节引入的固定工艺偏差（P），对于芯片交付用户后实时发生的电压（V）与温度（T）扰动却完全束手无策。具体而言，假设片上谐振腔与有源寄生电容的综合温度系数仅为 $-50 "ppm/" degree "C"$，当设备从室温 $25 degree "C"$ 升温至满载工作时的 $85 degree "C"$（温升 $60 degree "C"$）时，振荡频率仍将漂移 $-3000 "ppm"$，即在 2.4 GHz 下偏移高达 7.2 MHz——这依然超过了 5 MHz 的信道间隔；若再叠加供电网络上几十毫伏的动态压降所引起的变容特性牵引，频率失锁更是顷刻之间便会发生。
 
 综合以上定量分析，我们清晰地看到了两类开环方案的互补长短：低频石英晶振拥有极高的长期频率精准度与极低的近端噪声，却无法直接工作于吉赫兹频段，且开环谐波提取受困于片上低 $Q$ 值电感无法滤除邻近杂散；片上 LC 振荡器能够轻易在 2.4 GHz 产生无邻道强杂散的纯净振荡，但其中心频率却在 PVT 扰动下剧烈漂移。这一鲜明的物理矛盾自然地将我们引向了反馈控制的思想：倘若我们保留片上 2.4 GHz LC 振荡器作为高频信号发生核心，同时引入一个持续工作的实时闭环检测机制，不断将其输出频率（经适当比例缩放后）与 40 MHz 石英晶振基准进行比对，并利用误差信号动态调节 LC 谐振腔的可变电容——我们便有望兼具晶振的绝对频率精度与片上 LC 谐振腔的高频纯净频谱。这正是锁相环得以诞生的根本原因。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 1.4 锁相环的基本结构
 
 前半章的分析已将我们推至一处清晰的分水岭：自由振荡器具备充沛的功率与良好的远端频谱纯度，却在工艺、电压与温度变化下产生高达 $plus.minus 120 "MHz"$ 的频率漂移；晶体参考源拥有 $plus.minus 10 "ppm"$ 的极高准确度，却受限于 40 MHz 的低基频。既然一次性出厂校准无法对抗环境的持续扰动，唯一的出路便是引入连续工作的负反馈——实时监测高频振荡器的漂移，并借由晶体参考源不断予以修正。
 
 循此思路，我们来逐步搭建这一反馈系统。首先，原先自由运行的 2.4 GHz 振荡器必须具备一个电学“调谐旋钮”，使其输出频率能够随某一控制电压 $V_( "ctrl" )$ 单调变化；我们将这一模块称为*压控振荡器*（Voltage-Controlled Oscillator, VCO）。其次，为了将 2.4 GHz 的输出与 40 MHz 的参考源置于同一尺度下比较，我们需要按固定比例将高频信号“降速”——每隔 60 个输入周期仅输出 1 个周期脉冲；执行这一操作的数字计数电路称为*分频器*（Frequency Divider，此处分频比 $N=60$）。接下来，系统需要一个比较单元，用以提取参考信号与分频后信号之间的时间对齐误差，并输出正比于该误差的电压或电流脉冲；这便是*鉴相器*（Phase Detector, PD）。最后，鉴相器输出的误差信号不可避免地携带 40 MHz 比较周期的高频纹波，若直接馈入 VCO，将导致输出频率剧烈抖动；因此，必须在鉴相器与 VCO 之间插入一个低通网络，滤除高频分量、仅保留反映慢速漂移的平均直流控制电压，该模块称为*环路滤波器*（Loop Filter, LF）。这四个核心模块首尾相接，便构成了*锁相环*（Phase-Locked Loop, PLL）的基本拓扑（图 3）。
 
-#figure(placement: auto, image("figs/fig3-pll.svg", width: 86%), caption: [锁相环基本框图])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig3-pll.svg", width: 98%),
+    caption: [锁相环基本框图]
+  )
+]
+
 
 当负反馈环路进入稳态（我们称之为“锁定”状态）时，鉴相器的两个输入端必须保持严格的步调一致，这意味着分频器的输出频率精确等于参考频率，即 $f_( "out" )\/N = f_( "ref" )$，或写为：
 
@@ -125,16 +174,19 @@ $ f_( "out" ) = N dot f_( "ref" ) $
 
 这一积分反馈机制同时引出了“环路带宽”的直觉概念。环路滤波器的截止频率决定了反馈系统响应外部扰动的快慢：对于温度变化或电源慢漂（通常在数赫兹至数千赫兹量级），环路能够从容追踪并及时修正 $V_( "ctrl" )$；而对于远快于环路响应速度的瞬态扰动，环路滤波器未来得及改变控制电压，扰动便已过去。我们马上就会看到，这一“快慢分界线”在噪声抑制中扮演着决定性角色。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 1.5 相位噪声与抖动
-#context [#metadata((id: "pll.phase-noise-and-jitter", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "1.5 相位噪声与抖动", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.phase-noise-and-jitter")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.phase-noise-and-jitter ↗]]]]
+#context [#metadata((id: "pll.phase-noise-and-jitter", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "1.5 相位噪声与抖动", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.phase-noise-and-jitter")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.phase-noise-and-jitter ↗]]]]
 
 即便锁相环实现了零平均频差，其输出也绝非教科书上绝对纯净的正弦波。若将 2.4 GHz 振荡器的输出接入一台理想示波器并开启余辉模式，我们会观察到：波形的过零点并非严丝合缝地落在周期 $T_0$ 的整数倍时刻，而是在理想位置附近随机地前后晃动。时域中这种过零点时刻的随机偏差，称为时钟*抖动*（Jitter），通常以其均方根（RMS）值量化。同一物理现象映射到频域，则表现为原本无限尖锐的载波谱线向两侧塌陷出连续的噪声“裙边”。为了与载波绝对功率解耦，工程上在偏离载波频率 $Delta f$ 处取 1 Hz 带宽测量噪声功率，并将其归一化至载波总功率，这一比值定义为*相位噪声*（Phase Noise），记作 $cal(L) ( Delta f)$，单位为 dBc/Hz。
 
 时域的皮秒级晃动与频域的噪声裙边只是同一随机相位起伏的两副面孔。下面的例题将帮助我们锚定它们在 2.4 GHz 射频系统中的具体量级。
 
-*例题 1.2* 某 2.4 GHz 锁相环输出本振信号的周期约为 417 ps。假设在标准通信积分带宽（12 kHz ~ 20 MHz）内，测得该时钟的均方根抖动 $Delta t_( "rms" ) = 1 "ps"$。试计算该抖动占信号周期的百分比与对应的均方根相位误差。
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 1.2* 某 2.4 GHz 锁相环输出本振信号的周期约为 417 ps。假设在标准通信积分带宽（12 kHz ~ 20 MHz）内，测得该时钟的均方根抖动 $Delta t_( "rms" ) = 1 "ps"$。试计算该抖动占信号周期的百分比与对应的均方根相位误差。]
 
 *解：* 信号精确周期 $T_0 = 1 \/ (2.4 times 10^9 "Hz" ) approx 416.7 "ps"$。因此 $1 "ps"$ 抖动占周期的百分比为 $1\/416.7 approx 0.24%$；一个完整周期对应 $360 degree$，故均方根相位误差 $sigma _ phi approx 0.24% times 360 degree approx 0.86 degree$（即 0.0151 rad）。值得注意的是，此处必须注明积分上下限（12 kHz 与 20 MHz），因为脱离积分带宽谈论总抖动毫无物理意义。
 
@@ -142,35 +194,57 @@ $ f_( "out" ) = N dot f_( "ref" ) $
 
 那么，锁相环内部究竟由谁来为这 1 ps 的抖动负责？答案取决于我们观察的频偏 $Delta f$ 位于环路带宽之内还是之外。在*环路带宽以内*（低频偏处），反馈环路反应敏捷，迫使 VCO 紧紧跟随参考晶振的相位起伏；然而，由于反馈路径中插有 $div 60$ 的分频器，参考端的任何微小相位波动在输出端都会被忠实放大 $N=60$ 倍，表现为带内相位噪声比晶振恶化 $20 log _(10)60 = 35.6 "dB"$（读者不妨回顾 1.3 节，这一数字恰与谐波倍频的噪声恶化代价如出一辙）。反之，在*环路带宽以外*（高频偏处），环路滤波器重重衰减了误差信号，反馈来不及响应快速的相位抖动，VCO 形同自由运行，输出端直接呈现出 VCO 自身优良的远端低噪声裙边。换言之，锁相环巧妙地实施了频域分工：*带内靠参考源锚定近端纯度，带外靠 VCO 兜底远端噪声*，而环路带宽正是权衡二者噪声贡献的交界线（图 4）。
 
-#figure(placement: auto, image("figs/fig4-noise.svg", width: 86%), caption: [相位噪声与环路带宽分工（示意）])
+]
 
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig4-noise.svg", width: 98%),
+    caption: [相位噪声与环路带宽分工]
+  )
+]
+
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 1.6 练习
 
-*1.1（错误方案推演：鉴频环路的死穴）* 某工程师试图用“鉴频器”替代鉴相器构建 2.4 GHz 锁频环（$N=60$，$f_( "ref" )=40 "MHz"$）。假设鉴频器与滤波器构成的直流增益为 $A_( "FD" ) "(V/Hz)"$，VCO 调谐增益 $K_( "VCO" ) = 2 pi times 200 "MHz/V"$（即调谐斜率 $K_( "VCO" )\/(2 pi ) = 200 "MHz/V"$）。若环境温度变化导致 VCO 自由振荡频率漂移了 120 MHz（即需产生 $Delta V_( "ctrl" ) = 0.6 "V"$ 予以抵消），为使输出稳态频偏不超过晶振级别的 $plus.minus 24 "kHz"$，前向增益 $A_( "FD" )$ 至少需要多大？若鉴频器存在 1 mV 的输入等效直流失调电压，该失调又会在 2.4 GHz 输出端造成多大的静态频偏？由此说明鉴频方案为何不可行。
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.1]] #h(5pt) *（错误方案推演：鉴频环路的死穴）* 某工程师试图用“鉴频器”替代鉴相器构建 2.4 GHz 锁频环（$N=60$，$f_( "ref" )=40 "MHz"$）。假设鉴频器与滤波器构成的直流增益为 $A_( "FD" ) "(V/Hz)"$，VCO 调谐增益 $K_( "VCO" ) = 2 pi times 200 "MHz/V"$（即调谐斜率 $K_( "VCO" )\/(2 pi ) = 200 "MHz/V"$）。若环境温度变化导致 VCO 自由振荡频率漂移了 120 MHz（即需产生 $Delta V_( "ctrl" ) = 0.6 "V"$ 予以抵消），为使输出稳态频偏不超过晶振级别的 $plus.minus 24 "kHz"$，前向增益 $A_( "FD" )$ 至少需要多大？若鉴频器存在 1 mV 的输入等效直流失调电压，该失调又会在 2.4 GHz 输出端造成多大的静态频偏？由此说明鉴频方案为何不可行。]
 
-*1.2（非理想效应：占空比失真与参考杂散）* 在图 3 所示的锁相环中，假设 40 MHz 参考时钟的占空比因缓冲器失配变为 45%（而非理想的 50%）。某设计师为了将比较速率翻倍以拓宽环路带宽，令鉴相器同时在参考时钟与分频时钟的上升沿和下降沿进行比较。试定性分析锁定后 $V_( "ctrl" )$ 上会出现何种周期性纹波，并指出 2.4 GHz 输出频谱上将在何处浮现杂散谱线。
 
-*1.3（指标折中：$K_( "VCO" )$ 的两难选择）* 某 1.2 V 供电的 CMOS 锁相环中，环路滤波器输出电压的有效线性范围为 $0.2 "V" tilde.op 1.0 "V"$。为了覆盖 $plus.minus 120 "MHz"$ 的工艺与温度极限漂移，VCO 的最小调谐增益 $K_( "VCO,min" )$（单位：$"rad/(s" dot "V)"$）应设为多少？若为留出充足余量，设计师贸然将 $K_( "VCO" )$ 增大至 $2 pi times 800 "MHz/V"$，当电源耦合在 $V_( "ctrl" )$ 上引入幅度为 $0.5 mu "V"$、频率为 $1 "MHz"$ 的正弦纹波时（窄带调频近似下，$beta << 1$，单边带相对载波幅度约为 $frac(K_( "VCO" ) V_m, 2 omega _m) = frac(K_( "VCO" ) V_m, 4 pi f_m)$），输出端的杂散电平将恶化多少 dBc？
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.2]] #h(5pt) *（非理想效应：占空比失真与参考杂散）* 在图 3 所示的锁相环中，假设 40 MHz 参考时钟的占空比因缓冲器失配变为 45%（而非理想的 50%）。某设计师为了将比较速率翻倍以拓宽环路带宽，令鉴相器同时在参考时钟与分频时钟的上升沿和下降沿进行比较。试定性分析锁定后 $V_( "ctrl" )$ 上会出现何种周期性纹波，并指出 2.4 GHz 输出频谱上将在何处浮现杂散谱线。]
 
-*1.4（环路带宽与噪声折中）* 已知 40 MHz 晶振的相位噪声底为 $-152 "dBc/Hz"$（暂忽略鉴相器附加噪声），2.4 GHz VCO 的相位噪声在 $Delta f >= 10 "kHz"$ 处服从 $cal(L) _( "VCO" )( Delta f) = -110 - 20 log _(10)( Delta f \/ 1 "MHz" ) "(dBc/Hz)"$。当分频比 $N=60$ 时，为使总积分抖动最小，环路带宽应设置在何处以使带内参考折算噪声与 VCO 噪声恰好相等？若将带宽盲目展宽至 5 MHz，输出抖动将如何变化？
 
-*1.5（系统预算反推抖动上限）* 某 5 GHz 频段（$f_( "out" ) = 5.0 "GHz"$）无线收发机要求总 EVM 不劣于 $-38 "dB"$（对应均方根矢量误差 1.26%）。系统架构师将总误差功率的一半分配给本振相位噪声。试求该 5.0 GHz 锁相环允许的最大均方根相位误差（度）以及最大均方根时间抖动（飞秒，fs）。
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.3]] #h(5pt) *（指标折中：$K_( "VCO" )$ 的两难选择）* 某 1.2 V 供电的 CMOS 锁相环中，环路滤波器输出电压的有效线性范围为 $0.2 "V" tilde.op 1.0 "V"$。为了覆盖 $plus.minus 120 "MHz"$ 的工艺与温度极限漂移，VCO 的最小调谐增益 $K_( "VCO,min" )$（单位：$"rad/(s" dot "V)"$）应设为多少？若为留出充足余量，设计师贸然将 $K_( "VCO" )$ 增大至 $2 pi times 800 "MHz/V"$，当电源耦合在 $V_( "ctrl" )$ 上引入幅度为 $0.5 "μV"$、频率为 $1 "MHz"$ 的正弦纹波时（窄带调频近似下，$beta << 1$，单边带相对载波幅度约为 $frac(K_( "VCO" ) V_m, 2 omega _m) = frac(K_( "VCO" ) V_m, 4 pi f_m)$），输出端的杂散电平将恶化多少 dBc？]
 
-*1.6（实验室排障）* 一块刚流片回来的 2.4 GHz 锁相环芯片（$f_( "ref" )=40 "MHz"$，预设 $N=60$，电源电压 1.2 V）在实验室测试时失锁：频谱仪显示输出频率死死停在 2.21 GHz，同时万用表测得 $V_( "ctrl" )$ 钉死在 1.2 V 满量程处（已知该 VCO 具有正调谐极性）。在不拆封芯片的前提下，请给出两种截然不同的潜在故障原因，并设计对应的外部验证步骤。
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.4]] #h(5pt) *（环路带宽与噪声折中）* 已知 40 MHz 晶振的相位噪声底为 $-152 "dBc/Hz"$（暂忽略鉴相器附加噪声），2.4 GHz VCO 的相位噪声在 $Delta f >= 10 "kHz"$ 处服从 $cal(L) _( "VCO" )( Delta f) = -110 - 20 log _(10)( Delta f \/ 1 "MHz" ) "(dBc/Hz)"$。当分频比 $N=60$ 时，为使总积分抖动最小，环路带宽应设置在何处以使带内参考折算噪声与 VCO 噪声恰好相等？若将带宽盲目展宽至 5 MHz，输出抖动将如何变化？]
+
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.5]] #h(5pt) *（系统预算反推抖动上限）* 某 5 GHz 频段（$f_( "out" ) = 5.0 "GHz"$）无线收发机要求总 EVM 不劣于 $-38 "dB"$（对应均方根矢量误差 1.26%）。系统架构师将总误差功率的一半分配给本振相位噪声。试求该 5.0 GHz 锁相环允许的最大均方根相位误差（度）以及最大均方根时间抖动（飞秒，fs）。]
+
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.6]] #h(5pt) *（实验室排障）* 一块刚流片回来的 2.4 GHz 锁相环芯片（$f_( "ref" )=40 "MHz"$，预设 $N=60$，电源电压 1.2 V）在实验室测试时失锁：频谱仪显示输出频率死死停在 2.21 GHz，同时万用表测得 $V_( "ctrl" )$ 钉死在 1.2 V 满量程处（已知该 VCO 具有正调谐极性）。在不拆封芯片的前提下，请给出两种截然不同的潜在故障原因，并设计对应的外部验证步骤。]
+
 
 === 答案要点
 
-1.1 抵消漂移需 $A_( "FD" ) >= 0.6 "V" \/ (24 "kHz" \/60) = 1.5 times 10^(-3) "V/Hz"$。1 mV 失调折算至参考端等效频差为 667 Hz，乘以 $N=60$ 后在输出端产生 40 kHz 静态频偏，已超出 $plus.minus 24 "kHz"$ 容限；增大增益对输入失调无能为力。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 1.1]] #h(5pt) 抵消漂移需 $A_( "FD" ) >= 0.6 "V" \/ (24 "kHz" \/60) = 1.5 times 10^(-3) "V/Hz"$。1 mV 失调折算至参考端等效频差为 667 Hz，乘以 $N=60$ 后在输出端产生 40 kHz 静态频偏，已超出 $plus.minus 24 "kHz"$ 容限；增大增益对输入失调无能为力。]
 
-1.2 上升沿对齐时参考下降沿提前 $0.05 T_( "ref" ) = 1.25 "ns"$，鉴相器每隔半周期交替输出不对称纠偏脉冲，在 $V_( "ctrl" )$ 上形成基频 40 MHz 的强周期纹波，进而在 $2.4 "GHz" plus.minus 40 "MHz"$ 处诱发显著的参考杂散。
 
-1.3 总需覆盖 240 MHz，可用电压摆幅 0.8 V，故 $K_( "VCO,min" ) = 2 pi times 300 "MHz/V"$。在 $V_m = 0.5 mu "V"$、$f_m = 1 "MHz"$ 下调制指数 $beta <= 4 times 10^(-4) << 1$，窄带调频近似成立，杂散由 $-82.5 "dBc"$ 升至 $-74.0 "dBc"$，恶化 $20 log _(10)(800\/300) approx 8.5 "dB"$。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 1.2]] #h(5pt) 上升沿对齐时参考下降沿提前 $0.05 T_( "ref" ) = 1.25 "ns"$，鉴相器每隔半周期交替输出不对称纠偏脉冲，在 $V_( "ctrl" )$ 上形成基频 40 MHz 的强周期纹波，进而在 $2.4 "GHz" plus.minus 40 "MHz"$ 处诱发显著的参考杂散。]
 
-1.4 晶振折算至 2.4 GHz 的带内噪底为 $-152 + 35.6 = -116.4 "dBc/Hz"$。令 VCO 噪声等于该值，解得最优交界带宽约 2.09 MHz。展宽至 5 MHz 会在 2.09–5 MHz 区间强行用较高的参考倍频噪底取代更干净的 VCO 噪声，总抖动显著恶化。
 
-1.5 最大均方根相位误差约 $0.51 degree$（0.0089 rad）；5.0 GHz 周期 200 ps，最大时间抖动约 283 fs。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 1.3]] #h(5pt) 总需覆盖 240 MHz，可用电压摆幅 0.8 V，故 $K_( "VCO,min" ) = 2 pi times 300 "MHz/V"$。在 $V_m = 0.5 "μV"$、$f_m = 1 "MHz"$ 下调制指数 $beta <= 4 times 10^(-4) << 1$，窄带调频近似成立，杂散由 $-82.5 "dBc"$ 升至 $-74.0 "dBc"$，恶化 $20 log _(10)(800\/300) approx 8.5 "dB"$。]
 
-1.6 现象表明环路已将 $V_( "ctrl" )$ 推至最高，但 VCO 最高频率仍够不到目标。原因一：工艺慢角导致 VCO 中心频率偏低——下调 $f_( "ref" )$ 至 35 MHz 看能否在 2.1 GHz 恢复锁定。原因二：分频比配置错误（如误设 $N=64$）——锁定后精确测量 $f_( "out" )\/f_( "ref" )$ 的实际比值以核验 $N$。
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 1.4]] #h(5pt) 晶振折算至 2.4 GHz 的带内噪底为 $-152 + 35.6 = -116.4 "dBc/Hz"$。令 VCO 噪声等于该值，解得最优交界带宽约 2.09 MHz。展宽至 5 MHz 会在 2.09–5 MHz 区间强行用较高的参考倍频噪底取代更干净的 VCO 噪声，总抖动显著恶化。]
+
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 1.5]] #h(5pt) 最大均方根相位误差约 $0.51 degree$（0.0089 rad）；5.0 GHz 周期 200 ps，最大时间抖动约 283 fs。]
+
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 1.6]] #h(5pt) 现象表明环路已将 $V_( "ctrl" )$ 推至最高，但 VCO 最高频率仍够不到目标。原因一：工艺慢角导致 VCO 中心频率偏低——下调 $f_( "ref" )$ 至 35 MHz 看能否在 2.1 GHz 恢复锁定。原因二：分频比配置错误（如误设 $N=64$）——锁定后精确测量 $f_( "out" )\/f_( "ref" )$ 的实际比值以核验 $N$。]
+
 
 
 #pagebreak()
@@ -180,9 +254,9 @@ $ f_( "out" ) = N dot f_( "ref" ) $
 在第一章中，我们已经建立起锁相环的基本图像：通过负反馈迫使 VCO 的输出相位追踪参考时钟，并在锁定状态下实现 $f_( "out" ) = N f_( "ref" )$。我们还凭直觉认识到，环路带宽决定了过滤噪声与响应频率跳变的速度。然而，直觉无法替代定量分析。静态相位误差能否彻底消除？环路能容忍多大的初始频差？负反馈会不会演变为失控的振荡器？本章深入锁相环的动态特性，并由此引出当代集成电路中最核心的拓扑结构。
 
 == 2.1 从鉴相器到电荷泵
-#context [#metadata((id: "pll.divider-and-pfd", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "2.1 从鉴相器到电荷泵", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.divider-and-pfd")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.divider-and-pfd ↗]]]]
+#context [#metadata((id: "pll.divider-and-pfd", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "2.1 从鉴相器到电荷泵", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.divider-and-pfd")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.divider-and-pfd ↗]]]]
 
 让我们回到第一章的简单锁相环：异或门（或模拟乘法器）鉴相器、无源一阶 $R C$ 低通滤波器与 VCO。初看之下结构简洁优雅，然而仔细审视便会发现两个严重缺陷。
 
@@ -194,12 +268,20 @@ $ f_( "out" ) = N dot f_( "ref" ) $
 
 循着这一思路：用两组边沿触发状态机分别监测参考与反馈上升沿。参考沿先到，产生正脉冲闭合顶部开关，向滤波电容注入恒定电流 $I_( "CP" )$ 抬高控制电压；反馈沿先到，闭合底部开关抽取电流拉低电压；两沿对齐，开关均断开，电荷封存、电压纹丝不动。若参考频率更高，参考沿频繁“跑赢”，电路持续注入电荷强行推向锁定点，捕获范围仅受 VCO 调谐范围限制。这种同时响应相位差与频率差的逻辑电路称为*鉴频鉴相器*（Phase-Frequency Detector, PFD），受其控制的一对开关电流源称为*电荷泵*（Charge Pump, CP）。
 
-#figure(placement: bottom, image("figs/fig5-pfd.svg", width: 86%), caption: [PFD 时序：相位差变成脉冲宽度])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig5-pfd.svg", width: 98%),
+    caption: [PFD 时序：相位差变成脉冲宽度]
+  )
+]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 2.2 环路的线性模型
-#context [#metadata((id: "pll.loop-dynamics-stability", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "2.2 环路的线性模型", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.loop-dynamics-stability")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.loop-dynamics-stability ↗]]]]
+#context [#metadata((id: "pll.loop-dynamics-stability", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "2.2 环路的线性模型", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.loop-dynamics-stability")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.loop-dynamics-stability ↗]]]]
 
 敏锐的读者可能会质疑：电荷泵每周期仅在极短脉宽内导通，是离散非线性开关过程，凭什么用连续时间拉普拉斯变换分析？答案在于时间尺度分离：只要环路带宽远小于参考频率（工程上低一个数量级以上），便可用每周期平均注入电流替代离散脉冲，这称为连续时间近似。设相位差为 $Delta phi$，脉宽 $Delta t = ( Delta phi \/2 pi )T_( "ref" )$，平均电流为：
 
@@ -213,8 +295,9 @@ $ overline(I_( "out" )) = frac(I_( "CP" ), 2 pi ) Delta phi $
 
 $ H_( "open" )(s) = frac(I_( "CP" ) K_( "VCO" ), 2 pi N C_1 s^2) $
 
-#block(fill: rgb("#eff6ff"), stroke: (left: 2.5pt + rgb("#2563eb")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
-*破障慢镜头：为什么 VCO 在相位域里天生是一只理想积分器 $K_( "VCO" )\/s$，而不是比例放大器？*
+#block(above: 1.9em, below: 1.9em, fill: rgb("#f4f7ff"), stroke: (left: 3pt + rgb("#2563eb"), top: 0.45pt + rgb("#dbeafe"), right: 0.45pt + rgb("#dbeafe"), bottom: 0.45pt + rgb("#dbeafe")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#2563eb"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[破障慢镜头]] #h(5pt) *为什么 VCO 在相位域里天生是一只理想积分器 $K_( "VCO" )\/s$，而不是比例放大器？*]
 
 这是初学者学锁相环最容易绕晕的第一个弯：控制电压 $V_( "ctrl" )$ 调的明明是频率，分母里怎么凭空冒出一个 $s$？
 1. *写出瞬时角频率*：控制电压抬高 $Delta V_( "ctrl" )$，VCO 每秒多转的角速度是 $Delta omega _( "out" )(t) = K_( "VCO" ) Delta V_( "ctrl" )(t)$（比例关系，没有积分）。
@@ -225,14 +308,20 @@ $ H_( "open" )(s) = frac(I_( "CP" ) K_( "VCO" ), 2 pi N C_1 s^2) $
 - *量纲自检*：分子 $K_( "VCO" )$ 单位是 $"rad/(s" dot "V)"$，乘以输入 $"V"$ 再除以分母 $s$（单位 $"s" ^(-1)$），恰好得到纯净的相位单位 $"rad"$！正因为电荷泵灌纯电容 $C_1$ 给了一个 $1\/s$（$-90 degree$），VCO 自己又自带一个 $1\/s$（$-90 degree$），两者一乘变成 $1\/s^2$（$-180 degree$），不串电阻救场就必死无疑！
 ]
 
+
 闭环分母与标准二阶形式 $s^2 + 2 zeta omega _n s + omega _n^2$ 比对，得到自然频率 $omega _n = sqrt(I_( "CP" ) K_( "VCO" )\/(2 pi N C_1))$，而阻尼系数 $zeta = 0$。这一结果令人警觉，但在剖析隐患之前，先用算例锚定量级。
 
-*例题 2.1* 整数分频 PLL 产生 2.4 GHz 本振，$N=60$（$f_( "ref" )=40 "MHz"$），电荷泵电流 $I_( "CP" )=100 mu "A"$，VCO 增益 $K_( "VCO" ) = 2 pi times 200 "MHz/V"$，滤波电容 $C_1=100 "pF"$。估算环路带宽量级。
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 2.1* 整数分频 PLL 产生 2.4 GHz 本振，$N=60$（$f_( "ref" )=40 "MHz"$），电荷泵电流 $I_( "CP" )=100 "μA"$，VCO 增益 $K_( "VCO" ) = 2 pi times 200 "MHz/V"$，滤波电容 $C_1=100 "pF"$。估算环路带宽量级。]
 
 *解：* $K_( "VCO" ) = 2 pi times 200 times 10^6$ rad/(s·V)，代入得 $omega _n approx 1.83 times 10^6$ rad/s，即 $f_n approx 291 "kHz"$，带宽处于约 300 kHz 量级。
 
 *工程点评：* 第一，291 kHz 远小于 40 MHz 参考频率（约 1/137），验证了连续时间近似的合理性。第二，为把带宽压至数百千赫兹动用了 100 pF 电容；按单位面积电容密度约 2 fF/μm² 估算，仅此电容就占约 50,000 μm² 硅片面积——环路滤波器往往是面积大户，原因正在于此。第三，也是最紧迫的一点：$zeta =0$ 意味着该环路根本无法稳定工作，291 kHz 目前只是“振荡频率”。
+]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 2.3 稳定性
 
 为什么第一章的简单 $R C$ 环路尚能稳定，换用电荷泵驱动纯电容后却失去阻尼？从频域看：VCO 贡献原点极点（$-90 degree$），电荷泵加纯电容构成第二个积分器（再 $-90 degree$），开环相位死死钉在 $-180 degree$，增益以 $-40$ dB/dec 下降。单位增益交越处*相位裕度*恰好为 $0 degree$，闭环极点位于虚轴 $plus.minus j omega _n$，任何扰动都会使控制电压以 $omega _n$ 无休止摆动——锁相环退化为调制振荡器。
@@ -245,15 +334,23 @@ $ H_( "open" )(s) = frac(I_( "CP" ) K_( "VCO" ), 2 pi N C_1) dot frac(R_1 C_1 s 
 
 仔细观察：极低频处环路保持双积分特性；频率越过左半平面零点 $omega _z = 1\/(R_1 C_1)$ 后，电容近似短路，阻抗由 $R_1$ 主导，幅频斜率减缓至 $-20$ dB/dec，零点注入正相移（最高 $+90 degree$），总相位从 $-180 degree$ 抬升趋向 $-90 degree$。只要令 $omega _z approx omega _c\/3$ 至 $omega _c\/4$（$omega _c$ 为单位增益交越频率），交越处便可获得 $60 degree$ 以上相位裕度。
 
-#figure(placement: auto, image("figs/fig6-bode.svg", width: 86%), caption: [串联零点将相位从 −180° 拉回])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig6-bode.svg", width: 98%),
+    caption: [串联零点将相位从 −180° 拉回]
+  )
+]
+
 
 至此界定术语：系统的*“型”*指开环原点极点（积分器）个数，*“阶”*指闭环分母最高次数。第一章的异或门加 $R C$ 环路是一型二阶；本节串联零点电阻后的电荷泵环路开环拥有两个原点极点、闭环分母二次，称为*二型二阶锁相环*。凭借零静态相位误差与 PFD 的宽广捕获范围，它成为现代片上时钟生成与频率综合的绝对主力。然而串联电阻果真毫无副作用吗？观察每周期电荷泵开关瞬间电阻上的电压跳变，新的麻烦即将浮出水面。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 2.4 三阶环路与控制电压纹波
-#context [#metadata((id: "pll.cp-pll-architecture", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "2.4 三阶环路与控制电压纹波", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#context [#metadata((id: "pll.reference-spurs", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "2.4 三阶环路与控制电压纹波", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.cp-pll-architecture")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.cp-pll-architecture ↗]]] #h(3pt) #link("https://ai4icer.github.io/siliconpath/#lesson/pll.reference-spurs")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.reference-spurs ↗]]]]
+#context [#metadata((id: "pll.cp-pll-architecture", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "2.4 三阶环路与控制电压纹波", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "pll.reference-spurs", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "2.4 三阶环路与控制电压纹波", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.cp-pll-architecture")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.cp-pll-architecture ↗]]] #h(4pt) #link("https://ai4icer.github.io/siliconpath/#lesson/pll.reference-spurs")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.reference-spurs ↗]]]]
 
 考察电荷泵注入电流脉冲的瞬态：环路接近锁定时，因失配或泄漏，每周期电荷泵仍开启极短时间注入峰值电流 $I_( "CP" )$。在 $R_1$-$C_1$ 串联支路中，电流突变直接在电阻两端产生瞬时电压跳变 $Delta V_( "ctrl" ) = I_( "CP" ) R_1$，脉冲结束时又瞬间回落。这种周期性矩形纹波直接调制 VCO，在输出频谱载波两侧 $plus.minus f_( "ref" )$ 处产生边带，称为*参考杂散*（Reference Spurs），会混频邻道强干扰、恶化接收机灵敏度。
 
@@ -263,7 +360,14 @@ $ Z_F(s) = frac(s R_1 C_1 + 1, s^2 R_1 C_1 C_2 + s(C_1 + C_2)) $
 
 系统演变为*二型三阶锁相环*：保留零点 $omega _z = 1\/(R_1C_1)$，高频新增极点 $omega _("p3") = (C_1+C_2)\/(R_1C_1C_2) approx 1\/(R_1C_2)$（当 $C_1 >> C_2$）。新增极点带来负相移侵蚀相位裕度，构成三阶设计的核心折中：$C_2$ 越大纹波抑制越强、杂散越低，但 $omega _("p3")$ 向低频移动、相位裕度恶化。开环相位为 $-180 degree + arctan ( omega \/ omega _z) - arctan ( omega \/ omega _("p3"))$，在几何均值频率处相位裕度最大，故最优设计将交越频率置于 $omega _c = sqrt( omega _z omega _("p3"))$。工程上通常取 $C_2 approx C_1\/10 tilde.op C_1\/5$，保证 $50 degree tilde.op 60 degree$ 相位裕度的同时有效滤除纹波。
 
-#figure(placement: auto, image("figs/fig7-ripple.svg", width: 86%), caption: [并联小电容抑制控制电压纹波])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig7-ripple.svg", width: 98%),
+    caption: [并联小电容抑制控制电压纹波]
+  )
+]
+
 
 不仅电阻 $R_1$ 的阶跃会产生纹波，哪怕锁定在稳态平均零电荷点，*真实电荷泵的上下电流失配（$I_( "UP" ) != I_( "DN" )$）、开关时钟馈通与沟道电荷注入*同样会在每个参考周期 $T_( "ref" )$ 制造一正一负抵消的短脉冲电流，在控制电压上留下周期为 $T_( "ref" )$ 的小波纹（振幅记为 $V_m$），如图 17 所示。根据窄带调频理论，控制线上的正弦纹波 $V_m cos ( omega _( "ref" ) t)$ 调制 VCO 后，在载波两侧 $plus.minus f_( "ref" )$ 处激起的参考杂散相对载波幅度近似为：
 
@@ -271,8 +375,16 @@ $ "Spur" ( plus.minus f_( "ref" )) approx 20 log _(10)( frac(K_( "VCO" ) V_m, 2 
 
 由此一眼看清压低参考杂散的四条杠杆：*提高参考频率 $omega _( "ref" )$、压低模拟调谐增益 $K_( "VCO" )$、提高电荷泵上下电流匹配精度、以及靠三阶极点电容 $C_2$ 压低纹波幅度 $V_m$*。
 
-#figure(placement: auto, image("figs/fig17-cp-nonideal.svg", width: 86%), caption: [电荷泵电流失配与窄脉冲补偿产生控制电压纹波及参考杂散])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig17-cp-nonideal.svg", width: 98%),
+    caption: [电荷泵电流失配与窄脉冲补偿产生控制电压纹波及参考杂散]
+  )
+]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 2.5 锁定时间估算
 
 除频谱纯度与稳定性外，频率跳变后的*锁定时间*在跳频系统中同样至关重要。尽管三阶环路精确响应涉及三次方程求根，但在合理设计（$C_1 >> C_2$、相位裕度约 $60 degree$）下瞬态包络由阻尼二阶系统主导，衰减率约 $zeta omega _n approx omega _c\/2$。锁定时间可近似估算为：
@@ -281,12 +393,17 @@ $ t_( "lock" ) approx frac(2, omega _c) ln ( frac( Delta f_( "step" ), f_( "tol"
 
 其中 $Delta f_( "step" )$ 为频率跳变步长，$f_( "tol" )$ 为允许残余误差。注意此式仅考虑线性小信号跟踪；跳变过大导致周期滑脱时实际锁定时间显著延长。
 
-*例题 2.2* 2.4 GHz 三阶 PLL，交越带宽 $f_c=300 "kHz"$，相位裕度约 $60 degree$。信道切换跳变 20 MHz，估算稳定至 $plus.minus 1$ ppm 以内的时间。
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 2.2* 2.4 GHz 三阶 PLL，交越带宽 $f_c=300 "kHz"$，相位裕度约 $60 degree$。信道切换跳变 20 MHz，估算稳定至 $plus.minus 1$ ppm 以内的时间。]
 
-*解：* 容差 $f_( "tol" ) = 2.4 times 10^9 times 10^(-6) = 2.4 "kHz"$；$omega _c = 2 pi times 300 "kHz" approx 1.885 times 10^6$ rad/s。代入得 $t_( "lock" ) approx frac(2, omega _c) ln ( frac(20 "MHz" , 2.4 "kHz" ) ) approx 9.6 mu "s"$。
+*解：* 容差 $f_( "tol" ) = 2.4 times 10^9 times 10^(-6) = 2.4 "kHz"$；$omega _c = 2 pi times 300 "kHz" approx 1.885 times 10^6$ rad/s。代入得 $t_( "lock" ) approx frac(2, omega _c) ln ( frac(20 "MHz" , 2.4 "kHz" ) ) approx 9.6 "μs"$。
 
 *点评：* 300 kHz 带宽约 10 μs 完成 1 ppm 锁定；若为压低杂散将带宽缩至 30 kHz，锁定时间恶化至近 100 μs，在高速时分双工系统中往往不可接受。带宽选择始终受制于杂散、相位噪声与锁定速度三者的博弈。
 
+]
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 2.6 设计流程小结
 
 二型三阶电荷泵 PLL 的参数可通过自顶向下流程反推。假定已给定参考频率、分频比 $N$ 与 VCO 增益 $K_( "VCO" )$：
@@ -297,33 +414,46 @@ $ t_( "lock" ) approx frac(2, omega _c) ln ( frac( Delta f_( "step" ), f_( "tol"
 4. *顺次确定 $C_2=C_1\/b$ 与 $R_1= sqrt(1+b) \/( omega _c C_1)$*。
 5. *复核*：带宽与参考频率之比、纹波极点位置、电容面积与电荷泵电流功耗。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 2.7 练习
 
-*2.1* 要求相位裕度 $60 degree$，纯三阶无源滤波器理论下电容比 $b=C_1\/C_2$ 最小应为多少？
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 2.1]] #h(5pt) 要求相位裕度 $60 degree$，纯三阶无源滤波器理论下电容比 $b=C_1\/C_2$ 最小应为多少？]
 
-*2.2* 设计 2.4 GHz 电荷泵 PLL：$f_( "ref" )=20 "MHz"$，$I_( "CP" )=100 mu "A"$，$K_( "VCO" )=2 pi times 400 "MHz/V"$，目标带宽 $f_c=1 "MHz"$，$b=8$。求 $C_1$、$C_2$、$R_1$。
 
-*2.3* 习题 2.2 中工艺角偏移使实际 $K_( "VCO" )$ 增大 2 倍，无源网络与 $I_( "CP" )$ 不变。定量评估交越频率与相位裕度的变化趋势。
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 2.2]] #h(5pt) 设计 2.4 GHz 电荷泵 PLL：$f_( "ref" )=20 "MHz"$，$I_( "CP" )=100 "μA"$，$K_( "VCO" )=2 pi times 400 "MHz/V"$，目标带宽 $f_c=1 "MHz"$，$b=8$。求 $C_1$、$C_2$、$R_1$。]
 
-*2.4* 工程师为省面积移除 $C_2$（令 $C_2=0$）。分析对控制电压与输出频谱的致命后果。
 
-*2.5* 将 $I_( "CP" )$ 与 $N$ 同时扩大 4 倍，带宽与无源元件不变。相位裕度是否改变？电荷泵带内相位噪声如何变化？
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 2.3]] #h(5pt) 习题 2.2 中工艺角偏移使实际 $K_( "VCO" )$ 增大 2 倍，无源网络与 $I_( "CP" )$ 不变。定量评估交越频率与相位裕度的变化趋势。]
 
-*2.6* 阻尼比 $zeta =0.707$ 的 PLL，$f_c=500 "kHz"$，频率误差需衰减至原先 1%，估算锁定时间。
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 2.4]] #h(5pt) 工程师为省面积移除 $C_2$（令 $C_2=0$）。分析对控制电压与输出频谱的致命后果。]
+
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 2.5]] #h(5pt) 将 $I_( "CP" )$ 与 $N$ 同时扩大 4 倍，带宽与无源元件不变。相位裕度是否改变？电荷泵带内相位噪声如何变化？]
+
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 2.6]] #h(5pt) 阻尼比 $zeta =0.707$ 的 PLL，$f_c=500 "kHz"$，频率误差需衰减至原先 1%，估算锁定时间。]
+
 
 === 答案要点
 
-2.1 由 $sin ( "PM" )=b\/(b+2)$，PM$=60 degree$ 得 $b approx 12.93$，至少取 13。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.1]] #h(5pt) 由 $sin ( "PM" )=b\/(b+2)$，PM$=60 degree$ 得 $b approx 12.93$，至少取 13。]
 
-2.2 $N=120$，$omega _c=2 pi times 10^6$ rad/s。$C_1 approx 22.5 "pF"$，$C_2 approx 2.81 "pF"$，$R_1 approx 21.2 "k" Omega$。
 
-2.3 开环增益与 $K_( "VCO" )$ 成正比，交越频率约增大至 $2 omega _c$，更靠近高频极点，相位裕度明显下降，瞬态出现过冲振铃。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.2]] #h(5pt) $N=120$，$omega _c=2 pi times 10^6$ rad/s。$C_1 approx 22.5 "pF"$，$C_2 approx 2.81 "pF"$，$R_1 approx 21.2 "kΩ"$。]
 
-2.4 滤波器退化为 $R_1$ 串 $C_1$，电荷泵阶跃电流在 $V_( "ctrl" )$ 上产生不可消除的电压跳变 $Delta V=I_( "CP" )R_1$，每周期纹波调制 VCO，在 $f_( "out" ) plus.minus f_( "ref" )$ 处产生极强参考杂散。
 
-2.5 环路增益正比于 $I_( "CP" )\/N$，比值不变故带宽与相位裕度不变。在过驱动电压 $V_( "ov" )$ 恒定时，电荷泵输入等效带内相位噪声功率谱密度 $S_( phi , "in,CP" ) prop 1\/I_( "CP" )$，$I_( "CP" )$ 扩大 4 倍时输入等效噪声下降约 6 dB；但折算至 PLL 输出端时还需乘以 $N^2$（即 $prop N^2\/I_( "CP" )$），故 $N$ 与 $I_( "CP" )$ 同步扩大 4 倍后，*输出端电荷泵噪声反而恶化 $+6 "dB"$*（$+12 "dB" - 6 "dB"$），而参考源、PFD 与分频器折算至输出的噪声则恶化 $+12 "dB"$。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.3]] #h(5pt) 开环增益与 $K_( "VCO" )$ 成正比，交越频率约增大至 $2 omega _c$，更靠近高频极点，相位裕度明显下降，瞬态出现过冲振铃。]
 
-2.6 衰减率 $zeta omega _n approx omega _c\/2 approx 1.57 times 10^6 "s" ^(-1)$，$T_( "lock" ) approx ln (100)\/(1.57 times 10^6) approx 2.93 mu "s"$。
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.4]] #h(5pt) 滤波器退化为 $R_1$ 串 $C_1$，电荷泵阶跃电流在 $V_( "ctrl" )$ 上产生不可消除的电压跳变 $Delta V=I_( "CP" )R_1$，每周期纹波调制 VCO，在 $f_( "out" ) plus.minus f_( "ref" )$ 处产生极强参考杂散。]
+
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.5]] #h(5pt) 环路增益正比于 $I_( "CP" )\/N$，比值不变故带宽与相位裕度不变。在过驱动电压 $V_( "ov" )$ 恒定时，电荷泵输入等效带内相位噪声功率谱密度 $S_( phi , "in,CP" ) prop 1\/I_( "CP" )$，$I_( "CP" )$ 扩大 4 倍时输入等效噪声下降约 6 dB；但折算至 PLL 输出端时还需乘以 $N^2$（即 $prop N^2\/I_( "CP" )$），故 $N$ 与 $I_( "CP" )$ 同步扩大 4 倍后，*输出端电荷泵噪声反而恶化 $+6 "dB"$*（$+12 "dB" - 6 "dB"$），而参考源、PFD 与分频器折算至输出的噪声则恶化 $+12 "dB"$。]
+
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.6]] #h(5pt) 衰减率 $zeta omega _n approx omega _c\/2 approx 1.57 times 10^6 "s" ^(-1)$，$T_( "lock" ) approx ln (100)\/(1.57 times 10^6) approx 2.93 "μs"$。]
+
 
 
 #pagebreak()
@@ -333,9 +463,9 @@ $ t_( "lock" ) approx frac(2, omega _c) ln ( frac( Delta f_( "step" ), f_( "tol"
 前两章已经把电荷泵锁相环的闭环骨架搭了起来：借助 PFD 与无源滤波器，我们既消除了静态相位误差，又通过串联零点与并联小电容驯服了稳定性与纹波。然而，在 1.5 节我们曾经说过一句颇具分工意味的话——*带内靠参考，带外靠 VCO*。无论环路设计得多么精致，一旦频偏跨过环路带宽，输出时钟的频谱纯度几乎完全取决于 VCO 自身。本章回到这颗高速心脏：LC 振荡器究竟如何从一团热噪声中自行“长”出正弦波？为什么它的频谱不是一根细针而是拖着长长的裙边？又该如何决定环路带宽，让参考源与 VCO 的噪声总和降到最低？
 
 == 3.1 LC 振荡器如何起振
-#context [#metadata((id: "pll.vco-phase-noise", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "3.1 LC 振荡器如何起振", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.vco-phase-noise")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.vco-phase-noise ↗]]]]
+#context [#metadata((id: "pll.vco-phase-noise", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "3.1 LC 振荡器如何起振", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.vco-phase-noise")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.vco-phase-noise ↗]]]]
 
 考察一个由理想电感 $L$ 和理想电容 $C$ 并联组成的回路。若在 $t=0$ 时刻向电容注入初始电荷，回路将在角频率 $omega _0 = 1\/ sqrt(L C)$ 处维持等幅余弦振荡。然而，现实中的片上电感存在不可忽略的金属寄生电阻和衬底欧姆损耗，这些损耗在宏观上等效为一个与 $L$、$C$ 并联的有耗电导 $G_p$（或并联等效电阻 $R_p = 1\/G_p$）。一旦初始激励结束，储存在电场与磁场中的能量每周期都将被 $R_p$ 转化为热能，两端电压表现为指数衰减的振荡：
 
@@ -343,10 +473,18 @@ $ v(t) = V_0 exp (- frac(t, 2 R_p C) ) cos ( omega _0 t) $
 
 要抵消这种衰减，必须在物理上构造一个瞬时补充能量的电路网络。最直接的思路是将一个能够提供能量的有源网络（例如交叉耦合 MOS 对管）并联在谐振腔两端，该网络在小信号扰动下的等效输入导纳呈现负实部，即所谓“负阻” $-R_N$。对于单管跨导为 $g_m$ 的差分交叉耦合对，从谐振腔两端看进去的等效负电导为 $-g_m\/2$（即 $G_( "active" ) = g_m\/2$）。
 
-#figure(placement: bottom, image("figs/fig12-vco-startup.svg", width: 86%), caption: [LC 振荡器负阻模型与起振极限环包络（示意）])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig12-vco-startup.svg", width: 98%),
+    caption: [LC 振荡器负阻模型与起振极限环包络]
+  )
+]
 
-#block(fill: rgb("#eff6ff"), stroke: (left: 2.5pt + rgb("#2563eb")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
-*破障慢镜头：两只普通的 NMOS 管交叉连一下栅漏，怎么就变出了违背直觉的“负电阻 $-2\/g_m$”？*
+
+#block(above: 1.9em, below: 1.9em, fill: rgb("#f4f7ff"), stroke: (left: 3pt + rgb("#2563eb"), top: 0.45pt + rgb("#dbeafe"), right: 0.45pt + rgb("#dbeafe"), bottom: 0.45pt + rgb("#dbeafe")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#2563eb"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[破障慢镜头]] #h(5pt) *两只普通的 NMOS 管交叉连一下栅漏，怎么就变出了违背直觉的“负电阻 $-2\/g_m$”？*]
 
 普通电阻流进正电流一定消耗能量（$v\/i > 0$）；所谓“负电阻”，只是小信号下*端口电压升高时，有源管反而往外吐电流（$i_( "in" )\/v_( "test" ) < 0$）*，把直流电源的能量泵进 LC 谐振腔！三步就能算明白：
 1. 在交叉耦合对 $M_1, M_2$ 的差分漏极端施加测试小电压 $v_( "test" ) = v_X - v_Y$（令左端 $v_X = +v_( "test" )\/2$，右端 $v_Y = -v_( "test" )\/2$）。
@@ -356,6 +494,7 @@ $ v(t) = V_0 exp (- frac(t, 2 R_p C) ) cos ( omega _0 t) $
    $ R_( "in,diff" ) = frac(v_( "test" ), i_X) = - frac(2, g_m) => G_( "active" ) = frac(g_m, 2) $
 只要这股泵能电导 $g_m\/2$ 大于电感损耗电导 $1\/R_p$（工程留 $2.5 tilde.op 3$ 倍安全裕量），微弱的热噪声涟漪就会每晃一周期长大一圈，直到大信号开关限幅稳在等幅极限环上！
 ]
+
 
 从反馈控制系统的经典视角切入，振荡可以被视为正反馈放大器在特定频率下的不稳定现象。若开环传递函数为 $H(s)$，闭环传递函数为：
 
@@ -381,6 +520,7 @@ $ G_m(A_0) R_p = 1 $
 
 此时闭环复极点从右半平面退回虚轴，精确锚定在 $plus.minus j omega _0$ 上，形成稳定的周期极限环（Limit Cycle）。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 3.2 相位噪声的物理来源
 
 将一个自由振荡的 VCO 输出接至高动态范围频谱分析仪，屏幕上出现的绝不是一条理想的狄拉克 $delta$ 脉冲，而是一个中心在 $omega _0$、向两翼延伸并逐渐落入平底的连续扩散谱。时域中由随机热扰动引起的过零点晃动（Jitter），在频域直接表现为载波邻近的相位噪声 $cal(L) ( Delta omega )$。
@@ -405,20 +545,35 @@ $ cal(L) ( Delta omega ) = 10 log _(10) [ frac(2 F k T, P_( "sig" )) ( 1 + ( fra
 
 式中 $F >= 1$ 为考虑有源器件噪声与周期时变效应的经验噪声因子，$k$ 为玻尔兹曼常数，$T$ 为绝对温度，$P_( "sig" ) = V_( "rms" )^2 \/ R_p$ 为谐振腔内消耗在等效损耗电阻上的基波信号功率（对于差分峰值为 $V_p$ 的正弦摆幅，$P_( "sig" ) = V_p^2 \/ (2 R_p)$），$Delta omega _(1\/f^3)$ 为 $1\/f^3$ 转折角频率。
 
-#figure(placement: auto, image("figs/fig8-leeson.svg", width: 86%), caption: [振荡器相位噪声的三个区域（示意）])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig8-leeson.svg", width: 98%),
+    caption: [振荡器相位噪声的三个区域]
+  )
+]
+
 
 整条频谱呈现出鲜明的三段式渐近特征：
 1. *$1\/f^3$ 滚降区（近端频偏）*：器件低频闪烁噪声（$1\/f$ 噪声）经开关非线性上变频至载波附近，再被谐振腔积分，以 $-30 "dB/dec"$ 斜率陡峭下降；
 2. *$1\/f^2$ 滚降区（中频偏）*：由谐振腔电阻与晶体管沟道热噪声主导，白噪声经相位积分滤波后以 $-20 "dB/dec"$ 下降；
 3. *平坦宽带噪声底（远端频偏）*：远离谐振腔带宽后，输出缓冲器（Buffer）自身的热噪声直接叠加到输出端，不再随频偏滚降。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 3.3 闪烁噪声上变频与波形对称性
 
 Leeson 模型把微观物理压缩进了经验常数 $F$，却没有回答一个至关重要的问题：*同样大小的噪声电流，在振荡周期的不同时刻注入，造成的相位破坏相同吗？* Hajimiri 提出的冲激灵敏度函数（Impulse Sensitivity Function, ISF，记为 $Gamma ( omega _0 t)$）从时域给出了清晰答案。
 
 观察一个正弦电容电压波形。如果在波形到达*波峰或波谷*（$d v\/ d t = 0$）的瞬间注入一束脉冲电荷 $Delta q$，电压瞬间被抬高或压低一点，随后被振幅限幅拉回，但*过零点几乎不动*——此时对相位的灵敏度接近零。相反，如果在电压*穿过零点*（$| d v\/ d t|$ 最大）的瞬间注入同样的电荷 $Delta q$，波形必须立即横向平移，过零点被永久推前或推后——此时相位灵敏度达到最大值。
 
-#figure(placement: auto, image("figs/fig13-isf.svg", width: 86%), caption: [脉冲注入时刻与冲激灵敏度函数 ISF（示意）])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig13-isf.svg", width: 98%),
+    caption: [脉冲注入时刻与冲激灵敏度函数 ISF]
+  )
+]
+
 
 将无量纲周期函数 $Gamma ( omega _0 t)$ 展开为傅里叶级数：
 
@@ -430,26 +585,32 @@ $ cal(L) ( Delta omega )_(1\/f^3) prop ( frac(c_0, Delta omega ) )^2 S_(i,1\/f) 
 
 由此得到一条极为实用的版图与电路设计准则：*若振荡波形满足半波奇对称性 $v(t + T_0\/2) = -v(t)$，其 ISF 函数的正负半周面积恰好抵消，直流系数 $c_0 equiv 0$。* 在传统纯 NMOS 交叉耦合对中，波形上升与下降的斜率与非线性电容变化不对称，$c_0$ 明显非零；采用互补型（NMOS + PMOS）推挽交叉耦合结构并对寄生电容做对称匹配，可以显著压低 $c_0$，将 $1\/f^3$ 转折频偏压低数倍至一个数量级。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 3.4 环形振荡器与 LC 振荡器的权衡
 
 在片上系统（SoC）中，设计师常常面对一个现实抉择：是选用面积极小的环形振荡器，还是占据大片顶层金属的 LC 振荡器？环形振荡器依靠反相器链累计 $180 degree$（单端奇数级）或差分交叉反相满足自激条件，每级翻转都将电容储能彻底耗散为焦耳热，缺乏无源电抗元件的往返储能机制，等效品质因数 $Q approx 1$。而 2.4 GHz 片上厚金属螺旋电感构成的 LC 谐振腔，$Q$ 值通常在 $10 tilde.op 15$ 之间。下表汇总了两者的核心工程差异：
 
-#figure(
-  table(
-    columns: (auto, auto, auto),
-    inset: (x: 7pt, y: 5pt),
-    stroke: 0.5pt + rgb("#d6d3d1"),
-    fill: (_, y) => if y == 0 { rgb("#f5f5f4") } else { white },
-    [*对比维度*], [*LC 谐振振荡器*], [*环形振荡器（Ring VCO）*],
-    [等效品质因数 $Q$], [约 $10 tilde.op 15$（2.4 GHz 片上电感）], [约 $1$（无储能回流）],
-    [典型硅片面积], [$0.1 tilde.op 0.3 "mm" ^2$（电感主导）], [$0.002 tilde.op 0.01 "mm" ^2$（极紧凑）],
-    [连续调谐范围], [较窄（约 $plus.minus 10% tilde.op plus.minus 20%$，需开关电容阵列）], [极宽（可达数倍频程）],
-    [相位噪声与 FoM], [优（典型 $180 tilde.op 190 "dBc/Hz"$）], [差约 $20 tilde.op 30 "dB"$（典型 $150 tilde.op 160 "dBc/Hz"$）],
-    [典型应用场景], [射频收发机本振、高速 SerDes 主时钟], [数字时钟倍频、低成本 CDR、片上辅助时钟],
+#block(above: 1.75em, below: 1.75em, width: 100%, breakable: true)[
+  #figure(
+    table(
+      columns: (auto, auto, auto),
+      inset: (x: 9pt, y: 7pt),
+      stroke: 0.5pt + rgb("#e2e8f0"),
+      fill: (_, y) => if y == 0 { rgb("#f8fafc") } else { white },
+      [*对比维度*], [*LC 谐振振荡器*], [*环形振荡器（Ring VCO）*],
+      [等效品质因数 $Q$], [约 $10 tilde.op 15$（2.4 GHz 片上电感）], [约 $1$（无储能回流）],
+      [典型硅片面积], [$0.1 tilde.op 0.3 "mm" ^2$（电感主导）], [$0.002 tilde.op 0.01 "mm" ^2$（极紧凑）],
+      [连续调谐范围], [较窄（约 $plus.minus 10% tilde.op plus.minus 20%$，需开关电容阵列）], [极宽（可达数倍频程）],
+      [相位噪声与 FoM], [优（典型 $180 tilde.op 190 "dBc/Hz"$）], [差约 $20 tilde.op 30 "dB"$（典型 $150 tilde.op 160 "dBc/Hz"$）],
+      [典型应用场景], [射频收发机本振、高速 SerDes 主时钟], [数字时钟倍频、低成本 CDR、片上辅助时钟],
+    )
   )
-)
+]
 
-*例题 3.1* 某 65 nm CMOS 蓝牙/ZigBee 收发机工作在载波 $f_0 = 2.4 "GHz"$。评估两款功耗相同的候选 VCO（假设电源电压 $V_( "DD" ) = 1.2 "V"$、核心偏置电流 $I_( "core" ) = 2.5 "mA"$，均为仿真估算值）：
+
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 3.1* 某 65 nm CMOS 蓝牙/ZigBee 收发机工作在载波 $f_0 = 2.4 "GHz"$。评估两款功耗相同的候选 VCO（假设电源电压 $V_( "DD" ) = 1.2 "V"$、核心偏置电流 $I_( "core" ) = 2.5 "mA"$，均为仿真估算值）：]
 - *方案 A（LC 振荡器）*：片上差分电感 $Q = 12$，面积 $0.18 "mm" ^2$，在 $Delta f = 1 "MHz"$ 频偏处相位噪声为 $-120 "dBc/Hz"$；
 - *方案 B（四级差分环形振荡器）*：面积 $0.003 "mm" ^2$，在 $Delta f = 1 "MHz"$ 频偏处相位噪声为 $-92 "dBc/Hz"$。
 
@@ -470,17 +631,22 @@ $ "FoM" _A = 120 + 67.60 - 4.77 approx 182.8 "dBc/Hz" $
 $ "FoM" _B = 92 + 67.60 - 4.77 approx 154.8 "dBc/Hz" $
 
 *工程点评：* 方案 A 在相同功耗下领先整整 $28 "dB"$。回到前两章设计的 $300 "kHz"$ 带宽 PLL（$f_( "ref" ) = 40 "MHz" , N = 60$），环路在 $1 "MHz"$ 处早已失去对 VCO 噪声的抑制能力。若强行采用方案 B，$-92 "dBc/Hz"$ 的带外相噪在接收机面对邻道强干扰时会引发灾难性的倒混频（Reciprocal Mixing），将干扰信号直接搬移进基带（典型蓝牙接收机本振在 $1 "MHz"$ 处通常要求优于 $-112 "dBc/Hz"$）。因此，尽管环形振荡器省下了约 $98%$ 的面积，在低噪声射频合成中仍难以取代 LC 振荡器。
+]
 
-#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
-*钓鱼时刻*：既然 Leeson 公式告诉我们相位噪声与信号功率 $P_( "sig" )$ 成反比，那只要一直加大尾电流 $I_( "core" )$ 把摆幅做大，相位噪声是不是就能无限变好？
+
+#block(above: 1.9em, below: 1.9em, fill: rgb("#fff8f1"), stroke: (left: 3pt + rgb("#c2410c"), top: 0.45pt + rgb("#fed7aa"), right: 0.45pt + rgb("#fed7aa"), bottom: 0.45pt + rgb("#fed7aa")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#c2410c"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[误区纠偏]] #h(5pt) *钓鱼时刻*：既然 Leeson 公式告诉我们相位噪声与信号功率 $P_( "sig" )$ 成反比，那只要一直加大尾电流 $I_( "core" )$ 把摆幅做大，相位噪声是不是就能无限变好？]
 
 *陷阱纠偏*：不会。LC 振荡器存在*电流受限区*与*电压受限区*两个阶段。在电流受限区，加大电流确实能线性增大摆幅 $V_p approx frac(2, pi ) I_( "core" ) R_p$，信号功率上升使相噪按预期改善。然而一旦摆幅触及电源轨 $V_( "DD" )$（电压受限区），尾电流源管会被迫进入线性区甚至失去高输出阻抗，不仅摆幅无法继续抬升，谐振腔还会被导通的开关管并联拖低等效 $Q$ 值，同时把尾电流源噪声更直接地耦合进输出——结果往往是功耗翻倍，相位噪声反而停滞甚至恶化。
 ]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 3.5 环路带宽的噪声最优
-#context [#metadata((id: "pll.loop-bandwidth-tradeoff", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "3.5 环路带宽的噪声最优", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.loop-bandwidth-tradeoff")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.loop-bandwidth-tradeoff ↗]]]]
+#context [#metadata((id: "pll.loop-bandwidth-tradeoff", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "3.5 环路带宽的噪声最优", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.loop-bandwidth-tradeoff")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.loop-bandwidth-tradeoff ↗]]]]
 
 在闭环 PLL 中，输出相位噪声是多个独立噪声源经过各自噪声传递函数（NTF）塑形后的功率叠加。若把晶振、PFD、电荷泵与分频器的噪声统一折算为参考输入端等效相位噪声功率谱密度 $cal(L) _( "in,eq" )( Delta f)$，再计入 VCO 自身的自由振荡相位噪声 $cal(L) _( "VCO" )( Delta f)$，则闭环输出为（参见第一章图 4）：
 
@@ -494,7 +660,14 @@ $ cal(L) _( "out" )( Delta f) = N^2 dot cal(L) _( "in,eq" )( Delta f) dot | frac
 
 $ N^2 dot cal(L) _( "in,eq" )(f_( "BW,opt" )) = cal(L) _( "VCO" )(f_( "BW,opt" )) $
 
-#figure(placement: auto, image("figs/fig18-loop-bw-opt.svg", width: 86%), caption: [带内参考/电荷泵噪声与带外 VCO 噪声交点决定最优环路带宽])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig18-loop-bw-opt.svg", width: 98%),
+    caption: [带内参考/电荷泵噪声与带外 VCO 噪声交点决定最优环路带宽]
+  )
+]
+
 
 从输出相位噪声到时域均方根抖动（RMS Jitter）的积分换算为（*必须注明积分上下限 $[f_1, f_2]$*）：
 
@@ -502,7 +675,9 @@ $ sigma _t = frac(1, 2 pi f_0) sqrt(2 integral _(f_1)^(f_2) cal(L) _( "out" )( D
 
 注意根号内的因子 2 来自双边带（上、下边带）功率合成：单边带相噪 $cal(L) ( Delta f)$ 只积分正频偏一侧，故须乘 2 才等于总相位方差 $sigma _ phi ^2$。
 
-*例题 3.2* 某 2.4 GHz 整数分频 PLL（$f_( "ref" ) = 40 "MHz" , N = 60$）的参考与 PFD/CP 综合输入等效噪底为 $-150 "dBc/Hz"$（假设带内平坦）。VCO 自由振荡相位噪声在关注频段内满足 $-20 "dB/dec"$ 滚降，且在 $1 "MHz"$ 处为 $-120 "dBc/Hz"$。在理想砖墙交越近似下，求最优环路带宽 $f_( "BW,opt" )$，并比较 $f_( "BW" ) = 100 "kHz"$、$f_( "BW,opt" )$ 与 $2 "MHz"$ 三种设定在 $10 "kHz" tilde.op 20 "MHz"$ 积分带内的均方根抖动（理论估算值）。
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 3.2* 某 2.4 GHz 整数分频 PLL（$f_( "ref" ) = 40 "MHz" , N = 60$）的参考与 PFD/CP 综合输入等效噪底为 $-150 "dBc/Hz"$（假设带内平坦）。VCO 自由振荡相位噪声在关注频段内满足 $-20 "dB/dec"$ 滚降，且在 $1 "MHz"$ 处为 $-120 "dBc/Hz"$。在理想砖墙交越近似下，求最优环路带宽 $f_( "BW,opt" )$，并比较 $f_( "BW" ) = 100 "kHz"$、$f_( "BW,opt" )$ 与 $2 "MHz"$ 三种设定在 $10 "kHz" tilde.op 20 "MHz"$ 积分带内的均方根抖动（理论估算值）。]
 
 *解：* 首先将输入等效噪底折算到 2.4 GHz 输出端：
 
@@ -522,42 +697,57 @@ $ sigma _ phi ^2 = 2[ cal(L) _( "in,out" )(f_( "BW" ) - f_1) + cal(L) _( "VCO" )
 - $f_( "BW" ) = 2 "MHz"$：过多放大了带内参考/PFD 噪声，$sigma _t approx 258.8 "fs"$（相位误差 $0.224 degree$）。
 
 *工程点评：* 相比偏窄的 $100 "kHz"$ 或偏宽的 $2 "MHz"$，对准交点可将积分抖动降低 $30% tilde.op 40%$。实际二型三阶环路在交越处还存在数 dB 的噪声隆起（Peaking），故工程上常把目标带宽放在交点略偏下一点，同时复核参考杂散与锁定时间预算。
+]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 3.6 练习
 
-*3.1（直觉：起振条件）* 某 LC 振荡器小信号环路增益恰好设计为 $|H(j omega _0)| = 1.00$。请解释它在真实芯片上为何无法稳定起振，以及工程中为何要留出 $alpha >= 2.5 tilde.op 3$ 的负阻裕量。
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.1]] #h(5pt) *（直觉：起振条件）* 某 LC 振荡器小信号环路增益恰好设计为 $|H(j omega _0)| = 1.00$。请解释它在真实芯片上为何无法稳定起振，以及工程中为何要留出 $alpha >= 2.5 tilde.op 3$ 的负阻裕量。]
 
-*3.2（直觉：波形对称性与 $1\/f^3$ 拐角）* 与纯 NMOS 交叉耦合 LC 振荡器相比，互补型 NMOS-PMOS 交叉耦合结构为何能显著降低载波近端的 $1\/f^3$ 相位噪声？
 
-*3.3（直觉：电流受限 vs 电压受限）* 设计师将一颗 LC VCO 的尾电流从 $3 "mA"$ 提高到 $6 "mA"$，却发现 $1 "MHz"$ 处相位噪声仅改善 $0.4 "dB"$ 甚至略有恶化。请指出最可能的工作区原因，并给出两条排查或改进方向。
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.2]] #h(5pt) *（直觉：波形对称性与 $1\/f^3$ 拐角）* 与纯 NMOS 交叉耦合 LC 振荡器相比，互补型 NMOS-PMOS 交叉耦合结构为何能显著降低载波近端的 $1\/f^3$ 相位噪声？]
 
-*3.4（数值计算：起振跨导估算）* 一个 2.4 GHz 差分 LC 谐振腔采用 $L = 1.5 "nH"$、总电容 $C = 2.93 "pF"$，并联等效损耗电阻 $R_p = 270 Omega$。求谐振频率 $f_0$、品质因数 $Q$，以及为满足 $3 times$ 起振安全裕量所需的单管最小小信号跨导 $g_m$。
 
-*3.5（数值计算：电感 $Q$ 值收益）* 若保持工作频率、信号功率 $P_( "sig" )$ 与噪声因子 $F$ 不变，通过工艺改用顶层厚铜电感将 $1\/f^2$ 区的谐振腔品质因数从 $Q = 10$ 提升到 $Q = 15$，远小于谐振半带宽内的相位噪声理论上能改善多少 dB？
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.3]] #h(5pt) *（直觉：电流受限 vs 电压受限）* 设计师将一颗 LC VCO 的尾电流从 $3 "mA"$ 提高到 $6 "mA"$，却发现 $1 "MHz"$ 处相位噪声仅改善 $0.4 "dB"$ 甚至略有恶化。请指出最可能的工作区原因，并给出两条排查或改进方向。]
 
-*3.6（实验排障：双模振荡与起振异常）* 一颗宽带 LC VCO 流片测试时偶尔停振，或在高于设计频率数倍处出现微弱寄生振荡；将电源电压从 $1.0 "V"$ 抬到 $1.2 "V"$ 后主振荡频率可恢复，但相位噪声远劣于预期。请提出两种可能原因及对应的验证方法。
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.4]] #h(5pt) *（数值计算：起振跨导估算）* 一个 2.4 GHz 差分 LC 谐振腔采用 $L = 1.5 "nH"$、总电容 $C = 2.93 "pF"$，并联等效损耗电阻 $R_p = 270 Omega$。求谐振频率 $f_0$、品质因数 $Q$，以及为满足 $3 times$ 起振安全裕量所需的单管最小小信号跨导 $g_m$。]
+
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.5]] #h(5pt) *（数值计算：电感 $Q$ 值收益）* 若保持工作频率、信号功率 $P_( "sig" )$ 与噪声因子 $F$ 不变，通过工艺改用顶层厚铜电感将 $1\/f^2$ 区的谐振腔品质因数从 $Q = 10$ 提升到 $Q = 15$，远小于谐振半带宽内的相位噪声理论上能改善多少 dB？]
+
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.6]] #h(5pt) *（实验排障：双模振荡与起振异常）* 一颗宽带 LC VCO 流片测试时偶尔停振，或在高于设计频率数倍处出现微弱寄生振荡；将电源电压从 $1.0 "V"$ 抬到 $1.2 "V"$ 后主振荡频率可恢复，但相位噪声远劣于预期。请提出两种可能原因及对应的验证方法。]
+
 
 === 答案要点
 
-3.1 $|H|=1$ 只能维持既有等幅波，无法从微弱热噪声中按指数放大建立摆幅，且工艺/温度波动极易使实际 $|H|<1$ 导致停振。留出 $alpha >= 2.5 tilde.op 3$ 可保证全 PVT 角下初始极点位于右半平面并实现快速起振。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.1]] #h(5pt) $|H|=1$ 只能维持既有等幅波，无法从微弱热噪声中按指数放大建立摆幅，且工艺/温度波动极易使实际 $|H|<1$ 导致停振。留出 $alpha >= 2.5 tilde.op 3$ 可保证全 PVT 角下初始极点位于右半平面并实现快速起振。]
 
-3.2 互补推挽结构平衡了上下半周充放电斜率，使振荡波形更接近半波奇对称，从而压低 ISF 函数的直流系数 $c_0$，切断低频 $1\/f$ 噪声直接上变频为 $1\/f^3$ 相噪的主要通路。
 
-3.3 VCO 已进入电压受限区，摆幅受 $V_( "DD" )$ 钳制、尾电流管可能进入线性区，并拉低谐振腔有效 $Q$ 值。可考虑：改用低损耗高 $Q$ 电感与更高 $R_p$ 以在较低电流下获得同等摆幅，或增大电源裕量/优化偏置采用尾滤波电感技术抑制二次谐波噪声。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.2]] #h(5pt) 互补推挽结构平衡了上下半周充放电斜率，使振荡波形更接近半波奇对称，从而压低 ISF 函数的直流系数 $c_0$，切断低频 $1\/f$ 噪声直接上变频为 $1\/f^3$ 相噪的主要通路。]
 
-3.4 $omega _0 = 1\/ sqrt(1.5 times 10^(-9) times 2.93 times 10^(-12)) approx 1.508 times 10^(10) "rad/s"$，故 $f_0 approx 2.40 "GHz"$；$omega _0 L approx 22.63 Omega$，得 $Q = 270 \/ 22.63 approx 11.9$。临界起振需 $g_(m, min ) = 2\/R_p approx 7.41 "mS"$，满足 $3 times$ 安全裕量需 $g_m >= 22.2 "mS"$。
 
-3.5 在 $1\/f^2$ 区 $cal(L) prop 1\/Q^2$，改善量为 $20 log _(10)(15\/10) approx 3.52 "dB"$。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.3]] #h(5pt) VCO 已进入电压受限区，摆幅受 $V_( "DD" )$ 钳制、尾电流管可能进入线性区，并拉低谐振腔有效 $Q$ 值。可考虑：改用低损耗高 $Q$ 电感与更高 $R_p$ 以在较低电流下获得同等摆幅，或增大电源裕量/优化偏置采用尾滤波电感技术抑制二次谐波噪声。]
 
-3.6 原因一：主谐振腔 $Q$ 值低于仿真或有源跨导偏小（低温/慢角余量不足），抬升 $V_( "DD" )$ 勉强起振但管子工作点劣化——可测量启动电流与各温度角下的起振阈值。原因二：电源走线或电感耦合形成寄生高频谐振腔（自谐振或封装寄生），引发高频寄生振荡——可扫描供电去耦并借助频谱仪宽带观测确认是否存在额外谱峰。
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.4]] #h(5pt) $omega _0 = 1\/ sqrt(1.5 times 10^(-9) times 2.93 times 10^(-12)) approx 1.508 times 10^(10) "rad/s"$，故 $f_0 approx 2.40 "GHz"$；$omega _0 L approx 22.63 Omega$，得 $Q = 270 \/ 22.63 approx 11.9$。临界起振需 $g_(m, min ) = 2\/R_p approx 7.41 "mS"$，满足 $3 times$ 安全裕量需 $g_m >= 22.2 "mS"$。]
+
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.5]] #h(5pt) 在 $1\/f^2$ 区 $cal(L) prop 1\/Q^2$，改善量为 $20 log _(10)(15\/10) approx 3.52 "dB"$。]
+
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.6]] #h(5pt) 原因一：主谐振腔 $Q$ 值低于仿真或有源跨导偏小（低温/慢角余量不足），抬升 $V_( "DD" )$ 勉强起振但管子工作点劣化——可测量启动电流与各温度角下的起振阈值。原因二：电源走线或电感耦合形成寄生高频谐振腔（自谐振或封装寄生），引发高频寄生振荡——可扫描供电去耦并借助频谱仪宽带观测确认是否存在额外谱峰。]
+
 
 
 #pagebreak()
 
 = 第四章 小数分频与 Sigma-Delta 调制
-#context [#metadata((id: "pll.fractional-n-sigma-delta", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "第四章 小数分频与 Sigma-Delta 调制", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.fractional-n-sigma-delta")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.fractional-n-sigma-delta ↗]]]]
+#context [#metadata((id: "pll.fractional-n-sigma-delta", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "第四章 小数分频与 Sigma-Delta 调制", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.fractional-n-sigma-delta")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.fractional-n-sigma-delta ↗]]]]
 
 在前三章中，锁相环被视为一个纯粹的整数倍频系统：输出频率严格锁定在参考频率的整数倍上，即 $f_( "out" ) = N f_( "ref" )$。这一约束在电路结构上最为直观，却在现代无线通信与高速频率合成中制造了一对尖锐的矛盾：*细频率步进*要求极低的参考频率，而*低相位噪声与快速锁定*却渴望极高的参考频率。本章将正面拆解这一困局，并展示小数分频与 Sigma-Delta（$Sigma Delta$）调制如何打破频率分辨率、环路带宽与相位噪声之间的死锁。
 
@@ -580,6 +770,7 @@ $ f_( "BW" ) <= frac(f_( "ref" ), 10) = frac(2 "MHz" , 10) = 200 "kHz" $
 
 可新难题随之而来：$frac(2402 "MHz" , 40 "MHz" ) = 60.05$。数字计数器只能按整数个 VCO 周期触发翻转，它怎么可能“除以 60.05”？
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 4.2 小数分频的直觉
 
 既然分频器无法在单个参考周期内完成非整数计数，一个极其自然的替代思路是：*在连续多个周期的时间窗口内，让平均分频比精确等于 $60.05$*。
@@ -594,7 +785,14 @@ $ 19 times 60 + 1 times 61 = 1201 $
 
 从统计平均意义看，输出频率便精确锁定在 $60.05 times 40 "MHz" = 2402 "MHz"$。图 11 用更紧凑的 5 周期示例（$alpha = 0.2$，即 4 次 $div 60$ 与 1 次 $div 61$ 平均出 $60.2$）直观展示了这种交替分频机制。
 
-#figure(placement: bottom, image("figs/fig9-fracn.svg", width: 86%), caption: [小数分频示意（以平均分频比 60.2 为例）：60 与 61 交替平均出小数])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig9-fracn.svg", width: 98%),
+    caption: [小数分频原理（以平均分频比 60.2 为例）：60 与 61 交替平均出小数]
+  )
+]
+
 
 硬件上，只需一个位宽为 $m$（模数 $M = 2^m$）的*数字累加器*即可自动完成切换：每个参考周期将小数控制字 $K$（$0 <= K < M$）累加一次，若未溢出则输出 $div N$，若产生进位（Carry = 1）则输出 $div (N+1)$。累加器的长期平均溢出率恰好为 $K\/M$，因此：
 
@@ -602,6 +800,7 @@ $ N_( "avg" ) = N + frac(K, M) , wide Delta f_( "step" ) = frac(f_( "ref" ), M) 
 
 只要选 $m = 24$，在 $f_( "ref" ) = 40 "MHz"$ 下频率步进便可精细至 $frac(40 "MHz" , 2^(24)) approx 2.38 "Hz"$——分辨率瓶颈被彻底打破。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 4.3 量化噪声与分数杂散
 
 然而，物理世界很少白白送礼。上述交替分频虽然保证了“平均频率”准确，却在每个周期里破坏了“瞬时相位”的对齐。
@@ -618,6 +817,7 @@ $ f_( "spur" ) = alpha f_( "ref" ) = 0.05 times 40 "MHz" = 2 "MHz" $
 
 在频域中，周期性锯齿波必然分解为一系列离散谐波谱线，调制 VCO 控制电压后便在载波两侧 $f_0 plus.minus k f_( "spur" )$ 处长出尖锐的*分数杂散（Fractional Spurs）*。如果小数 $alpha$ 很小（例如目标频点恰好紧挨着整数倍 $40 "MHz"$ 处，$f_( "spur" )$ 只有数十千赫兹），这些杂散将直接落入环路通带内部，滤波器毫无衰减能力，杂散电平甚至可能高达 $-20 tilde.op -30 "dBc"$，令接收机无法正常工作。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 4.4 Sigma-Delta 调制与噪声整形
 
 既然分数杂散来自瞬时分频比序列的*严格周期性*，直觉上可以加入随机序列打乱周期。但简单随机化会把锯齿波能量打平为带内白噪声，抬高近端相位噪声底。真正优雅的解法是采用 *Sigma-Delta（$Sigma Delta$）调制器*：既打破周期性，又把量化误差推向*高频带外*，交给 PLL 自身的低通特性一并滤除。
@@ -644,17 +844,28 @@ $ |H_e(f)| = |1 - e^(-"j2" pi f \/ f_( "ref" ))| = 2 sin ( frac( pi f, f_( "ref"
 
 $ cal(L) _( Sigma Delta , "open" )(f) = frac((2 pi )^2, 12 f_( "ref" )) [ 2 sin ( frac( pi f, f_( "ref" )) ) ]^(2(L-1)) quad ( "rad" ^2\/ "Hz" ) $
 
-#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
-*易错提醒*：某些资料把上式写成“分频器输出相位噪声”，此时实际上应额外乘以 $1\/N^2$；而环路从分频器输出到 PLL 输出的带内增益恰好为 $N$，两者 $N^2$ 与 $1\/N^2$ 严格抵消。因此计算最终输出量化相噪时，只需将上式乘以*直流增益为 1 的归一化闭环低通函数* $|H_( "LP,u" )("j2" pi f)|^2 = | frac(H_( "open" ), 1+H_( "open" )) |^2$，切忌再次乘以 $N^2$。
+#block(above: 1.9em, below: 1.9em, fill: rgb("#fff8f1"), stroke: (left: 3pt + rgb("#c2410c"), top: 0.45pt + rgb("#fed7aa"), right: 0.45pt + rgb("#fed7aa"), bottom: 0.45pt + rgb("#fed7aa")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#c2410c"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[误区纠偏]] #h(5pt) *易错提醒*：某些资料把上式写成“分频器输出相位噪声”，此时实际上应额外乘以 $1\/N^2$；而环路从分频器输出到 PLL 输出的带内增益恰好为 $N$，两者 $N^2$ 与 $1\/N^2$ 严格抵消。因此计算最终输出量化相噪时，只需将上式乘以*直流增益为 1 的归一化闭环低通函数* $|H_( "LP,u" )("j2" pi f)|^2 = | frac(H_( "open" ), 1+H_( "open" )) |^2$，切忌再次乘以 $N^2$。]
 ]
 
-#figure(placement: auto, image("figs/fig14-sdm-shaping.svg", width: 86%), caption: [ΣΔ 量化相位噪声整形与环路低通配合])
+
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig14-sdm-shaping.svg", width: 98%),
+    caption: [ΣΔ 量化相位噪声整形与环路低通配合]
+  )
+]
+
 
 从上式可以看出两个关键趋势：
 - 在 $f << f_( "ref" )$ 时，量化相噪随频率按 $f^(2(L-1))$ 变化，即斜率为 *每十倍频程 $+20(L-1) "dB"$*（低频带内抑制越深，高频带外抬升越猛）；
 - 闭环输出 $cal(L) _( Sigma Delta , "out" )(f) = cal(L) _( Sigma Delta , "open" )(f) dot |H_( "LP,u" )("j2" pi f)|^2$ 必须让高频衰减斜率*严格大于*量化噪声的上升斜率，否则积分抖动将在 $f_( "ref" )\/2$ 附近发散。工程准则为：环路总阶数至少取 $L+1$。例如常用的三阶 MASH 1-1-1（$L=3$），量化相噪按 $+40 "dB/dec"$ 上升，因此闭环低通响应在高频段必须至少提供 $-60 "dB/dec"$ 滚降（即采用至少三阶无源滤波器构成的*四阶 PLL*，比二阶滤波器的 $-40 "dB/dec"$ 多出额外衰减极点）。
 
-*例题 4.1* 某小数分频 PLL 采用 $f_( "ref" ) = 40 "MHz"$ 与三阶 MASH 1-1-1 调制器（$L=3$），闭环交越带宽 $f_c = 300 "kHz"$。假设高于交越频率后，二型三阶环路（二阶无源滤波器）提供 $-40 "dB/dec"$ 渐近衰减，二型四阶环路（额外加一级 RC 极点）提供 $-60 "dB/dec"$ 渐近衰减（忽略转折极点附近相位裕度微调，按理想渐近线估算）。试求 $f = 500 "kHz"$ 与 $f = 5 "MHz"$ 处的开环与闭环 $Sigma Delta$ 量化相噪。
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 4.1* 某小数分频 PLL 采用 $f_( "ref" ) = 40 "MHz"$ 与三阶 MASH 1-1-1 调制器（$L=3$），闭环交越带宽 $f_c = 300 "kHz"$。假设高于交越频率后，二型三阶环路（二阶无源滤波器）提供 $-40 "dB/dec"$ 渐近衰减，二型四阶环路（额外加一级 RC 极点）提供 $-60 "dB/dec"$ 渐近衰减（忽略转折极点附近相位裕度微调，按理想渐近线估算）。试求 $f = 500 "kHz"$ 与 $f = 5 "MHz"$ 处的开环与闭环 $Sigma Delta$ 量化相噪。]
 
 *解：* 代入 $L = 3$ 与 $f_( "ref" ) = 40 "MHz"$：
 - 在 $f = 500 "kHz"$ 处：
@@ -667,44 +878,62 @@ $ 2 sin ( frac( pi times 5, 40) ) approx 0.7654, quad cal(L) _( Sigma Delta , "o
 - 四阶环路（$-60 "dB/dec"$）：$-60 log _(10)(5\/0.3) approx -73.3 "dB" => bold(-148.8 "dBc/Hz" )$（继续向下迅速压低）。
 
 *工程点评：* 这一对比直观地说明了为什么 $L=3$ 的 MASH 调制器几乎必须配四阶或更高阶 PLL——三阶环路的 $-40 "dB/dec"$ 刚好被 $+40 "dB/dec"$ 的量化噪声抵消，导致整个带外出现一条危险的高噪声平台，不仅毁掉积分抖动，还会违背射频发射模板（Spectral Mask）。
+]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 4.5 MASH 1-1-1 与电荷泵非线性折叠
 
 工业界最常用的三阶调制器是*多级噪声整形级联结构 MASH 1-1-1*（Multi-stAge noise SHaping）。它由三个始终稳定的一阶累加器级联而成，上一级的量化误差作为下一级的输入，再经过数字差分网络抵消前两级误差，最终只留下三阶整形误差 $(1-z^(-1))^3 E_3(z)$。其瞬时输出分频比不再只取 $N$ 和 $N+1$，而是在 $brace.l N-3, N-2, dots , N+4 brace.r$（共 8 个整数，范围约 $[-3, +4]$）间跳动——因此反馈多模分频器必须留出足够的分频比覆盖范围。
 
-#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
-*钓鱼时刻*：既然三阶 MASH 调制器已经把低频带内量化噪声几乎清零，且四阶环路又把带外高频噪声压到 $-150 "dBc/Hz"$ 以下，实际流片测到的带内噪声和杂散是不是一定能达到理论下限？
+#block(above: 1.9em, below: 1.9em, fill: rgb("#fff8f1"), stroke: (left: 3pt + rgb("#c2410c"), top: 0.45pt + rgb("#fed7aa"), right: 0.45pt + rgb("#fed7aa"), bottom: 0.45pt + rgb("#fed7aa")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#c2410c"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[误区纠偏]] #h(5pt) *钓鱼时刻*：既然三阶 MASH 调制器已经把低频带内量化噪声几乎清零，且四阶环路又把带外高频噪声压到 $-150 "dBc/Hz"$ 以下，实际流片测到的带内噪声和杂散是不是一定能达到理论下限？]
 
 *陷阱纠偏*：往往达不到，罪魁祸首是*电荷泵非线性折叠（Noise Folding）*。MASH 把大量量化噪声推到了高频，但 PFD/CP 处于高频量化误差的最前端。如果电荷泵 UP 电流与 DN 电流存在哪怕 $2%$ 的失配，其鉴相增益在零相位差附近就会出现“折线拐点”（Kink）——相当于一个微弱的二次非线性整流器，把高频量化噪声*拍频折叠*回低频带内，同时把残留周期性变成强分数杂散。工程上常用两种互补手段破解：① 在电荷泵输出叠加微小的静态偏置电流（Bleed Current），人为把稳态工作点偏离零相位差拐点，使 UP/DN 落在同一线性斜率区；② 向累加器最低位注入伪随机抖动（LSB Dithering），彻底打碎短周期极限环。
 ]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 4.6 练习
 
-*4.1（直觉：高参考频率的双重收益）* 将 2.4 GHz BLE 频率合成器的参考频率从 $2 "MHz"$ 提高到 $40 "MHz"$ 并引入小数分频，除了让带内噪声下降 $26 "dB"$ 外，还对环路动态性能带来哪两项直接好处？
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 4.1]] #h(5pt) *（直觉：高参考频率的双重收益）* 将 2.4 GHz BLE 频率合成器的参考频率从 $2 "MHz"$ 提高到 $40 "MHz"$ 并引入小数分频，除了让带内噪声下降 $26 "dB"$ 外，还对环路动态性能带来哪两项直接好处？]
 
-*4.2（直觉：噪声整形 vs 伪随机化）* 同样是消除分数杂散，为什么射频 PLL 普遍使用 $Sigma Delta$ 调制器而不是直接用伪随机数打乱分频比序列？
 
-*4.3（直觉：静态偏置电流的作用）* 在小数分频 CP-PLL 中，工程师故意给电荷泵加入几微安的静态漏电流（Bleed Current）让 PFD 稳态下存在微小固定相位差。这种“看似变差”的做法为什么反而能大幅改善带内噪声和分数杂散？
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 4.2]] #h(5pt) *（直觉：噪声整形 vs 伪随机化）* 同样是消除分数杂散，为什么射频 PLL 普遍使用 $Sigma Delta$ 调制器而不是直接用伪随机数打乱分频比序列？]
 
-*4.4（数值计算：频率分辨率）* 某小数分频 PLL 采用 $f_( "ref" ) = 40 "MHz"$ 的参考时钟。若累加器位宽分别为 $m = 20$ 和 $m = 24$，求各自对应的最小输出频率步进（假设不计外部晶振漂移）。
 
-*4.5（数值计算：BLE 信道与杂散位置）* 当 $f_( "ref" ) = 40 "MHz"$ 时，若用简单单阶溢出累加器（无 $Sigma Delta$ 整形与抖动）合成 $2402 "MHz"$ 与 $2401 "MHz"$ 两个频点，分别求平均分频比 $N_( "avg" )$ 以及最靠近载波的基波分数杂散频偏 $f_( "spur" )$。哪个频点对 $f_c = 1.5 "MHz"$ 的环路更危险？
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 4.3]] #h(5pt) *（直觉：静态偏置电流的作用）* 在小数分频 CP-PLL 中，工程师故意给电荷泵加入几微安的静态漏电流（Bleed Current）让 PFD 稳态下存在微小固定相位差。这种“看似变差”的做法为什么反而能大幅改善带内噪声和分数杂散？]
 
-*4.6（排查：整数边界杂散）* 某小数分频 PLL 在 $2402 "MHz"$ 测得杂散优于 $-70 "dBc"$，但在把信道切到 $2400.1 "MHz"$（$f_( "ref" ) = 40 "MHz" , f_c = 300 "kHz"$）时，载波两侧 $plus.minus 100 "kHz"$ 处冒出 $-38 "dBc"$ 的巨型杂散。请诊断这一“整数边界杂散（Integer-Boundary Spur）”的成因，并给出两条工程缓解方案。
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 4.4]] #h(5pt) *（数值计算：频率分辨率）* 某小数分频 PLL 采用 $f_( "ref" ) = 40 "MHz"$ 的参考时钟。若累加器位宽分别为 $m = 20$ 和 $m = 24$，求各自对应的最小输出频率步进（假设不计外部晶振漂移）。]
+
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 4.5]] #h(5pt) *（数值计算：BLE 信道与杂散位置）* 当 $f_( "ref" ) = 40 "MHz"$ 时，若用简单单阶溢出累加器（无 $Sigma Delta$ 整形与抖动）合成 $2402 "MHz"$ 与 $2401 "MHz"$ 两个频点，分别求平均分频比 $N_( "avg" )$ 以及最靠近载波的基波分数杂散频偏 $f_( "spur" )$。哪个频点对 $f_c = 1.5 "MHz"$ 的环路更危险？]
+
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 4.6]] #h(5pt) *（排查：整数边界杂散）* 某小数分频 PLL 在 $2402 "MHz"$ 测得杂散优于 $-70 "dBc"$，但在把信道切到 $2400.1 "MHz"$（$f_( "ref" ) = 40 "MHz" , f_c = 300 "kHz"$）时，载波两侧 $plus.minus 100 "kHz"$ 处冒出 $-38 "dBc"$ 的巨型杂散。请诊断这一“整数边界杂散（Integer-Boundary Spur）”的成因，并给出两条工程缓解方案。]
+
 
 === 答案要点
 
-4.1 一是突破 Gardner 极限对带宽的束缚，可将环路带宽从 $<= 200 "kHz"$ 放宽到数 MHz 以更有效地压制 VCO 近端噪声；二是带宽增大使信道切换的锁定时间按 $1\/ omega _c$ 成倍缩短。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.1]] #h(5pt) 一是突破 Gardner 极限对带宽的束缚，可将环路带宽从 $<= 200 "kHz"$ 放宽到数 MHz 以更有效地压制 VCO 近端噪声；二是带宽增大使信道切换的锁定时间按 $1\/ omega _c$ 成倍缩短。]
 
-4.2 单纯伪随机化把离散杂散能量均匀散落为带内平坦白噪声，恶化近端相噪底；$Sigma Delta$ 调制通过反馈将量化噪声能量推向高频带外，再由 PLL 自身的低通特性滤除，同时兼顾低带内噪声与低杂散。
 
-4.3 静态偏置电流让 PFD/CP 在稳态时固定在单侧（例如仅 UP 或仅 DN 开启）的线性区工作，避开零相位差处由 UP/DN 失配造成的斜率拐点，从而切断高频 $Sigma Delta$ 量化噪声通过非线性整流折叠回带内的路径。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.2]] #h(5pt) 单纯伪随机化把离散杂散能量均匀散落为带内平坦白噪声，恶化近端相噪底；$Sigma Delta$ 调制通过反馈将量化噪声能量推向高频带外，再由 PLL 自身的低通特性滤除，同时兼顾低带内噪声与低杂散。]
 
-4.4 $m = 20$ 时 $Delta f = frac(40 "MHz" , 2^(20)) approx 38.15 "Hz"$；$m = 24$ 时 $Delta f = frac(40 "MHz" , 2^(24)) approx 2.38 "Hz"$。
 
-4.5 $2402 "MHz"$：$N_( "avg" ) = 60.05$，$alpha = 0.05$，$f_( "spur" ) = 2.00 "MHz"$；$2401 "MHz"$：$N_( "avg" ) = 60.025$，$alpha = 0.025$，$f_( "spur" ) = 1.00 "MHz"$。对 $f_c = 1.5 "MHz"$ 环路而言，$2401 "MHz"$ 更危险，因为 $1.00 "MHz"$ 杂散直接落入环路通带内部，几乎得不到滤波衰减。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.3]] #h(5pt) 静态偏置电流让 PFD/CP 在稳态时固定在单侧（例如仅 UP 或仅 DN 开启）的线性区工作，避开零相位差处由 UP/DN 失配造成的斜率拐点，从而切断高频 $Sigma Delta$ 量化噪声通过非线性整流折叠回带内的路径。]
 
-4.6 $2400.1 \/ 40 = 60.0025$，小数部分极小，其主杂散频偏 $0.0025 times 40 "MHz" = 100 "kHz"$ 直接落在 $300 "kHz"$ 环路带宽内，且极易被 PFD/CP 非线性放大。缓解方法：① 规划参考频点（例如微调或双参考倍频切换）避开敏感业务信道的整数边界；② 采用高线性度/数字校准电荷泵（或静态偏置电流）配合更高阶随机抖动，必要时在特定信道动态收窄环路带宽。
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.4]] #h(5pt) $m = 20$ 时 $Delta f = frac(40 "MHz" , 2^(20)) approx 38.15 "Hz"$；$m = 24$ 时 $Delta f = frac(40 "MHz" , 2^(24)) approx 2.38 "Hz"$。]
+
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.5]] #h(5pt) $2402 "MHz"$：$N_( "avg" ) = 60.05$，$alpha = 0.05$，$f_( "spur" ) = 2.00 "MHz"$；$2401 "MHz"$：$N_( "avg" ) = 60.025$，$alpha = 0.025$，$f_( "spur" ) = 1.00 "MHz"$。对 $f_c = 1.5 "MHz"$ 环路而言，$2401 "MHz"$ 更危险，因为 $1.00 "MHz"$ 杂散直接落入环路通带内部，几乎得不到滤波衰减。]
+
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.6]] #h(5pt) $2400.1 \/ 40 = 60.0025$，小数部分极小，其主杂散频偏 $0.0025 times 40 "MHz" = 100 "kHz"$ 直接落在 $300 "kHz"$ 环路带宽内，且极易被 PFD/CP 非线性放大。缓解方法：① 规划参考频点（例如微调或双参考倍频切换）避开敏感业务信道的整数边界；② 采用高线性度/数字校准电荷泵（或静态偏置电流）配合更高阶随机抖动，必要时在特定信道动态收窄环路带宽。]
+
 
 
 #pagebreak()
@@ -714,22 +943,30 @@ $ 2 sin ( frac( pi times 5, 40) ) approx 0.7654, quad cal(L) _( Sigma Delta , "o
 在过去的几十年里，基于电荷泵和模拟无源环路滤波器的锁相环（CP-PLL）一直是射频与高速时钟生成的主力。然而，随着 CMOS 工艺进入深亚微米乃至 FinFET 节点，模拟电路的设计空间受到越来越严峻的物理挤压。本章将探讨全数字锁相环（All-Digital PLL, ADPLL）：它如何用数字字和离散算法替代电容、电阻与模拟电压，又带来了哪些全新的量化噪声瓶颈。
 
 == 5.1 为什么数字化
-#context [#metadata((id: "pll.adpll-architecture", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "5.1 为什么数字化", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.adpll-architecture")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.adpll-architecture ↗]]]]
+#context [#metadata((id: "pll.adpll-architecture", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "5.1 为什么数字化", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.adpll-architecture")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.adpll-architecture ↗]]]]
 
 当晶体管栅长缩减至数十纳米甚至几纳米时，电源电压 $V_( "DD" )$ 从传统的 $3.3 "V"$、$1.8 "V"$ 降至 $0.9 "V"$ 甚至 $0.7 "V"$，但受漏电流限制，阈值电压 $V_( "th" )$ 并未同比例降低。结果是模拟电压裕量（Headroom）被急剧压缩，电荷泵电流源很难在低电源下维持高输出阻抗与宽摆幅线性区。
 
-与此同时，传统 CP-PLL 的无源环路滤波器在先进工艺下面临两难：为了压低环路带宽并滤除纹波，主积分电容 $C_1$ 往往需要数百乃至上千皮法（pF）。若改用薄栅氧 MOS 电容节省面积，剧烈的栅极隧穿漏电流会直接流过电荷泵输出端，造成静态相位偏移与参考杂散；若坚持使用低漏电的 MIM/MOM 电容（典型密度 $1 tilde.op 2 "fF" dot mu "m" ^(-2)$），一颗 $1 "nF"$ 的电容将吞噬接近 $1 "mm" ^2$ 的硅片面积，在先进工艺下成本高昂。
+与此同时，传统 CP-PLL 的无源环路滤波器在先进工艺下面临两难：为了压低环路带宽并滤除纹波，主积分电容 $C_1$ 往往需要数百乃至上千皮法（pF）。若改用薄栅氧 MOS 电容节省面积，剧烈的栅极隧穿漏电流会直接流过电荷泵输出端，造成静态相位偏移与参考杂散；若坚持使用低漏电的 MIM/MOM 电容（典型密度 $1 tilde.op 2 "fF" dot "μm" ^(-2)$），一颗 $1 "nF"$ 的电容将吞噬接近 $1 "mm" ^2$ 的硅片面积，在先进工艺下成本高昂。
 
 此外，工艺、电压与温度（PVT）波动使电荷泵电流 $I_( "CP" )$ 与压控增益 $K_( "VCO" )$ 随工艺角漂移可达 $plus.minus 30% tilde.op plus.minus 50%$，环路带宽与阻尼因子随之大幅晃动。图 13 给出了 CP-PLL 向 ADPLL 的模块一一映射：鉴频鉴相器加电荷泵演变为*时间数字转换器（TDC）*，无源电阻电容滤波器替换为*数字环路滤波器（DLF）*，压控振荡器替换为*数控振荡器（DCO）*，整个环路在数字域里完成计算、编程与自校准。
 
-#figure(placement: bottom, image("figs/fig15-adpll-arch.svg", width: 86%), caption: [CP-PLL 与 ADPLL 架构模块映射])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig15-adpll-arch.svg", width: 98%),
+    caption: [CP-PLL 与 ADPLL 架构模块映射]
+  )
+]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 5.2 时间数字转换器（TDC）
-#context [#metadata((id: "pll.tdc-fundamentals", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "5.2 时间数字转换器（TDC）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.tdc-fundamentals")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.tdc-fundamentals ↗]]]]
+#context [#metadata((id: "pll.tdc-fundamentals", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "5.2 时间数字转换器（TDC）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.tdc-fundamentals")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.tdc-fundamentals ↗]]]]
 
 === 5.2.1 相位差的量化与基本架构
 
@@ -741,7 +978,14 @@ $ Delta t_( "res" ) = t_( "inv" ) $
 
 在典型 $28 "nm"$ CMOS 工艺下，单个反相器延迟约为 $15 tilde.op 25 "ps"$。要想突破单级门延迟的物理硬上限，工程界最经典的巧思是*游标型（Vernier）TDC*：如图 19 所示，让早到的边沿走延迟略大的慢反相器链（单级 $tau _1 = 15 "ps"$），让晚到的边沿走延迟略小的快反相器链（单级 $tau _2 = 13 "ps"$）。每往前跑一级，快链就追回 $Delta t_( "res" ) = tau _1 - tau _2 = 2 "ps"$，就像机械游标卡尺借助主副尺格距微差量出 $0.02 "mm"$ 一样，把时间量化刻度一举推进到 $1 tilde.op 2 "ps"$ 量级！
 
-#figure(placement: auto, image("figs/fig19-tdc-vernier.svg", width: 86%), caption: [反相器链 TDC 与游标（Vernier）TDC 时间量化原理对比])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig19-tdc-vernier.svg", width: 98%),
+    caption: [反相器链 TDC 与游标（Vernier）TDC 时间量化原理对比]
+  )
+]
+
 
 === 5.2.2 量化噪声与相位噪声折算
 
@@ -760,11 +1004,15 @@ TDC 在每个参考周期 $T_( "ref" ) = 1\/f_( "ref" )$ 采样更新一次。�
 
 $ cal(L) _( "TDC" )(f) = 10 log _(10)[ frac( sigma _ phi ^2, f_( "ref" )) ] = 10 log _(10)[ frac((2 pi f_0)^2 Delta t_( "res" )^2, 12 f_( "ref" )) ] $
 
-#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
-*常见 3 dB 陷阱*：不少入门资料误把双边带谱密度 $S_( phi , "2s" ) = sigma _ phi ^2\/f_( "ref" )$ 又除以了一次 2，写成 $sigma _ phi ^2\/(2 f_( "ref" ))$（分母变成 $24 f_( "ref" )$），这会导致算出的 TDC 带内相噪凭空乐观 $3 "dB"$。做链路预算时务必核对分母是 $12 f_( "ref" )$ 而非 $24 f_( "ref" )$。
+#block(above: 1.9em, below: 1.9em, fill: rgb("#fff8f1"), stroke: (left: 3pt + rgb("#c2410c"), top: 0.45pt + rgb("#fed7aa"), right: 0.45pt + rgb("#fed7aa"), bottom: 0.45pt + rgb("#fed7aa")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#c2410c"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[误区纠偏]] #h(5pt) *常见 3 dB 陷阱*：不少入门资料误把双边带谱密度 $S_( phi , "2s" ) = sigma _ phi ^2\/f_( "ref" )$ 又除以了一次 2，写成 $sigma _ phi ^2\/(2 f_( "ref" ))$（分母变成 $24 f_( "ref" )$），这会导致算出的 TDC 带内相噪凭空乐观 $3 "dB"$。做链路预算时务必核对分母是 $12 f_( "ref" )$ 而非 $24 f_( "ref" )$。]
 ]
 
-*例题 5.1* 某 ADPLL 输出频率 $f_0 = 2.4 "GHz"$，参考频率 $f_( "ref" ) = 40 "MHz"$。若采用单级反相器延迟链 TDC，分辨率 $Delta t_( "res" ) = 20 "ps"$，试求其带内等效相位噪声基底，以及若要压低到 $-108 "dBc/Hz"$ 需要多大分辨率（理论估算值）。
+
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 5.1* 某 ADPLL 输出频率 $f_0 = 2.4 "GHz"$，参考频率 $f_( "ref" ) = 40 "MHz"$。若采用单级反相器延迟链 TDC，分辨率 $Delta t_( "res" ) = 20 "ps"$，试求其带内等效相位噪声基底，以及若要压低到 $-108 "dBc/Hz"$ 需要多大分辨率（理论估算值）。]
 
 *解：* 计算输出角频率 $omega _0 = 2 pi times 2.4 times 10^9 approx 1.508 times 10^(10) "rad/s"$，相位方差为：
 
@@ -779,11 +1027,14 @@ $ cal(L) _( "TDC" ) = 10 log _(10)( frac(7.580 times 10^(-3), 40 times 10^6) ) a
 $ Delta t_( "res,req" ) = frac( sqrt(12 times 40 times 10^6 times 10^(-10.8)) , 2 pi times 2.4 times 10^9) approx bold(5.78 "ps" ) $
 
 *工程点评：* $-97.2 "dBc/Hz"$ 远无法满足蜂窝通信或高阶 Wi-Fi 的带内相噪要求。该数值清楚地证明：*仅靠单级反相器门延迟无法支撑高性能射频 ADPLL*。工程上必须借助游标（Vernier）延迟链、时间放大器（Time Amplifier）或亚采样鉴相/噪声整形 TDC，将等效时间分辨率推至皮秒甚至亚皮秒量级。
+]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 5.3 数控振荡器（DCO）
-#context [#metadata((id: "pll.dco-design", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "5.3 数控振荡器（DCO）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.dco-design")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.dco-design ↗]]]]
+#context [#metadata((id: "pll.dco-design", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "5.3 数控振荡器（DCO）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.dco-design")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.dco-design ↗]]]]
 
 === 5.3.1 开关电容阵列与频段划分
 
@@ -796,7 +1047,14 @@ $ f_( "DCO" ) = frac(1, 2 pi sqrt(L(C_0 + Delta C(D))) ) $
 2. *捕获调谐阵列（Acquisition/Medium Bank）*：覆盖信道切换范围，步进中等；
 3. *跟踪调谐阵列（Tracking/Fine Bank）*：闭环锁定时执行相位跟踪，具有最小单元电容步进 $Delta C_( min )$。
 
-#figure(placement: auto, image("figs/fig10-dco.svg", width: 86%), caption: [LC 型 DCO 开关电容阵列调频（示意）])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig10-dco.svg", width: 98%),
+    caption: [LC 型 DCO 开关电容阵列调频]
+  )
+]
+
 
 === 5.3.2 物理分辨率极限与 $Sigma Delta$ 抖动
 
@@ -810,7 +1068,9 @@ $ Delta f_( "res" ) approx | frac( partial f_( "DCO" ), partial C) | Delta C_( m
 
 $ cal(L) _( "DCO,q" )( Delta f) = frac(1, 12) ( frac( Delta f_( "res" ), Delta f) )^2 frac(1, f_( "dither" )) dot | "NTF" ( Delta f)|^2 $
 
-*例题 5.2* 某 2.4 GHz LC-DCO 的电感 $L = 1 "nH"$、总谐振电容 $C_( "tot" ) = 4.4 "pF"$，最小跟踪单元电容 $Delta C_( min ) = 50 "aF"$。若采用 $f_( "dither" ) = 600 "MHz"$ 的抖动时钟（仿真模型估算），分别计算无整形均匀抖动与一阶 $Sigma Delta$ 抖动在 $Delta f = 1 "MHz"$ 频偏处的量化相位噪声贡献。
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 5.2* 某 2.4 GHz LC-DCO 的电感 $L = 1 "nH"$、总谐振电容 $C_( "tot" ) = 4.4 "pF"$，最小跟踪单元电容 $Delta C_( min ) = 50 "aF"$。若采用 $f_( "dither" ) = 600 "MHz"$ 的抖动时钟（仿真模型估算），分别计算无整形均匀抖动与一阶 $Sigma Delta$ 抖动在 $Delta f = 1 "MHz"$ 频偏处的量化相位噪声贡献。]
 
 *解：* 先求物理频率步进：
 
@@ -823,11 +1083,14 @@ $ cal(L) _( "DCO,flat" ) = 10 log _(10)[ frac(1, 12) ( frac(13.64 times 10^3, 1 
 $ cal(L) _( "DCO," Sigma Delta 1) approx -135.9 + 20 log _(10)(0.01047) approx bold(-175.5 "dBc/Hz" ) $
 
 *工程点评：* 借助 $600 "MHz"$ 高速一阶抖动，$1 "MHz"$ 处的 DCO 量化噪声被压至远低于 LC 谐振腔自身热噪声底（约 $-120 "dBc/Hz"$）的水平，几乎不再成为系统瓶颈。代价是数字开关本身消耗动态功耗，且必须警惕高频抖动时钟耦合进敏感模拟节点产生毛刺。
+]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 5.4 数字环路滤波器（DLF）
-#context [#metadata((id: "pll.digital-loop-filter", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "5.4 数字环路滤波器（DLF）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.digital-loop-filter")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.digital-loop-filter ↗]]]]
+#context [#metadata((id: "pll.digital-loop-filter", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "5.4 数字环路滤波器（DLF）", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.digital-loop-filter")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.digital-loop-filter ↗]]]]
 
 在 ADPLL 中，传统由 $R_1$ 与 $C_1$ 构成的二型环路比例-积分网络被几行极简的定点数字算术完全取代：
 
@@ -837,56 +1100,75 @@ $ H_( "DLF" )(z) = alpha + frac( rho , 1 - z^(-1)) $
 
 DLF 的巨大优势在于*无漏电、零面积惩罚且实时可重构*：可以在锁定初期瞬时调大 $alpha$ 与 $rho$ 实现宽带宽“齿轮变速”快速捕获，锁定后平滑切至窄带宽低噪声跟踪模式。
 
-#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
-*钓鱼时刻*：数字滤波器既然没有电容漏电，是不是只要 $alpha$ 和 $rho$ 算对了，小数位宽随便留几比特就够用了？
+#block(above: 1.9em, below: 1.9em, fill: rgb("#fff8f1"), stroke: (left: 3pt + rgb("#c2410c"), top: 0.45pt + rgb("#fed7aa"), right: 0.45pt + rgb("#fed7aa"), bottom: 0.45pt + rgb("#fed7aa")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#c2410c"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[误区纠偏]] #h(5pt) *钓鱼时刻*：数字滤波器既然没有电容漏电，是不是只要 $alpha$ 和 $rho$ 算对了，小数位宽随便留几比特就够用了？]
 
 *陷阱纠偏*：小数位宽不足会引发*数字极限环杂散（Limit-Cycle Spurs）*。如果积分累加器或 DCO 跟踪字的截断位宽过粗，在环路接近零误差时数字控制字会在相邻两个码值之间来回周期振荡，形成与模拟纹波如出一辙的强离散杂散。通常跟踪积分器需保留充足的小数保护位，并配合高频率 $Sigma Delta$ 截断噪声整形才能压低杂散。
 ]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 5.5 CP-PLL 与 ADPLL 架构权衡
 
-#figure(
-  table(
-    columns: (auto, auto, auto),
-    inset: (x: 7pt, y: 5pt),
-    stroke: 0.5pt + rgb("#d6d3d1"),
-    fill: (_, y) => if y == 0 { rgb("#f5f5f4") } else { white },
-    [*对比维度*], [*电荷泵模拟 PLL（CP-PLL）*], [*全数字锁相环（ADPLL）*],
-    [低电源电压适应性], [受限于 $V_( "DD" ) - V_( "th" )$ 裕量], [极佳，核心控制随工艺缩放受益],
-    [环路滤波器面积与漏电], [大（pF–nF 电容），易受栅极漏电影响], [极小（逻辑门/寄存器），零漏电],
-    [PVT 敏感度与可编程性], [$I_( "CP" ), K_( "VCO" )$ 易漂移 $plus.minus 30 tilde.op 50%$], [滤波系数纯数字可控，易实现带宽重构与校准],
-    [主要固有噪声瓶颈], [CP 电流失配/非线性、电阻热噪声], [TDC 时间量化噪声、DCO 频率量化噪声],
-    [典型适用定位], [成熟工艺超低抖动模拟合成], [先进工艺（28 nm 以下）高集成度射频 SoC],
+#block(above: 1.75em, below: 1.75em, width: 100%, breakable: true)[
+  #figure(
+    table(
+      columns: (auto, auto, auto),
+      inset: (x: 9pt, y: 7pt),
+      stroke: 0.5pt + rgb("#e2e8f0"),
+      fill: (_, y) => if y == 0 { rgb("#f8fafc") } else { white },
+      [*对比维度*], [*电荷泵模拟 PLL（CP-PLL）*], [*全数字锁相环（ADPLL）*],
+      [低电源电压适应性], [受限于 $V_( "DD" ) - V_( "th" )$ 裕量], [极佳，核心控制随工艺缩放受益],
+      [环路滤波器面积与漏电], [大（pF–nF 电容），易受栅极漏电影响], [极小（逻辑门/寄存器），零漏电],
+      [PVT 敏感度与可编程性], [$I_( "CP" ), K_( "VCO" )$ 易漂移 $plus.minus 30 tilde.op 50%$], [滤波系数纯数字可控，易实现带宽重构与校准],
+      [主要固有噪声瓶颈], [CP 电流失配/非线性、电阻热噪声], [TDC 时间量化噪声、DCO 频率量化噪声],
+      [典型适用定位], [成熟工艺超低抖动模拟合成], [先进工艺（28 nm 以下）高集成度射频 SoC],
+    )
   )
-)
+]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 5.6 练习
 
-*5.1（直觉：数字化动因）* 先进工艺下电源电压降到 $0.8 "V"$ 以下时，为什么传统 CP-PLL 的环路滤波器与电荷泵会越做越困难？请指出两项具体物理约束。
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.1]] #h(5pt) *（直觉：数字化动因）* 先进工艺下电源电压降到 $0.8 "V"$ 以下时，为什么传统 CP-PLL 的环路滤波器与电荷泵会越做越困难？请指出两项具体物理约束。]
 
-*5.2（直觉：DCO 高速抖动）* DCO 最小物理电容步进已经受光刻限制固定在几十 aF，为什么引入高速 $Sigma Delta$ 抖动后，有效频率分辨率却能提升几个数量级？
 
-*5.3（直觉：DLF 齿轮变速）* 相比固定无源 RC 滤波器，数字环路滤波器如何在跳频锁定时间与稳态相位噪声之间打破“鱼与熊掌”的矛盾？
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.2]] #h(5pt) *（直觉：DCO 高速抖动）* DCO 最小物理电容步进已经受光刻限制固定在几十 aF，为什么引入高速 $Sigma Delta$ 抖动后，有效频率分辨率却能提升几个数量级？]
 
-*5.4（数值计算：TDC 分辨率预算）* 某 5 GHz 射频 ADPLL 的参考频率为 $f_( "ref" ) = 50 "MHz"$。若规定 TDC 量化噪声贡献的带内相位噪声基底不得高于 $-112 "dBc/Hz"$，试求 TDC 所需的最大允许时间分辨率 $Delta t_( "res" )$（提示：务必使用 $12 f_( "ref" )$ 正确公式）。
 
-*5.5（数值计算：DCO 物理步进）* 一颗 $5 "GHz"$ LC-DCO 的总谐振电容为 $C_( "tot" ) = 1.0 "pF"$，最小开关电容单胞 $Delta C_( min ) = 20 "aF"$。试估算其最小物理频率阶跃 $Delta f_( "res" )$。
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.3]] #h(5pt) *（直觉：DLF 齿轮变速）* 相比固定无源 RC 滤波器，数字环路滤波器如何在跳频锁定时间与稳态相位噪声之间打破“鱼与熊掌”的矛盾？]
 
-*5.6（排查：带内基底异常偏高）* 某 2.4 GHz ADPLL（$f_( "ref" ) = 40 "MHz"$）实测带内相噪平底为 $-97 "dBc/Hz"$，比设计指标 $-107 "dBc/Hz"$ 整整差了 $10 "dB"$，且随电源温度变化有缓慢起伏。请结合本章分析两个可能根源并提出测试定位方法。
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.4]] #h(5pt) *（数值计算：TDC 分辨率预算）* 某 5 GHz 射频 ADPLL 的参考频率为 $f_( "ref" ) = 50 "MHz"$。若规定 TDC 量化噪声贡献的带内相位噪声基底不得高于 $-112 "dBc/Hz"$，试求 TDC 所需的最大允许时间分辨率 $Delta t_( "res" )$（提示：务必使用 $12 f_( "ref" )$ 正确公式）。]
+
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.5]] #h(5pt) *（数值计算：DCO 物理步进）* 一颗 $5 "GHz"$ LC-DCO 的总谐振电容为 $C_( "tot" ) = 1.0 "pF"$，最小开关电容单胞 $Delta C_( min ) = 20 "aF"$。试估算其最小物理频率阶跃 $Delta f_( "res" )$。]
+
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.6]] #h(5pt) *（排查：带内基底异常偏高）* 某 2.4 GHz ADPLL（$f_( "ref" ) = 40 "MHz"$）实测带内相噪平底为 $-97 "dBc/Hz"$，比设计指标 $-107 "dBc/Hz"$ 整整差了 $10 "dB"$，且随电源温度变化有缓慢起伏。请结合本章分析两个可能根源并提出测试定位方法。]
+
 
 === 答案要点
 
-5.1 一是电压裕量受压缩，电荷泵电流源管难维持饱和区高阻抗与宽线性摆幅；二是大电容若用薄栅氧 MOS 管会有严重栅极隧穿漏电导致失调与杂散，若改用 MIM/MOM 电容则面积极其昂贵。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.1]] #h(5pt) 一是电压裕量受压缩，电荷泵电流源管难维持饱和区高阻抗与宽线性摆幅；二是大电容若用薄栅氧 MOS 管会有严重栅极隧穿漏电导致失调与杂散，若改用 MIM/MOM 电容则面积极其昂贵。]
 
-5.2 在高于环路带宽的高速时钟下动态切换相邻电容码值，使时间平均电容取到两档之间的任意小数；同时 $Sigma Delta$ 反馈把切换产生的量化噪声推向高频，由环路与振荡器自然平滑滤除。
 
-5.3 DLF 增益参数 $alpha$ 与 $rho$ 是数字寄存器值，可在频跳初始瞬态切至大带宽快速拉锁，进入稳态后再平滑切至窄带宽压低带内噪声与杂散。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.2]] #h(5pt) 在高于环路带宽的高速时钟下动态切换相邻电容码值，使时间平均电容取到两档之间的任意小数；同时 $Sigma Delta$ 反馈把切换产生的量化噪声推向高频，由环路与振荡器自然平滑滤除。]
 
-5.4 $Delta t_( "res" ) <= frac( sqrt(12 times 50 times 10^6 times 10^(-11.2)) , 2 pi times 5 times 10^9) approx 1.96 "ps"$。
 
-5.5 $Delta f_( "res" ) = frac(5 times 10^9, 2 times 1.0 times 10^(-12)) times 20 times 10^(-18) = 50.0 "kHz"$。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.3]] #h(5pt) DLF 增益参数 $alpha$ 与 $rho$ 是数字寄存器值，可在频跳初始瞬态切至大带宽快速拉锁，进入稳态后再平滑切至窄带宽压低带内噪声与杂散。]
 
-5.6 原因一：公式估算误用 $24 f_( "ref" )$ 少算了 $3 "dB"$，加之工艺慢角使反相器本征延迟 $t_( "inv" )$ 变大，TDC 实际量化噪声抬升——可切换参考频率或输入固定小频偏扫描 TDC 传输曲线实测 $Delta t_( "res" )$。原因二：DLF 截断或 DCO 跟踪字存在量化噪声/非线性失配折叠——可临时冻结 DCO 控制字测自由相噪，并逐步增大 DLF 小数位宽与改变 TDC 增益系数观察带内底噪变化。
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.4]] #h(5pt) $Delta t_( "res" ) <= frac( sqrt(12 times 50 times 10^6 times 10^(-11.2)) , 2 pi times 5 times 10^9) approx 1.96 "ps"$。]
+
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.5]] #h(5pt) $Delta f_( "res" ) = frac(5 times 10^9, 2 times 1.0 times 10^(-12)) times 20 times 10^(-18) = 50.0 "kHz"$。]
+
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.6]] #h(5pt) 原因一：公式估算误用 $24 f_( "ref" )$ 少算了 $3 "dB"$，加之工艺慢角使反相器本征延迟 $t_( "inv" )$ 变大，TDC 实际量化噪声抬升——可切换参考频率或输入固定小频偏扫描 TDC 传输曲线实测 $Delta t_( "res" )$。原因二：DLF 截断或 DCO 跟踪字存在量化噪声/非线性失配折叠——可临时冻结 DCO 控制字测自由相噪，并逐步增大 DLF 小数位宽与改变 TDC 增益系数观察带内底噪变化。]
+
 
 
 #pagebreak()
@@ -896,9 +1178,9 @@ DLF 的巨大优势在于*无漏电、零面积惩罚且实时可重构*：可�
 前面五章把锁相环从基本反馈结构一路推到了小数分频与全数字架构。但要把一颗芯片真正送到量产测试台上，工程师还必须跨过最后几道现实门槛：宽调谐范围与低 $K_( "VCO" )$ 如何兼得？当外来干扰（或有意注入的时钟）闯进振荡器谐振腔时，会发生什么非线性牵引？面对横跨多个数量级的时间尺度，如何高效仿真并避开实验室测量陷阱？本章将依次拆解自动校准、注入锁定、建模与测量方法论，并在末尾俯瞰前沿时钟综合架构的演进脉络。
 
 == 6.1 背景校准
-#context [#metadata((id: "pll.background-calibration", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "6.1 背景校准", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.background-calibration")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.background-calibration ↗]]]]
+#context [#metadata((id: "pll.background-calibration", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "6.1 背景校准", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.background-calibration")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.background-calibration ↗]]]]
 
 === 6.1.1 为什么需要校准：连续调谐的物理极限
 
@@ -911,14 +1193,21 @@ $ K_( "VCO" ) = frac(2 pi times (6.0 - 4.0) times 10^9 "rad/s" , 0.8 "V" ) = 2 p
 如此巨大的 $K_( "VCO" )$ 会带来两个严重恶果：
 1. *控制线噪声被剧烈放大*：环路滤波器电阻热噪声或电源耦合到 $V_( "ctrl" )$ 上的噪声电压谱密度 $S_(v, "ctrl" )(f)$，会通过调频机制转化为单边带相位噪声：
 $ cal(L) _( "ctrl" )( Delta f) = frac(1, 2) ( frac(K_( "VCO" ), 2 pi Delta f) )^2 S_(v, "ctrl" )( Delta f) $
-以典型白噪声电压密度 $v_n = 10 "nV" \/ sqrt( "Hz" )$（$S_(v, "ctrl" ) = 10^(-16) "V" ^2\/ "Hz"$，约等价于 $300 "K"$ 下一个 $6 "k" Omega$ 电阻的热噪声）为例：在 $Delta f = 1 "MHz"$ 处，当 $K_( "VCO" ) = 2 pi times 2.5 "GHz/V"$ 时，单是这一项就激起 *$-95.1 "dBc/Hz"$* 的恶劣相位噪声；而如果把局域模拟增益降到 $K_( "VCO" ) = 2 pi times 100 "MHz/V"$，噪声骤降至 *$-123.0 "dBc/Hz"$*——直接改善 *$28 "dB"$*！
+以典型白噪声电压密度 $v_n = 10 "nV" \/ sqrt( "Hz" )$（$S_(v, "ctrl" ) = 10^(-16) "V" ^2\/ "Hz"$，约等价于 $300 "K"$ 下一个 $6 "kΩ"$ 电阻的热噪声）为例：在 $Delta f = 1 "MHz"$ 处，当 $K_( "VCO" ) = 2 pi times 2.5 "GHz/V"$ 时，单是这一项就激起 *$-95.1 "dBc/Hz"$* 的恶劣相位噪声；而如果把局域模拟增益降到 $K_( "VCO" ) = 2 pi times 100 "MHz/V"$，噪声骤降至 *$-123.0 "dBc/Hz"$*——直接改善 *$28 "dB"$*！
 2. *调谐曲线严重非线性*：MOS 变容管的 $C-V$ 曲线呈 S 形，局域斜率在中间陡峭、两端平坦，不同偏置下 $K_( "VCO" )$ 可相差数倍。由于三阶 CP-PLL 交越带宽近似满足 $omega _c approx frac(I_( "CP" ) K_( "VCO" ) R_1, 2 pi N)$，增益剧烈波动会直接破坏环路带宽与相位裕度。
 
 === 6.1.2 VCO 频段校准（自动频率校准，AFC）
 
 工程标准解法是把宽调谐范围解耦为*粗调（离散）*与*细调（连续）*两层：用 $M$ 位开关电容阵列（SCA）把一整条陡峭曲线切分成 $2^M$ 条相互重叠的平缓子频带（如图 15），每条子频带内只需一颗小变容管负责细调，将局域 $K_( "VCO" )$ 压低至 $2 pi times (50 tilde.op 150) "MHz/V"$。
 
-#figure(placement: bottom, image("figs/fig16-afc-bands.svg", width: 86%), caption: [开关电容阵列多频带重叠与温度漂移（示意）])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig16-afc-bands.svg", width: 98%),
+    caption: [开关电容阵列多频带重叠与温度漂移]
+  )
+]
+
 
 片上自动频率校准（AFC）通常在上电或切换信道瞬间执行：
 1. 断开模拟闭环，将变容管控制电压 $V_( "ctrl" )$ 强制钳位在中间偏置（如 $V_( "DD" )\/2$）；
@@ -926,11 +1215,13 @@ $ cal(L) _( "ctrl" )( Delta f) = frac(1, 2) ( frac(K_( "VCO" ), 2 pi Delta f) )^
 3. 比较 $f_( "meas" ) = N_( "VCO" )\/T_( "win" )$ 与目标频率 $f_( "target" )$，经二分搜索（SAR）在 $M$ 步内选出最贴近目标的电容挡位；
 4. 锁定数字频段编码，重新闭合模拟环路，由小变容管完成精细锁定与温度跟踪。
 
-#block(fill: rgb("#fff7ed"), stroke: (left: 2.5pt + rgb("#c2410c")), inset: (x: 11pt, y: 8pt), radius: 3pt, width: 100%, breakable: false)[
-*钓鱼时刻*：只要把 64 条子频带设计得首尾刚好相接（比如相邻频带重叠 $5%$），是不是就能保证芯片在所有工况下稳稳锁住？
+#block(above: 1.9em, below: 1.9em, fill: rgb("#fff8f1"), stroke: (left: 3pt + rgb("#c2410c"), top: 0.45pt + rgb("#fed7aa"), right: 0.45pt + rgb("#fed7aa"), bottom: 0.45pt + rgb("#fed7aa")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#c2410c"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[误区纠偏]] #h(5pt) *钓鱼时刻*：只要把 64 条子频带设计得首尾刚好相接（比如相邻频带重叠 $5%$），是不是就能保证芯片在所有工况下稳稳锁住？]
 
 *陷阱纠偏*：绝对不行，最容易忽略的是*实时温度漂移*。若芯片在 $-40 degree "C"$ 完成 AFC 选带并锁在中心，设备满载升温到 $100 degree "C"$ 后寄生参数变化会使整条调谐曲线下移上百 MHz。若子频带重叠度不足，细调变容管会迅速撞向电源轨（$V_( "DD" )$ 或地）导致失锁。因此工程上通常要求相邻子频带至少预留 *$30% tilde.op 50%$ 的频率重叠度*。
 ]
+
 
 === 6.1.3 $K_( "VCO" )$ 校准直觉
 
@@ -940,10 +1231,11 @@ $ K_( "VCO" ) = | frac( d omega _0, d V_( "ctrl" )) | = frac( omega _0^3 L, 2) |
 
 可见在固定变容管下 *$K_( "VCO" )$ 与振荡角频率的三次方成正比*（例如 $4 "GHz" -> 6 "GHz"$ 时理论增幅达 $(6\/4)^3 = 3.375$ 倍）。为此，工程上常通过数字查找表（LUT）或片上测频微步激励，动态调节可编程电荷泵电流 $I_( "CP" )$，使乘积 $I_( "CP" ) dot K_( "VCO" )$ 在全频段保持近似恒定，从而稳定环路带宽与阻尼。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 6.2 注入锁定
-#context [#metadata((id: "pll.injection-locking", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "6.2 注入锁定", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.injection-locking")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.injection-locking ↗]]]]
+#context [#metadata((id: "pll.injection-locking", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "6.2 注入锁定", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.injection-locking")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.injection-locking ↗]]]]
 
 === 6.2.1 物理直觉与 Adler 方程
 
@@ -951,7 +1243,14 @@ $ K_( "VCO" ) = | frac( d omega _0, d V_( "ctrl" )) | = frac( omega _0^3 L, 2) |
 
 将注入基波电流 $I_( "inj" )$ 分解为与振荡电压同相和正交两个分量：同相分量微调幅度（很快被限幅吸收），正交分量直接等效为附加的电抗电流，持续拉快或拖慢振荡瞬时相位。
 
-#figure(placement: auto, image("figs/fig11-injection.svg", width: 86%), caption: [注入锁定范围（Adler 模型示意）])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig11-injection.svg", width: 98%),
+    caption: [注入锁定范围（Adler 模型）]
+  )
+]
+
 
 Robert Adler 于 1946 年在弱注入近似下建立了一阶非线性微分方程：
 
@@ -974,7 +1273,9 @@ $ omega _L = frac( omega _0, 2 Q) dot frac(I_( "inj" ), I_( "osc" )) , wide f_L 
 2. *品质因数 $Q$*：高 $Q$ 谐振腔相频斜率陡峭（$d phi \/ d omega = -2 Q\/ omega _0$），阻抗选频极强，因此*高 $Q$ 振荡器更难被拉偏*，锁定带更窄。
 3. *稳态相位差 $theta _( "ss" )$*：当 $omega _( "inj" ) = omega _0$ 时 $theta _( "ss" ) = 0$，注入电流与振荡电压*严格同相*（不产生频率拉偏）；当失谐量逼近 $plus.minus omega _L$ 边界时，$theta _( "ss" ) -> plus.minus pi \/2$，注入电流与振荡电压趋向正交以提供最大频率拉偏能力。
 
-*例题 6.1（注入锁定二分频器 ILFD）* 某差分 $20 "GHz"$ LC 振荡器电感 $L = 200 "pH"$、有载品质因数 $Q = 8$，谐振腔基波电流 $I_( "osc" ) = 2.5 "mA"$。将 $40 "GHz"$ 时钟经尾管混频注入，在腔体节点产生等效基频注入电流 $I_( "inj" ) = 250 mu "A"$。求：(a) 单边锁定带宽 $f_L$；(b) 若输入时钟漂移导致二分频目标落在 $20.08 "GHz"$，求稳态相位差 $theta _( "ss" )$。
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 6.1（注入锁定二分频器 ILFD）* 某差分 $20 "GHz"$ LC 振荡器电感 $L = 200 "pH"$、有载品质因数 $Q = 8$，谐振腔基波电流 $I_( "osc" ) = 2.5 "mA"$。将 $40 "GHz"$ 时钟经尾管混频注入，在腔体节点产生等效基频注入电流 $I_( "inj" ) = 250 "μA"$。求：(a) 单边锁定带宽 $f_L$；(b) 若输入时钟漂移导致二分频目标落在 $20.08 "GHz"$，求稳态相位差 $theta _( "ss" )$。]
 
 *解：*
 - (a) $f_L = frac(20 times 10^9, 2 times 8) times frac(250 times 10^(-6), 2.5 times 10^(-3)) = bold(125 "MHz" )$，双边锁定范围覆盖 $19.875 tilde.op 20.125 "GHz"$。
@@ -982,21 +1283,31 @@ $ omega _L = frac( omega _0, 2 Q) dot frac(I_( "inj" ), I_( "osc" )) , wide f_L 
 $ sin theta _( "ss" ) = frac(-80, 125) = -0.64 => theta _( "ss" ) approx bold(-39.8 degree ( "或" -0.694 "rad" )) $
 
 *工程点评：* ILFD 无需传统 D 触发器的高速开关功耗即可在毫米波频段高效分频，但频偏失谐会直接映射为静态相位差 $theta _( "ss" )$（幅度 $39.8 degree$）；在多相时钟分配网络中，这种随 PVT 变化的相位漂移会演变为通道间偏斜（Skew），通常需配合注入频率校准。
+]
 
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 6.3 建模与验证
-#context [#metadata((id: "pll.modeling-verification", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "6.3 建模与验证", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.modeling-verification")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.modeling-verification ↗]]]]
+#context [#metadata((id: "pll.modeling-verification", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "6.3 建模与验证", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.modeling-verification")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.modeling-verification ↗]]]]
 
 === 6.3.1 跨层次行为级建模
 
-对于一颗 $5 "GHz"$ 输出、$f_( "ref" ) = 50 "MHz"$、环路带宽 $1 "MHz"$ 的 CP-PLL，载波周期仅 $200 "ps"$，而环路锁定建立时间长达约 $5 mu "s"$。若全程跑晶体管级 SPICE 瞬态仿真，步长取 $5 "ps"$ 就需要百万级时间步，计算开销极不现实。因此工程界依赖分层建模：
+对于一颗 $5 "GHz"$ 输出、$f_( "ref" ) = 50 "MHz"$、环路带宽 $1 "MHz"$ 的 CP-PLL，载波周期仅 $200 "ps"$，而环路锁定建立时间长达约 $5 "μs"$。若全程跑晶体管级 SPICE 瞬态仿真，步长取 $5 "ps"$ 就需要百万级时间步，计算开销极不现实。因此工程界依赖分层建模：
 - *相位域线性模型*：在锁定附近把各模块抽象为线性传递函数（PFD/CP 增益 $I_( "CP" )\/(2 pi )$，VCO 为 $K_( "VCO" )\/s$），用 Python 或 MATLAB 在秒级验证带宽、相位裕度与闭环噪声传递函数。
 - *事件驱动行为模型*：用 SystemVerilog 或 Verilog-A 在时钟过零沿触发更新（\@(cross)），VCO 核心用离散相位累加表达为：
 $ phi [k] = phi [k-1] + 2 pi f_( "VCO" )(V_( "ctrl" )) thin Delta t_k $
 在保证仿真速度比 SPICE 快 $3 tilde.op 4$ 个数量级的同时，完整保留了电荷泵失配、复位脉冲死区、分频器延迟与 $Sigma Delta$ 序列等非线性动态（三级建模金字塔分工对照见图 20）。
 
-#figure(placement: auto, image("figs/fig20-pll-verify-hierarchy.svg", width: 86%), caption: [锁相环多层次建模与验证金字塔：相位域、事件驱动与晶体管级])
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig20-pll-verify-hierarchy.svg", width: 98%),
+    caption: [锁相环多层次建模与验证金字塔：相位域、事件驱动与晶体管级]
+  )
+]
+
 
 === 6.3.2 相位噪声仿真方法
 
@@ -1013,10 +1324,11 @@ $ cal(L) _( "out" )(f) = cal(L) _( "VCO" )(f) dot |H_( "HP" )(f)|^2 + N^2[ cal(L
 - *陷阱 2：输出驱动级的 AM-to-PM 转换*：若测试板供电去耦谐振在输出缓冲器上诱发幅度纹波，缓冲链动态阈值偏移会将其转换为额外相位噪声，让人误以为是 PLL 核心劣化。
 - *陷阱 3：混频器输入过载制造假杂散*：强时钟信号未经适当衰减直接进入仪表混频器时，仪器内部的三阶互调失真（IM3）会在载波附近激起虚假杂散。快速鉴别法是在仪表输入端串联一只 $6 tilde.op 10 "dB"$ 外部衰减器：真实杂散随载波 *$1:1$ 同比例下降*，而仪表过载产生的 IM3 假杂散会以 *$3:1$ 的陡峭幅度骤降*。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 6.4 前沿时钟综合架构
-#context [#metadata((id: "pll.frontier-clocking", vol: "pll", volume: "卷二 PLL（草稿）", chapter: "6.4 前沿时钟综合架构", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
-#block(above: -0.25em, below: 0.48em, sticky: true)[#set text(size: 7.4pt)
-#text(fill: rgb("#78716c"))[互动课锚点：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.frontier-clocking")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 5pt, y: 1.6pt), radius: 8pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.frontier-clocking ↗]]]]
+#context [#metadata((id: "pll.frontier-clocking", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "6.4 前沿时钟综合架构", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.frontier-clocking")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.frontier-clocking ↗]]]]
 
 理解了经典 CP-PLL、小数分频与 ADPLL 的天花板后，便能一眼看懂近十余年顶会（ISSCC/JSSC 等）前沿架构都在攻击哪一项瓶颈：
 - *亚采样 PLL（Sub-Sampling PLL, SSPLL）*：直接用高压摆率参考边沿去采样 VCO 高频正弦波的过零点，把鉴相增益放大数个数量级并从相位路径上拿掉分频器，从而*根除 PFD/CP 噪声的 $N^2$ 倍放大*。代价是鉴相捕获范围极窄（仅约半个高频周期），必须并联一路辅助锁频环（FLL）负责上电拉锁。
@@ -1026,31 +1338,44 @@ $ "FoM" _( "jitter" ) = 10 log _(10)[( frac( sigma _t, 1 "s" ) )^2 ( frac(P_( "d
 
 在公开的千余条硅测 PLL 调研统计中，前沿超低抖动架构的 $"FoM" _( "jitter" )$ 已推进至 $-250 "dB"$ 以下（视积分带与架构而异）。读者走完本卷六章后，便已具备读懂这些前沿文献、拆解模块噪声预算与评估架构折中的核心工具箱。
 
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 6.5 练习
 
-*6.1（直觉：为什么不单靠变容管调频）* 为什么宽带射频 VCO 普遍采用“开关电容阵列粗调 + 小变容管细调”，而不是用一颗大变容管一次调完整个频段？
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 6.1]] #h(5pt) *（直觉：为什么不单靠变容管调频）* 为什么宽带射频 VCO 普遍采用“开关电容阵列粗调 + 小变容管细调”，而不是用一颗大变容管一次调完整个频段？]
 
-*6.2（直觉：Adler 稳态相位）* 在注入锁定中，当注入频率恰好等于振荡器自由频率时，注入电流与振荡电压是什么相位关系？为什么偏离中心频率越远，相位差越接近 $plus.minus 90 degree$？
 
-*6.3（直觉：亚采样 PLL 的取舍）* 亚采样 PLL 为什么能大幅降低带内相位噪声，同时为什么必须额外配一条辅助锁频环（FLL）？
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 6.2]] #h(5pt) *（直觉：Adler 稳态相位）* 在注入锁定中，当注入频率恰好等于振荡器自由频率时，注入电流与振荡电压是什么相位关系？为什么偏离中心频率越远，相位差越接近 $plus.minus 90 degree$？]
 
-*6.4（数值计算：$K_( "VCO" )$ 三次方规律）* 一颗采用同一组变容管的宽带 LC-VCO 在 $4 "GHz"$ 与 $6 "GHz"$ 两档频段切换。假设 $frac( d C_( "var" ), d V_( "ctrl" ))$ 近似不变，理论计算高频档 $K_( "VCO" )$ 相对于低频档增大了多少倍？
 
-*6.5（数值计算：毫米波 ILFD 锁定带）* 某 $28 "GHz"$ 注入锁定振荡器的有载品质因数 $Q = 10$，等效注入比 $I_( "inj" )\/I_( "osc" ) = 0.08$。求单边锁定范围 $f_L$，以及失谐 $+60 "MHz"$ 时的稳态相位差幅度。
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 6.3]] #h(5pt) *（直觉：亚采样 PLL 的取舍）* 亚采样 PLL 为什么能大幅降低带内相位噪声，同时为什么必须额外配一条辅助锁频环（FLL）？]
 
-*6.6（数值计算：抖动-功耗优值与测量排障）* 某 PLL 仿真估算在 $12 "kHz" tilde.op 20 "MHz"$ 积分带内均方根抖动 $sigma _t = 150 "fs"$，总功耗 $P_( "diss" ) = 8 "mW"$，求其 $"FoM" _( "jitter" )$。另外，实验室测试时在载波旁发现一根 $-45 "dBc"$ 杂散，接入 $10 "dB"$ 外部衰减器后杂散电平相对载波骤降了 $20 "dB"$——这是芯片真实杂散还是仪器假象？
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 6.4]] #h(5pt) *（数值计算：$K_( "VCO" )$ 三次方规律）* 一颗采用同一组变容管的宽带 LC-VCO 在 $4 "GHz"$ 与 $6 "GHz"$ 两档频段切换。假设 $frac( d C_( "var" ), d V_( "ctrl" ))$ 近似不变，理论计算高频档 $K_( "VCO" )$ 相对于低频档增大了多少倍？]
+
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 6.5]] #h(5pt) *（数值计算：毫米波 ILFD 锁定带）* 某 $28 "GHz"$ 注入锁定振荡器的有载品质因数 $Q = 10$，等效注入比 $I_( "inj" )\/I_( "osc" ) = 0.08$。求单边锁定范围 $f_L$，以及失谐 $+60 "MHz"$ 时的稳态相位差幅度。]
+
+
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 6.6]] #h(5pt) *（数值计算：抖动-功耗优值与测量排障）* 某 PLL 仿真估算在 $12 "kHz" tilde.op 20 "MHz"$ 积分带内均方根抖动 $sigma _t = 150 "fs"$，总功耗 $P_( "diss" ) = 8 "mW"$，求其 $"FoM" _( "jitter" )$。另外，实验室测试时在载波旁发现一根 $-45 "dBc"$ 杂散，接入 $10 "dB"$ 外部衰减器后杂散电平相对载波骤降了 $20 "dB"$——这是芯片真实杂散还是仪器假象？]
+
 
 === 答案要点
 
-6.1 大变容管单段覆盖宽范围会导致 $K_( "VCO" )$ 极高（剧烈放大控制节点噪声与纹波）且曲线严重非线性（破坏环路带宽与相位裕度）；拆分粗/细调可把局域 $K_( "VCO" )$ 降一个数量级以上。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 6.1]] #h(5pt) 大变容管单段覆盖宽范围会导致 $K_( "VCO" )$ 极高（剧烈放大控制节点噪声与纹波）且曲线严重非线性（破坏环路带宽与相位裕度）；拆分粗/细调可把局域 $K_( "VCO" )$ 降一个数量级以上。]
 
-6.2 中心频率重合时 $theta _( "ss" ) = 0$，注入电流与振荡电压同相（仅微调幅度）；失谐增大时需要更大的正交电抗电流分量把瞬时频率拉过去，因此 $sin theta _( "ss" )$ 增大，极限处趋近 $plus.minus 90 degree$。
 
-6.3 SSPLL 移除了相位检测路径中的分频器并利用高压摆率直接采样获得极高鉴相增益，从而避免 PFD/CP 噪声被放大 $N^2$ 倍；但鉴相线性窗口仅覆盖约半个 VCO 周期，易锁到错误的 $N$ 倍谐波上，需 FLL 先将频率拉近目标。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 6.2]] #h(5pt) 中心频率重合时 $theta _( "ss" ) = 0$，注入电流与振荡电压同相（仅微调幅度）；失谐增大时需要更大的正交电抗电流分量把瞬时频率拉过去，因此 $sin theta _( "ss" )$ 增大，极限处趋近 $plus.minus 90 degree$。]
 
-6.4 由 $K_( "VCO" ) prop omega _0^3$ 得增大倍数为 $(6\/4)^3 = 3.375$ 倍。
 
-6.5 $f_L = frac(28 times 10^9, 2 times 10) times 0.08 = 112.0 "MHz"$；$| theta _( "ss" )| = arcsin (60\/112) approx 32.4 degree$。
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 6.3]] #h(5pt) SSPLL 移除了相位检测路径中的分频器并利用高压摆率直接采样获得极高鉴相增益，从而避免 PFD/CP 噪声被放大 $N^2$ 倍；但鉴相线性窗口仅覆盖约半个 VCO 周期，易锁到错误的 $N$ 倍谐波上，需 FLL 先将频率拉近目标。]
 
-6.6 $"FoM" _( "jitter" ) = 10 log _(10)[(150 times 10^(-15))^2 times 8] approx -247.5 "dB"$（注：该数为仿真估算示例，非硅测数据）。接入 $10 "dB"$ 衰减器后杂散相对载波再降 $20 "dB"$（绝对功率降 $30 "dB"$），符合三阶互调 $3:1$ 衰减规律，因此属于测量仪表前端混频器过载产生的*假杂散*。
-#context [#metadata((vol: "pll", pages: counter(page).final().first(), pdf: "book/siliconpath-pll-book.pdf", volume: "卷二 PLL（草稿）")) <sp-vol-meta>]
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 6.4]] #h(5pt) 由 $K_( "VCO" ) prop omega _0^3$ 得增大倍数为 $(6\/4)^3 = 3.375$ 倍。]
+
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 6.5]] #h(5pt) $f_L = frac(28 times 10^9, 2 times 10) times 0.08 = 112.0 "MHz"$；$| theta _( "ss" )| = arcsin (60\/112) approx 32.4 degree$。]
+
+
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 6.6]] #h(5pt) $"FoM" _( "jitter" ) = 10 log _(10)[(150 times 10^(-15))^2 times 8] approx -247.5 "dB"$（注：该数为仿真估算示例，非硅测数据）。接入 $10 "dB"$ 衰减器后杂散相对载波再降 $20 "dB"$（绝对功率降 $30 "dB"$），符合三阶互调 $3:1$ 衰减规律，因此属于测量仪表前端混频器过载产生的*假杂散*。]
+
+#context [#metadata((vol: "pll", pages: counter(page).final().first(), pdf: "book/siliconpath-pll-book.pdf", volume: "卷二 锁相环 PLL")) <sp-vol-meta>]

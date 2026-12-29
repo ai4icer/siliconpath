@@ -2,56 +2,47 @@
 
 [![validate](https://github.com/ai4icer/siliconpath/actions/workflows/validate.yml/badge.svg)](https://github.com/ai4icer/siliconpath/actions/workflows/validate.yml)
 
-**Learn chip & hardware design as a graph, not a pile of papers.**
-**把芯片与硬件设计学成一张图，而不是一堆论文。**
+**把芯片与硬件设计学成一张图，而不是一堆散乱论文。**  
+**Learn chip & hardware design as a connected graph, not a pile of papers.**
 
-SiliconPath is an open, machine-validated concept graph for hardware
-design. Pick a domain, tell it what you already know, and get a
-0 → 1 → 10 → 50 → 100 learning path where every step carries intuition,
-a model, a worked example, misconceptions, a checkpoint, and evidence
-anchors. Humans and AI agents contribute together — under one schema,
-with automated error checking.
+在线互动教材：**https://ai4icer.github.io/siliconpath/**
 
-**Why:** the traditional path is years of whole-course prerequisites
-(calculus, physics, analog circuits, signals & systems…) before you
-touch a PLL, with heavy repetition and forgetting along the way.
-SiliconPath slices prerequisites into just-in-time micro-nodes
-(~45–65 for PLL, not semesters), builds in retrieval practice and
-spaced review, gates progress on demonstrated mastery, and uses AI as
-a Socratic tutor — so a high-school student can grow into a domain
-expert by mastery, not by semesters served.
+SiliconPath 是一套面向零基础到进阶工程师的开源芯片设计互动教科书与机器可校验概念图谱。传统路径往往要求先啃完数学期高等数学、信号与系统、模拟电路才能碰锁相环或数据转换器；SiliconPath 将前置数理拆解为 3–8 分钟即学即用的课内微切片，用有向无环图（DAG）串联五个核心领域的全部概念节点，每一课均包含问题驱动开场、物理直觉、慢镜头公式推导、纯代码矢量原理图、实时物理仿真、工程算例与自动判分测验，并与五卷 Typst 排版的教材 PDF 同源双向锚定。
 
-## Status
+## 五卷内容与规模
 
-Live across **all 5 core domains**: **Analog** (12), **PLL** (18), **ADC** (18), **RF Front-Ends** (12), and **Digital & Systems** (12) — **72 concept nodes** (`72/72` full Chinese interactive lessons, `288` auto-graded lesson quizzes) + **52 prerequisite micro-nodes** (`52/52` Chinese micro-slices, `52` auto-graded micro quizzes) = **124 validated nodes, 340 auto-graded questions**, **6 real-time pure-Canvas physics animations**, **38 code-generated XML-valid SVGs**, and **25 bidirectional web↔PDF textbook anchors** ([roadmap](docs/ROADMAP.md)).
-Note: PLL & ADC machine nodes are cross-model reviewed; Analog, RF, Digital nodes and Chinese lessons/PDFs are drafts pending cross-model and human domain review.
-Site: https://ai4icer.github.io/siliconpath/
+全站与五卷同源教材已完整覆盖芯片设计五大核心领域（**72 个核心概念节点 + 52 个前置微切片 = 124 个校验节点**，**86 张纯代码生成矢量原理图**，**6 个实时 Canvas 物理交互仿真**，**340 道自动判分题**，**72/72 节点与五卷 PDF 精确页码双向锚定**）：
 
-## Layout
+1. **卷一 · 模拟集成电路基础**（12 课 · [PDF 教材](book/siliconpath-vol1-analog.pdf)）：MOS 器件物理、单级放大与电流镜、差分对与噪声、负反馈与米勒频率补偿、带隙基准、LDO 与共质心版图 / PVT 签核。
+2. **卷二 · 锁相环与频率综合 PLL**（18 课 · [PDF 教材](book/siliconpath-pll-book.pdf)）：相位噪声与积分抖动、PFD/电荷泵二型环路稳定性、LC/环形 VCO 相噪机制、参考杂散、$\Sigma\Delta$ 小数分频、ADPLL/TDC/DCO 与注入锁定。
+3. **卷三 · 数据转换器 ADC/DAC**（18 课 · [PDF 教材](book/siliconpath-vol3-adc.pdf)）：奈奎斯特采样与混叠、量化噪声与 ENOB、自举与底板采样开关、StrongARM 比较器、SAR / 流水线 / 时间交织 / $\Sigma\Delta$ 调制与混合架构。
+4. **卷四 · 射频前端 RFIC**（12 课 · [PDF 教材](book/siliconpath-vol4-rf.pdf)）：$50\ \Omega$ 阻抗变换与史密斯圆图、片上螺旋电感、Friis 级联噪声系数与 IIP3、源极退化 LNA、混频器与本振倒易混频、功放与毫米波相控阵。
+5. **卷五 · 数字与混合信号系统**（12 课 · [PDF 教材](book/siliconpath-vol5-digital.pdf)）：CMOS 反相器延迟与功耗、静态时序分析（STA）、跨时钟域（CDC）与异步 FIFO、供电完整性（PDN）、6T SRAM、高速 SerDes 均衡/CDR 与全芯片协同签核。
 
-- `content/<domain>/*.md` — concept nodes (Markdown + YAML frontmatter)
-- `lessons/<domain>/*.json` — full Chinese interactive lessons & micro-slices (`340` auto-graded items)
-- `site/` — 3-entry landing, pan/zoom DAG graph, lesson renderer, 6 Canvas physics simulations, `site/figs/*.svg`
-- `book/` — Typst single-source textbook PDFs (`vol1` analog 24 pp + `vol2` PLL 29 pp) & `anchors.json`
-- `schema/unit.schema.json` — the one content schema
-- `tools/validate.py` — L1/L2 + `--full` closed-loop validator (anchors, topo order, SVGs, JSON escapes, STATE sync, hashed privacy)
-- `tools/test_platform.js` — pure Node platform & L3 physics verification suite (5 capstones, spaced review, 6 physics models, 340 quizzes)
-- `tools/make_site_figs.py` — pure-Python deterministic SVG diagram generator
+详细节点路线见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
-## Validate
+## 仓库结构
+
+- `content/<domain>/*.md` — 概念节点与前置微节点定义（Markdown + YAML schema）
+- `lessons/<domain>/*.json` — 72 节中文互动详课与 52 个前置微切片（含破障卡片、慢镜头推导与 340 道判分题）
+- `site/` — 三入口首页、分步翻页/全文连读互动课渲染器、可缩放 DAG 知识图谱、6 个实时物理仿真与 `site/figs/*.svg`
+- `book/` — 五卷 Typst 同源教材章节源码、`book/figs/*.svg` 矢量图生成器、编译管线 `book/build_book.py` 与 `book/anchors.json`
+- `schema/unit.schema.json` — 节点元数据校验 Schema
+- `tools/validate.py` — 图谱 DAG、五卷双向页码锚点、拓扑序、SVG XML 与仓库卫生校验器
+- `tools/test_platform.js` — 路径编译器、1/3/7/21 天间隔复习、6 个物理仿真模型与 340 道题库回归测试
+
+## 本地校验与构建
 
 ```bash
 pip install pyyaml
+python3 book/build_book.py --vol all
+python3 tools/build_site_data.py
 python3 tools/validate.py content
 python3 tools/validate.py content --full
 node tools/test_platform.js
 ```
 
-## Contribute
+## 贡献与许可
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). AI agents: read
-[AGENTS.md](AGENTS.md) first — disclosure and evidence rules are strict.
-
-## License
-
-Content CC BY-SA 4.0, code MIT. See [LICENSE.md](LICENSE.md).
+贡献规范见 [CONTRIBUTING.md](CONTRIBUTING.md)。  
+教材与课程内容采用 CC BY-SA 4.0 许可，代码采用 MIT 许可，详见 [LICENSE.md](LICENSE.md)。

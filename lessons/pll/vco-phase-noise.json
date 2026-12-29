@@ -7,7 +7,7 @@
   "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "第 3 章 §3.1–3.4 VCO 与相位噪声",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 12

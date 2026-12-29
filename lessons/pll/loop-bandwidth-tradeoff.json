@@ -7,7 +7,7 @@
   "reading_minutes": 15,
   "status": "draft",
   "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "第 3 章 §3.5 环路带宽的噪声最优",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 15

@@ -42,10 +42,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "2.4 内置 DAC、基准抽流建立与 DNL / INL 数字校准",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 10
+    "page": 16
    }
   },
   {
@@ -85,10 +85,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "2.2 动态锁存比较器（StrongARM Latch）：零静态功耗的正反馈撕裂机",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 8
+    "page": 13
    }
   },
   {
@@ -128,10 +128,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "2.4 内置 DAC、基准抽流建立与 DNL / INL 数字校准",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 10
+    "page": 16
    }
   },
   {
@@ -171,10 +171,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "第 2 章 并行冲刺与二分天平：Flash、动态比较器、SAR ADC 与静态校准",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 8
+    "page": 12
    }
   },
   {
@@ -218,10 +218,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "4.3 相干采样验证铁律与前沿时域转换器（VCO-Based ADC）",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 19
+    "page": 32
    }
   },
   {
@@ -265,10 +265,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 14
+    "page": 24
    }
   },
   {
@@ -312,10 +312,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "4.2 低功耗能效标尺（Walden vs Schreier FoM）与现代混合架构浪潮",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 18
+    "page": 31
    }
   },
   {
@@ -359,10 +359,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 14
+    "page": 24
    }
   },
   {
@@ -397,7 +397,7 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "第 1 章 从连续世界到数字码字：采样、量化、频谱指标与采样保持",
     "pdf": "book/siliconpath-vol3-adc.pdf",
     "page": 3
@@ -444,10 +444,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "4.2 低功耗能效标尺（Walden vs Schreier FoM）与现代混合架构浪潮",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 18
+    "page": 31
    }
   },
   {
@@ -491,10 +491,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "4.3 相干采样验证铁律与前沿时域转换器（VCO-Based ADC）",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 19
+    "page": 32
    }
   },
   {
@@ -534,10 +534,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "第 3 章 流水线并发与超高速交织：Pipeline ADC、1.5-bit 冗余纠错与 GSPS 天花板",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 13
+    "page": 21
    }
   },
   {
@@ -577,10 +577,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、自举开关与底板关断",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 5
+    "page": 7
    }
   },
   {
@@ -620,7 +620,7 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "1.1 采样定理与混叠：为什么电影里的马车轮子会倒着转？",
     "pdf": "book/siliconpath-vol3-adc.pdf",
     "page": 3
@@ -663,10 +663,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "2.3 逐次逼近（SAR）ADC：电荷守恒再分配的无运放魔法",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 9
+    "page": 15
    }
   },
   {
@@ -710,10 +710,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "第 4 章 过采样噪声整形、混合架构与能效边界：从 ΣΔ 到时域转换器",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 17
+    "page": 28
    }
   },
   {
@@ -753,10 +753,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "1.3 动态频谱体检：SNR、THD、SFDR、SNDR 与诚实标尺 ENOB",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "page": 4
+    "page": 5
    }
   },
   {
@@ -791,7 +791,7 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷三 ADC/DAC（草稿）",
+    "volume": "卷三 数据转换器",
     "chapter": "第 1 章 从连续世界到数字码字：采样、量化、频谱指标与采样保持",
     "pdf": "book/siliconpath-vol3-adc.pdf",
     "page": 3
@@ -838,10 +838,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（草稿）",
+    "volume": "卷一 模拟基础",
     "chapter": "第 4 章 带隙基准与低压差稳压器（LDO）：打造芯片里的定海神针",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "page": 31
+    "page": 51
    }
   },
   {
@@ -881,10 +881,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（草稿）",
+    "volume": "卷一 模拟基础",
     "chapter": "1.5 电流镜与偏置网络：怎么精准“复印”电流？",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "page": 7
+    "page": 10
    }
   },
   {
@@ -928,10 +928,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（草稿）",
+    "volume": "卷一 模拟基础",
     "chapter": "第 2 章 差分对与噪声：拒绝共模，听见微伏",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "page": 10
+    "page": 15
    }
   },
   {
@@ -971,10 +971,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（草稿）",
+    "volume": "卷一 模拟基础",
     "chapter": "第 3 章 负反馈、频率补偿与运算放大器",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "page": 25
+    "page": 40
    }
   },
   {
@@ -1018,10 +1018,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（草稿）",
+    "volume": "卷一 模拟基础",
     "chapter": "1.6 超越平方律：gm/ID 方法学与噪声效率",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "page": 8
+    "page": 11
    }
   },
   {
@@ -1056,7 +1056,7 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（草稿）",
+    "volume": "卷一 模拟基础",
     "chapter": "第 1 章 从一根 MOS 管到单级放大器与电流镜",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 3
@@ -1107,10 +1107,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（草稿）",
+    "volume": "卷一 模拟基础",
     "chapter": "第 5 章 模拟版图匹配、寄生提取与全角 PVT 签核",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "page": 37
+    "page": 60
    }
   },
   {
@@ -1154,10 +1154,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（草稿）",
+    "volume": "卷一 模拟基础",
     "chapter": "4.3 低压差线性稳压器（LDO）：移动的双极点与中频 PSRR 谷底",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "page": 33
+    "page": 55
    }
   },
   {
@@ -1202,7 +1202,7 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（草稿）",
+    "volume": "卷一 模拟基础",
     "chapter": "第 1 章 从一根 MOS 管到单级放大器与电流镜",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 3
@@ -1245,10 +1245,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（草稿）",
+    "volume": "卷一 模拟基础",
     "chapter": "2.5 噪声：热噪声与闪烁噪声",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "page": 17
+    "page": 27
    }
   },
   {
@@ -1292,10 +1292,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（草稿）",
+    "volume": "卷一 模拟基础",
     "chapter": "3.3 OTA 与运算放大器：单级折叠 vs 两级米勒怎么选？",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "page": 28
+    "page": 46
    }
   },
   {
@@ -1335,18 +1335,18 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷一 模拟基础（草稿）",
+    "volume": "卷一 模拟基础",
     "chapter": "1.2 共源放大器（CS）：把电流变回电压",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "page": 4
+    "page": 5
    }
   },
   {
    "id": "digital.ams-soc-verification",
    "domain": "digital",
    "stage": 100,
-   "title_en": "AMS SoC Co-Verification, DFT, and AI-Assisted Design",
-   "title_zh": "数模混合（AMS）全芯片协同验证、DFT 与 AI 辅助设计",
+   "title_en": "AMS SoC Co-Verification and DFT Sign-Off",
+   "title_zh": "数模混合（AMS）全芯片协同验证与 DFT 量产测试",
    "status": "draft",
    "file": "content/digital/ams-soc-verification.md",
    "prereqs": [
@@ -1390,10 +1390,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷五 数字与系统（草稿）",
+    "volume": "卷五 数字与系统",
     "chapter": "3.3 数模混合 SoC 顶层协同验证：实数建模（RNM）与五卷知识闭环",
     "pdf": "book/siliconpath-vol5-digital.pdf",
-    "page": 16
+    "page": 24
    }
   },
   {
@@ -1441,10 +1441,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷五 数字与系统（草稿）",
+    "volume": "卷五 数字与系统",
     "chapter": "3.2 时钟数据恢复（CDR）与 10^{-12} 抖动预算：在没有钟的河流里稳踩浪尖",
     "pdf": "book/siliconpath-vol5-digital.pdf",
-    "page": 15
+    "page": 23
    }
   },
   {
@@ -1488,10 +1488,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷五 数字与系统（草稿）",
+    "volume": "卷五 数字与系统",
     "chapter": "第 2 章 时钟与跨时钟域、供电完整性、SRAM 存储器与 RTL-to-GDSII 签核流水线",
     "pdf": "book/siliconpath-vol5-digital.pdf",
-    "page": 8
+    "page": 11
    }
   },
   {
@@ -1535,7 +1535,7 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷五 数字与系统（草稿）",
+    "volume": "卷五 数字与系统",
     "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与静态时序分析（STA）",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 3
@@ -1578,10 +1578,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷五 数字与系统（草稿）",
+    "volume": "卷五 数字与系统",
     "chapter": "第 3 章 高速串行链路（SerDes）与数模混合 SoC 顶层闭环：全书五卷大会师",
     "pdf": "book/siliconpath-vol5-digital.pdf",
-    "page": 14
+    "page": 20
    }
   },
   {
@@ -1621,10 +1621,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷五 数字与系统（草稿）",
+    "volume": "卷五 数字与系统",
     "chapter": "1.2 当导线比晶体管还慢：分布式 RC 平方灾难、中继器分段与邻线串扰",
     "pdf": "book/siliconpath-vol5-digital.pdf",
-    "page": 4
+    "page": 5
    }
   },
   {
@@ -1659,7 +1659,7 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷五 数字与系统（草稿）",
+    "volume": "卷五 数字与系统",
     "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与静态时序分析（STA）",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 3
@@ -1706,10 +1706,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷五 数字与系统（草稿）",
+    "volume": "卷五 数字与系统",
     "chapter": "2.3 片上存储器（6T SRAM）：读稳定与写翻转的蝴蝶曲线拔河",
     "pdf": "book/siliconpath-vol5-digital.pdf",
-    "page": 10
+    "page": 14
    }
   },
   {
@@ -1753,10 +1753,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷五 数字与系统（草稿）",
+    "volume": "卷五 数字与系统",
     "chapter": "2.2 供电完整性（Power Integrity）：静态 IR 压降、L·di/dt 弹跳与多级去耦目标阻抗",
     "pdf": "book/siliconpath-vol5-digital.pdf",
-    "page": 9
+    "page": 13
    }
   },
   {
@@ -1804,10 +1804,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷五 数字与系统（草稿）",
+    "volume": "卷五 数字与系统",
     "chapter": "2.4 从 Verilog 代码到光刻掩膜：RTL-to-GDSII 物理实现六道铁关",
     "pdf": "book/siliconpath-vol5-digital.pdf",
-    "page": 11
+    "page": 16
    }
   },
   {
@@ -1855,10 +1855,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷五 数字与系统（草稿）",
+    "volume": "卷五 数字与系统",
     "chapter": "3.1 损耗信道、码间串扰（ISI）与 CTLE + DFE 双剑张开闭死眼图",
     "pdf": "book/siliconpath-vol5-digital.pdf",
-    "page": 15
+    "page": 21
    }
   },
   {
@@ -1898,10 +1898,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷五 数字与系统（草稿）",
+    "volume": "卷五 数字与系统",
     "chapter": "1.3 静态时序分析（STA）：下一拍赶场的 Setup 与同一拍防窜的 Hold",
     "pdf": "book/siliconpath-vol5-digital.pdf",
-    "page": 5
+    "page": 6
    }
   },
   {
@@ -1941,10 +1941,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "5.1 为什么数字化",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 24
+    "page": 38
    }
   },
   {
@@ -1987,10 +1987,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "6.1 背景校准",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 29
+    "page": 45
    }
   },
   {
@@ -2030,10 +2030,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "2.4 三阶环路与控制电压纹波",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 11
+    "page": 17
    }
   },
   {
@@ -2077,10 +2077,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "5.3 数控振荡器（DCO）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 25
+    "page": 41
    }
   },
   {
@@ -2120,10 +2120,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "5.4 数字环路滤波器（DLF）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 27
+    "page": 42
    }
   },
   {
@@ -2163,10 +2163,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "2.1 从鉴相器到电荷泵",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 9
+    "page": 13
    }
   },
   {
@@ -2210,10 +2210,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "第四章 小数分频与 Sigma-Delta 调制",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 20
+    "page": 31
    }
   },
   {
@@ -2252,10 +2252,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "6.4 前沿时钟综合架构",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 32
+    "page": 50
    }
   },
   {
@@ -2294,10 +2294,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "6.2 注入锁定",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 30
+    "page": 47
    }
   },
   {
@@ -2332,10 +2332,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "第一章 为什么需要锁相环",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 3
+    "page": 4
    }
   },
   {
@@ -2369,10 +2369,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "3.5 环路带宽的噪声最优",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 17
+    "page": 27
    }
   },
   {
@@ -2412,10 +2412,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "2.2 环路的线性模型",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 9
+    "page": 14
    }
   },
   {
@@ -2454,10 +2454,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "6.3 建模与验证",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 31
+    "page": 49
    }
   },
   {
@@ -2497,10 +2497,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "1.5 相位噪声与抖动",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 6
+    "page": 10
    }
   },
   {
@@ -2545,10 +2545,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "2.4 三阶环路与控制电压纹波",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 11
+    "page": 17
    }
   },
   {
@@ -2588,10 +2588,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "5.2 时间数字转换器（TDC）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 24
+    "page": 39
    }
   },
   {
@@ -2631,10 +2631,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "3.1 LC 振荡器如何起振",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 14
+    "page": 21
    }
   },
   {
@@ -2669,10 +2669,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷二 PLL（草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "第一章 为什么需要锁相环",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 3
+    "page": 4
    }
   },
   {
@@ -2720,10 +2720,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷四 RF 前端（草稿）",
+    "volume": "卷四 射频前端",
     "chapter": "3.3 无线系统链路预算与毫米波（mmWave）相控阵突围",
     "pdf": "book/siliconpath-vol4-rf.pdf",
-    "page": 15
+    "page": 22
    }
   },
   {
@@ -2767,7 +2767,7 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷四 RF 前端（草稿）",
+    "volume": "卷四 射频前端",
     "chapter": "第 1 章 射频世界的入场券：50 Ω 阻抗匹配、片上螺旋电感、噪声系数与线性度截点",
     "pdf": "book/siliconpath-vol4-rf.pdf",
     "page": 3
@@ -2805,7 +2805,7 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷四 RF 前端（草稿）",
+    "volume": "卷四 射频前端",
     "chapter": "第 1 章 射频世界的入场券：50 Ω 阻抗匹配、片上螺旋电感、噪声系数与线性度截点",
     "pdf": "book/siliconpath-vol4-rf.pdf",
     "page": 3
@@ -2852,10 +2852,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷四 RF 前端（草稿）",
+    "volume": "卷四 射频前端",
     "chapter": "1.3 接收链的两难拔河：Friis 级联噪声系数 vs 双音三阶截点 IIP3",
     "pdf": "book/siliconpath-vol4-rf.pdf",
-    "page": 5
+    "page": 6
    }
   },
   {
@@ -2899,10 +2899,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷四 RF 前端（草稿）",
+    "volume": "卷四 射频前端",
     "chapter": "3.3 无线系统链路预算与毫米波（mmWave）相控阵突围",
     "pdf": "book/siliconpath-vol4-rf.pdf",
-    "page": 15
+    "page": 22
    }
   },
   {
@@ -2950,10 +2950,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷四 RF 前端（草稿）",
+    "volume": "卷四 射频前端",
     "chapter": "第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与本振倒易混频",
     "pdf": "book/siliconpath-vol4-rf.pdf",
-    "page": 8
+    "page": 11
    }
   },
   {
@@ -3001,10 +3001,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷四 RF 前端（草稿）",
+    "volume": "卷四 射频前端",
     "chapter": "2.2 下变频混频器与倒易混频（Reciprocal Mixing）：本振裙边如何害死接收机？",
     "pdf": "book/siliconpath-vol4-rf.pdf",
-    "page": 9
+    "page": 14
    }
   },
   {
@@ -3052,10 +3052,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷四 RF 前端（草稿）",
+    "volume": "卷四 射频前端",
     "chapter": "2.2 下变频混频器与倒易混频（Reciprocal Mixing）：本振裙边如何害死接收机？",
     "pdf": "book/siliconpath-vol4-rf.pdf",
-    "page": 9
+    "page": 14
    }
   },
   {
@@ -3099,10 +3099,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷四 RF 前端（草稿）",
+    "volume": "卷四 射频前端",
     "chapter": "1.3 接收链的两难拔河：Friis 级联噪声系数 vs 双音三阶截点 IIP3",
     "pdf": "book/siliconpath-vol4-rf.pdf",
-    "page": 5
+    "page": 6
    }
   },
   {
@@ -3142,10 +3142,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷四 RF 前端（草稿）",
+    "volume": "卷四 射频前端",
     "chapter": "1.2 片上螺旋电感的低 Q 宿命：硅片上最昂贵也最娇贵的元件",
     "pdf": "book/siliconpath-vol4-rf.pdf",
-    "page": 4
+    "page": 5
    }
   },
   {
@@ -3189,10 +3189,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷四 RF 前端（草稿）",
+    "volume": "卷四 射频前端",
     "chapter": "第 3 章 功率放大器、正交收发架构、链路预算与毫米波相控阵",
     "pdf": "book/siliconpath-vol4-rf.pdf",
-    "page": 13
+    "page": 19
    }
   },
   {
@@ -3240,10 +3240,10 @@ const SILICONPATH_DATA = {
    },
    "has_full_lesson": true,
    "book_anchor": {
-    "volume": "卷四 RF 前端（草稿）",
+    "volume": "卷四 射频前端",
     "chapter": "3.2 收发机架构演进：镜像幽灵、为什么必须分 I / Q 正交两路？",
     "pdf": "book/siliconpath-vol4-rf.pdf",
-    "page": 14
+    "page": 21
    }
   }
  ],
@@ -4287,38 +4287,38 @@ const SILICONPATH_DATA = {
   "micro_count": 52,
   "full_lesson_count": 72,
   "zh_micro_count": 52,
-  "vol1_pdf_pages": 40,
-  "pll_pdf_pages": 33,
-  "vol3_pdf_pages": 21,
-  "vol4_pdf_pages": 17,
-  "vol5_pdf_pages": 18,
-  "total_pdf_pages": 129,
+  "vol1_pdf_pages": 66,
+  "pll_pdf_pages": 52,
+  "vol3_pdf_pages": 35,
+  "vol4_pdf_pages": 25,
+  "vol5_pdf_pages": 27,
+  "total_pdf_pages": 205,
   "anchored_node_count": 72,
   "volumes": {
    "pll": {
-    "label": "卷二 PLL（草稿）",
+    "label": "卷二 锁相环 PLL",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "pages": 33
+    "pages": 52
    },
    "vol1": {
-    "label": "卷一 模拟基础（草稿）",
+    "label": "卷一 模拟基础",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "pages": 40
+    "pages": 66
    },
    "vol3": {
-    "label": "卷三 ADC/DAC（草稿）",
+    "label": "卷三 数据转换器",
     "pdf": "book/siliconpath-vol3-adc.pdf",
-    "pages": 21
+    "pages": 35
    },
    "vol4": {
-    "label": "卷四 RF 前端（草稿）",
+    "label": "卷四 射频前端",
     "pdf": "book/siliconpath-vol4-rf.pdf",
-    "pages": 17
+    "pages": 25
    },
    "vol5": {
-    "label": "卷五 数字与系统（草稿）",
+    "label": "卷五 数字与系统",
     "pdf": "book/siliconpath-vol5-digital.pdf",
-    "pages": 18
+    "pages": 27
    }
   }
  }

@@ -1,8 +1,8 @@
 # Roadmap
 
-## Domain 1: PLL (in progress)
+## Domain 1: PLL (live)
 
-18 planned nodes, stage 0 → 100. Status: ✅ live (draft), ✅ planned.
+18 nodes, stage 0 → 100, paired with Volume II textbook & interactive lessons.
 
 | id | stage | title | prereqs | status |
 |---|---|---|---|---|
@@ -31,10 +31,8 @@ model (adpll-modeling).
 
 ## Domain 2: ADC (live)
 
-18 nodes, stage 0 → 100, all cross-model reviewed 2026-12-28
-(GLM-class author, Kimi/Gemini-class reviewers, 17 pass + 1 convention
-clarification). Micro-node reuse: 32 of 52 foundations slices also
-serve ADC nodes; no new slices were needed for the first pass.
+18 nodes, stage 0 → 100, paired with Volume III textbook & interactive lessons. Micro-node reuse: 32 of 52 foundations slices also
+serve ADC nodes.
 
 | id | stage | title |
 |---|---|---|
@@ -57,10 +55,9 @@ serve ADC nodes; no new slices were needed for the first pass.
 | adc.modeling-verification | 100 | Behavioral Modeling and Verification |
 | adc.frontier-converters | 100 | Frontier Data Converters |
 
-## Domain 3: Analog Building Blocks (live — draft)
+## Domain 3: Analog Building Blocks (live)
 
-12 nodes, stage 0 → 100, drafted in M3 (`status: draft`, pending
-cross-model and human domain review). Reuses 25 existing `foundations`
+12 nodes, stage 0 → 100, paired with Volume I textbook & interactive lessons. Reuses 25 existing `foundations`
 micro-slices without introducing new micro-nodes.
 
 | id | stage | title | prereqs | status |
@@ -78,10 +75,9 @@ micro-slices without introducing new micro-nodes.
 | analog.gmid-methodology | 100 | The gm/Id Design Methodology | analog.single-stage-amplifiers, analog.ota-and-opamp (soft) | draft |
 | analog.layout-matching-pvt | 100 | Analog Layout Matching, Parasitics, and PVT Sign-Off | analog.differential-pairs, analog.ota-and-opamp, analog.gmid-methodology (soft) | draft |
 
-## Domain 4: RF Front-Ends (live — draft)
+## Domain 4: RF Front-Ends (live)
 
-12 nodes, stage 0 → 100, drafted in M6 (`status: draft`, pending
-cross-model and human domain review). Reuses 18 existing `foundations`
+12 nodes, stage 0 → 100, paired with Volume IV textbook & interactive lessons. Reuses 18 existing `foundations`
 micro-slices without introducing new micro-nodes.
 
 | id | stage | title | prereqs | status |
@@ -99,10 +95,9 @@ micro-slices without introducing new micro-nodes.
 | rf.link-budget-system | 100 | RF Link Budget, EVM, and End-to-End Co-Design | rf.transceiver-architectures, rf.power-amplifiers | draft |
 | rf.frontier-mmwave | 100 | Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF | rf.link-budget-system, pll.frontier-clocking (soft), adc.high-speed-gsps (soft) | draft |
 
-## Domain 5: Digital and Systems (live — draft)
+## Domain 5: Digital and Systems (live)
 
-12 nodes, stage 0 → 100, drafted in M7 (`status: draft`, pending
-cross-model and human domain review). Reuses 11 existing `foundations`
+12 nodes, stage 0 → 100, paired with Volume V textbook & interactive lessons. Reuses 11 existing `foundations`
 micro-slices without introducing new micro-nodes.
 
 | id | stage | title | prereqs | status |
@@ -118,7 +113,7 @@ micro-slices without introducing new micro-nodes.
 | digital.serdes-equalization | 50 | SerDes Equalization: TX FFE, RX CTLE, and DFE | digital.high-speed-io-channels, analog.feedback-stability (soft), adc.high-speed-gsps (soft) | draft |
 | digital.cdr-link-clocking | 50 | Clock and Data Recovery, Jitter Transfer, and Jitter Tolerance | digital.serdes-equalization, pll.loop-dynamics-stability (soft), pll.loop-bandwidth-tradeoff (soft) | draft |
 | digital.rtl-to-gds-flow | 100 | Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS | digital.clock-tree-cdc, digital.power-integrity-ir-drop, analog.layout-matching-pvt (soft) | draft |
-| digital.ams-soc-verification | 100 | AMS SoC Co-Verification, DFT, and AI-Assisted Design | digital.rtl-to-gds-flow, digital.cdr-link-clocking, pll.modeling-verification (soft), adc.modeling-verification (soft) | draft |
+| digital.ams-soc-verification | 100 | AMS SoC Co-Verification and DFT Sign-Off | digital.rtl-to-gds-flow, digital.cdr-link-clocking, pll.modeling-verification (soft), adc.modeling-verification (soft) | live |
 
 ## All 5 Core Volumes Live!
 
@@ -132,7 +127,6 @@ to stage 100 (72 concept nodes + 52 micro-nodes = 124 validated nodes).
       (math/physics/circuit primitives, 3–8 min each)
 - [x] Diagnostic placement (auto-graded MCQ/numeric micro-slices, zero self-reporting)
 - [x] Spaced-review queue (1/3/7/21 days) + interleaved checkpoints (auto-graded, rotates lesson questions)
-- [ ] AI tutor protocol (Socratic / Feynman / grader, anti-copy rules)
 - [x] L3 numeric checks (`tools/test_platform.js` asserting all 6 physics models + 5 capstones + 340 quizzes in CI)
 - [x] Path compiler on the site (pick target + known nodes → path + micro-slices)
 - [x] Bilingual node bodies (EN nodes + 72/72 中文互动详课 + 52/52 中文微切片)

@@ -70,7 +70,8 @@
         || (route === "graph" && target === "graph")
         || (route === "animations" && target === "animations")
         || (route.startsWith("lesson") && target === "lesson")
-        || (route === "planner" && target === "planner");
+        || (route === "planner" && target === "planner")
+        || (route === "books" && target === "books");
       a.classList.toggle("active", active);
     });
   }
@@ -218,25 +219,13 @@
       </section>
 
       <section class="home-section">
-        <div class="section-head"><div><h2>怎么学</h2><p>掌握程度只看判分结果，不靠“感觉学会了”。</p></div></div>
+        <div class="section-head"><div><h2>怎么学</h2><p>每一课按单页节奏推进，掌握程度用判分结果验证。</p></div></div>
         <div class="how-grid">
-          <div class="how-step"><div class="n">1</div><h3>一课一个概念</h3><p>问题开场 → 直觉 → 公式 → 交互动画 → 例题与工程点评，配图全部由代码生成。</p></div>
-          <div class="how-step"><div class="n">2</div><h3>缺什么补什么</h3><p>${data.micro.length} 个 3–8 分钟的前置微切片嵌在课里，从侧栏打开，不必先学完整门高数或模电。</p></div>
+          <div class="how-step"><div class="n">1</div><h3>单页聚焦，不堆满屏</h3><p>问题开场 → 物理直觉 → 慢镜头推导 → 交互仿真 → 算例与测试，支持分页精读与全文连读。</p></div>
+          <div class="how-step"><div class="n">2</div><h3>缺什么当场补什么</h3><p>${data.micro.length} 个 3–8 分钟的前置微切片按需从侧栏滑出，不必先啃完整门高数或模电。</p></div>
           <div class="how-step"><div class="n">3</div><h3>判分过关，按时复习</h3><p>答对过关题，图谱节点才变绿；之后按 1 / 3 / 7 / 21 天自动安排复习，每次换一道题。</p></div>
         </div>
-      </section>
-
-      <div class="home-note">
-        <span>内容由 AI 协作起草、机器校验，尚未经人工终审；数字均注明假设条件，仿真结果不等同硅片实测。</span>
-        <span class="links">
-          <a href="#animations">动画实验室</a>
-          ${DOMAINS.map(d => {
-            const vp = volPagesOf(d.volKey);
-            const pdfHref = (volsMeta[d.volKey] && volsMeta[d.volKey].pdf) || d.pdf;
-            return vp ? `<a href="${M.esc(pdfHref)}" target="_blank" rel="noopener">${d.vol} PDF（${vp} 页）</a>` : "";
-          }).join("")}
-        </span>
-      </div>`;
+      </section>`;
 
     appEl.querySelectorAll("[data-suggest]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -759,6 +748,53 @@
     }
   }
 
+  function renderBooks() {
+    const stats = data.meta_stats || {};
+    const volsMeta = (lessons.anchors && lessons.anchors.volumes) || stats.volumes || {};
+    const anchorsMap = (lessons.anchors && lessons.anchors.anchors) || {};
+    const totalPages = stats.total_pdf_pages || Object.values(volsMeta).reduce((s, v) => s + (v.pages || 0), 0);
+
+    appEl.innerHTML = `
+      <div class="view-header">
+        <div>
+          <h1>五卷同源教材</h1>
+          <p>共 ${totalPages} 页 Typst 宽留白排版 PDF，与站内 ${data.nodes.length} 节互动课双向精确到页锚定。</p>
+        </div>
+      </div>
+      <div class="books-shelf">
+        ${DOMAINS.map(d => {
+          const vm = volsMeta[d.volKey] || {};
+          const pdfHref = vm.pdf || d.pdf;
+          const pages = vm.pages || 0;
+          const vnodes = data.nodes
+            .filter(n => n.domain === d.key)
+            .sort((a, b) => ((anchorsMap[a.id] && anchorsMap[a.id].page) || 999) - ((anchorsMap[b.id] && anchorsMap[b.id].page) || 999));
+          return `<section class="panel book-vol-panel" data-d="${d.key}">
+            <div class="book-vol-head">
+              <div>
+                <span class="domain-tag" data-d="${d.key}">${d.vol} · ${M.esc(d.name)}</span>
+                <h2 style="margin:8px 0 4px">${M.esc(vm.label || (d.vol + " " + d.name))}</h2>
+                <p class="muted" style="margin:0;font-size:14px">${M.esc(d.desc)} · 共 ${pages} 页 · ${vnodes.length} 个锚定概念</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a class="btn btn-primary btn-sm" href="${M.esc(pdfHref)}" target="_blank" rel="noopener">打开本卷 PDF（${pages} 页）↗</a>
+                <a class="btn btn-ghost btn-sm" href="#lesson/${d.start}">进入互动第一课 →</a>
+              </div>
+            </div>
+            <div class="book-node-grid">
+              ${vnodes.map(n => {
+                const pg = anchorsMap[n.id] ? anchorsMap[n.id].page : (n.book_anchor && n.book_anchor.page);
+                return `<div class="book-node-row">
+                  <a class="bn-lesson" href="#lesson/${M.esc(n.id)}">${M.esc(n.title_zh)}</a>
+                  ${pg ? `<a class="bn-page" href="${M.esc(pdfHref)}#page=${pg}" target="_blank" rel="noopener">PDF p.${pg} ↗</a>` : ""}
+                </div>`;
+              }).join("")}
+            </div>
+          </section>`;
+        }).join("")}
+      </div>`;
+  }
+
   function route() {
     window.SiliconLesson.closeMicroDrawer();
     if (window.SiliconAnimations) window.SiliconAnimations.cleanup();
@@ -769,6 +805,8 @@
       renderGraph(params);
     } else if (path === "animations") {
       renderAnimations();
+    } else if (path === "books") {
+      renderBooks();
     } else if (path.startsWith("lesson/")) {
       const nodeId = path.slice("lesson/".length);
       window.SiliconLesson.render(appEl, nodeId, ctx, params.get("micro"));

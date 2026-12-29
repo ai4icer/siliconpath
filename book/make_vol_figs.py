@@ -1091,11 +1091,11 @@ def gen_vol5():
     # fig_v5_5: PDN IR drop + L*di/dt bounce & multi-tier decap Z_target
     p = [
         panel(16, 54, 344, 214, "(a) 供电网络（PDN）：电阻吃静态 IR，电感炸动态 L·di/dt", ORG),
-        box(28, 114, 62, 44, "VRM", "片外稳压", BLUE_BG, BLUE),
-        ind_h(90, 162, 136, "L_pkg (封装键合)", 3, RED),
-        res_h(162, 232, 136, "R_grid (网格)", ORG),
-        ln(232, 136, 326, 136, INK, 1.8),
-        cap_v(252, 136, 206, "C_decap", GRN),
+        box(24, 114, 58, 44, "VRM", "片外稳压", BLUE_BG, BLUE),
+        ind_h(86, 158, 136, "L_pkg (键合)", 3, RED),
+        res_h(160, 228, 136, "R_grid (网格)", ORG),
+        ln(228, 136, 326, 136, INK, 1.8),
+        cap_v(246, 136, 206, "C_d", GRN),
         gnd(252, 206),
         box(282, 156, 64, 50, "亿万门", "突发翻转!", RED_BG, RED),
         ln(314, 136, 314, 156, RED, 1.8, mk="aR"),
@@ -1106,8 +1106,8 @@ def gen_vol5():
         ln(416, 138, 676, 138, GRN, 1.8, "5 3"),
         tx(672, 131, "目标阻抗上限 Z_target = ΔV_max / I_max", 8.9, GRN, "700", "end"),
         # Without on-die decap peak breaches Z_target!
-        poly([(422, 174), (484, 166), (554, 158), (618, 102), (668, 148)], RED, 1.7, "4 2"),
-        tx(604, 98, "无片上去耦：100 MHz 反谐振峰越界!", 8.8, RED, "700", "middle"),
+        poly([(422, 174), (484, 166), (554, 158), (618, 108), (668, 148)], RED, 1.7, "4 2"),
+        tx(596, 95, "无片上去耦：100 MHz 反谐振峰越界!", 8.6, RED, "700", "middle"),
         # With 3-tier decap
         poly([(422, 176), (484, 172), (546, 168), (614, 154), (670, 162)], BLUE, 2.5),
         tx(464, 206, "板级MLCC", 8.8, MUT, "700"),

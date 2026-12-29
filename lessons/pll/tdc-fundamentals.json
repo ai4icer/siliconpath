@@ -7,7 +7,7 @@
   "reading_minutes": 15,
   "status": "draft",
   "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "第 5 章 §5.2 时间数字转换器（TDC）",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 21

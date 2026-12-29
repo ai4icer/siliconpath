@@ -158,7 +158,6 @@ def load_nodes(full_lessons, anchors_map):
             "claims": meta.get("claims") or [],
             "sections": parse_sections(body),
             "checkpoint": checkpoint(text),
-            "ai_assisted": meta.get("ai_assisted") or {},
         }
     return nodes, node_cards
 

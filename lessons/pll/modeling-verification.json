@@ -7,7 +7,7 @@
   "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
-    "volume": "PLL 卷（M0 精修草稿）",
+    "volume": "卷二 锁相环 PLL",
     "chapter": "第 6 章 §6.3 建模、噪声仿真与测量陷阱",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 27

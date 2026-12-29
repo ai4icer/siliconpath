@@ -2,8 +2,8 @@
   "id": "digital.ams-soc-verification",
   "domain": "digital",
   "stage": 100,
-  "title_zh": "数模混合（AMS）全芯片协同验证、DFT 与 AI 辅助设计",
-  "title_en": "AMS SoC Co-Verification, DFT, and AI-Assisted Design",
+  "title_zh": "数模混合（AMS）全芯片协同验证与 DFT 量产测试",
+  "title_en": "AMS SoC Co-Verification and DFT Sign-Off",
   "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
@@ -32,7 +32,7 @@
       "kind": "opening",
       "heading": "1. 五卷终章：把模拟、PLL、ADC、RF 与数字拧成一颗能出货的真芯片！",
       "body": [
-        "只用晶体管级 SPICE 仿真整颗带 CPU、PLL、ADC、SerDes 的芯片，跑完一次上电启动可能要到你退休。走完 **SiliconPath 五卷闭环**的最后一步，是用**分层协同验证**（SV-RNM 加速全芯片 + SPICE/DSPF 锁死模拟签核）、**DFT 良率测试**（压低漏检 DPM）以及**机器可校验的知识/AI 工作流**把指标一路闭环到量产芯片！"
+        "只用晶体管级 SPICE 仿真整颗带 CPU、PLL、ADC、SerDes 的芯片，跑完一次上电启动可能要到你退休。走完 **SiliconPath 五卷闭环**的最后一步，是用**分层协同验证**（SV-RNM 加速全芯片 + SPICE/DSPF 锁死模拟签核）、**DFT 良率测试**（压低漏检 DPM）以及**自动化回归签核工作流**把指标一路闭环到量产芯片！"
       ],
       "obstacle": {
         "q": "模拟团队的 PLL/ADC 跑 SPICE 拿了满分，数字团队的控制核跑 Verilog 仿真也 100% 通过，为什么拼成一颗 SoC 流片回来一通电却直接变砖头？",
