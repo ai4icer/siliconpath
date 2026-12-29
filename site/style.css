@@ -1143,6 +1143,14 @@ h1, h2, h3 { letter-spacing: -0.015em; }
   border-radius: 8px;
   padding: 7px 12px;
 }
+.en-subhead {
+  margin: 22px 0 10px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+.en-subhead:first-child { margin-top: 0; }
 .micro-tray {
   margin-top: 12px;
   padding: 14px 16px;

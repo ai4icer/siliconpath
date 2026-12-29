@@ -51,6 +51,47 @@
     return html;
   }
 
+  function renderEnglishMarkdown(raw) {
+    const lines = String(raw || "").split(/\r?\n/);
+    const blocks = [];
+    let para = [];
+    let listItems = [];
+    function flushPara() {
+      if (para.length) {
+        blocks.push(`<p>${renderRichText(para.join(" "))}</p>`);
+        para = [];
+      }
+    }
+    function flushList() {
+      if (listItems.length) {
+        blocks.push("<ul>" + listItems.map(li => `<li>${renderRichText(li)}</li>`).join("") + "</ul>");
+        listItems = [];
+      }
+    }
+    lines.forEach(line => {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        flushPara();
+        flushList();
+        return;
+      }
+      const bulletMatch = line.match(/^\s*[-*]\s+(.+)$/);
+      const numMatch = line.match(/^\s*\d+\.\s+(.+)$/);
+      if (bulletMatch || numMatch) {
+        flushPara();
+        listItems.push((bulletMatch || numMatch)[1].trim());
+      } else if (listItems.length && /^\s{2,}\S/.test(line)) {
+        listItems[listItems.length - 1] += " " + trimmed;
+      } else {
+        flushList();
+        para.push(trimmed);
+      }
+    });
+    flushPara();
+    flushList();
+    return blocks.join("");
+  }
+
   function ensureDrawer() {
     let backdrop = document.getElementById("sp-drawer-backdrop");
     let drawer = document.getElementById("sp-drawer");
@@ -136,7 +177,7 @@
       ];
       labels.forEach(([k, label]) => {
         if (card.sections[k]) {
-          html += `<div class="drawer-block"><h3>${label}</h3><p>${renderRichText(card.sections[k])}</p></div>`;
+          html += `<div class="drawer-block"><h3>${label}</h3>${renderEnglishMarkdown(card.sections[k])}</div>`;
         }
       });
       if (card.checkpoint) {
@@ -265,6 +306,61 @@
   function buildLessonPages(lesson, nc) {
     const I = i18n();
     const pages = [];
+
+    // In English mode, lead with native English Concept Guide + Worked Example pages
+    // sourced directly from validated content/<domain>/*.md nodeCards (zero duplicate bundle weight).
+    if (I.isEn() && nc && nc.sections) {
+      const s = nc.sections;
+      let firstFig = null;
+      for (const sec of (lesson.sections || [])) {
+        if (sec.figures && sec.figures.length) { firstFig = sec.figures[0]; break; }
+      }
+      let p1Html = "";
+      if (s.intuition) {
+        p1Html += `<h3 class="en-subhead">Physical Intuition</h3>${renderEnglishMarkdown(s.intuition)}`;
+      }
+      if (firstFig) {
+        p1Html += `<div class="fig-grid"><figure class="fig-card"><img src="${M.esc(firstFig.src)}" alt="${M.esc(lesson.title_en || lesson.id)}"><figcaption>${M.esc(lesson.title_en || "")} — Schematic &amp; Architecture Diagram</figcaption></figure></div>`;
+      }
+      if (s.model) {
+        p1Html += `<h3 class="en-subhead">Core Model &amp; Equations</h3>${renderEnglishMarkdown(s.model)}`;
+      }
+      if (p1Html) {
+        pages.push({
+          id: `step-${pages.length}`,
+          shortLabel: "Concept & Model",
+          heading: "Concept Intuition & Core Model",
+          kind: "content",
+          html: p1Html,
+        });
+      }
+
+      let p2Html = "";
+      if (s.worked_example) {
+        p2Html += `<div class="worked-box worked-standalone"><div class="wtitle">Quantitative Worked Example</div>${renderEnglishMarkdown(s.worked_example)}</div>`;
+      }
+      if (s.misconceptions) {
+        p2Html += `<div class="callout"><b class="ctitle">Common Engineering Pitfalls &amp; Misconceptions</b>${renderEnglishMarkdown(s.misconceptions)}</div>`;
+      }
+      if (s.frontier) {
+        p2Html += `<h3 class="en-subhead">Frontier &amp; Architecture Extensions</h3>${renderEnglishMarkdown(s.frontier)}`;
+      }
+      if (nc.checkpoint && nc.checkpoint.q) {
+        p2Html += `<details class="ref-drawer" style="margin-top:20px">
+          <summary>Quick Self-Check: ${renderRichText(nc.checkpoint.q)}</summary>
+          <div class="ref-drawer-body"><p style="margin:0;color:var(--ok);font-weight:600">${nc.checkpoint.a ? renderRichText(nc.checkpoint.a) : "Compare your reasoning against the Core Model &amp; Worked Example above, then take the graded Quiz on the final page."}</p></div>
+        </details>`;
+      }
+      if (p2Html) {
+        pages.push({
+          id: `step-${pages.length}`,
+          shortLabel: "Example & Pitfalls",
+          heading: "Worked Example, Pitfalls & Frontier",
+          kind: "example",
+          html: p2Html,
+        });
+      }
+    }
 
     (lesson.sections || []).forEach(sec => {
       const cleanHeading = String(sec.heading || "").replace(/^\s*\d+[.、]\s*/, "");
@@ -603,7 +699,7 @@
             ${ba ? `<a class="util-chip" href="${M.esc(ba.pdf)}#page=${ba.page}" target="_blank" rel="noopener">${bookIcon}<span>${M.esc(baLabel)}</span></a>` : ""}
             ${prereqInlineHtml}
           </div>
-          ${I.isEn() ? `<div class="en-prose-note">Lesson prose is currently in Chinese; English navigation, prerequisite micro-slices, symbols &amp; textbook page links are active.</div>` : ""}
+          ${I.isEn() ? `<div class="en-prose-note">Pages 1–2 present the English concept guide, equations &amp; worked example; subsequent tabs include step-by-step derivations, live simulation &amp; graded mastery quiz.</div>` : ""}
           ${mergedMicroIds.length ? `<div class="micro-tray" id="lesson-micro-tray" hidden><div class="micro-pills">${microPillsHtml}</div></div>` : ""}
         </header>
 

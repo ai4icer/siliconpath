@@ -1,6 +1,6 @@
 // SiliconPath Offline Service Worker (app shell + visited lessons/figures runtime cache)
 // CACHE_VERSION and APP_SHELL are automatically synced by tools/build_site_data.py.
-const CACHE_VERSION = "ad9aca93";
+const CACHE_VERSION = "a5e3e5fc";
 const SHELL_CACHE = `siliconpath-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = "siliconpath-runtime-v1";
 
@@ -11,7 +11,7 @@ const APP_SHELL = [
   "./site/icons/icon.svg",
   "./site/icons/icon-192.png",
   "./site/icons/icon-512.png",
-  "./site/style.css?v=33e506e6",
+  "./site/style.css?v=b51f966d",
   "./data.js?v=75378cfc",
   "./site/site-lessons.js?v=34b3c844",
   "./compiler.js?v=1abb4bbf",
@@ -21,7 +21,7 @@ const APP_SHELL = [
   "./site/search.js?v=d8ed9a0c",
   "./site/graph.js?v=7fc5c65c",
   "./site/animations.js?v=a6bf8e2d",
-  "./site/lesson.js?v=e996c037",
+  "./site/lesson.js?v=5fd25b1c",
   "./site/app.js?v=1492efed"
 ];
 
