@@ -118,12 +118,27 @@
     const entries = [];
     const fullLessons = (lessons && lessons.fullLessons) || {};
     const zhMicro = (lessons && lessons.zhMicro) || {};
+    const expCards = (lessons && lessons.experienceCards) || [];
+    const expByNode = {};
+    expCards.forEach(ec => {
+      (ec.nodes || []).forEach(nid => {
+        if (!expByNode[nid]) expByNode[nid] = [];
+        expByNode[nid].push(ec);
+      });
+    });
 
     (data.nodes || []).forEach(n => {
       const fl = fullLessons[n.id] || {};
-      const aliases = ALIASES[n.id] || [];
+      const nodeExps = expByNode[n.id] || [];
+      const expKeywords = [];
+      const expText = [];
+      nodeExps.forEach(ec => {
+        (ec.keywords || []).forEach(kw => expKeywords.push(kw));
+        expText.push(ec.title_zh || "", ec.title_en || "", ec.symptom_zh || "", ec.symptom_en || "");
+      });
+      const aliases = (ALIASES[n.id] || []).concat(expKeywords);
       const symbols = (n.symbols || []).map(s => (typeof s === "string" ? s : `${s.symbol || ""} ${s.meaning || ""}`.trim())).filter(Boolean);
-      const extraText = [fl.tagline, fl.subtitle, n.domain, `stage ${n.stage}`].filter(Boolean).join(" ");
+      const extraText = [fl.tagline, fl.subtitle, n.domain, `stage ${n.stage}`, expText.join(" ")].filter(Boolean).join(" ");
       entries.push({
         kind: "node",
         id: n.id,

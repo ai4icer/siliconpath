@@ -144,7 +144,7 @@ def _iter_repo_text_files(repo_root):
 
 def validate_full(repo_root, nodes):
     errors = []
-    stats = {"anchors": 0, "svgs": 0, "lessons": 0, "privacy_hits": 0}
+    stats = {"anchors": 0, "svgs": 0, "lessons": 0, "experience": 0, "privacy_hits": 0}
 
     # 1. Book <-> Node Anchors & Topological Order Gate
     vol_specs = [
@@ -306,6 +306,42 @@ def validate_full(repo_root, nodes):
                         if not fp.is_file():
                             errors.append(f"{jf}: missing figure file '{fig['src']}'")
 
+    exp_file = repo_root / "lessons" / "experience.json"
+    if exp_file.is_file():
+        try:
+            exp_cards = json.loads(exp_file.read_text(encoding="utf-8"))
+            if not isinstance(exp_cards, list) or not exp_cards:
+                errors.append("lessons/experience.json must be a non-empty JSON array")
+            else:
+                seen_exp = set()
+                req_str = [
+                    "id", "domain", "title_zh", "title_en",
+                    "symptom_zh", "symptom_en", "root_cause_zh", "root_cause_en",
+                    "fix_zh", "fix_en",
+                ]
+                for ec in exp_cards:
+                    stats["experience"] += 1
+                    eid = ec.get("id", "")
+                    if not eid or eid in seen_exp:
+                        errors.append(f"lessons/experience.json: missing/duplicate id '{eid}'")
+                    seen_exp.add(eid)
+                    if _has_parsed_ctrl(ec):
+                        errors.append(f"lessons/experience.json ({eid}): control char found")
+                    for fld in req_str:
+                        if not isinstance(ec.get(fld), str) or not ec[fld].strip():
+                            errors.append(f"lessons/experience.json ({eid}): empty field '{fld}'")
+                    enodes = ec.get("nodes") or []
+                    if not isinstance(enodes, list) or not enodes:
+                        errors.append(f"lessons/experience.json ({eid}): must anchor >=1 node")
+                    for nid in enodes:
+                        if nid not in nodes:
+                            errors.append(f"lessons/experience.json ({eid}): unknown node '{nid}'")
+                    erefs = ec.get("evidence_refs") or []
+                    if not isinstance(erefs, list) or not erefs:
+                        errors.append(f"lessons/experience.json ({eid}): missing evidence_refs")
+        except Exception as e:
+            errors.append(f"JSON error in lessons/experience.json: {e}")
+
     for wf in ["index.html", "site/app.js", "site/lesson.js", "site/graph.js", "site/animations.js", "site/math.js"]:
         wp = repo_root / wf
         if wp.is_file():
@@ -401,7 +437,7 @@ def main():
     print(
         f"PASS (--full): {len(nodes)} nodes, {edges} prereq edges, "
         f"{stats['anchors']} book anchors (topo ok), {stats['svgs']} SVGs, "
-        f"{stats['lessons']} lessons, privacy={stats['privacy_hits']}"
+        f"{stats['lessons']} lessons, {stats['experience']} exp cards, privacy={stats['privacy_hits']}"
     )
     return 0
 

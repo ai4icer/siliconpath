@@ -303,7 +303,7 @@
   }
 
   // Split dense sections into calm, digestible single-screen pages
-  function buildLessonPages(lesson, nc) {
+  function buildLessonPages(lesson, nc, expCards) {
     const I = i18n();
     const pages = [];
 
@@ -451,6 +451,45 @@
       }
     });
 
+    // Optional Silicon Debug Experience Cards page (Symptom -> Root Cause -> Fix -> Evidence)
+    if (Array.isArray(expCards) && expCards.length) {
+      const cardsHtml = expCards.map(ec => {
+        const title = I.isEn() ? ec.title_en : ec.title_zh;
+        const symp = I.isEn() ? ec.symptom_en : ec.symptom_zh;
+        const root = I.isEn() ? ec.root_cause_en : ec.root_cause_zh;
+        const fix = I.isEn() ? ec.fix_en : ec.fix_zh;
+        const refs = (ec.evidence_refs || []).map(r => `<code>${M.esc(r)}</code>`).join(" ");
+        return `<div class="exp-card">
+          <div class="exp-head">
+            <span class="exp-tag">${I.t("实战排障经验卡", "Debug Experience Card")}</span>
+            <h3>${M.esc(title)}</h3>
+          </div>
+          <div class="exp-grid">
+            <div class="exp-row exp-symp">
+              <span class="exp-lbl">${I.t("异常症状", "Symptom")}</span>
+              <div>${renderRichText(symp)}</div>
+            </div>
+            <div class="exp-row exp-root">
+              <span class="exp-lbl">${I.t("物理根因", "Root Cause")}</span>
+              <div>${renderRichText(root)}</div>
+            </div>
+            <div class="exp-row exp-fix">
+              <span class="exp-lbl">${I.t("工程修法", "Remedy & Sign-Off")}</span>
+              <div>${renderRichText(fix)}</div>
+            </div>
+          </div>
+          ${refs ? `<div class="exp-refs">${I.t("证据锚点：", "Evidence Anchors: ")}${refs}</div>` : ""}
+        </div>`;
+      }).join("");
+      pages.push({
+        id: `step-${pages.length}`,
+        shortLabel: I.t("排障经验卡", "Debug Cards"),
+        heading: I.t("芯片流片与仿真排障经验卡", "Silicon & Post-Layout Debug Experience Cards"),
+        kind: "experience",
+        html: cardsHtml,
+      });
+    }
+
     // Final Page: Interactive Quiz + quiet collapsible Symbol & Reference Drawer
     const syms = (I.isEn() && nc && nc.symbols && nc.symbols.length) ? nc.symbols : (lesson.symbols || []);
     const symRows = syms.map(s =>
@@ -536,7 +575,12 @@
     const bookIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
     const ba = lesson.book_anchor;
     const nc = ctx.lessons.nodeCards[lesson.id];
-    const pages = buildLessonPages(lesson, nc);
+    const allExp = ctx.lessons.experienceCards || [];
+    const expMap = {};
+    allExp.forEach(c => { expMap[c.id] = c; });
+    const nodeExpIds = (ctx.lessons.experienceByNode && ctx.lessons.experienceByNode[lesson.id]) || [];
+    const expCards = nodeExpIds.map(eid => expMap[eid]).filter(Boolean);
+    const pages = buildLessonPages(lesson, nc, expCards);
     const animPageIdx = pages.findIndex(p => p.html && p.html.includes("data-anim-id="));
 
     // Data-driven domain sequence for top progress bar (第 x / N 课) & primary next lesson

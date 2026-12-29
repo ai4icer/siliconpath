@@ -271,6 +271,11 @@ const SEARCH_CASES = [
   ["相位噪声", "pll.phase-noise-and-jitter"],
   ["波特图", "analog.feedback-stability"],
   ["sar cap", "adc.sar-architecture"],
+  ["零简并点", "analog.bandgap-reference"],
+  ["WPE", "analog.layout-matching-pvt"],
+  ["噪声折叠", "pll.fractional-n-sigma-delta"],
+  ["Bondwire", "rf.lna-design"],
+  ["Error Propagation", "digital.serdes-equalization"],
 ];
 
 SEARCH_CASES.forEach(([q, expectedId]) => {
@@ -299,8 +304,22 @@ AiLab.FAULT_CHALLENGES.forEach(ch => {
   assert.strictEqual(badRes.ok, false, `audit challenge ${ch.id} must reject wrong answer`);
 });
 
+// ============================================================================
+// 7. Experience Cards Coverage & Node-Anchor Audit
+// ============================================================================
+const expCards = lessonsBundle.experienceCards || [];
+assert.strictEqual(expCards.length, 15, `expected 15 experience cards, got ${expCards.length}`);
+const expDomains = new Set(expCards.map(c => c.domain));
+assert.strictEqual(expDomains.size, 5, "experience cards must span all 5 domains");
+expCards.forEach(c => {
+  scanStrings(c, c.id);
+  assert(Array.isArray(c.nodes) && c.nodes.length >= 1, `${c.id}: empty nodes`);
+  c.nodes.forEach(nid => assert(byId[nid], `${c.id}: unknown node ${nid}`));
+  assert(Array.isArray(c.evidence_refs) && c.evidence_refs.length >= 1, `${c.id}: missing evidence_refs`);
+});
+
 console.log(
   `PASS (test_platform): 5/5 capstone paths, review 1/3/7/21d ok, ` +
   `7/7 L3 physics models ok, 72 lessons + 52 micro = ${totalQuizzes} auto-graded quizzes ok ` +
-  `(figs=${figRefs}, animMounts=${animMounts}, search=${SEARCH_CASES.length}/${SEARCH_CASES.length}, aiAudits=${AiLab.FAULT_CHALLENGES.length}/5)`
+  `(figs=${figRefs}, animMounts=${animMounts}, search=${SEARCH_CASES.length}/${SEARCH_CASES.length}, aiAudits=${AiLab.FAULT_CHALLENGES.length}/5, expCards=${expCards.length})`
 );

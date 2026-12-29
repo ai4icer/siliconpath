@@ -118,6 +118,18 @@ def load_zh_micro():
     return zh
 
 
+def load_experience_cards():
+    ef = ROOT / "lessons" / "experience.json"
+    if not ef.is_file():
+        return [], {}
+    cards = json.loads(ef.read_text(encoding="utf-8"))
+    by_node = {}
+    for c in cards:
+        for nid in c.get("nodes") or []:
+            by_node.setdefault(nid, []).append(c["id"])
+    return cards, by_node
+
+
 def load_nodes(full_lessons, anchors_map):
     nodes = []
     node_cards = {}
@@ -309,6 +321,7 @@ def main():
     anchors_map = anchors_data.get("anchors") or {}
     full_lessons = load_full_lessons(anchors_map)
     zh_micro = load_zh_micro()
+    exp_cards, exp_by_node = load_experience_cards()
     nodes, node_cards = load_nodes(full_lessons, anchors_map)
     micro, micro_cards = load_micro(zh_micro)
 
@@ -321,6 +334,7 @@ def main():
             "micro_count": len(micro),
             "full_lesson_count": len(full_lessons),
             "zh_micro_count": len(zh_micro),
+            "experience_card_count": len(exp_cards),
             "vol1_pdf_pages": pdf_pages["vol1"],
             "pll_pdf_pages": pdf_pages["pll"],
             "vol3_pdf_pages": pdf_pages["vol3"],
@@ -348,6 +362,8 @@ def main():
         "nodeCards": node_cards,
         "microCards": micro_cards,
         "anchors": anchors_data,
+        "experienceCards": exp_cards,
+        "experienceByNode": exp_by_node,
     }
     lout = site_dir / "site-lessons.js"
     lout.write_text(
