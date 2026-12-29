@@ -304,11 +304,11 @@ SEARCH_CASES.forEach(([q, expectedId]) => {
 });
 
 // ============================================================================
-// 6. AI Collaboration Lab & 5-Volume Planted-Fault Audit Suite
+// 6. AI Collaboration Lab & 10-Skill Durable AI-IC Audit Suite
 // ============================================================================
 assert.strictEqual(AiLab.MATURITY_LEVELS.length, 5, "expected 5 AI collaboration maturity levels (L1-L5)");
 assert.strictEqual(AiLab.READINESS_BLOCKERS.length, 4, "expected 4 readiness blocker prescriptions");
-assert.strictEqual(AiLab.FAULT_CHALLENGES.length, 5, "expected 5 planted-fault AI audit challenges (1 per volume)");
+assert.strictEqual(AiLab.FAULT_CHALLENGES.length, 10, "expected 10 graded AI-IC durable-skill & fault-audit challenges");
 const faultDomains = new Set(AiLab.FAULT_CHALLENGES.map(c => c.domain));
 assert.strictEqual(faultDomains.size, 5, "planted-fault audits must cover all 5 volumes");
 AiLab.FAULT_CHALLENGES.forEach(ch => {
@@ -337,5 +337,5 @@ expCards.forEach(c => {
 console.log(
   `PASS (test_platform): 5/5 capstone paths, review 1/3/7/21d ok, ` +
   `9/9 L3 physics models ok, 72 lessons + 52 micro = ${totalQuizzes} auto-graded quizzes ok ` +
-  `(figs=${figRefs}, animMounts=${animMounts}, search=${SEARCH_CASES.length}/${SEARCH_CASES.length}, aiAudits=${AiLab.FAULT_CHALLENGES.length}/5, expCards=${expCards.length})`
+  `(figs=${figRefs}, animMounts=${animMounts}, search=${SEARCH_CASES.length}/${SEARCH_CASES.length}, aiAudits=${AiLab.FAULT_CHALLENGES.length}/10, expCards=${expCards.length})`
 );

@@ -77,11 +77,11 @@
       id: "no-eda",
       label_zh: "电脑没装商业 EDA / SPICE 环境，怕光看不练",
       label_en: "No commercial EDA / SPICE tools installed locally",
-      rx_zh: "处方：先用站内 7 个浏览器原生实时物理仿真（零安装、手机/平板离线 PWA 可跑）把一阶参数量级与波特图/眼图/相噪曲线摸透；行为级验证优先用免费 Python / Ngspice / Verilog-A 开源链。",
-      rx_en: "Prescription: Start immediately with the 7 browser-native physics simulators (zero install, works offline as a PWA) to master first-order sizing & trade-offs before touching heavy EDA suites.",
+      rx_zh: "处方：先用站内 {simCount} 个浏览器原生实时物理仿真（零安装、手机/平板离线 PWA 可跑）把一阶参数量级与波特图/眼图/相噪/史密斯圆图摸透；行为级验证优先用免费 Python / Ngspice / Verilog-A 开源链。",
+      rx_en: "Prescription: Start immediately with the {simCount} browser-native physics simulators (zero install, works offline as a PWA) to master first-order sizing & trade-offs before touching heavy EDA suites.",
       link: "#animations",
-      link_zh: "打开 7 个物理仿真 →",
-      link_en: "Open 7 Simulators →",
+      link_zh: "打开 {simCount} 个物理仿真 →",
+      link_en: "Open {simCount} Simulators →",
     },
     {
       id: "short-time",
@@ -97,11 +97,11 @@
       id: "trust-ai",
       label_zh: "用大模型问电路时，看不出它哪里跳步或编造公式",
       label_en: "Hard to spot hidden unit errors or hallucinated formulas in AI outputs",
-      rx_zh: "处方：先练下方 5 道「AI 产物对抗纠错真题」——专门抓芯片设计里最高频的 5 类 AI 幻觉（2π 弧度漏乘、抖动漏积分带与 3 dB、次极点压迫 UGBW、级联 IIP3 漏增益、降频修 Hold）。",
-      rx_en: "Prescription: Work through the 5 graded Planted-Fault AI Audit challenges below — targeting the 5 deadliest IC hallucinations (2π units, missing jitter band/3 dB, Miller load pole, cascade IIP3, and Hold-time myths).",
+      rx_zh: "处方：先练下方 {auditCount} 道「AI 芯片协作与对抗纠错真题」——完整覆盖立项物理边界、2π 弧度漏乘、抖动漏积分带与 3 dB、次极点压迫、级联 IIP3、降频修 Hold、三档证据校准与 PDK 保密红线。",
+      rx_en: "Prescription: Work through the {auditCount} graded AI-IC durable-skill & fault-audit challenges below — covering physical bounds, 2π units, jitter bands, load poles, cascade IIP3, Hold myths, FoM trust calibration, and Foundry NDA red lines.",
       link: "#ai-audit-section",
-      link_zh: "直接练 5 道 AI 纠错题 ↓",
-      link_en: "Jump to 5 AI Audit Checks ↓",
+      link_zh: "直接练 {auditCount} 道 AI 审校题 ↓",
+      link_en: "Jump to {auditCount} AI Audit Checks ↓",
     },
     {
       id: "math-gap",
@@ -289,6 +289,190 @@
       lessonId: "digital.clock-tree-cdc",
       simLink: "#lesson/digital.static-timing-analysis",
     },
+    {
+      id: "skill-frame-ktc-bound",
+      domain: "analog",
+      vol_zh: "卷一 · 模拟噪声边界",
+      vol_en: "Vol I · Analog Noise",
+      skill_zh: "Frame the Problem · 立项先锁 kT/C 物理硬下限",
+      skill_en: "Frame the Problem · Physical kT/C Feasibility Bound",
+      title_zh: "题 6：向 AI 提需求前先算物理底线——50 fF 采样电容能做 12-bit 1 Vpp 无过采样前端吗？",
+      title_en: "Audit 6: Frame Physical Limits First — Can C_S = 50 fF Support a 12-bit 1 Vpp Nyquist Front-End?",
+      ai_snippet_zh:
+        "【未经物理框定的模糊需求】\n" +
+        "“请帮我设计一个 12-bit 奈奎斯特采样前端（满摆幅 V_FS = 1.0 Vpp，1 LSB = 244 μV），\n" +
+        "为了省面积，采样电容固定用 C_S = 50 fF，要求总噪声远小于 0.5 LSB！”",
+      ai_snippet_en:
+        "[Unframed User Prompt Sent to AI]\n" +
+        "\"Design a 12-bit Nyquist sensor front-end (full-scale V_FS = 1.0 Vpp, so 1 LSB = 244 μV).\n" +
+        "To minimize area, fix the sampling capacitor at C_S = 50 fF and keep total noise << 0.5 LSB!\"",
+      type: "numeric",
+      prompt_zh: "立项前先算热力学铁律：室温 $T = 300\\text{ K}$（$kT \\approx 4.14\\times 10^{-21}\\text{ J}$）下，$C_S = 50\\text{ fF}$ 上的采样热噪声均方根 $\\sigma_n = \\sqrt{kT / C_S}$ 是多少 $\\mu\\text{V}$？（允许误差 ±15）",
+      prompt_en: "Compute the thermodynamic floor at $T = 300\\text{ K}$ ($kT \\approx 4.14\\times 10^{-21}\\text{ J}$): what is the RMS $kT/C$ noise $\\sigma_n = \\sqrt{kT / C_S}$ on $C_S = 50\\text{ fF}$ in $\\mu\\text{V}$ (tolerance ±15)?",
+      answer: 288,
+      tolerance: 15,
+      unit: "μV",
+      explanation_zh: "立项级纠偏！$\\sigma_n = \\sqrt{\\frac{4.14\\times 10^{-21}}{50\\times 10^{-15}}} \\approx \\mathbf{287.7\\ \\mu\\text{V}}$，光这一只电容的热噪声有效值就已经**超过了整整 1 个 12-bit LSB（$244\\ \\mu\\text{V}$）**！如果不先框定 $kT/C$ 或过采样比 OSR 就盲目让 AI 画电路，AI 只会编出一堆违背热力学的虚假指标。",
+      explanation_en: "Problem-framing win! $\\sigma_n = \\sqrt{4.14\\times 10^{-21} / 50\\times 10^{-15}} \\approx \\mathbf{288\\ \\mu\\text{V}}$ — exceeding a full 12-bit LSB ($244\\ \\mu\\text{V}$) before adding a single amplifier transistor! Always check $kT/C$ (or introduce oversampling OSR) before asking AI to size circuits.",
+      lessonId: "analog.noise-in-analog",
+      simLink: "#lesson/adc.low-power-iot",
+    },
+    {
+      id: "skill-calibrate-trust-fom",
+      domain: "pll",
+      vol_zh: "卷二 · VCO 证据分级",
+      vol_en: "Vol II · VCO Evidence",
+      skill_zh: "Calibrate Trust in AI · 硅测/后仿/无出处口述三档校准",
+      skill_en: "Calibrate Trust in AI · Silicon vs PEX vs Unanchored Claim",
+      title_zh: "题 7：面对三份冲突的 10 GHz LC-VCO 相噪数据，如何校准信任档位？",
+      title_en: "Audit 7: Calibrating Trust Across Three Conflicting 10 GHz LC-VCO Phase-Noise Claims",
+      ai_snippet_zh:
+        "来源 A（AI 无出处口述）：10 GHz CMOS LC-VCO 功耗仅 1.0 mW，调谐范围 40%，1 MHz 相噪轻松做到 −132 dBc/Hz。\n" +
+        "来源 B（理想电感 Q=25 无寄生前仿）：功耗 4.5 mW，调谐范围 26%，1 MHz 相噪 −122.0 dBc/Hz。\n" +
+        "来源 C（含电磁场 EMX 电感 Q=13 + 版图 RC PEX 全角后仿）：功耗 4.5 mW，调谐范围 18.5%，最差角 1 MHz 相噪 −115.5 dBc/Hz。",
+      ai_snippet_en:
+        "Source A (Unanchored AI prose): \"10 GHz CMOS LC-VCO on 1.0 mW achieves 40% tuning range and −132 dBc/Hz @ 1 MHz.\"\n" +
+        "Source B (Pre-layout schematic with ideal Q=25 inductor): \"4.5 mW, 26% tuning, −122.0 dBc/Hz @ 1 MHz.\"\n" +
+        "Source C (EMX inductor Q=13 + post-layout RC PEX across corners): \"4.5 mW, 18.5% tuning, −115.5 dBc/Hz worst-case @ 1 MHz.\"",
+      type: "mcq",
+      prompt_zh: "做收发机 LO 链路预算时，工程师应如何科学采信 A、B、C 三档来源？",
+      prompt_en: "How should an architect calibrate trust across Sources A, B, and C when budgeting LO phase noise?",
+      options_zh: [
+        "取 A、B、C 三者的算术平均值 −123.2 dBc/Hz 作为系统指标",
+        "直接驳回 A（算得 FoM > 212 dBc/Hz 违背片上 LC 热力学 Q 值极限且无出处）；将 B 仅作拓扑原理上限参考；以 C（标注 EM+PEX 假设与最差角）加余量作为系统预算依据",
+        "优先相信 A，因为大模型见过最新论文",
+        "用 B 直接签核流片，版图寄生不会影响 10 GHz 调谐范围"
+      ],
+      options_en: [
+        "Average A, B, and C to −123.2 dBc/Hz for the link budget",
+        "Reject A outright (implies FoM > 212 dBc/Hz, violating on-chip LC tank Q physics with zero anchor); treat B only as an upper-bound schematic sanity check; budget from C with explicit EM+PEX corner assumptions",
+        "Trust A because LLMs summarize frontier papers",
+        "Sign off tape-out directly from B since 10 GHz layout parasitics are negligible"
+      ],
+      answer: 1,
+      explanation_zh: "证据分级铁律：先用 $\\text{FoM} = -\\mathcal{L}(\\Delta f) + 20\\log_{10}(f_0/\\Delta f) - 10\\log_{10}(P_{\\text{mW}})$ 验算——来源 A 隐含 $\\text{FoM} = 132 + 80 - 0 = 212\\text{ dBc/Hz}$，远超片上螺旋电感热噪声物理天花板（常规 $185\\sim 193\\text{ dBc/Hz}$），一眼判定幻觉！",
+      explanation_en: "Trust-calibration rule: check VCO $\\text{FoM} = -\\mathcal{L}(\\Delta f) + 20\\log_{10}(f_0/\\Delta f) - 10\\log_{10}(P_{\\text{mW}})$ first! Source A implies $\\text{FoM} = 212\\text{ dBc/Hz}$, violating on-chip CMOS spiral-inductor Q limits (typical $185\\text{–}193\\text{ dBc/Hz}$). Always anchor budgets to EM+PEX corner data.",
+      lessonId: "pll.vco-phase-noise",
+      simLink: "#lesson/pll.modeling-verification",
+    },
+    {
+      id: "skill-acceptance-criteria-adc",
+      domain: "adc",
+      vol_zh: "卷三 · 建模验收门禁",
+      vol_en: "Vol III · Model Sign-Off",
+      skill_zh: "Define Acceptance Criteria · 交办前先写机器可验门禁",
+      skill_en: "Define Acceptance Criteria · Pre-Committed Executable Gates",
+      title_zh: "题 8：把 12-bit 100 MS/s SAR 行为级建模异步交办给 AI Agent 前，怎样定「什么叫做完」？",
+      title_en: "Audit 8: Defining Machine-Verifiable Acceptance Criteria Before Delegating a 12-bit SAR Model",
+      ai_snippet_zh:
+        "【反面交办方式】“帮我写一个 12-bit 100 MS/s SAR ADC 的 Verilog-A 模型，写完自己测一下确保能跑就行。”\n" +
+        "（结果 AI 写了 3 行理想公式 out = floor(vin / lsb)，拿直流 0.5 V 测了一个点就汇报“全部测试通过！”）",
+      ai_snippet_en:
+        "[Weak Delegation] \"Write a 12-bit 100 MS/s SAR ADC behavioral model and make sure it works.\"\n" +
+        "(Result: AI writes a 3-line ideal `floor(vin/lsb)` wrapper, tests one DC point at 0.5 V, and reports \"All tests passed!\")",
+      type: "mcq",
+      prompt_zh: "在 L4 级异步交办前，以下哪份**预先落盘的验收标准**能真正防住玩具模型灌水？",
+      prompt_en: "Which pre-committed acceptance specification genuinely validates a behavioral SAR model against toy shortcuts?",
+      options_zh: [
+        "要求代码行数超过 300 行且注释详尽",
+        "先锁定独立测试台：① 近奈奎斯特相干采样频点（互质 M/N_FFT，f_in ≈ 49.1 MHz）理想态 ENOB ≥ 11.7 bit；② 注入 σ_C/C = 1% 电容失配与 1 ps 时钟抖动时 SNDR/DNL 按理论公式退化（开启 MSB 塌陷可复现 DNL = −1 LSB 丢码）；③ 零收敛报错",
+        "让同一个大模型自己给自己的代码打分 ≥ 95 分",
+        "只测 1 kHz 低频正弦波看波形像不像阶梯"
+      ],
+      options_en: [
+        "Require > 300 lines of well-commented code",
+        "Lock an independent testbench upfront: (1) coherent prime-bin Nyquist tone (f_in ≈ 49.1 MHz) achieving ideal ENOB ≥ 11.7 bit; (2) injecting σ_C/C = 1% mismatch & 1 ps jitter degrades SNDR/DNL matching analytical bounds (and reproduces DNL = −1 LSB missing codes under MSB droop); (3) 0 convergence errors",
+        "Ask an LLM judge to rate the code quality ≥ 95/100",
+        "Visually inspect a slow 1 kHz sine staircase"
+      ],
+      answer: 1,
+      explanation_zh: "验收先行精髓：**绝不用代码行数或 LLM 自评当裁判**！用互质相干采样 FFT + 非理想效应退化敏感度断言（失配、抖动、基准未建立）先锁死测试台，玩具 `floor()` 模型在非理想退化断言面前一秒现原形。",
+      explanation_en: "L4 delegation rule: never use line count or LLM self-grading as evidence! Pre-commit coherent Nyquist FFT assertions plus physical sensitivity checks (capacitance mismatch, aperture jitter, and settling droop).",
+      lessonId: "adc.modeling-verification",
+      simLink: "#lesson/adc.snr-enob-metrics",
+    },
+    {
+      id: "skill-context-pack-rf",
+      domain: "rf",
+      vol_zh: "卷四 · 高信噪比上下文包",
+      vol_en: "Vol IV · Context Pruning",
+      skill_zh: "Supply & Prune Context · 最小必需上下文包拼装",
+      skill_en: "Supply & Prune Context · Minimal High-SNR Context Pack",
+      title_zh: "题 9：让 Agent 排查 5 GHz LNA 封装后 S11 从 −22 dB 恶化到 −6 dB，该喂哪些文件？",
+      title_en: "Audit 9: Assembling a High-SNR Context Pack to Debug Packaged 5 GHz LNA S11 Collapse",
+      ai_snippet_zh:
+        "工作区候选材料：\n" +
+        "[1] LNA 晶体管网表与 DCOP 偏置（g_m, C_gs, L_g, L_s 参数）\n" +
+        "[2] QFN 封装与键合金线 4 端口提取文件（package_bondwire.s4p）\n" +
+        "[3] 50 MB 数字基带 SPI 寄存器回归日志（spi_regression.log）\n" +
+        "[4] 项目立项路演 PPT 与市场竞品表\n" +
+        "[5] S 参数与 Rollett K 稳定因子仿真测试台（lna_sp_tb.scs）",
+      ai_snippet_en:
+        "Workspace files available:\n" +
+        "[1] LNA schematic netlist & DCOP point (g_m, C_gs, L_g, L_s values)\n" +
+        "[2] QFN package & bondwire 4-port Touchstone model (package_bondwire.s4p)\n" +
+        "[3] 50 MB digital SPI register regression log (spi_regression.log)\n" +
+        "[4] Product marketing pitch deck PDF\n" +
+        "[5] S-parameter & Rollett K-factor testbench (lna_sp_tb.scs)",
+      type: "mcq",
+      prompt_zh: "按 Directing Agents「供给必需上下文并剪除噪声」原则，最佳上下文包是？",
+      prompt_en: "Following the 'Supply Relevant Context & Prune Noise' rule, which context pack maximizes diagnostic precision?",
+      options_zh: [
+        "把 [1][2][3][4][5] 整个仓库全部塞进上下文，越全越好",
+        "仅提供 [1] + [2] + [5]（LNA 网表工作点 + 封装键合线 .s4p + S 参数测试台），明确剪除 [3][4] 无关噪音，并声明禁止改动测试台端口阻抗基准",
+        "只给 [4] 路演 PPT 让 AI 猜原因",
+        "只给 [3] SPI 日志"
+      ],
+      options_en: [
+        "Dump [1][2][3][4][5] (the entire repo) into the prompt — more tokens is always better",
+        "Supply ONLY [1] + [2] + [5] (LNA netlist/DCOP + package .s4p + S-parameter testbench), prune [3][4] noise, and state read-only boundaries on the 50-Ohm port definitions",
+        "Send only [4] the pitch deck",
+        "Send only [3] the 50 MB SPI log"
+      ],
+      answer: 1,
+      explanation_zh: "精准投喂！「把整个仓库都塞给 Agent」是典型反模式——50 MB 无关数字日志会严重稀释注意力并增加误改风险；只给 `[1]+[2]+[5]` 三件套，Agent 能立刻定位共享接地键合线电感改变了 $\\omega_T L_s$ 实部与高频 $K$ 因子。",
+      explanation_en: "High-SNR context discipline! Dumping an entire repo dilutes attention and inflates risk; `[1]+[2]+[5]` isolates the exact physical loop (shared ground bondwire inductance shifting $\\omega_T L_s$ and high-frequency Rollett $K$).",
+      lessonId: "rf.lna-design",
+      simLink: "#lesson/rf.impedance-matching-smith",
+    },
+    {
+      id: "skill-privacy-pdk-redline",
+      domain: "digital",
+      vol_zh: "卷五 · NDA 与数据脱敏红线",
+      vol_en: "Vol V · Foundry NDA & Privacy",
+      skill_zh: "Protect Data & Standardise Rules · 严守 PDK 保密与规则沉淀",
+      skill_en: "Protect Data & Standardise Rules · Foundry NDA & Reusable Rules",
+      title_zh: "题 10：后端修 DRC 与时序卡壳时，哪些材料绝不能发往外部云大模型？",
+      title_en: "Audit 10: Foundry NDA & Security Red Lines When Consulting External Cloud LLMs",
+      ai_snippet_zh:
+        "【高危操作场景】某工程师为图省事，准备把代工厂签了 NDA 的 Calibre DRC 规则源文件（.svrf）、\n" +
+        "标准单元库私密时序表（foundry_7nm_ss.lib）、含公司服务器路径与账号的报错日志直接粘贴进公有云聊天框，\n" +
+        "且每次遇到同类单位/脱敏问题都靠口头重新叮嘱一遍。",
+      ai_snippet_en:
+        "[High-Risk Scenario] To debug a sign-off violation quickly, an engineer prepares to paste a foundry NDA Calibre DRC deck (.svrf),\n" +
+        "proprietary standard-cell Liberty tables (foundry_7nm_ss.lib), and raw logs containing internal hostnames/paths into a public cloud LLM,\n" +
+        "re-typing ad-hoc reminders in every chat.",
+      type: "mcq",
+      prompt_zh: "符合芯片行业合规红线与高效 Agent 协同的标准做法是什么？",
+      prompt_en: "What is the mandatory chip-industry security & agent-workflow practice here?",
+      options_zh: [
+        "删掉文件第一行版权声明后就可以把 .lib 和 .svrf 上传到公有云",
+        "严禁外发任何受 Foundry NDA 保护的 PDK 模型/规则（.lib/.svrf/.tf/.gds）及含本机路径/凭据的原始日志；先抽象为无工艺绑定的归一化物理问题（如 FO4 级数、归一化 R/C 比值或开源 PDK 等效例），并将脱敏扫描固化进仓库自动门禁（如 validate.py privacy=0 与 AGENTS.md 规则）",
+        "把 GDSII 转成截图发给公有云就不算泄密",
+        "口头叮嘱大模型“请替我保密”即可上传"
+      ],
+      options_en: [
+        "Strip the copyright header line and upload the .lib and .svrf files",
+        "NEVER send foundry-NDA collateral (.lib/.svrf/.tf/.gds) or raw host/credential logs to external cloud models; abstract the issue into process-agnostic physical ratios (e.g., FO4 delay, normalized R/C, or open-PDK equivalents) and codify privacy scanning into automated repo gates (privacy=0 + AGENTS.md)",
+        "Screenshots of proprietary GDSII layouts are exempt from NDA",
+        "Ask the cloud chatbot to promise confidentiality before pasting"
+      ],
+      answer: 1,
+      explanation_zh: "芯片工程铁律：**Foundry PDK（`.lib` / `.svrf` / `.tf` / `.sp` / `.gds`）与内部路径凭据是绝对红线**，任何公有云外发均构成严重违约；把物理本质抽象为归一化无量纲模型既能获得更准的一阶洞察，又能配合自动化隐私扫描门禁实现零泄密协同！",
+      explanation_en: "Non-negotiable IC red line: Foundry NDA collateral (`.lib`, `.svrf`, `.tf`, `.sp`, `.gds`) and private host/credential paths must NEVER leave sanctioned environments. Abstract into normalized physical ratios and enforce automated `privacy=0` repo gates.",
+      lessonId: "digital.ams-soc-verification",
+      simLink: "#lesson/digital.rtl-to-gds-flow",
+    },
   ];
 
   function gradeChallenge(ch, rawAnswer) {
@@ -373,8 +557,8 @@
       <section class="ai-section" id="ai-audit-section">
         <div class="section-head" style="margin-bottom:16px">
           <div>
-            <h2>${I.t("3. 五卷 AI 产物对抗纠错真题（Planted-Fault Audit）", "3. Five-Volume Planted-Fault AI Audit Challenges")}</h2>
-            <p>${I.t("下面 5 段 AI 芯片设计结论各藏了一个经典工程硬伤。动手算出来或揪出来才算过关：", "Each AI-generated design snippet below hides a classic tape-out-killing fault. Verify with hand calculations to pass:")}</p>
+            <h2>${I.t("3. 芯片 AI 协作十项核心技能实战判分题库（10 Durable AI-IC Skills）", "3. Ten Graded AI-IC Durable-Skill & Planted-Fault Challenges")}</h2>
+            <p>${I.t("覆盖芯片设计最关键的 10 项 AI 协作硬功夫（立项框定物理边界、五卷植入硬伤排雷、三档证据校准、验收标准先行、上下文包剪裁与 PDK 保密红线）：", "Covers all 10 high-leverage AI-IC skills across the 5 volumes — physical problem framing, planted-fault debugging, evidence calibration, executable acceptance gates, context pruning, and Foundry NDA red lines:")}</p>
           </div>
         </div>
         <div class="audit-list">
@@ -415,8 +599,11 @@
     function renderBlockerRx(bid) {
       const b = READINESS_BLOCKERS.find(x => x.id === bid) || READINESS_BLOCKERS[0];
       const box = container.querySelector("#ai-blocker-rx");
-      box.innerHTML = `<p style="margin:0 0 10px">${M.esc(I.isEn() ? b.rx_en : b.rx_zh)}</p>
-        <a class="btn btn-primary btn-sm" href="${M.esc(b.link)}">${M.esc(I.isEn() ? b.link_en : b.link_zh)}</a>`;
+      const simCount = window.SiliconAnimations ? window.SiliconAnimations.list().length : 9;
+      const auditCount = FAULT_CHALLENGES.length;
+      const fillCounts = s => String(s || "").replace(/\{simCount\}/g, simCount).replace(/\{auditCount\}/g, auditCount);
+      box.innerHTML = `<p style="margin:0 0 10px">${M.esc(fillCounts(I.isEn() ? b.rx_en : b.rx_zh))}</p>
+        <a class="btn btn-primary btn-sm" href="${M.esc(b.link)}">${M.esc(fillCounts(I.isEn() ? b.link_en : b.link_zh))}</a>`;
       const jumpLink = box.querySelector("a");
       if (jumpLink && b.link === "#ai-audit-section") {
         jumpLink.addEventListener("click", ev => {
