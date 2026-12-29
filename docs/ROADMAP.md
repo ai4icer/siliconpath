@@ -99,10 +99,31 @@ micro-slices without introducing new micro-nodes.
 | rf.link-budget-system | 100 | RF Link Budget, EVM, and End-to-End Co-Design | rf.transceiver-architectures, rf.power-amplifiers | draft |
 | rf.frontier-mmwave | 100 | Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF | rf.link-budget-system, pll.frontier-clocking (soft), adc.high-speed-gsps (soft) | draft |
 
-## Next domains
+## Domain 5: Digital and Systems (live — draft)
 
-Candidates: digital timing closure / SoC & SerDes (M7). One domain to depth 100
-before widening — schema first, breadth second.
+12 nodes, stage 0 → 100, drafted in M7 (`status: draft`, pending
+cross-model and human domain review). Reuses 11 existing `foundations`
+micro-slices without introducing new micro-nodes.
+
+| id | stage | title | prereqs | status |
+|---|---|---|---|---|
+| digital.landscape | 0 | Digital and SoC Landscape: PPA and RTL-to-GDSII | — | draft |
+| digital.cmos-inverter-delay | 1 | CMOS Gate Delay, Logical Effort, and Dynamic Power | digital.landscape (soft), analog.mos-physics-biasing (soft) | draft |
+| digital.static-timing-analysis | 10 | Static Timing Analysis: Setup, Hold, and Slack | digital.cmos-inverter-delay | draft |
+| digital.clock-tree-cdc | 10 | Clock Tree Synthesis, Jitter, and Clock-Domain Crossing | digital.static-timing-analysis, pll.phase-noise-and-jitter (soft) | draft |
+| digital.interconnect-rc-crosstalk | 10 | On-Chip Interconnect RC Delay, Crosstalk, and Repeaters | digital.cmos-inverter-delay | draft |
+| digital.power-integrity-ir-drop | 10 | Power Delivery Network, IR Drop, L di/dt Bounce, and Decap | digital.cmos-inverter-delay, analog.ldo-regulator (soft) | draft |
+| digital.memory-sram-basics | 50 | 6T SRAM Cell, Read/Write Margin, and Sense Amplifiers | digital.cmos-inverter-delay, analog.differential-pairs (soft) | draft |
+| digital.high-speed-io-channels | 50 | High-Speed Channel Loss, ISI, and Pulse Response | digital.interconnect-rc-crosstalk | draft |
+| digital.serdes-equalization | 50 | SerDes Equalization: TX FFE, RX CTLE, and DFE | digital.high-speed-io-channels, analog.feedback-stability (soft), adc.high-speed-gsps (soft) | draft |
+| digital.cdr-link-clocking | 50 | Clock and Data Recovery, Jitter Transfer, and Jitter Tolerance | digital.serdes-equalization, pll.loop-dynamics-stability (soft), pll.loop-bandwidth-tradeoff (soft) | draft |
+| digital.rtl-to-gds-flow | 100 | Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS | digital.clock-tree-cdc, digital.power-integrity-ir-drop, analog.layout-matching-pvt (soft) | draft |
+| digital.ams-soc-verification | 100 | AMS SoC Co-Verification, DFT, and AI-Assisted Design | digital.rtl-to-gds-flow, digital.cdr-link-clocking, pll.modeling-verification (soft), adc.modeling-verification (soft) | draft |
+
+## All 5 Core Volumes Live!
+
+All 5 planned domains (`analog`, `pll`, `adc`, `rf`, `digital`) are now live
+to stage 100 (72 concept nodes + 52 micro-nodes = 124 validated nodes).
 
 ## Platform milestones
 

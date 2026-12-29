@@ -1,0 +1,105 @@
+{
+  "id": "digital.static-timing-analysis",
+  "domain": "digital",
+  "stage": 10,
+  "title_zh": "静态时序分析（STA）：建立、保持与裕量方程",
+  "title_en": "Static Timing Analysis: Setup, Hold, and Slack",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.flip-flops",
+    "foundations.setup-hold-time",
+    "foundations.clock-skew"
+  ],
+  "symbols": [
+    { "symbol": "T_clk", "meaning": "时钟周期", "unit": "s" },
+    { "symbol": "Slack", "meaning": "时序裕量（≥0 为通过）", "unit": "s" },
+    { "symbol": "t_skew", "meaning": "时钟偏斜（t_cap − t_launch）", "unit": "s" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 接力赛交棒：来太晚叫 Setup 违例，跑太快叫 Hold 违例！",
+      "body": [
+        "同步数字电路每隔 $T_{\\text{clk}}$ 敲一次发令枪交接接力棒：如果前一棒跑太慢，下一棒在时钟沿抓了空，这叫 **建立时间（Setup）违例**；如果前一棒跑得**太快**，同一拍发令枪刚响就把新棒硬塞进后一棒手里，覆盖了上一拍的旧数据，这叫 **保持时间（Hold）违例**！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. Setup 与 Hold 的两大核心方程",
+      "body": [
+        "定义时钟偏斜 $t_{\\text{skew}} = t_{\\text{cap}} - t_{\\text{launch}}$：",
+        "- **Setup（最长路径，下一拍检查）**：$\\text{Slack}_{\\text{setup}} = (T_{\\text{clk}} + t_{\\text{skew}} - t_{\\text{jitter}}) - (t_{cq,\\max} + t_{\\text{comb},\\max} + t_{\\text{setup}}) \\ge 0$",
+        "- **Hold（最短路径，同一拍检查，不含 $T_{\\text{clk}}$！）**：$\\text{Slack}_{\\text{hold}} = (t_{cq,\\min} + t_{\\text{comb},\\min}) - (t_{\\text{skew}} + t_{\\text{jitter}} + t_{\\text{hold}}) \\ge 0$"
+      ],
+      "figures": [
+        { "src": "site/figs/dig_sta_paths.svg", "caption": "图：静态时序分析（STA）的发射/捕获路径与 Setup、Hold 合法时间窗口示意。" }
+      ],
+      "worked_example": {
+        "title": "例题 · 1.0 GHz 路径的 Setup 裕量计算",
+        "problem": "$T_{\\text{clk}} = 1000\\text{ ps}$，$t_{cq,\\max} = 80\\text{ ps}$，$t_{\\text{comb},\\max} = 760\\text{ ps}$，$t_{\\text{setup}} = 50\\text{ ps}$，$t_{\\text{jitter}} = 30\\text{ ps}$，不利偏斜 $t_{\\text{skew}} = -40\\text{ ps}$。求 $\\text{Slack}_{\\text{setup}}$。",
+        "solution": "要求到达时刻：$1000 + (-40) - 30 = 930\\text{ ps}$；实际到达时刻：$80 + 760 + 50 = 890\\text{ ps}$；故 $\\text{Slack}_{\\text{setup}} = 930 - 890 = \\mathbf{+40\\text{ ps}}$（通过）。",
+        "remark": "看清公式结构：**正 Skew 帮 Setup 却坑 Hold**；**负 Skew 帮 Hold 却坑 Setup**！STA 用数学遍历所有弧，无需穷举仿真激励。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：流片回来报 Hold 违例，降频能救命吗？",
+      "items": [
+        {
+          "bait": "“这颗芯片回片功能偶尔出错，肯定是时序问题，把主频从 1 GHz 降到 10 MHz 就稳了！”",
+          "truth": "错！**Hold 违例方程里根本没有 $T_{\\text{clk}}$**——哪怕你降频到 1 Hz，同一个时钟沿上跑太快的短路径依然会把旧数据冲掉！只有 Setup 违例才能靠降频救活。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "某路径 $t_{cq,\\min} = 40\\text{ ps}$、$t_{\\text{comb},\\min} = 20\\text{ ps}$、$t_{\\text{hold}} = 25\\text{ ps}$、$t_{\\text{jitter}} = 15\\text{ ps}$、正偏斜 $t_{\\text{skew}} = +30\\text{ ps}$。计算 $\\text{Slack}_{\\text{hold}}$（ps，带正负号）。",
+      "answer": -10,
+      "tolerance": 0.5,
+      "unit": "ps",
+      "explanation": "$(40 + 20) - (30 + 15 + 25) = 60 - 70 = -10\\text{ ps}$（违例！需插延时缓冲修复）。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "在例题条件（$T_{\\text{clk}} = 1000\\text{ ps}, \\text{Slack}_{\\text{setup}} = +40\\text{ ps}$）下，理论上极限最短周期 $T_{\\min}$ 是多少 ps？",
+      "answer": 960,
+      "tolerance": 1,
+      "unit": "ps",
+      "explanation": "$1000 - 40 = 960\\text{ ps}$（最高约 $1.04\\text{ GHz}$）。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "芯片回片后发现存在 **Hold 时间违例**，下面哪种措施**完全无法**缓解它？",
+      "options": [
+        "在短路径上插入延迟缓冲单元（Metal ECO）",
+        "大幅降低系统主时钟频率 $f_{\\text{clk}}$",
+        "微调局部时钟偏斜减少正 $t_{\\text{skew}}$",
+        "适当调整供电电压/体偏置改变快慢角（有时可救急）"
+      ],
+      "answer": 1,
+      "explanation": "Hold 检查针对同一时钟沿，方程与 $T_{\\text{clk}}$ 无关，降频无效。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "若捕获触发器时钟比发射触发器晚到 $50\\text{ ps}$（正偏斜 $t_{\\text{skew}} = +50\\text{ ps}$），对 Setup 和 Hold 分别有何影响？",
+      "options": [
+        "Setup 变宽裕，Hold 变紧张",
+        "Setup 变紧张，Hold 变宽裕",
+        "两者都变宽裕",
+        "两者均无变化"
+      ],
+      "answer": 0,
+      "explanation": "晚到的捕获沿给了数据更长的奔跑时间（利好 Setup），但也更容易踩进下一拍数据冲来的窗口（恶化 Hold）。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["digital.clock-tree-cdc"]
+}

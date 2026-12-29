@@ -1,0 +1,106 @@
+{
+  "id": "digital.cdr-link-clocking",
+  "domain": "digital",
+  "stage": 50,
+  "title_zh": "时钟数据恢复（CDR）、抖动传递与抖动容限",
+  "title_en": "Clock and Data Recovery, Jitter Transfer, and Jitter Tolerance",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.clock-skew"
+  ],
+  "symbols": [
+    { "symbol": "f_CDR", "meaning": "CDR 跟踪环路带宽", "unit": "Hz" },
+    { "symbol": "TJ", "meaning": "目标误码率下总抖动", "unit": "s" },
+    { "symbol": "JTOL", "meaning": "抖动容限", "unit": "UI_pp" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 没有单独的时钟线，接收机靠“踩数据鼓点”找回眼图正中心！",
+      "body": [
+        "高速 SerDes 为了省引脚、避偏斜，只送数据不送时钟。**时钟数据恢复（CDR）**就像一名老练鼓手，盯着数据边沿随时微调本地采样相位，死死踩进张开眼图的正中央——同时跟踪慢漂移，滤掉急躁的高频抖动！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. BER = 10⁻¹² 下的双狄拉克总抖动 TJ 与 CDR 带宽权衡",
+      "body": [
+        "由于高斯随机抖动（RJ）拥有无界拖尾，在目标误码率 $\\text{BER} = 10^{-12}$（单边 $Q \\approx 7.03\\sigma$，双边 $2Q = 14.06$）下，总抖动预算遵循**双狄拉克模型**：",
+        "$$\\text{TJ} = \\text{DJ} + 14.06 \\times \\text{RJ}_{\\text{rms}}$$",
+        "而 CDR 环路带宽 $f_{\\text{CDR}}$ 与 PLL 如出一辙：**低频（$< f_{\\text{CDR}}$）**跟踪输入漫游以抬高抖动容限（JTOL），**高频（$> f_{\\text{CDR}}$）**拒绝输入抖动以压低抖动传递（JTRAN）与峰值（通常 $\\le 0.1\\text{ dB}$）。"
+      ],
+      "anim_slot": {
+        "id": "serdes-eye-sta",
+        "milestone": "M7",
+        "title": "交互物理仿真：拖动随机抖动 RJ_rms 看眼宽压缩",
+        "description": "保持均衡参数不变，拖动 RJ_rms 从 0.2 ps 拉到 1.8 ps，感受 14.06× 系数如何迅速吞噬水平眼宽！"
+      },
+      "worked_example": {
+        "title": "例题 · 25 Gb/s 链路 BER = 10⁻¹² 水平眼图裕量核算",
+        "problem": "$25\\text{ Gb/s}$ NRZ（$1\\text{ UI} = 40.0\\text{ ps}$），测得确定性抖动 $\\text{DJ} = 14.0\\text{ ps}$、随机抖动 $\\text{RJ}_{\\text{rms}} = 0.80\\text{ ps}$（积分带注明如 $100\\text{ kHz–}20\\text{ MHz}$）。计算总抖动 TJ 与剩余水平眼宽。",
+        "solution": "$\\text{TJ} = 14.0 + 14.06\\times 0.80 = \\mathbf{25.25\\text{ ps}}$（$0.631\\text{ UI}$）；剩余水平眼宽 $= 40.0 - 25.25 = \\mathbf{14.75\\text{ ps}}$（**$0.369\\text{ UI}$**）。",
+        "remark": "看这恐怖的 **14.06 倍放大效应**：从 PLL 上哪怕抠出 $0.20\\text{ ps}$ 随机抖动，就能白白赢回 **$2.81\\text{ ps}$（7% UI）**的水平眼图安全余量！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：别把 DJ 和 RJ 混为一谈直接相加",
+      "items": [
+        {
+          "bait": "“我有 10 ps 的 DJ 和 1 ps 的 RJ，加起来才 11 ps，100 ps 的 UI 宽得很！”",
+          "truth": "错！确定性抖动 DJ（ISI、占空比失真、电源杂散）有界直接相加；随机高斯抖动 RJ 必须乘上 **$14.06$（BER $10^{-12}$）**！真实总抖动是 $10 + 14.06 = \\mathbf{24.06\\text{ ps}}$，足足翻了一倍多！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "$10\\text{ Gb/s}$ 链路（$1\\text{ UI} = 100\\text{ ps}$）满足 $\\text{DJ} = 20\\text{ ps}$、$\\text{RJ}_{\\text{rms}} = 2.0\\text{ ps}$，在 $\\text{BER} = 10^{-12}$ 下总抖动 TJ 是多少 ps？（保留 1 位小数）",
+      "answer": 48.1,
+      "tolerance": 0.3,
+      "unit": "ps",
+      "explanation": "$\\text{TJ} = 20 + 14.06 \\times 2.0 = 48.12 \\approx 48.1\\text{ ps}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "接上题，扣除 TJ 后还剩多少 ps 的水平眼图裕量？（保留 1 位小数）",
+      "answer": 51.9,
+      "tolerance": 0.3,
+      "unit": "ps",
+      "explanation": "$100 - 48.1 = 51.9\\text{ ps}$（$0.519\\text{ UI}$）。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "在 $\\text{BER} = 10^{-12}$ 预算中，随机抖动 $\\text{RJ}_{\\text{rms}}$ 前面的系数为什么高达约 $14.06$？",
+      "options": [
+        "因为这是随意拍脑袋定的常数",
+        "因为高斯无界尾部在左右两侧各需约 $7.03\\sigma$ 才能把越界误码率压到 $10^{-12}$，双侧合计 $2\\times 7.03 = 14.06$",
+        "因为有 14 根时钟线",
+        "因为 1 UI = 14 ps"
+      ],
+      "answer": 1,
+      "explanation": "这就是为什么前端 PLL 积分随机抖动对高速链路如此金贵。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在 CDR 设计中，适当**提高**环路带宽 $f_{\\text{CDR}}$ 通常会带来哪对典型变化？",
+      "options": [
+        "低频抖动容限（JTOL）提升，但高频抖动滤除能力变弱",
+        "低频抖动容限（JTOL）归零",
+        "与输入抖动完全无关",
+        "功耗自动归零"
+      ],
+      "answer": 0,
+      "explanation": "与 PLL 一致：带宽越宽跟踪越快（JTOL 越好），但带内透过的高频抖动也越多。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["digital.ams-soc-verification"]
+}

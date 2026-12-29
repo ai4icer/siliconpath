@@ -38,7 +38,15 @@
     const cols = {};
     STAGES.forEach(s => (cols[s] = []));
     nodes.forEach(n => cols[n.stage].push(n));
-    STAGES.forEach(s => cols[s].sort((a, b) => a.id.localeCompare(b.id)));
+    const DOMAIN_ORDER = { analog: 0, pll: 1, adc: 2, rf: 3, digital: 4 };
+    STAGES.forEach(s => cols[s].sort((a, b) => {
+      if (domain === "all") {
+        const da = DOMAIN_ORDER[a.domain] != null ? DOMAIN_ORDER[a.domain] : 9;
+        const db = DOMAIN_ORDER[b.domain] != null ? DOMAIN_ORDER[b.domain] : 9;
+        if (da !== db) return da - db;
+      }
+      return a.id.localeCompare(b.id);
+    }));
 
     const maxRows = Math.max(1, ...STAGES.map(s => cols[s].length));
     const worldW = PAD_X * 2 + STAGES.length * NODE_W + (STAGES.length - 1) * COL_GAP;
@@ -152,9 +160,12 @@
           x: NODE_W - 22, y: 3, "text-anchor": "middle", "font-size": "9.5", "font-weight": "700", fill: "#fff"
         }, g);
         pt.textContent = "详课";
-      } else if (domain === "all") {
+      }
+      if (domain === "all") {
+        const domColors = { analog: "#b45309", pll: "#0b6bcb", adc: "#15803d", rf: "#c2410c", digital: "#4338ca" };
         const tag = el("text", {
-          x: NODE_W - 10, y: 12, "text-anchor": "end", "font-size": "8.8", "font-weight": "700", fill: "#8b98b2"
+          x: NODE_W - 9, y: NODE_H - 7, "text-anchor": "end", "font-size": "8.4", "font-weight": "700",
+          fill: domColors[n.domain] || "#8b98b2"
         }, g);
         tag.textContent = n.domain.toUpperCase();
       }
@@ -208,7 +219,8 @@
       const rect = container.getBoundingClientRect();
       const cw = rect.width || 1000;
       const ch = rect.height || 580;
-      scale = Math.min(1.02, Math.max(0.45, Math.min(cw / worldW, ch / worldH) * 0.94));
+      const minScale = domain === "all" ? 0.27 : 0.45;
+      scale = Math.min(1.02, Math.max(minScale, Math.min(cw / worldW, ch / worldH) * 0.94));
       tx = (cw - worldW * scale) / 2;
       ty = Math.max(12, (ch - worldH * scale) / 2);
       apply();
@@ -244,7 +256,7 @@
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
       const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-      const next = Math.min(2.2, Math.max(0.4, scale * factor));
+      const next = Math.min(2.2, Math.max(0.25, scale * factor));
       const ratio = next / scale;
       tx = mx - (mx - tx) * ratio;
       ty = my - (my - ty) * ratio;
@@ -266,7 +278,7 @@
       zoomOut() {
         const rect = container.getBoundingClientRect();
         const mx = (rect.width || 900) / 2, my = (rect.height || 560) / 2;
-        const next = Math.max(0.4, scale / 1.18);
+        const next = Math.max(0.25, scale / 1.18);
         const r = next / scale;
         tx = mx - (mx - tx) * r; ty = my - (my - ty) * r; scale = next;
         apply();

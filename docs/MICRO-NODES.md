@@ -41,7 +41,7 @@ Format per row: id | title (中文 / English) | minutes | serves | checkpoint
 | id | title | min | serves | checkpoint |
 |---|---|---|---|---|
 | foundations.kcl-kvl-node-loop | 基尔霍夫定律与节点方程 / KCL and KVL | 4 | pll.cp-pll-architecture, pll.loop-dynamics-stability, analog.single-stage-amplifiers, analog.current-mirrors | 含电阻与电流源的节点方程并求节点电压 |
-| foundations.rc-transient-response | RC 阶跃响应与建立时间 / RC Step Transient | 5 | pll.loop-dynamics-stability, pll.cp-pll-architecture, analog.feedback-stability | 给定 R、C，输出误差小于 1% 的建立时间 |
+| foundations.rc-transient-response | RC 阶跃响应与建立时间 / RC Step Transient | 5 | pll.loop-dynamics-stability, pll.cp-pll-architecture, analog.feedback-stability, digital.cmos-inverter-delay, digital.interconnect-rc-crosstalk | 给定 R、C，输出误差小于 1% 的建立时间 |
 | foundations.capacitor-impedance-pole | 电容阻抗与单极点 / Capacitor Impedance and Pole | 4 | pll.loop-dynamics-stability, pll.loop-bandwidth-tradeoff, adc.sample-and-hold, analog.feedback-stability, analog.ldo-regulator | 电阻与滤波电容的低通极点频率与高频衰减斜率 |
 | foundations.thevenin-equivalent | 戴维南等效 / Thevenin Equivalent | 4 | pll.cp-pll-architecture, pll.reference-spurs, analog.single-stage-amplifiers, rf.impedance-matching-smith | 含源支路化简为戴维南电压与内阻，接负载压降 |
 | foundations.ideal-opamp-integrator | 理想运放积分器 / Ideal Op-Amp Integrator | 5 | pll.cp-pll-architecture, pll.digital-loop-filter, analog.ota-and-opamp | 积分器输入输出关系，给定频率的增益与相位 |
@@ -66,19 +66,19 @@ Format per row: id | title (中文 / English) | minutes | serves | checkpoint
 | foundations.charge-current-voltage-energy | 电荷·电流·电压·能量 / Charge, Current, Voltage, Energy | 4 | pll.what-is-a-pll, pll.cp-pll-architecture | 10 uA 对 1 pF 充电 1 ns，电压变化多少 |
 | foundations.pn-junction | PN 结基础 / PN Junction Basics | 5 | pll.vco-phase-noise, pll.dco-design, analog.bandgap-reference | 反偏电压增大时结电容如何变，为何可压控调谐 |
 | foundations.mos-threshold-capacitance | MOS 阈值与电容 / MOS Threshold and Capacitance | 6 | pll.dco-design, pll.vco-phase-noise, analog.mos-physics-biasing, analog.gmid-methodology | 栅压 0 到 VDD 时 NMOS 栅电容随工作区如何变 |
-| foundations.flip-flops | 触发器 / Flip-Flops | 5 | pll.divider-and-pfd, pll.adpll-architecture | D 触发器上升沿做什么，PFD 为何需要它记相位先后 |
+| foundations.flip-flops | 触发器 / Flip-Flops | 5 | pll.divider-and-pfd, pll.adpll-architecture, digital.static-timing-analysis | D 触发器上升沿做什么，PFD 为何需要它记相位先后 |
 | foundations.counter-divider | 计数器与分频器 / Counters and Dividers | 6 | pll.divider-and-pfd, pll.fractional-n-sigma-delta, adc.interleaving | 4 级 T 触发器异步计数器输出是输入的几分之一 |
-| foundations.finite-state-machine | 有限状态机 / Finite State Machines | 5 | pll.background-calibration, pll.adpll-architecture, adc.sar-architecture | 「等待→测量→调整→锁定」状态转移图与触发信号 |
-| foundations.fixed-point-arithmetic | 定点数运算 / Fixed-Point Arithmetic | 6 | pll.digital-loop-filter, pll.adpll-architecture, adc.modeling-verification, adc.calibration-dnl-inl | Q1.14 格式表示 -0.25 的十六进制编码 |
+| foundations.finite-state-machine | 有限状态机 / Finite State Machines | 5 | pll.background-calibration, pll.adpll-architecture, adc.sar-architecture, digital.landscape, digital.rtl-to-gds-flow | 「等待→测量→调整→锁定」状态转移图与触发信号 |
+| foundations.fixed-point-arithmetic | 定点数运算 / Fixed-Point Arithmetic | 6 | pll.digital-loop-filter, pll.adpll-architecture, adc.modeling-verification, adc.calibration-dnl-inl, digital.ams-soc-verification | Q1.14 格式表示 -0.25 的十六进制编码 |
 | foundations.adc-dac-basics | ADC/DAC 基础 / ADC/DAC Basics | 6 | pll.tdc-fundamentals, pll.dco-design, adc.what-is-an-adc, adc.dac-and-reference | 8 位 DAC 满量程 1 V 的 LSB，如何限制 DCO 分辨率 |
-| foundations.setup-hold-time | 建立与保持时间 / Setup and Hold Time | 5 | pll.tdc-fundamentals, pll.adpll-architecture, adc.high-speed-gsps | 建立 50 ps、保持 20 ps 时数据相对时钟的合法窗口 |
-| foundations.metastability | 亚稳态 / Metastability | 6 | pll.tdc-fundamentals, pll.divider-and-pfd, adc.comparator-design | 异步信号进同步触发器为何有亚稳态风险，如何用同步器降低 |
-| foundations.clock-skew | 时钟偏斜 / Clock Skew | 5 | pll.adpll-architecture, pll.digital-loop-filter, adc.interleaving, adc.high-speed-gsps | 80 ps 偏斜对 2 GHz 同步系统意味着什么风险 |
-| foundations.supply-noise-coupling | 电源噪声耦合 / Supply Noise Coupling | 6 | pll.vco-phase-noise, pll.reference-spurs, pll.frontier-clocking, adc.dac-and-reference, adc.high-speed-gsps, analog.ldo-regulator, rf.link-budget-system | 电源纹波经 PSRR 与 K_vco 如何变成相位干扰 |
-| foundations.pvt-variation | PVT 漂移 / PVT Variation | 6 | pll.background-calibration, pll.dco-design, adc.calibration-dnl-inl, adc.frontier-converters, analog.layout-matching-pvt, rf.frontier-mmwave | 同一 DCO 在 SS/125C 与 FF/-40C 频率为何差 ±30%，靠什么校正 |
-| foundations.device-mismatch | 器件失配 / Device Mismatch | 6 | pll.cp-pll-architecture, pll.dco-design, adc.calibration-dnl-inl, adc.dac-and-reference, analog.current-mirrors, analog.layout-matching-pvt, rf.transceiver-architectures | 电荷泵上下电流失配 5% 在控制线上产生什么纹波 |
+| foundations.setup-hold-time | 建立与保持时间 / Setup and Hold Time | 5 | pll.tdc-fundamentals, pll.adpll-architecture, adc.high-speed-gsps, digital.static-timing-analysis, digital.serdes-equalization | 建立 50 ps、保持 20 ps 时数据相对时钟的合法窗口 |
+| foundations.metastability | 亚稳态 / Metastability | 6 | pll.tdc-fundamentals, pll.divider-and-pfd, adc.comparator-design, digital.clock-tree-cdc | 异步信号进同步触发器为何有亚稳态风险，如何用同步器降低 |
+| foundations.clock-skew | 时钟偏斜 / Clock Skew | 5 | pll.adpll-architecture, pll.digital-loop-filter, adc.interleaving, adc.high-speed-gsps, digital.static-timing-analysis, digital.clock-tree-cdc, digital.cdr-link-clocking | 80 ps 偏斜对 2 GHz 同步系统意味着什么风险 |
+| foundations.supply-noise-coupling | 电源噪声耦合 / Supply Noise Coupling | 6 | pll.vco-phase-noise, pll.reference-spurs, pll.frontier-clocking, adc.dac-and-reference, adc.high-speed-gsps, analog.ldo-regulator, rf.link-budget-system, digital.power-integrity-ir-drop | 电源纹波经 PSRR 与 K_vco 如何变成相位干扰 |
+| foundations.pvt-variation | PVT 漂移 / PVT Variation | 6 | pll.background-calibration, pll.dco-design, adc.calibration-dnl-inl, adc.frontier-converters, analog.layout-matching-pvt, rf.frontier-mmwave, digital.rtl-to-gds-flow | 同一 DCO 在 SS/125C 与 FF/-40C 频率为何差 ±30%，靠什么校正 |
+| foundations.device-mismatch | 器件失配 / Device Mismatch | 6 | pll.cp-pll-architecture, pll.dco-design, adc.calibration-dnl-inl, adc.dac-and-reference, analog.current-mirrors, analog.layout-matching-pvt, rf.transceiver-architectures, digital.memory-sram-basics | 电荷泵上下电流失配 5% 在控制线上产生什么纹波 |
 | foundations.temperature-coefficient | 温度系数 / Temperature Coefficients | 5 | pll.vco-phase-noise, pll.background-calibration, adc.dac-and-reference, analog.bandgap-reference | 正温漂电阻与负温漂迁移率在偏置中如何互补 |
-| foundations.layout-parasitics-intuition | 版图寄生直觉 / Layout Parasitics | 6 | pll.dco-design, pll.vco-phase-noise, pll.modeling-verification, adc.high-speed-gsps, analog.layout-matching-pvt, rf.passive-rlc-onchip, rf.lna-design | 1 mm 金属走线寄生电容量级，为何拉低 LC-VCO 频率 |
+| foundations.layout-parasitics-intuition | 版图寄生直觉 / Layout Parasitics | 6 | pll.dco-design, pll.vco-phase-noise, pll.modeling-verification, adc.high-speed-gsps, analog.layout-matching-pvt, rf.passive-rlc-onchip, rf.lna-design, digital.interconnect-rc-crosstalk, digital.high-speed-io-channels | 1 mm 金属走线寄生电容量级，为何拉低 LC-VCO 频率 |
 
 ## Rules
 

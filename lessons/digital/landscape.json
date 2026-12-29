@@ -1,0 +1,100 @@
+{
+  "id": "digital.landscape",
+  "domain": "digital",
+  "stage": 0,
+  "title_zh": "数字与系统集成全景：PPA 与 RTL-to-GDSII",
+  "title_en": "Digital and SoC Landscape: PPA and RTL-to-GDSII",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.finite-state-machine"
+  ],
+  "symbols": [
+    { "symbol": "P_tot", "meaning": "芯片总功耗", "unit": "W" },
+    { "symbol": "f_clk", "meaning": "系统主时钟频率", "unit": "Hz" },
+    { "symbol": "V_DD", "meaning": "核心供电电压", "unit": "V" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 十亿只开关齐步走：PPA 三角拉锯战",
+      "body": [
+        "现代片上系统（SoC）把数十亿个 CMOS 数字开关与精密 PLL、ADC、RF 前端塞在同一颗硅片上。每一项数字架构决策都在打一场 **PPA（功耗 Power、性能 Performance、面积 Area）**三角拉锯战——提主频往往炸功耗，省面积往往堵布线，降压省电又会压扁时序裕量！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 动态开关功耗 + 静态漏电功耗公式",
+      "body": [
+        "忽略较小的短路瞬态电流，数字模块总功耗拆分为两项核心来源：",
+        "$$P_{\\text{tot}} = P_{\\text{dyn}} + P_{\\text{leak}} = \\alpha C_{\\text{tot}} V_{\\text{DD}}^2 f_{\\text{clk}} + I_{\\text{leak}} V_{\\text{DD}}$$",
+        "其中 $\\alpha$ 为平均翻转活性因子（典型 $0.05\\text{–}0.25$），$C_{\\text{tot}}$ 为总等效开关电容。由于动态功耗正比于 **$V_{\\text{DD}}^2$**，**动态调压调频（DVFS）**成为降低芯片发热的头号武器！"
+      ],
+      "worked_example": {
+        "title": "例题 · 0.80 V → 0.65 V DVFS 动态功耗降幅",
+        "problem": "某数字子系统（模型估算）$C_{\\text{tot}} = 500\\text{ pF}, \\alpha = 0.15, V_{\\text{DD}} = 0.80\\text{ V}, f_{\\text{clk}} = 1.0\\text{ GHz}, I_{\\text{leak}} = 15.0\\text{ mA}$。计算总功耗及降压至 $0.65\\text{ V} / 500\\text{ MHz}$ 后的动态功耗。",
+        "solution": "$P_{\\text{dyn}} = 0.15\\times 500\\times 10^{-12}\\times 0.80^2\\times 10^9 = \\mathbf{48.0\\text{ mW}}$，$P_{\\text{leak}} = 0.015\\times 0.80 = \\mathbf{12.0\\text{ mW}}$，总功耗 $\\mathbf{60.0\\text{ mW}}$。降至 $0.65\\text{ V}, 500\\text{ MHz}$ 后，$P_{\\text{dyn}} = \\mathbf{15.8\\text{ mW}}$（骤降约 $3.0\\times$）！",
+        "remark": "先进工艺下漏电电流 $I_{\\text{leak}}$ 随温度呈指数暴增，空闲模块必须靠**电源门控（Power Gating）**彻底断电！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：只降主频不降压，能省“每任务能耗”吗？",
+      "items": [
+        {
+          "bait": "“把主频减半但保持供电电压不变，做完同一件事的总能量就少了一半！”",
+          "truth": "错！降频减半的只是**功率**（瓦特），单次操作能量 $\\alpha C_{\\text{tot}} V_{\\text{DD}}^2$ 一分没少；跑得更慢反而让静态漏电多耗了一倍时间！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "若仅将核心供电电压 $V_{\\text{DD}}$ 从 $1.0\\text{ V}$ 降至 $0.8\\text{ V}$（$\\alpha, C_{\\text{tot}}, f_{\\text{clk}}$ 均不变），动态功耗 $P_{\\text{dyn}}$ 会下降百分之多少（%）？",
+      "answer": 36,
+      "tolerance": 0.5,
+      "unit": "%",
+      "explanation": "$1 - 0.8^2 = 1 - 0.64 = 0.36$，即下降 $36\\%$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "某模块 $P_{\\text{dyn}} = 48\\text{ mW}$、$I_{\\text{leak}} = 15\\text{ mA}$、$V_{\\text{DD}} = 0.8\\text{ V}$，其总功耗 $P_{\\text{tot}}$ 是多少 mW？",
+      "answer": 60,
+      "tolerance": 0.5,
+      "unit": "mW",
+      "explanation": "$P_{\\text{leak}} = 15\\text{ mA} \\times 0.8\\text{ V} = 12\\text{ mW}$，$P_{\\text{tot}} = 48 + 12 = 60\\text{ mW}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "只将时钟频率 $f_{\\text{clk}}$ 减半而保持 $V_{\\text{DD}}$ 不变，完成固定计算任务的总能耗（动态+漏电）会怎样变化？",
+      "options": [
+        "总能耗精确减半",
+        "动态能耗不变，运行时间翻倍反而令漏电能耗增加",
+        "漏电能耗降为零",
+        "动态能耗变为四分之一"
+      ],
+      "answer": 1,
+      "explanation": "动态能量与频率无关，真正省能耗的钥匙是同时压低 $V_{\\text{DD}}$（DVFS）或门控关断漏电。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "数字芯片工程师常说的 PPA 三个核心权衡维度是指？",
+      "options": [
+        "Power（功耗）、Performance（性能）、Area（面积）",
+        "Phase（相位）、Pressure（压力）、Angle（角度）",
+        "Pin（引脚）、Package（封装）、Antenna（天线）",
+        "Price（售价）、PCB、Adapter（适配器）"
+      ],
+      "answer": 0,
+      "explanation": "PPA 是所有 SoC 综合、布局布线与签核优化的共同目标函数。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["digital.cmos-inverter-delay"]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "digital.power-integrity-ir-drop",
+  "domain": "digital",
+  "stage": 10,
+  "title_zh": "供电网络（PDN）、IR 压降、L·di/dt 地弹与去耦",
+  "title_en": "Power Delivery Network, IR Drop, L di/dt Bounce, and Decap",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.supply-noise-coupling"
+  ],
+  "symbols": [
+    { "symbol": "Delta V_IR", "meaning": "静态电阻 IR 压降", "unit": "V" },
+    { "symbol": "L_pkg", "meaning": "封装/键合线寄生电感", "unit": "H" },
+    { "symbol": "C_decap", "meaning": "片上退耦电容", "unit": "F" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 全楼同时冲马桶会水压暴跌：芯片供电网络（PDN）同理！",
+      "body": [
+        "数百万个触发器在同一拍上升沿猛喝电流，供电网格立刻遇到双重夹击：细金属线带来**静态电阻压降 $I R_{\\text{pdn}}$**，封装键合线电感遇到电流突变砸出**电感地弹 $L_{\\text{pkg}}\\cdot di/dt$**！唯一来得及在纳秒内救急的，是贴身摆在门电路旁边的**片上退耦电容（楼顶小水箱）**。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. IR 压降、L·di/dt 与退耦电容估算",
+      "body": [
+        "供电网络从板级 VRM → 封装电感 $L_{\\text{pkg}}$ → 片上网格 $R_{\\text{pdn}}$ → 局部退耦电容 $C_{\\text{decap}}$ 分频段接力：",
+        "- **静态 IR 压降**：$\\Delta V_{\\text{IR}} = I_{\\text{avg}} R_{\\text{pdn}}$（通常控在 $2\\%\\text{–}5\\%\\,V_{\\text{DD}}$ 以内）；",
+        "- **无缓冲电感尖峰**：$\\Delta V_L = L_{\\text{pkg}} (\\Delta I / \\Delta t)$；",
+        "- **三角形瞬态脉冲退耦容量**：$C_{\\text{decap}} \\ge \\dfrac{\\Delta I \\cdot T_{\\text{resp}} / 2}{\\Delta V_{\\max}}$。"
+      ],
+      "worked_example": {
+        "title": "例题 · 0.80 V 核心的 IR 压降、400 mV 地弹尖峰与 50 nF 退耦",
+        "problem": "$V_{\\text{DD}}=0.80\\text{ V}, I_{\\text{avg}}=2.0\\text{ A}, R_{\\text{pdn}}=15\\text{ m}\\Omega, L_{\\text{pkg}}=100\\text{ pH}$；瞬态电流在 $500\\text{ ps}$ 内突增 $\\Delta I = 2.0\\text{ A}$。求静态压降、无缓冲 $L\\,di/dt$，以及 $T_{\\text{resp}}=2.0\\text{ ns}$ 内压住压降 $\\le 40\\text{ mV}$ 所需的 $C_{\\text{decap}}$。",
+        "solution": "$\\Delta V_{\\text{IR}} = 2.0\\times 0.015 = \\mathbf{30\\text{ mV}}$（$3.75\\%$）；无缓冲 $L\\,di/dt = 100\\times 10^{-12}\\times (2.0/0.5\\times 10^{-9}) = \\mathbf{400\\text{ mV}}$（足足占了电源一半！）；$C_{\\text{decap}} \\ge (2.0\\times 2\\times 10^{-9}/2)/0.040 = \\mathbf{50.0\\text{ nF}}$。",
+        "remark": "电源跌落 5%–10% 会直接拉慢关键路径并制造时钟树 Skew，造成仅在真实负载爆发时才发作的**动态时序违例**！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：只在 PCB 板上焊几颗大电容就能救芯片地弹？",
+      "items": [
+        {
+          "bait": "“我在芯片外面 PCB 板上焊了 100 μF 大钽电容，片上干脆别浪费面积放 Decap 了！”",
+          "truth": "错！封装电感 $L_{\\text{pkg}}$ 在几十 MHz 以上就把板级电容彻底隔离了，GHz 级纳秒瞬态电流**必须由紧贴晶体管的片上 MIM/MOS 退耦电容**就近供应！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "若电流在 $\\Delta t = 250\\text{ ps}$ 内突增 $1.0\\text{ A}$，流经无缓冲封装电感 $L_{\\text{pkg}} = 50\\text{ pH}$，峰值电感压降 $L\\,di/dt$ 是多少 mV？",
+      "answer": 200,
+      "tolerance": 2,
+      "unit": "mV",
+      "explanation": "$50\\times 10^{-12} \\times (1.0 / 250\\times 10^{-12}) = 0.20\\text{ V} = 200\\text{ mV}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "核心供电电流 $I_{\\text{avg}} = 2.0\\text{ A}$、供电网格等效电阻 $R_{\\text{pdn}} = 15\\text{ m}\\Omega$，静态 IR 压降是多少 mV？",
+      "answer": 30,
+      "tolerance": 0.5,
+      "unit": "mV",
+      "explanation": "$2.0\\text{ A} \\times 0.015\\ \\Omega = 0.030\\text{ V} = 30\\text{ mV}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "为什么 PCB 板级的大容量退耦电容无法独自抑制芯片内部的 GHz 纳秒级电流尖峰？",
+      "options": [
+        "因为板级电容颜色太深",
+        "因为封装与键合线寄生电感 $L_{\\text{pkg}}$ 在高频阻抗极大，把片外电容与芯片核心隔离开了",
+        "因为直流电源只能往外流",
+        "因为片内金属电阻为零"
+      ],
+      "answer": 1,
+      "explanation": "PDN 必须分频段去耦：VRM 管低频，PCB/封装管中频，片上 Decap 管高频。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "除了引起数字动态时序失效，共用电源轨上的 $IR$ 与 $L\\,di/dt$ 纹波还会怎样伤害同片上的 PLL / ADC / RF 模块？",
+      "options": [
+        "完全没有影响",
+        "经有限 PSRR 与 $K_{\\text{VCO}}$ 耦合进敏感模拟电路，产生杂散、抬高抖动或恶化 SNDR",
+        "会让模拟增益自动变大十倍",
+        "会降低封装电感"
+      ],
+      "answer": 1,
+      "explanation": "数模混合 SoC 必须做供电域隔离（独立 LDO、深 N 阱、保护环）并评估数字开关噪声耦合。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["digital.rtl-to-gds-flow"]
+}

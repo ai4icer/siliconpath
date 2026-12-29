@@ -615,6 +615,157 @@ def make_rf_pa_classes():
     return svg_wrap(760, 320, "RF 功率放大器波形与回退效率曲线", "\n".join(parts))
 
 
+# =========================================================================
+# 4 Digital & Systems Diagrams
+# =========================================================================
+
+def make_dig_sta_paths():
+    parts = [
+        txt(22, 28, "静态时序分析（STA）：建立（Setup）与保持（Hold）路径窗口", 14.5, INK, "700"),
+        txt(22, 46, "Setup 约束下一拍时钟沿（降频可修）；Hold 约束同一拍沿（与 T_clk 无关，只能插延时修）", 11, MUTED),
+        f'<rect x="20" y="64" width="720" height="104" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
+        box(46, 86, 84, 52, "FF1 发射", "CLK → Q", BLUE_SOFT, BLUE, BLUE, 1.6),
+        line(130, 112, 184, 112, BLUE, 2.0, marker="arrB"),
+        txt(157, 104, "t_cq", 9.6, BLUE, "700", "middle"),
+        box(186, 86, 210, 52, "组合逻辑云 + 互连 RC", "最大延时 t_comb,max | 最小 t_comb,min", ORANGE_SOFT, ORANGE, ORANGE, 1.5),
+        line(396, 112, 460, 112, BLUE, 2.0, marker="arrB"),
+        txt(428, 104, "D_in", 9.6, BLUE, "700", "middle"),
+        box(462, 86, 84, 52, "FF2 捕获", "t_setup / t_hold", GREEN_SOFT, GREEN, GREEN, 1.6),
+        box(572, 86, 148, 52, "Clock Skew", "t_skew = t_cap − t_launch", CARD, INK_SOFT, INK, 1.4),
+        line(88, 152, 88, 138, INK_SOFT, 1.6, marker="arrK"),
+        line(504, 152, 504, 138, INK_SOFT, 1.6, marker="arrK"),
+        txt(296, 158, "发射时钟 CLK₁ ──(t_launch)──┐                  └──(t_cap)── 捕获时钟 CLK₂", 9.8, MUTED, "600", "middle"),
+
+        # Bottom: timing waveform showing setup & hold windows
+        f'<rect x="20" y="180" width="720" height="126" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
+        txt(36, 202, "时序裕量波形（例：T_clk = 1000 ps，Slack_setup = +40 ps）", 11.2, INK, "700"),
+        # Clock edges at x=120 and x=580
+        polyline([(60, 240), (120, 240), (120, 216), (260, 216), (260, 240), (580, 240), (580, 216), (690, 216)], BLUE, 2.0),
+        txt(74, 232, "CLK", 9.6, BLUE, "700"),
+        line(120, 212, 120, 290, BLUE, 1.1, "4 3"),
+        line(580, 212, 580, 290, BLUE, 1.1, "4 3"),
+        txt(120, 298, "Edge 0 (发射 + 保持检查)", 9.2, BLUE, "700", "middle"),
+        txt(580, 298, "Edge 1 (T_clk 后建立检查)", 9.2, BLUE, "700", "middle"),
+        # Hold hazard zone around Edge 0
+        f'<rect x="120" y="252" width="52" height="24" fill="{ORANGE_SOFT}" stroke="{ORANGE}" stroke-width="1.2"/>',
+        txt(146, 268, "t_hold", 8.9, ORANGE, "700", "middle"),
+        # Data valid bar
+        f'<rect x="178" y="252" width="332" height="24" fill="{GREEN_SOFT}" stroke="{GREEN}" stroke-width="1.3"/>',
+        txt(344, 268, "安全到达窗口（新数据稳定）", 9.8, GREEN, "700", "middle"),
+        # Setup window before Edge 1
+        f'<rect x="526" y="252" width="54" height="24" fill="{ORANGE_SOFT}" stroke="{ORANGE}" stroke-width="1.2"/>',
+        txt(553, 268, "t_setup", 8.9, ORANGE, "700", "middle"),
+        # Slack arrow
+        line(510, 264, 526, 264, BLUE, 2.2),
+        txt(518, 249, "+Slack", 8.8, BLUE, "700", "middle"),
+        txt(650, 268, "t_skew<0 压缩窗口", 9.1, ORANGE, "600", "middle"),
+    ]
+    return svg_wrap(760, 320, "静态时序分析建立与保持路径窗口", "\n".join(parts))
+
+
+def make_dig_cdc_fifo():
+    parts = [
+        txt(22, 28, "跨时钟域（CDC）：2-FF 同步器与格雷码异步 FIFO", 14.5, INK, "700"),
+        txt(22, 46, "MTBF 随决议窗口 T_res 指数飙升；多位总线禁止并行 2-FF，必须用单比特翻转格雷码或握手", 11, MUTED),
+        # Left: 2-FF synchronizer + metastability ridge sketch
+        f'<rect x="20" y="64" width="368" height="236" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
+        txt(36, 86, "单比特 CDC：两级同步器（严禁在中间插组合逻辑！）", 11, BLUE, "700"),
+        box(36, 110, 74, 50, "FF_src", "域 CLK_A", ORANGE_SOFT, ORANGE, ORANGE, 1.4),
+        line(110, 135, 148, 135, ORANGE, 1.9, marker="arrO"),
+        txt(129, 127, "异步", 9.0, ORANGE, "700", "middle"),
+        box(150, 110, 86, 50, "FF1 同步", "给足 T_res", BLUE_SOFT, BLUE, BLUE, 1.6),
+        line(236, 135, 278, 135, GREEN, 2.0, marker="arrG"),
+        txt(257, 127, "纯净直连", 8.8, GREEN, "700", "middle"),
+        box(280, 110, 86, 50, "FF2 同步", "域 CLK_B", GREEN_SOFT, GREEN, GREEN, 1.6),
+        # Potential ridge curve
+        txt(204, 186, "亚稳态势能脊（ridge）：像竖立的硬币随机滑向 0 或 1", 9.6, INK_SOFT, "600", "middle"),
+        polyline([(66 + i * 2.76, 258 - 46 * math.exp(-((i - 50) / 14) ** 2)) for i in range(101)], ORANGE, 2.3),
+        f'<circle cx="204" cy="212" r="5" fill="{ORANGE}" stroke="{CARD}" stroke-width="1.4"/>',
+        txt(106, 248, "稳定 '0'", 9.6, BLUE, "700", "middle"),
+        txt(302, 248, "稳定 '1'", 9.6, GREEN, "700", "middle"),
+        txt(204, 282, "MTBF = exp(T_res / τ_m) / (T₀ · f_clk · f_data)", 10.0, INK, "700", "middle"),
+
+        # Right: Gray-code async FIFO
+        f'<rect x="404" y="64" width="336" height="236" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
+        txt(420, 86, "多位总线 CDC：格雷码指针异步 FIFO", 11, GREEN, "700"),
+        box(420, 108, 138, 42, "写时钟域 CLK_A", "写指针 → 格雷码", ORANGE_SOFT, ORANGE, ORANGE, 1.3),
+        box(584, 108, 138, 42, "读时钟域 CLK_B", "读指针 → 格雷码", BLUE_SOFT, BLUE, BLUE, 1.3),
+        box(470, 174, 204, 48, "双端口 SRAM 阵列", "数据留原地，只跨时钟域传指针", GREEN_SOFT, GREEN, GREEN, 1.5),
+        line(489, 150, 515, 174, ORANGE, 1.6, marker="arrO"),
+        line(653, 150, 625, 174, BLUE, 1.6, marker="arrB"),
+        box(420, 240, 302, 42, "格雷码相邻态仅变 1 bit（防错采样）", "000 → 001 → 011 → 010 → 110 → 111 → 101 → 100", CARD, INK_SOFT, INK, 1.3),
+    ]
+    return svg_wrap(760, 320, "跨时钟域 2-FF 同步器与格雷码异步 FIFO", "\n".join(parts))
+
+
+def make_dig_serdes_link():
+    parts = [
+        txt(22, 28, "高速 SerDes 链路均衡与时钟数据恢复（CDR）架构", 14.5, INK, "700"),
+        txt(22, 46, "TX FFE 预加重 + RX CTLE 高频提升 + 1-Tap DFE 无噪消拖尾 + CDR 自动对齐眼图中心", 11, MUTED),
+        f'<rect x="20" y="64" width="720" height="148" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
+        box(36, 94, 108, 56, "TX FFE", "3-tap · Σ|c_k|=1", BLUE_SOFT, BLUE, BLUE, 1.6),
+        line(144, 122, 174, 122, BLUE, 2.0, marker="arrB"),
+        box(176, 94, 126, 56, "铜线 / 封装信道", "16–24 dB @ f_Nyq", ORANGE_SOFT, ORANGE, ORANGE, 1.6),
+        line(302, 122, 332, 122, ORANGE, 2.0, marker="arrO"),
+        box(334, 94, 108, 56, "RX CTLE", "高频抬升 + 放噪", BLUE_SOFT, BLUE, BLUE, 1.6),
+        line(442, 122, 470, 122, BLUE, 2.0, marker="arrB"),
+        f'<circle cx="486" cy="122" r="14" fill="{CARD}" stroke="{INK}" stroke-width="1.7"/>',
+        txt(486, 126, "Σ", 13, INK, "700", "middle"),
+        txt(478, 114, "+", 9.5, GREEN, "700", "middle"),
+        txt(495, 139, "−", 10.5, ORANGE, "700", "middle"),
+        line(500, 122, 534, 122, GREEN, 2.0, marker="arrG"),
+        box(536, 94, 94, 56, "判决器", "BER 10⁻¹² 采样", GREEN_SOFT, GREEN, GREEN, 1.6),
+        line(630, 122, 704, 122, GREEN, 2.0, marker="arrG"),
+        txt(676, 112, "D_out[n]", 10.2, GREEN, "700", "middle"),
+        # DFE feedback path
+        f'<polyline points="656,122 656,184 584,184" fill="none" stroke="{ORANGE}" stroke-width="1.7"/>',
+        box(488, 166, 96, 32, "1-Tap DFE (d₁)", "严控 1 UI 环路", ORANGE_SOFT, ORANGE, ORANGE, 1.4),
+        f'<polyline points="488,184 486,184 486,136" fill="none" stroke="{ORANGE}" stroke-width="1.7" marker-end="url(#arrO)"/>',
+        # CDR loop underneath right
+        box(634, 162, 90, 38, "CDR 环路", "对齐眼图中心", CARD, BLUE, BLUE, 1.4),
+        line(679, 162, 608, 150, BLUE, 1.3, "3 3", "arrB"),
+
+        # Bottom summary strip
+        f'<rect x="20" y="224" width="720" height="82" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
+        box(36, 238, 212, 54, "TX FFE 权衡", "压低 DC 摆幅换高频锐度（DE=6 dB）", CARD, BLUE, BLUE, 1.3),
+        box(274, 238, 212, 54, "RX CTLE 权衡", "开眼明显，但放大高频噪声与串扰", CARD, ORANGE, ORANGE, 1.3),
+        box(512, 238, 212, 54, "RX DFE + CDR", "零噪声放大抵消后拖尾；TJ=DJ+14.06·RJ", CARD, GREEN, GREEN, 1.3),
+    ]
+    return svg_wrap(760, 320, "高速 SerDes TX FFE / CTLE / DFE 与 CDR 架构", "\n".join(parts))
+
+
+def make_dig_rtl_to_gds():
+    parts = [
+        txt(22, 28, "数字全芯片 RTL-to-GDSII 物理实现与多角签核闭环", 14.5, INK, "700"),
+        txt(22, 46, "后仿/布线寄生、时钟偏斜与动态 IR 压降常吞噬 20–40% 周期，全角签核通过方可流片", 11, MUTED),
+        f'<rect x="20" y="64" width="720" height="236" rx="10" fill="{CARD}" stroke="{GRID}" stroke-width="1.2"/>',
+        # Row 1: Front-to-Back
+        box(42, 92, 114, 54, "1. 综合 Synthesis", "RTL → 门级网表", BLUE_SOFT, BLUE, BLUE, 1.5),
+        line(156, 119, 180, 119, BLUE, 1.8, marker="arrB"),
+        box(182, 92, 114, 54, "2. 布局 Floorplan", "宏单元 / PDN / 管脚", BLUE_SOFT, BLUE, BLUE, 1.5),
+        line(296, 119, 320, 119, BLUE, 1.8, marker="arrB"),
+        box(322, 92, 114, 54, "3. 摆放与 CTS", "时钟树 / 拥塞控制", BLUE_SOFT, BLUE, BLUE, 1.5),
+        line(436, 119, 460, 119, BLUE, 1.8, marker="arrB"),
+        box(462, 92, 114, 54, "4. 布线 Routing", "寄生 RC / 串扰屏蔽", ORANGE_SOFT, ORANGE, ORANGE, 1.5),
+        line(576, 119, 600, 119, ORANGE, 1.8, marker="arrO"),
+        box(602, 92, 118, 54, "5. 寄生提取 PEX", "SPEF / DSPF 精确网表", ORANGE_SOFT, ORANGE, ORANGE, 1.5),
+        # Down arrow to sign-off row
+        f'<polyline points="661,146 661,182" fill="none" stroke="{GREEN}" stroke-width="2.0" marker-end="url(#arrG)"/>',
+        # Row 2: Sign-off gates (right to left)
+        box(516, 184, 204, 52, "MCMM STA + OCV/CPPR", "多角建立/保持 + 串扰 SI", GREEN_SOFT, GREEN, GREEN, 1.6),
+        line(516, 210, 490, 210, GREEN, 1.8, marker="arrG"),
+        box(284, 184, 204, 52, "EM / IR 动态压降", "电源完整性与片上退耦验证", GREEN_SOFT, GREEN, GREEN, 1.6),
+        line(284, 210, 258, 210, GREEN, 1.8, marker="arrG"),
+        box(42, 184, 214, 52, "DRC / LVS / DFT / CDC", "几何 / 网表一致 / 良率测试覆盖", GREEN_SOFT, GREEN, GREEN, 1.6),
+        # ECO feedback loop
+        f'<polyline points="149,184 149,164 519,164 519,146" fill="none" stroke="{ORANGE}" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrO)"/>',
+        txt(334, 159, "ECO 迭代修复：违例回流至摆放/换阈/加缓冲直至全角转绿", 9.6, ORANGE, "700", "middle"),
+        # Bottom note
+        box(42, 250, 678, 34, "硅前闭环准则：SV-RNM 加速全芯片回归（~数千倍）+ 模拟/RF 模块 SPICE/DSPF 原生签核 + 高 DFT 覆盖率压低 DPM", "", BG, LINE, INK_SOFT, 1.2),
+    ]
+    return svg_wrap(760, 320, "数字全芯片 RTL-to-GDSII 与多角签核闭环", "\n".join(parts))
+
+
 GENERATORS = {
     "adc_sar_cdac.svg": make_adc_sar_cdac,
     "adc_pipeline_stage.svg": make_adc_pipeline_stage,
@@ -624,6 +775,10 @@ GENERATORS = {
     "rf_lna_degen.svg": make_rf_lna_degen,
     "rf_zero_low_if.svg": make_rf_zero_low_if,
     "rf_pa_classes.svg": make_rf_pa_classes,
+    "dig_sta_paths.svg": make_dig_sta_paths,
+    "dig_cdc_fifo.svg": make_dig_cdc_fifo,
+    "dig_serdes_link.svg": make_dig_serdes_link,
+    "dig_rtl_to_gds.svg": make_dig_rtl_to_gds,
 }
 
 

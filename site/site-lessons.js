@@ -3746,6 +3746,1439 @@ const SILICONPATH_LESSONS = {
     "analog.gmid-methodology"
    ]
   },
+  "digital.ams-soc-verification": {
+   "id": "digital.ams-soc-verification",
+   "domain": "digital",
+   "stage": 100,
+   "title_zh": "数模混合（AMS）全芯片协同验证、DFT 与 AI 辅助设计",
+   "title_en": "AMS SoC Co-Verification, DFT, and AI-Assisted Design",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.fixed-point-arithmetic"
+   ],
+   "symbols": [
+    {
+     "symbol": "Speedup",
+     "meaning": "行为级相对 SPICE 加速比",
+     "unit": "×"
+    },
+    {
+     "symbol": "FC",
+     "meaning": "DFT 扫描故障覆盖率",
+     "unit": "%"
+    },
+    {
+     "symbol": "DL",
+     "meaning": "出厂漏检缺陷水平",
+     "unit": "DPM"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 五卷终章：把模拟、PLL、ADC、RF 与数字拧成一颗能出货的真芯片！",
+     "body": [
+      "只用晶体管级 SPICE 仿真整颗带 CPU、PLL、ADC、SerDes 的芯片，跑完一次上电启动可能要到你退休。走完 **SiliconPath 五卷闭环**的最后一步，是用**分层协同验证**（SV-RNM 加速全芯片 + SPICE/DSPF 锁死模拟签核）、**DFT 良率测试**（压低漏检 DPM）以及**机器可校验的知识/AI 工作流**把指标一路闭环到量产芯片！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 分层验证金字塔与 Williams-Brown 缺陷逃逸公式",
+     "body": [
+      "底层用晶体管/后仿 DSPF 精算 PLL、ADC、LNA、SRAM 单元；顶层用 **SystemVerilog 实数建模（SV-RNM）**在数字仿真器里以数千倍速度回归固件启动、校准状态机与锁定序列。",
+      "量产出厂缺陷水平（Defective Parts Per Million, **DPM**）由制造良率 $Y$ 与测试故障覆盖率 $\\text{FC}$ 共同决定（**Williams-Brown 公式**）：",
+      "$$\\text{DL} = 1 - Y^{(1 - \\text{FC})}$$"
+     ],
+     "worked_example": {
+      "title": "例题 · 7200× 加速比与 95% → 99.2% DFT 覆盖率的巨大差异",
+      "problem": "(a) 典型混合信号上电 $20\\ \\mu\\text{s}$：SPICE 需 $36\\text{ h}$ vs SV-RNM 需 $18\\text{ s}$，求加速比；(b) 制造良率 $Y = 0.85$，对比故障覆盖率 $\\text{FC} = 95.0\\%$ 与 $99.2\\%$ 时的出厂缺陷率 DPM（模型估算）。",
+      "solution": "(a) $36\\times 3600 / 18 = \\mathbf{7,200\\times}$；(b) $\\text{FC}=95\\%$：$\\text{DL} = 1 - 0.85^{0.05} = 0.00809 \\to \\mathbf{8,092\\text{ DPM}}$（每千颗漏 8 颗坏片）；升至 $\\text{FC}=99.2\\%$：$\\text{DL} = 1 - 0.85^{0.008} = 0.00130 \\to \\mathbf{1,299\\text{ DPM}}$（**漏检暴降 $6.2\\times$**）。",
+      "remark": "记住这正是 SiliconPath 的工程哲学：**概念图谱可校验 + 行为模型快迭代 + 原生仿真严签核 + 隐私与回归 CI 自动守门**！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：SV-RNM 通过不等于硅片一定能工作",
+     "items": [
+      {
+       "bait": "“顶层 SV-RNM 全芯片回归 100% PASS，模拟后仿太慢干脆跳过直接流片吧！”",
+       "truth": "错！**行为模型里没写出来的物理机制永远不会报错**（如亚稳态、衬底噪声、启动死锁、电荷注入）；必须让高速行为级回归与原生提取后仿分层互验，且 DFT 扫描链要从架构第一天就预留。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "按 Williams-Brown 公式 $\\text{DL} = 1 - Y^{(1-\\text{FC})}$，当晶圆良率 $Y = 0.90$、测试覆盖率 $\\text{FC} = 99.0\\%$ 时，出厂缺陷水平是多少 DPM？（允许误差 ±40）",
+     "answer": 1053,
+     "tolerance": 40,
+     "unit": "DPM",
+     "explanation": "$(1 - 0.90^{0.01}) \\times 10^6 \\approx 1,053\\text{ DPM}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "某混合信号回归在 SPICE 中需要 $10\\text{ h}$（$36,000\\text{ s}$），换成校准后的 SV-RNM 仅需 $18\\text{ s}$，加速比是多少倍？",
+     "answer": 2000,
+     "tolerance": 10,
+     "unit": "倍",
+     "explanation": "$36,000 / 18 = 2,000\\times$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "为什么 SV-RNM 行为级验证通过后，依然必须对 PLL / ADC / LNA 等关键模块保留晶体管级与寄生后仿签核？",
+     "options": [
+      "因为 SV-RNM 不能仿真数字门",
+      "因为行为模型无法捕获未被建模的底层物理缺陷（亚稳态、热噪声、寄生耦合、建立不完全与失配）",
+      "因为代工厂要求必须跑满 100 小时 SPICE",
+      "因为 SV-RNM 不能算加减法"
+     ],
+     "answer": 1,
+     "explanation": "快模型管系统集成与固件覆盖，慢仿真管真实物理签核，二者缺一不可。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "DFT（可测性设计）扫描链与内建自测试（BIST）应当在芯片研发流程的哪个阶段规划？",
+     "options": [
+      "等流片回来发现坏片再补",
+      "等最终时序签核完全结束后随便塞进去",
+      "从架构与综合早期就同步规划，留足面积与时序裕量",
+      "只有模拟电阻才需要 DFT"
+     ],
+     "answer": 2,
+     "explanation": "扫描多路选择器与压缩逻辑会直接影响面积、功耗、布线和关键路径延时。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": []
+  },
+  "digital.cdr-link-clocking": {
+   "id": "digital.cdr-link-clocking",
+   "domain": "digital",
+   "stage": 50,
+   "title_zh": "时钟数据恢复（CDR）、抖动传递与抖动容限",
+   "title_en": "Clock and Data Recovery, Jitter Transfer, and Jitter Tolerance",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.clock-skew"
+   ],
+   "symbols": [
+    {
+     "symbol": "f_CDR",
+     "meaning": "CDR 跟踪环路带宽",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "TJ",
+     "meaning": "目标误码率下总抖动",
+     "unit": "s"
+    },
+    {
+     "symbol": "JTOL",
+     "meaning": "抖动容限",
+     "unit": "UI_pp"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 没有单独的时钟线，接收机靠“踩数据鼓点”找回眼图正中心！",
+     "body": [
+      "高速 SerDes 为了省引脚、避偏斜，只送数据不送时钟。**时钟数据恢复（CDR）**就像一名老练鼓手，盯着数据边沿随时微调本地采样相位，死死踩进张开眼图的正中央——同时跟踪慢漂移，滤掉急躁的高频抖动！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. BER = 10⁻¹² 下的双狄拉克总抖动 TJ 与 CDR 带宽权衡",
+     "body": [
+      "由于高斯随机抖动（RJ）拥有无界拖尾，在目标误码率 $\\text{BER} = 10^{-12}$（单边 $Q \\approx 7.03\\sigma$，双边 $2Q = 14.06$）下，总抖动预算遵循**双狄拉克模型**：",
+      "$$\\text{TJ} = \\text{DJ} + 14.06 \\times \\text{RJ}_{\\text{rms}}$$",
+      "而 CDR 环路带宽 $f_{\\text{CDR}}$ 与 PLL 如出一辙：**低频（$< f_{\\text{CDR}}$）**跟踪输入漫游以抬高抖动容限（JTOL），**高频（$> f_{\\text{CDR}}$）**拒绝输入抖动以压低抖动传递（JTRAN）与峰值（通常 $\\le 0.1\\text{ dB}$）。"
+     ],
+     "anim_slot": {
+      "id": "serdes-eye-sta",
+      "milestone": "M7",
+      "title": "交互物理仿真：拖动随机抖动 RJ_rms 看眼宽压缩",
+      "description": "保持均衡参数不变，拖动 RJ_rms 从 0.2 ps 拉到 1.8 ps，感受 14.06× 系数如何迅速吞噬水平眼宽！"
+     },
+     "worked_example": {
+      "title": "例题 · 25 Gb/s 链路 BER = 10⁻¹² 水平眼图裕量核算",
+      "problem": "$25\\text{ Gb/s}$ NRZ（$1\\text{ UI} = 40.0\\text{ ps}$），测得确定性抖动 $\\text{DJ} = 14.0\\text{ ps}$、随机抖动 $\\text{RJ}_{\\text{rms}} = 0.80\\text{ ps}$（积分带注明如 $100\\text{ kHz–}20\\text{ MHz}$）。计算总抖动 TJ 与剩余水平眼宽。",
+      "solution": "$\\text{TJ} = 14.0 + 14.06\\times 0.80 = \\mathbf{25.25\\text{ ps}}$（$0.631\\text{ UI}$）；剩余水平眼宽 $= 40.0 - 25.25 = \\mathbf{14.75\\text{ ps}}$（**$0.369\\text{ UI}$**）。",
+      "remark": "看这恐怖的 **14.06 倍放大效应**：从 PLL 上哪怕抠出 $0.20\\text{ ps}$ 随机抖动，就能白白赢回 **$2.81\\text{ ps}$（7% UI）**的水平眼图安全余量！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：别把 DJ 和 RJ 混为一谈直接相加",
+     "items": [
+      {
+       "bait": "“我有 10 ps 的 DJ 和 1 ps 的 RJ，加起来才 11 ps，100 ps 的 UI 宽得很！”",
+       "truth": "错！确定性抖动 DJ（ISI、占空比失真、电源杂散）有界直接相加；随机高斯抖动 RJ 必须乘上 **$14.06$（BER $10^{-12}$）**！真实总抖动是 $10 + 14.06 = \\mathbf{24.06\\text{ ps}}$，足足翻了一倍多！"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "$10\\text{ Gb/s}$ 链路（$1\\text{ UI} = 100\\text{ ps}$）满足 $\\text{DJ} = 20\\text{ ps}$、$\\text{RJ}_{\\text{rms}} = 2.0\\text{ ps}$，在 $\\text{BER} = 10^{-12}$ 下总抖动 TJ 是多少 ps？（保留 1 位小数）",
+     "answer": 48.1,
+     "tolerance": 0.3,
+     "unit": "ps",
+     "explanation": "$\\text{TJ} = 20 + 14.06 \\times 2.0 = 48.12 \\approx 48.1\\text{ ps}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "接上题，扣除 TJ 后还剩多少 ps 的水平眼图裕量？（保留 1 位小数）",
+     "answer": 51.9,
+     "tolerance": 0.3,
+     "unit": "ps",
+     "explanation": "$100 - 48.1 = 51.9\\text{ ps}$（$0.519\\text{ UI}$）。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "在 $\\text{BER} = 10^{-12}$ 预算中，随机抖动 $\\text{RJ}_{\\text{rms}}$ 前面的系数为什么高达约 $14.06$？",
+     "options": [
+      "因为这是随意拍脑袋定的常数",
+      "因为高斯无界尾部在左右两侧各需约 $7.03\\sigma$ 才能把越界误码率压到 $10^{-12}$，双侧合计 $2\\times 7.03 = 14.06$",
+      "因为有 14 根时钟线",
+      "因为 1 UI = 14 ps"
+     ],
+     "answer": 1,
+     "explanation": "这就是为什么前端 PLL 积分随机抖动对高速链路如此金贵。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "在 CDR 设计中，适当**提高**环路带宽 $f_{\\text{CDR}}$ 通常会带来哪对典型变化？",
+     "options": [
+      "低频抖动容限（JTOL）提升，但高频抖动滤除能力变弱",
+      "低频抖动容限（JTOL）归零",
+      "与输入抖动完全无关",
+      "功耗自动归零"
+     ],
+     "answer": 0,
+     "explanation": "与 PLL 一致：带宽越宽跟踪越快（JTOL 越好），但带内透过的高频抖动也越多。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "digital.ams-soc-verification"
+   ]
+  },
+  "digital.clock-tree-cdc": {
+   "id": "digital.clock-tree-cdc",
+   "domain": "digital",
+   "stage": 10,
+   "title_zh": "时钟树综合（CTS）、抖动预算与跨时钟域（CDC）",
+   "title_en": "Clock Tree Synthesis, Jitter, and Clock-Domain Crossing",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.metastability",
+    "foundations.clock-skew"
+   ],
+   "symbols": [
+    {
+     "symbol": "MTBF",
+     "meaning": "同步器平均无故障时间",
+     "unit": "s"
+    },
+    {
+     "symbol": "tau_m",
+     "meaning": "触发器亚稳态恢复时间常数",
+     "unit": "s"
+    },
+    {
+     "symbol": "T_res",
+     "meaning": "可用亚稳态判决稳定窗口",
+     "unit": "s"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 把硬币立在桌沿上：没人能预测它到底晃多久才倒下",
+     "body": [
+      "当信号从一个 PLL 时钟域跨进另一个完全无关的时钟域（CDC），它迟早会撞进建立/保持禁区，让触发器陷入非 0 非 1 的**亚稳态（Metastability）**。我们消灭不了它，但能用 **2-FF 同步器**留足一个整周期给它慢慢倒稳，把出错概率压到**几百万年一次**！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 同步器 MTBF 指数律与格雷码异步 FIFO",
+     "body": [
+      "单比特异步跨时钟域 2-FF 同步器的平均无故障时间（MTBF）随决议窗口 $T_{\\text{res}}$ 呈**惊人的指数暴涨**：",
+      "$$\\text{MTBF} = \\frac{e^{T_{\\text{res}}/\\tau_m}}{T_0 \\cdot f_{\\text{clk}} \\cdot f_{\\text{data}}}$$",
+      "同时时钟树综合（CTS）需将 PLL 输出以低偏斜、陡峭边沿分发至数百万个触发器（常占全芯片动态功耗的 $30\\%\\text{–}40\\%$）。而多位总线跨时钟域绝不能并排塞 2-FF，必须用 **格雷码（Gray Code）指针异步 FIFO** 或握手协议。"
+     ],
+     "figures": [
+      {
+       "src": "site/figs/dig_cdc_fifo.svg",
+       "caption": "图：单比特 2-FF 同步器、亚稳态势能脊与多位总线格雷码异步 FIFO 结构。"
+      }
+     ],
+     "worked_example": {
+      "title": "例题 · 中间误插组合逻辑，MTBF 从 600 万年暴跌到 0.044 秒！",
+      "problem": "2-FF 同步器（模型参数）：$f_{\\text{clk}} = 500\\text{ MHz}$（$T_{\\text{clk}}=2000\\text{ ps}$），$f_{\\text{data}} = 50\\text{ MHz}$，$\\tau_m = 40\\text{ ps}$，$T_0 = 20\\text{ ps}$。对比纯净直连（$T_{\\text{res}}=1840\\text{ ps}$）与误插组合逻辑（$T_{\\text{res}}=400\\text{ ps}$）的 MTBF。",
+      "solution": "纯净直连：$T_{\\text{res}}/\\tau_m = 46 \\implies \\text{MTBF} \\approx \\mathbf{1.90\\times 10^{14}\\text{ s}}$（约 **602 万年**！）；误插逻辑后：$T_{\\text{res}}/\\tau_m = 10 \\implies \\text{MTBF} \\approx \\mathbf{0.044\\text{ s}}$（每秒死机 **22 次**！）。",
+      "remark": "这就是为什么所有 CDC 检查脚本都把“FF1 到 FF2 之间严禁任何组合逻辑”当成铁律！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：给多位总线每一根线各加一个 2-FF 就安全？",
+     "items": [
+      {
+       "bait": "“一个比特加 2-FF 安全，那 8 位计数器 8 根线各自加一个 2-FF 肯定也安全！”",
+       "truth": "大错特错！二进制 `0111 → 1000` 同时翻 4 个比特，布线微偏斜会让部分线先翻、部分晚翻，采样出完全不存在的假数字 `1111` 或 `0000`！必须改为相邻态**仅变 1 bit** 的格雷码指针。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "mcq",
+     "prompt": "异步 FIFO 中为什么必须把读写指针转换成格雷码（Gray Code）后再跨时钟域同步？",
+     "options": [
+      "为了节省触发器数量",
+      "因为格雷码相邻状态只翻转 1 个比特，即使遭遇亚稳态也只会采到旧值或新值，不会产生荒谬的中间态",
+      "因为格雷码比二进制跑得快 10 倍",
+      "为了消除动态功耗"
+     ],
+     "answer": 1,
+     "explanation": "单比特跳变从根本上杜绝了多位数据跨时钟域时的比特间偏斜撕裂。"
+    },
+    {
+     "id": "q2",
+     "type": "mcq",
+     "prompt": "在两级同步器（FF1 → FF2）的公式中，哪一项操作对 MTBF 的破坏最具有毁灭性（指数级暴跌）？",
+     "options": [
+      "把时钟名从 clk 改名为 clk_b",
+      "在 FF1 与 FF2 之间插入组合逻辑吃掉决议窗口 $T_{\\text{res}}$",
+      "把 FF1 和 FF2 摆放在紧邻的位置",
+      "提高芯片封装散热"
+     ],
+     "answer": 1,
+     "explanation": "MTBF 与 $\\exp(T_{\\text{res}}/\\tau_m)$ 成正比，哪怕 $T_{\\text{res}}$ 缩小几百 ps 也能让寿命缩水十几个数量级。"
+    },
+    {
+     "id": "q3",
+     "type": "numeric",
+     "prompt": "若 2-FF 同步器的 $T_{\\text{res}}/\\tau_m$ 比值从 $40$ 提升到 $46$，仅分子项 $e^{T_{\\text{res}}/\\tau_m}$ 增大了约多少倍？（保留 0 位小数，提示 $e^6 \\approx 403$）",
+     "answer": 403,
+     "tolerance": 15,
+     "unit": "倍",
+     "explanation": "$e^{46}/e^{40} = e^6 \\approx 403.4$ 倍，这就是指数安全红利的威力。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "现代高性能数字 SoC 中，时钟树（CTS）通常占据全芯片总动态开关功耗的约多少比例？",
+     "options": [
+      "不到 0.1%",
+      "约 1%",
+      "常达 30%–40%",
+      "固定 99%"
+     ],
+     "answer": 2,
+     "explanation": "时钟网络活性因子为 1（每拍必翻）且扇出极大，因此时钟门控（Clock Gating）是低功耗设计的头号手段。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "digital.rtl-to-gds-flow"
+   ]
+  },
+  "digital.cmos-inverter-delay": {
+   "id": "digital.cmos-inverter-delay",
+   "domain": "digital",
+   "stage": 1,
+   "title_zh": "CMOS 逻辑门延时、逻辑努力与动态功耗",
+   "title_en": "CMOS Gate Delay, Logical Effort, and Dynamic Power",
+   "reading_minutes": 10,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.rc-transient-response"
+   ],
+   "symbols": [
+    {
+     "symbol": "t_pd",
+     "meaning": "门传播延时",
+     "unit": "s"
+    },
+    {
+     "symbol": "g",
+     "meaning": "逻辑努力（Logical Effort）",
+     "unit": "无量纲"
+    },
+    {
+     "symbol": "F",
+     "meaning": "路径总努力",
+     "unit": "无量纲"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 一个小个子推不动货运列车：用“逐级放大接力”跑出极限速度",
+     "body": [
+      "让一颗最小尺寸的反相器直接拖巨大的时钟树或片外焊盘负载（$H = 81$ 倍电容），延时慢到让人崩溃。**逻辑努力（Logical Effort）**用一条极简手算公式告诉你：插几级缓冲、每级放大多少倍，才能让信号跑得最快！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. d = gh + p 与多级路径等努力原则",
+     "body": [
+      "以最小反相器驱动自身时的延时 $\\tau$ 归一化，单级逻辑门延时为：",
+      "$$d = g \\cdot h + p$$",
+      "其中 $g$ 为逻辑努力（反相器 $g=1$，二输入 NAND $g=4/3$，二输入 NOR $g=5/3$），$h = C_{\\text{out}}/C_{\\text{in}}$ 为电气扇出，$p$ 为本征寄生延时（反相器 $p \\approx 1$）。对总努力 $F = G B H$ 的 $N$ 级路径，**每级努力均等 $f_{\\text{opt}} = F^{1/N}$** 时总延时最小：$D_{\\min} = N F^{1/N} + \\sum p_i$。"
+     ],
+     "worked_example": {
+      "title": "例题 · 4 级反相器缓冲链驱动 H = 81 大负载",
+      "problem": "已知 $G=1, B=1, p_{\\text{inv}}=1$，目标负载电容是最小反相器输入的 $H = 81$ 倍。对比单级直驱与 4 级最优放大链的归一化延时。",
+      "solution": "单级直驱：$D_1 = 1\\times 81 + 1 = \\mathbf{82.0\\,\\tau}$；4 级缓冲链：$f_{\\text{opt}} = 81^{1/4} = \\mathbf{3.0}$（尺寸序列 $1\\to 3\\to 9\\to 27$），最小总延时 $D_4 = 4\\times 3.0 + 4\\times 1.0 = \\mathbf{16.0\\,\\tau}$，足足快了 **$5.1\\times$**！",
+      "remark": "计入片上连线寄生与面积/功耗约束后，工程最佳级间扇出比通常略高于 $e$，落在约 $3.6\\text{–}4$（即著名的 `FO4` 基准尺）。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：无脑加宽关键路径逻辑门反而会变慢",
+     "items": [
+      {
+       "bait": "“这条路径延时超标了，把上面这颗门尺寸加宽 10 倍，它一定瞬间飞起来！”",
+       "truth": "错！加宽本级确实减小了它自己的扇出负担 $h$，但同时把输入电容放大了 10 倍，直接把**上一级**拖垮；最优尺寸必须让相邻两级共同分摊等努力。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "3 级反相器链（$G=1, B=1, p_{\\text{inv}}=1$）驱动 $H = 64$ 负载，最优每级努力 $f_{\\text{opt}} = F^{1/N}$ 是多少？",
+     "answer": 4,
+     "tolerance": 0.1,
+     "unit": "无量纲",
+     "explanation": "$64^{1/3} = 4.0$（尺寸序列 $1 \\to 4 \\to 16$）。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "接上题，该 3 级反相器链的最小归一化总延时 $D_{\\min} = N F^{1/N} + \\sum p_i$ 是多少 $\\tau$？",
+     "answer": 15,
+     "tolerance": 0.2,
+     "unit": "τ",
+     "explanation": "$3 \\times 4.0 + 3 \\times 1.0 = 15.0\\,\\tau$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "在标准 CMOS 单元库中，为什么关键路径通常更偏爱 NAND 门而非 NOR 门？",
+     "options": [
+      "因为 NOR 门没有供电脚",
+      "因为 NOR 门需要把迁移率较低的 PMOS 串联，逻辑努力 $g_{\\text{NOR2}} = 5/3$ 大于 $g_{\\text{NAND2}} = 4/3$",
+      "因为 NAND 门功耗永远为零",
+      "因为 NAND 门只含 NMOS"
+     ],
+     "answer": 1,
+     "explanation": "串联 PMOS 要维持相同下拉/上拉驱动力必须做得极宽，带来更大的输入电容负担。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "把某一级逻辑门尺寸单独加宽 10 倍，通常会产生什么副作用？",
+     "options": [
+      "让上一级的输入电容负载暴增 10 倍，可能反而拖慢整条路径",
+      "让上一级变得无限快",
+      "自动消除连线电容",
+      "把静态漏电减为十分之一"
+     ],
+     "answer": 0,
+     "explanation": "前级驱动后级输入电容，最优速度需按路径等努力联合 Sizing。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "digital.static-timing-analysis",
+    "digital.interconnect-rc-crosstalk",
+    "digital.power-integrity-ir-drop",
+    "digital.memory-sram-basics"
+   ]
+  },
+  "digital.high-speed-io-channels": {
+   "id": "digital.high-speed-io-channels",
+   "domain": "digital",
+   "stage": 50,
+   "title_zh": "高速信道损耗、码间串扰（ISI）与脉冲响应",
+   "title_en": "High-Speed Channel Loss, ISI, and Pulse Response",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.layout-parasitics-intuition"
+   ],
+   "symbols": [
+    {
+     "symbol": "UI",
+     "meaning": "单个符号间隔（1 / 速率）",
+     "unit": "s"
+    },
+    {
+     "symbol": "f_Nyq",
+     "meaning": "NRZ 奈奎斯特基频（R_b/2）",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "h_k",
+     "meaning": "单比特脉冲响应采样游标",
+     "unit": "V"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 在长石洞里快速念绕口令：前一个音的回声会糊死下一个音！",
+     "body": [
+      "在 $10\\text{–}112\\text{ Gb/s}$ 高速铜走线上，高频趋肤效应和介质损耗把原本方方正正的 $1\\text{ UI}$ 脉冲拉成一条拖泥带水的长尾巴——上一拍的能量直接泼到下一拍的判决点上，这就是让眼图啪嗒闭合的头号杀手：**码间串扰（ISI）**！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 单比特脉冲响应游标与最坏情况眼高公式",
+     "body": [
+      "对于速率为 $R_b$ 的 NRZ（$\\pm 1$ 两电平）信号，单位间隔 $\\text{UI} = 1/R_b$，奈奎斯特频点 $f_{\\text{Nyq}} = R_b/2$。把孤立脉冲通过信道按 $\\text{UI}$ 间隔采样得主游标 $h_0$、前游标 $h_{-1}$ 与后拖尾 $h_1, h_2, \\dots$，最坏无噪垂直眼高为：",
+      "$$\\text{EH}_{\\text{wc}} = 2\\!\\left(h_0 - \\sum_{k\\neq 0}|h_k|\\right)$$",
+      "一旦所有前/后拖尾绝对值之和逼近甚至超过主游标 $h_0$，**眼图就会完全闭合归零**！"
+     ],
+     "anim_slot": {
+      "id": "serdes-eye-sta",
+      "milestone": "M7",
+      "title": "交互物理仿真：信道损耗如何砸扁眼图（先切“未均衡闭眼”）",
+      "description": "切换“未均衡闭眼 (18dB)”与“CTLE + DFE 协同开眼”，直观对照右侧脉冲响应长尾巴 h₁ 如何决定左侧 PRBS-7 眼图开合。"
+     },
+     "worked_example": {
+      "title": "例题 · 28 Gb/s NRZ 信道最坏眼高核算",
+      "problem": "$28\\text{ Gb/s}$ NRZ（$\\text{UI} = 35.7\\text{ ps}, f_{\\text{Nyq}} = 14\\text{ GHz}$），脉冲游标 $h_0 = 0.28\\text{ V}, h_{-1} = 0.04\\text{ V}, h_1 = 0.11\\text{ V}, h_2 = 0.05\\text{ V}$。求最坏垂直眼高 $\\text{EH}_{\\text{wc}}$。",
+      "solution": "ISI 游标绝对值之和 $= 0.04 + 0.11 + 0.05 = 0.20\\text{ V}$，故 $\\text{EH}_{\\text{wc}} = 2\\times (0.28 - 0.20) = \\mathbf{0.16\\text{ V}_{\\text{pp}}}$！若 $h_1$ 涨到 $0.19\\text{ V}$，眼高就彻底归零。",
+      "remark": "看清一点：**直流电阻只有 $0.5\\ \\Omega$ 的 PCB 走线，在 14 GHz 处照样能衰减 20–30 dB**！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：以为眼图闭合都是随机噪声害的",
+     "items": [
+      {
+       "bait": "“示波器上眼图全糊成一团了，一定是热噪声太大，把发射功率拼命翻倍就行了！”",
+       "truth": "错！高速铜缆闭眼的主凶通常是**确定性 ISI、反射与串扰**；单纯把发射摆幅翻倍会让信号和 ISI 拖尾一起翻倍，眼图还是闭着的——必须靠**均衡（FFE / CTLE / DFE）**修复！"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "某 $\\pm 1$ NRZ 信道脉冲游标为 $h_0 = 0.30\\text{ V}, h_{-1} = 0.03\\text{ V}, h_1 = 0.12\\text{ V}, h_2 = 0.04\\text{ V}$，最坏无噪垂直眼高 $\\text{EH}_{\\text{wc}}$ 是多少 Vpp？（保留 2 位小数）",
+     "answer": 0.22,
+     "tolerance": 0.02,
+     "unit": "Vpp",
+     "explanation": "$2\\times (0.30 - (0.03 + 0.12 + 0.04)) = 2\\times 0.11 = 0.22\\text{ V}_{\\text{pp}}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "$25\\text{ Gb/s}$ NRZ 信号的单位间隔（1 UI）是多少 ps？",
+     "answer": 40,
+     "tolerance": 0.5,
+     "unit": "ps",
+     "explanation": "$1000 / 25 = 40.0\\text{ ps}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "对于速率为 $R_b = 28\\text{ Gb/s}$ 的两电平 NRZ 信号，其奈奎斯特基频 $f_{\\text{Nyq}}$ 是多少？",
+     "options": [
+      "7 GHz",
+      "14 GHz（交替 1010 的基频 R_b/2）",
+      "28 GHz",
+      "56 GHz"
+     ],
+     "answer": 1,
+     "explanation": "一个完整 `10` 周期占用 2 UI，因此基频为 $R_b/2 = 14\\text{ GHz}$。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "在 $112\\text{–}224\\text{ Gb/s}$ 超高速互连中，业界为何广泛从 NRZ 转向 PAM-4 四电平编码？",
+     "options": [
+      "为了完全消除噪声",
+      "把相同比特率下的奈奎斯特频点 $f_{\\text{Nyq}}$ 减半以避开陡峭信道损耗，代价是约 9.5 dB 的固有 SNR 损失",
+      "为了省去全部均衡电路",
+      "为了把功耗降低 100 倍"
+     ],
+     "answer": 1,
+     "explanation": "PAM-4 每符号传 2 bit，将符号率与信道最高频率压力减半，配合 ADC-DSP 均衡突破铜缆极限。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "digital.serdes-equalization"
+   ]
+  },
+  "digital.interconnect-rc-crosstalk": {
+   "id": "digital.interconnect-rc-crosstalk",
+   "domain": "digital",
+   "stage": 10,
+   "title_zh": "片上互连 RC 延迟、串扰与中继器插入",
+   "title_en": "On-Chip Interconnect RC Delay, Crosstalk, and Repeaters",
+   "reading_minutes": 10,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.rc-transient-response",
+    "foundations.layout-parasitics-intuition"
+   ],
+   "symbols": [
+    {
+     "symbol": "t_wire",
+     "meaning": "分布 RC 互连线延时",
+     "unit": "s"
+    },
+    {
+     "symbol": "R_w",
+     "meaning": "互连线总电阻",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "C_w",
+     "meaning": "互连线总电容",
+     "unit": "F"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 在泥地里跑长跑：金属线长度翻一倍，延时直接变 4 倍！",
+     "body": [
+      "先进工艺里晶体管越来越快，但挤得越来越细的金属线却变得**又窄又阻**。一根没有缓冲的长连线同时变长了电阻 $R$ 和电容 $C$，因此延时呈**可怕的平方律 $L^2$ 暴涨**——唯一的解药是在半路每隔一段插一颗**中继器（Repeater）**，把它砍回线性 $L$！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 分布 RC 扩散延时与串扰密勒倍增",
+     "body": [
+      "单位长度电阻 $r$、电容 $c$ 的均匀分布 RC 长线（总长 $L$），50% 传输延时近似为：",
+      "$$t_{\\text{wire}} \\approx 0.38\\, r c L^2$$",
+      "等距插入 $M$ 段中继器（单级缓冲延时 $t_{\\text{buf}}$）后，总延时变为 $t_{\\text{tot}} \\approx \\frac{0.38 r c L^2}{M} + M t_{\\text{buf}}$。同时，并行紧邻金属线间的耦合电容 $C_c$ 在邻居反向翻转时受密勒效应影响等效变成 **$2 C_c$**，引发延时突变与毛刺串扰！"
+     ],
+     "worked_example": {
+      "title": "例题 · 4.0 mm 全局连线插入 4 段中继器的提速效果",
+      "problem": "全局连线 $L = 4.0\\text{ mm}$，$r = 250\\ \\Omega/\\text{mm}$，$c = 200\\text{ fF/mm}$（总 $R_w = 1000\\ \\Omega, C_w = 800\\text{ fF}$）。比较无缓冲与等距插 4 段中继器（单级 $t_{\\text{buf}} = 19\\text{ ps}$）的延时。",
+      "solution": "无缓冲：$t_{\\text{wire}} = 0.38\\times 1000\\times 800\\times 10^{-15} = \\mathbf{304\\text{ ps}}$；分为 $M = 4$ 段（每段 $1.0\\text{ mm}$）：每段线延时骤降 $16\\times$ 至 $19.0\\text{ ps}$，总延时 $t_{\\text{tot}} = 4\\times (19.0 + 19.0) = \\mathbf{152\\text{ ps}}$（提速 **$2.0\\times$**）！",
+      "remark": "因此现代高层厚金属（Global Metal）专门留给长距离时钟、总线与低阻供电干道。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：以为工艺微缩会让所有延时都变快",
+     "items": [
+      {
+       "bait": "“从 28 nm 升级到 3 nm，逻辑门快了那么多，全局跨核总线延时也一定等比例缩短！”",
+       "truth": "错！微缩虽然缩窄了栅延时，却让细间距局部金属线的单位电阻 $r$ 急剧攀升，**互连 RC 延迟反而在先进节点主导了关键路径**，敏感模拟/时钟走线必须做好地屏蔽防串扰。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "一根无缓冲的均匀片上金属线长度 $L$ 变为原来的 3 倍（线宽间距不变），其分布 RC 延时 $t_{\\text{wire}}$ 变为原来的几倍？",
+     "answer": 9,
+     "tolerance": 0.1,
+     "unit": "倍",
+     "explanation": "$t_{\\text{wire}} \\propto L^2$，故 $3^2 = 9$ 倍。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "已知 $R_w = 1000\\ \\Omega, C_w = 800\\text{ fF}$，按 $t_{\\text{wire}} = 0.38 R_w C_w$ 计算无缓冲 50% 传输延时是多少 ps？",
+     "answer": 304,
+     "tolerance": 2,
+     "unit": "ps",
+     "explanation": "$0.38 \\times 1000 \\times 0.8\\text{ ps} = 304\\text{ ps}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "在紧邻并行的两条金属线间，如果干扰线（Aggressor）与受害线（Victim）**同时反向翻转**，耦合电容 $C_c$ 的等效密勒电容变成多少？",
+     "options": [
+      "0",
+      "$0.5 C_c$",
+      "$1 C_c$",
+      "$2 C_c$（明显拉长受害线延时）"
+     ],
+     "answer": 3,
+     "explanation": "两端压摆反向叠加使瞬态位移电流翻倍，等效电容增大至 $2 C_c$。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "沿着超长片上全局连线等距插入中继器（Repeater）的本质作用是什么？",
+     "options": [
+      "把延时随长度 $L^2$ 的平方恶化拆成多段，转化为近似线性 $L$ 增长",
+      "让电阻彻底归零",
+      "省去全部电源线",
+      "降低芯片面积到零"
+     ],
+     "answer": 0,
+     "explanation": "分段斩断 RC 乘积累积，用少量缓冲门延时换取大幅总延时缩减。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "digital.high-speed-io-channels"
+   ]
+  },
+  "digital.landscape": {
+   "id": "digital.landscape",
+   "domain": "digital",
+   "stage": 0,
+   "title_zh": "数字与系统集成全景：PPA 与 RTL-to-GDSII",
+   "title_en": "Digital and SoC Landscape: PPA and RTL-to-GDSII",
+   "reading_minutes": 10,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.finite-state-machine"
+   ],
+   "symbols": [
+    {
+     "symbol": "P_tot",
+     "meaning": "芯片总功耗",
+     "unit": "W"
+    },
+    {
+     "symbol": "f_clk",
+     "meaning": "系统主时钟频率",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "V_DD",
+     "meaning": "核心供电电压",
+     "unit": "V"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 十亿只开关齐步走：PPA 三角拉锯战",
+     "body": [
+      "现代片上系统（SoC）把数十亿个 CMOS 数字开关与精密 PLL、ADC、RF 前端塞在同一颗硅片上。每一项数字架构决策都在打一场 **PPA（功耗 Power、性能 Performance、面积 Area）**三角拉锯战——提主频往往炸功耗，省面积往往堵布线，降压省电又会压扁时序裕量！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 动态开关功耗 + 静态漏电功耗公式",
+     "body": [
+      "忽略较小的短路瞬态电流，数字模块总功耗拆分为两项核心来源：",
+      "$$P_{\\text{tot}} = P_{\\text{dyn}} + P_{\\text{leak}} = \\alpha C_{\\text{tot}} V_{\\text{DD}}^2 f_{\\text{clk}} + I_{\\text{leak}} V_{\\text{DD}}$$",
+      "其中 $\\alpha$ 为平均翻转活性因子（典型 $0.05\\text{–}0.25$），$C_{\\text{tot}}$ 为总等效开关电容。由于动态功耗正比于 **$V_{\\text{DD}}^2$**，**动态调压调频（DVFS）**成为降低芯片发热的头号武器！"
+     ],
+     "worked_example": {
+      "title": "例题 · 0.80 V → 0.65 V DVFS 动态功耗降幅",
+      "problem": "某数字子系统（模型估算）$C_{\\text{tot}} = 500\\text{ pF}, \\alpha = 0.15, V_{\\text{DD}} = 0.80\\text{ V}, f_{\\text{clk}} = 1.0\\text{ GHz}, I_{\\text{leak}} = 15.0\\text{ mA}$。计算总功耗及降压至 $0.65\\text{ V} / 500\\text{ MHz}$ 后的动态功耗。",
+      "solution": "$P_{\\text{dyn}} = 0.15\\times 500\\times 10^{-12}\\times 0.80^2\\times 10^9 = \\mathbf{48.0\\text{ mW}}$，$P_{\\text{leak}} = 0.015\\times 0.80 = \\mathbf{12.0\\text{ mW}}$，总功耗 $\\mathbf{60.0\\text{ mW}}$。降至 $0.65\\text{ V}, 500\\text{ MHz}$ 后，$P_{\\text{dyn}} = \\mathbf{15.8\\text{ mW}}$（骤降约 $3.0\\times$）！",
+      "remark": "先进工艺下漏电电流 $I_{\\text{leak}}$ 随温度呈指数暴增，空闲模块必须靠**电源门控（Power Gating）**彻底断电！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：只降主频不降压，能省“每任务能耗”吗？",
+     "items": [
+      {
+       "bait": "“把主频减半但保持供电电压不变，做完同一件事的总能量就少了一半！”",
+       "truth": "错！降频减半的只是**功率**（瓦特），单次操作能量 $\\alpha C_{\\text{tot}} V_{\\text{DD}}^2$ 一分没少；跑得更慢反而让静态漏电多耗了一倍时间！"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "若仅将核心供电电压 $V_{\\text{DD}}$ 从 $1.0\\text{ V}$ 降至 $0.8\\text{ V}$（$\\alpha, C_{\\text{tot}}, f_{\\text{clk}}$ 均不变），动态功耗 $P_{\\text{dyn}}$ 会下降百分之多少（%）？",
+     "answer": 36,
+     "tolerance": 0.5,
+     "unit": "%",
+     "explanation": "$1 - 0.8^2 = 1 - 0.64 = 0.36$，即下降 $36\\%$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "某模块 $P_{\\text{dyn}} = 48\\text{ mW}$、$I_{\\text{leak}} = 15\\text{ mA}$、$V_{\\text{DD}} = 0.8\\text{ V}$，其总功耗 $P_{\\text{tot}}$ 是多少 mW？",
+     "answer": 60,
+     "tolerance": 0.5,
+     "unit": "mW",
+     "explanation": "$P_{\\text{leak}} = 15\\text{ mA} \\times 0.8\\text{ V} = 12\\text{ mW}$，$P_{\\text{tot}} = 48 + 12 = 60\\text{ mW}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "只将时钟频率 $f_{\\text{clk}}$ 减半而保持 $V_{\\text{DD}}$ 不变，完成固定计算任务的总能耗（动态+漏电）会怎样变化？",
+     "options": [
+      "总能耗精确减半",
+      "动态能耗不变，运行时间翻倍反而令漏电能耗增加",
+      "漏电能耗降为零",
+      "动态能耗变为四分之一"
+     ],
+     "answer": 1,
+     "explanation": "动态能量与频率无关，真正省能耗的钥匙是同时压低 $V_{\\text{DD}}$（DVFS）或门控关断漏电。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "数字芯片工程师常说的 PPA 三个核心权衡维度是指？",
+     "options": [
+      "Power（功耗）、Performance（性能）、Area（面积）",
+      "Phase（相位）、Pressure（压力）、Angle（角度）",
+      "Pin（引脚）、Package（封装）、Antenna（天线）",
+      "Price（售价）、PCB、Adapter（适配器）"
+     ],
+     "answer": 0,
+     "explanation": "PPA 是所有 SoC 综合、布局布线与签核优化的共同目标函数。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "digital.cmos-inverter-delay"
+   ]
+  },
+  "digital.memory-sram-basics": {
+   "id": "digital.memory-sram-basics",
+   "domain": "digital",
+   "stage": 50,
+   "title_zh": "6T SRAM 单元、读写裕度（SNM）与外围灵敏放大",
+   "title_en": "6T SRAM Cell, Read/Write Margin, and Sense Amplifiers",
+   "reading_minutes": 10,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.device-mismatch",
+    "foundations.differential-pair-gain"
+   ],
+   "symbols": [
+    {
+     "symbol": "SNM",
+     "meaning": "静态噪声裕度",
+     "unit": "V"
+    },
+    {
+     "symbol": "C_BL",
+     "meaning": "位线总寄生电容",
+     "unit": "F"
+    },
+    {
+     "symbol": "Delta V_BL",
+     "meaning": "灵敏放大器触发最小差分摆幅",
+     "unit": "V"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 让几微安的小单元去拉干整根位线太慢了，灵敏放大器听“耳语”就够！",
+     "body": [
+      "一颗现代 SoC 的缓存里塞着数千万个极小尺寸的 **6T SRAM** 比特单元。如果每次读数据都傻等这颗小管子把重重的位线电容 $C_{\\text{BL}}$ 从 $0.8\\text{ V}$ 放光到 $0\\text{ V}$，速度和功耗都会直接爆炸。外围的**差分灵敏放大器（Sense Amplifier）**只要听到一对互补位线拉开 **$60\\text{–}100\\text{ mV}$** 的微小压差，瞬间就能把它正反馈拉到满摆幅！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 读稳定（CR）vs 写能力（PR）与小摆幅读出提速",
+     "body": [
+      "6T 单元由交叉耦合反相器（`PU`/`PD`）和两颗访问管（`AX`）组成，天生面临左右互搏：",
+      "- **读稳定**（单元比 $\\text{CR} = (W/L)_{\\text{PD}}/(W/L)_{\\text{AX}} > 1$）：防止预充高位线把存着的 `'0'` 节点抬高误翻转；",
+      "- **写能力**（上拉比 $\\text{PR} = (W/L)_{\\text{PU}}/(W/L)_{\\text{AX}} < 1$）：让写驱动把 `'1'` 节点顺利拉下来；",
+      "- **小摆幅位线延时近似**：$t_{\\text{BL}} \\approx C_{\\text{BL}} \\cdot \\Delta V_{\\text{BL}} / I_{\\text{cell}}$。"
+     ],
+     "worked_example": {
+      "title": "例题 · 灵敏放大器 80 mV 触发提速 10 倍",
+      "problem": "$V_{\\text{DD}} = 0.80\\text{ V}$、$C_{\\text{BL}} = 120\\text{ fF}$、单元读电流 $I_{\\text{cell}} = 24\\ \\mu\\text{A}$。比较满摆幅放电与灵敏放大器在 $\\Delta V_{\\text{BL}} = 80\\text{ mV}$ 触发的位线建立时间。",
+      "solution": "满摆幅：$t_{\\text{full}} = 120\\times 10^{-15}\\times 0.80 / (24\\times 10^{-6}) = \\mathbf{4.0\\text{ ns}}$；灵敏放大器：$t_{\\text{sa}} = 120\\times 10^{-15}\\times 0.080 / (24\\times 10^{-6}) = \\mathbf{400\\text{ ps}}$（提速 **$10\\times$** 且位线动态功耗同步骤降）。",
+      "remark": "SRAM 位单元面积接近工艺极限，阈值失配（Pelgrom 定律）直接卡住千万比特阵列里的 $>6\\sigma$ **静态噪声裕度（SNM）良率**！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：以为 SRAM 是纯数字模块",
+     "items": [
+      {
+       "bait": "“SRAM 存的是 0 和 1，完全不用懂模拟失调、匹配和差分放大！”",
+       "truth": "错！**灵敏放大器输入失调、位线电容串扰与百万单元 $6\\sigma$ 阈值失配全是硬核模拟问题**；而且盲目加强访问管 `AX` 会帮写入却毁掉读稳定，先进工艺必须搭配负位线/字线欠压等读写辅助电路。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "位线电容 $C_{\\text{BL}} = 100\\text{ fF}$，单元读电流 $I_{\\text{cell}} = 25\\ \\mu\\text{A}$，灵敏放大器需要 $\\Delta V_{\\text{BL}} = 75\\text{ mV}$ 触发压差，位线放电时间是多少 ps？",
+     "answer": 300,
+     "tolerance": 5,
+     "unit": "ps",
+     "explanation": "$100\\times 10^{-15} \\times 0.075 / (25\\times 10^{-6}) = 3.0\\times 10^{-10}\\text{ s} = 300\\text{ ps}$。"
+    },
+    {
+     "id": "q2",
+     "type": "mcq",
+     "prompt": "在 6T SRAM 单元里，加强访问管 `AX`（增大其 $W/L$）会对“读稳定”和“写能力”造成什么相反影响？",
+     "options": [
+      "同时改善读稳定与写能力",
+      "改善写能力，但恶化读稳定（存储 `'0'` 节点更容易被预充位线抬高翻转）",
+      "改善读稳定，但恶化写能力",
+      "两者都无影响"
+     ],
+     "answer": 1,
+     "explanation": "读写共享同一对 `AX` 管，这是 6T 单元最核心的矛盾。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "灵敏放大器（Sense Amplifier）最核心的电路价值是什么？",
+     "options": [
+      "把 6T 单元变成 12T 单元",
+      "在位线只拉开几十毫伏小摆幅时即快速再生锁存到满摆幅，同时大幅提速并降低位线功耗",
+      "完全消除晶体管失配",
+      "取消字线控制"
+     ],
+     "answer": 1,
+     "explanation": "小摆幅差分检测是所有高速大容量 SRAM/DRAM 读出通路的灵魂。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "为什么大容量 SRAM 阵列的最小工作电压 $V_{\\min}$ 往往取决于极少数“尾巴单元”？",
+     "options": [
+      "因为供电电源只接了最后一行",
+      "因为千万颗最小尺寸单元中遵循高斯失配分布，最极端 $6\\sigma$ 失配单元最先发生读翻转或写失败",
+      "因为金属电阻为负数",
+      "因为字线电容为零"
+     ],
+     "answer": 1,
+     "explanation": "数组规模越大，遇到的极值失配 $\\sigma$ 倍数越高，必须留足良率裕度。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "digital.rtl-to-gds-flow"
+   ]
+  },
+  "digital.power-integrity-ir-drop": {
+   "id": "digital.power-integrity-ir-drop",
+   "domain": "digital",
+   "stage": 10,
+   "title_zh": "供电网络（PDN）、IR 压降、L·di/dt 地弹与去耦",
+   "title_en": "Power Delivery Network, IR Drop, L di/dt Bounce, and Decap",
+   "reading_minutes": 10,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.supply-noise-coupling"
+   ],
+   "symbols": [
+    {
+     "symbol": "Delta V_IR",
+     "meaning": "静态电阻 IR 压降",
+     "unit": "V"
+    },
+    {
+     "symbol": "L_pkg",
+     "meaning": "封装/键合线寄生电感",
+     "unit": "H"
+    },
+    {
+     "symbol": "C_decap",
+     "meaning": "片上退耦电容",
+     "unit": "F"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 全楼同时冲马桶会水压暴跌：芯片供电网络（PDN）同理！",
+     "body": [
+      "数百万个触发器在同一拍上升沿猛喝电流，供电网格立刻遇到双重夹击：细金属线带来**静态电阻压降 $I R_{\\text{pdn}}$**，封装键合线电感遇到电流突变砸出**电感地弹 $L_{\\text{pkg}}\\cdot di/dt$**！唯一来得及在纳秒内救急的，是贴身摆在门电路旁边的**片上退耦电容（楼顶小水箱）**。"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. IR 压降、L·di/dt 与退耦电容估算",
+     "body": [
+      "供电网络从板级 VRM → 封装电感 $L_{\\text{pkg}}$ → 片上网格 $R_{\\text{pdn}}$ → 局部退耦电容 $C_{\\text{decap}}$ 分频段接力：",
+      "- **静态 IR 压降**：$\\Delta V_{\\text{IR}} = I_{\\text{avg}} R_{\\text{pdn}}$（通常控在 $2\\%\\text{–}5\\%\\,V_{\\text{DD}}$ 以内）；",
+      "- **无缓冲电感尖峰**：$\\Delta V_L = L_{\\text{pkg}} (\\Delta I / \\Delta t)$；",
+      "- **三角形瞬态脉冲退耦容量**：$C_{\\text{decap}} \\ge \\dfrac{\\Delta I \\cdot T_{\\text{resp}} / 2}{\\Delta V_{\\max}}$。"
+     ],
+     "worked_example": {
+      "title": "例题 · 0.80 V 核心的 IR 压降、400 mV 地弹尖峰与 50 nF 退耦",
+      "problem": "$V_{\\text{DD}}=0.80\\text{ V}, I_{\\text{avg}}=2.0\\text{ A}, R_{\\text{pdn}}=15\\text{ m}\\Omega, L_{\\text{pkg}}=100\\text{ pH}$；瞬态电流在 $500\\text{ ps}$ 内突增 $\\Delta I = 2.0\\text{ A}$。求静态压降、无缓冲 $L\\,di/dt$，以及 $T_{\\text{resp}}=2.0\\text{ ns}$ 内压住压降 $\\le 40\\text{ mV}$ 所需的 $C_{\\text{decap}}$。",
+      "solution": "$\\Delta V_{\\text{IR}} = 2.0\\times 0.015 = \\mathbf{30\\text{ mV}}$（$3.75\\%$）；无缓冲 $L\\,di/dt = 100\\times 10^{-12}\\times (2.0/0.5\\times 10^{-9}) = \\mathbf{400\\text{ mV}}$（足足占了电源一半！）；$C_{\\text{decap}} \\ge (2.0\\times 2\\times 10^{-9}/2)/0.040 = \\mathbf{50.0\\text{ nF}}$。",
+      "remark": "电源跌落 5%–10% 会直接拉慢关键路径并制造时钟树 Skew，造成仅在真实负载爆发时才发作的**动态时序违例**！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：只在 PCB 板上焊几颗大电容就能救芯片地弹？",
+     "items": [
+      {
+       "bait": "“我在芯片外面 PCB 板上焊了 100 μF 大钽电容，片上干脆别浪费面积放 Decap 了！”",
+       "truth": "错！封装电感 $L_{\\text{pkg}}$ 在几十 MHz 以上就把板级电容彻底隔离了，GHz 级纳秒瞬态电流**必须由紧贴晶体管的片上 MIM/MOS 退耦电容**就近供应！"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "若电流在 $\\Delta t = 250\\text{ ps}$ 内突增 $1.0\\text{ A}$，流经无缓冲封装电感 $L_{\\text{pkg}} = 50\\text{ pH}$，峰值电感压降 $L\\,di/dt$ 是多少 mV？",
+     "answer": 200,
+     "tolerance": 2,
+     "unit": "mV",
+     "explanation": "$50\\times 10^{-12} \\times (1.0 / 250\\times 10^{-12}) = 0.20\\text{ V} = 200\\text{ mV}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "核心供电电流 $I_{\\text{avg}} = 2.0\\text{ A}$、供电网格等效电阻 $R_{\\text{pdn}} = 15\\text{ m}\\Omega$，静态 IR 压降是多少 mV？",
+     "answer": 30,
+     "tolerance": 0.5,
+     "unit": "mV",
+     "explanation": "$2.0\\text{ A} \\times 0.015\\ \\Omega = 0.030\\text{ V} = 30\\text{ mV}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "为什么 PCB 板级的大容量退耦电容无法独自抑制芯片内部的 GHz 纳秒级电流尖峰？",
+     "options": [
+      "因为板级电容颜色太深",
+      "因为封装与键合线寄生电感 $L_{\\text{pkg}}$ 在高频阻抗极大，把片外电容与芯片核心隔离开了",
+      "因为直流电源只能往外流",
+      "因为片内金属电阻为零"
+     ],
+     "answer": 1,
+     "explanation": "PDN 必须分频段去耦：VRM 管低频，PCB/封装管中频，片上 Decap 管高频。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "除了引起数字动态时序失效，共用电源轨上的 $IR$ 与 $L\\,di/dt$ 纹波还会怎样伤害同片上的 PLL / ADC / RF 模块？",
+     "options": [
+      "完全没有影响",
+      "经有限 PSRR 与 $K_{\\text{VCO}}$ 耦合进敏感模拟电路，产生杂散、抬高抖动或恶化 SNDR",
+      "会让模拟增益自动变大十倍",
+      "会降低封装电感"
+     ],
+     "answer": 1,
+     "explanation": "数模混合 SoC 必须做供电域隔离（独立 LDO、深 N 阱、保护环）并评估数字开关噪声耦合。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "digital.rtl-to-gds-flow"
+   ]
+  },
+  "digital.rtl-to-gds-flow": {
+   "id": "digital.rtl-to-gds-flow",
+   "domain": "digital",
+   "stage": 100,
+   "title_zh": "物理实现与签核闭环：综合、布局布线、多角 STA 与 DRC/LVS",
+   "title_en": "Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.finite-state-machine",
+    "foundations.pvt-variation"
+   ],
+   "symbols": [
+    {
+     "symbol": "Util",
+     "meaning": "标准单元摆放利用率",
+     "unit": "%"
+    },
+    {
+     "symbol": "OCV",
+     "meaning": "片内工艺偏差折减系数",
+     "unit": "%"
+    },
+    {
+     "symbol": "CPPR",
+     "meaning": "公共时钟路径悲观消除",
+     "unit": "s"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 把代码变成十亿栋楼房的超级城市规划：全签核过关才准流片",
+     "body": [
+      "综合、布局规划、摆放、时钟树（CTS）、布线、寄生提取（PEX）——RTL 到 GDSII 的每一步都要同时满足时序、拥塞、动态 IR 压降、电迁移与几何规则。只要还有一个角亮红灯，就得回炉做 ECO 迭代，直至 **MCMM STA + DRC/LVS + Antenna + EM/IR** 全部转绿！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 多角多模（MCMM）、OCV 折减与 CPPR 纠偏",
+     "body": [
+      "实际芯片内部晶体管也有微小的片内快慢差。传统平面 **OCV** 在 Setup 检查中对发射数据路径施加**变慢折减（$+\\delta\\%$）**，对捕获时钟路径施加**变快折减（$-\\delta\\%$）**；但两条路径共享的公共时钟主干物理上是同一串缓冲器，绝不可能同时又快又慢——因此必须加回 **CPPR（公共时钟路径悲观消除）**信用！"
+     ],
+     "figures": [
+      {
+       "src": "site/figs/dig_rtl_to_gds.svg",
+       "caption": "图：数字全芯片 RTL-to-GDSII 物理实现流与 MCMM STA / EM-IR / DRC-LVS 多角签核闭环。"
+      }
+     ],
+     "worked_example": {
+      "title": "例题 · ±6% OCV 折减与 CPPR 回收的 Setup 裕量",
+      "problem": "平面 $\\pm 6\\%$ OCV 折减下，数据路径标称 $880\\text{ ps}$、捕获时钟路径标称 $300\\text{ ps}$，公共主干 CPPR 信用为 $12.0\\text{ ps}$。求净被 OCV 吃掉的 Setup 裕量。",
+      "solution": "数据路径变慢惩罚：$+0.06\\times 880 = +52.8\\text{ ps}$；捕获时钟变快惩罚：$-0.06\\times 300 = -18.0\\text{ ps}$；扣回公共主干 CPPR 信用：$-12.0\\text{ ps}$；净吞噬 Setup 裕量 $= 52.8 + 18.0 - 12.0 = \\mathbf{58.8\\text{ ps}}$！",
+      "remark": "先进节点正从平面 OCV 升级为基于高斯统计的 **POCV（参数化片内偏差）**，避免过度悲观浪费功耗与面积。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：以为塞到 95% 利用率最省钱",
+     "items": [
+      {
+       "bait": "“把标准单元利用率 Util 拉到 95%，芯片面积最小、流片一定最便宜！”",
+       "truth": "错！一旦超过 $70\\%\\text{–}80\\%$，布线通道瞬间堵塞，绕线激增、串扰爆发、缓冲器暴涨，最终时序崩盘、总 PPA 反而更差！"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "若 $\\pm 5\\%$ OCV 下数据路径 $800\\text{ ps}$、捕获时钟路径 $200\\text{ ps}$，CPPR 回收 $10\\text{ ps}$，净吞噬多少 ps Setup 裕量？",
+     "answer": 40,
+     "tolerance": 0.5,
+     "unit": "ps",
+     "explanation": "$0.05\\times 800 + 0.05\\times 200 - 10 = 40 + 10 - 10 = 40\\text{ ps}$。"
+    },
+    {
+     "id": "q2",
+     "type": "mcq",
+     "prompt": "为什么 STA 里的 **CPPR**（公共时钟路径悲观消除）可以安全地把一部分时序裕量加回来？",
+     "options": [
+      "因为时钟树不消耗延迟",
+      "因为分叉点之前的公共主干物理上是同一串器件，同一时刻不可能既跑慢 $+\\delta\\%$ 又跑快 $-\\delta\\%$",
+      "因为它忽略了建立时间",
+      "因为它只检查 TT 角"
+     ],
+     "answer": 1,
+     "explanation": "剔除非物理的双重悲观假设才能避免无意义的缓冲器膨胀与过设计。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "把标准单元摆放利用率 `Util` 硬塞到 90%–95% 最容易诱发什么灾难？",
+     "options": [
+      "动态功耗自动归零",
+      "布线严重拥塞、绕线变长、串扰与 DRC 违例爆发，反而拖垮最终 PPA",
+      "时钟频率翻倍",
+      "完全免除 LVS 检查"
+     ],
+     "answer": 1,
+     "explanation": "工程上常保留 20%–30% 空隙给布线通道、ECO 修复缓冲器和片上 Decap。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "流片（Tape-out）前的物理验证四大守门员通常包括？",
+     "options": [
+      "仅跑一遍 RTL 行为仿真",
+      "DRC（几何间距/密度）、LVS（版图与网表一致）、Antenna（天线效应）与 EM/IR（电迁移/压降）",
+      "只查文件大小",
+      "只看 PPT 截图"
+     ],
+     "answer": 1,
+     "explanation": "全部物理签核规则与 MCMM 时序同时清零，才能放心送往代工厂光刻。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "digital.ams-soc-verification"
+   ]
+  },
+  "digital.serdes-equalization": {
+   "id": "digital.serdes-equalization",
+   "domain": "digital",
+   "stage": 50,
+   "title_zh": "SerDes 均衡：TX FFE、RX CTLE 与判决反馈均衡（DFE）",
+   "title_en": "SerDes Equalization: TX FFE, RX CTLE, and DFE",
+   "reading_minutes": 12,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.setup-hold-time"
+   ],
+   "symbols": [
+    {
+     "symbol": "c_k",
+     "meaning": "TX FFE 抽头权重系数",
+     "unit": "无量纲"
+    },
+    {
+     "symbol": "A_pk",
+     "meaning": "RX CTLE 高频提升量",
+     "unit": "dB"
+    },
+    {
+     "symbol": "d_1",
+     "meaning": "1-Tap DFE 反馈减量",
+     "unit": "V"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 三把互补的声学均衡器，把闭死的铜缆眼图硬生生撬开",
+     "body": [
+      "信道闷掉了高频，工程师联手打出三记组合拳：**TX FFE** 在发端压低直流长连“1”让跳变锐利；**RX CTLE** 在收端拉高高频（顺手也会放大噪声！）；**RX DFE** 则根据上一拍刚判出的比特，直接减掉它的回声 $d_1$——**零噪声放大**，唯独要求在短短 **$1\\text{ UI}$** 内赶完反馈！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. FFE 去加重、CTLE 零极点与 DFE 1-UI 环路",
+     "body": [
+      "- **峰值受限 TX FFE**（$\\sum |c_k| = 1.0$）：去加重比 $\\text{DE} = 20\\log_{10}\\frac{|c_0|+|c_{-1}|+|c_1|}{|c_0|-|c_{-1}|-|c_1|}$；",
+      "- **RX CTLE**：在 $f_{\\text{Nyq}}$ 附近产生约 $+A_{\\text{pk}}$ 高频 peaking，补偿部分信道滚降；",
+      "- **1-Tap DFE**：$y_{\\text{eq}}[n] = y[n] - d_1\\hat{b}[n-1]$，时序死线 **$t_{cq} + t_{\\text{sum}} + t_{\\text{setup}} \\le 1\\text{ UI}$**（极限速率常用环路展开/预判 Speculative DFE 化解）。"
+     ],
+     "figures": [
+      {
+       "src": "site/figs/dig_serdes_link.svg",
+       "caption": "图：高速 SerDes 链路（TX FFE → 信道 → RX CTLE → 1-Tap DFE → 判决器与 CDR）协同架构。"
+      }
+     ],
+     "anim_slot": {
+      "id": "serdes-eye-sta",
+      "milestone": "M7",
+      "title": "交互物理仿真：CTLE + 1-Tap DFE 协同开眼",
+      "description": "拖动 CTLE 高频提升与 DFE 抽头 d₁，观察单比特后拖尾 h₁ 如何精准归零、眼高眼宽如何跨过菱形模板。"
+     },
+     "worked_example": {
+      "title": "例题 · 25 Gb/s 3-Tap TX FFE 去加重与 DFE 协同预算",
+      "problem": "3-Tap TX FFE 系数取 $c_{-1}=-0.10, c_0=+0.75, c_1=-0.15$（满足 $\\sum|c_k|=1.0$）。求去加重比 DE；若 RX 配 CTLE $+7.5\\text{ dB}$ 且 1-Tap DFE 抵消 $d_1=65\\text{ mV}$，该 DFE 反馈环路必须在多少 ps 内完成？",
+      "solution": "稳态 DC 幅度降至 $0.75 - 0.10 - 0.15 = 0.50$，故 $\\text{DE} = 20\\log_{10}(1.00/0.50) = \\mathbf{6.02\\text{ dB}}$；$25\\text{ Gb/s}$ 对应 $1\\text{ UI} = \\mathbf{40.0\\text{ ps}}$，1-Tap DFE 必须在 **$40\\text{ ps}$ 内**完成判决+求和+建立！",
+      "remark": "记住分工：前游标 $h_{-1}$ **只能靠 TX FFE 或线性 CTLE 消除**，DFE 只认识过去的判决，对未来提前漏来的前游标无能为力！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：只拉满 CTLE 增益，不用 DFE 行不行？",
+     "items": [
+      {
+       "bait": "“CTLE 电路最简单，直接把高频提升开到 +20 dB，就能把所有信道拉平！”",
+       "truth": "错！CTLE 是线性滤波器，它把信号高频放大的同时，也把**热噪声和近端串扰（NEXT/FEXT）一起暴放大 20 dB**！只有非线性 DFE 能在**不放大噪声**的前提下精准扣掉后拖尾。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "峰值受限 2-Tap TX FFE 取 $c_0 = +0.80, c_1 = -0.20$（$\\sum|c_k|=1.0$），其去加重比 DE 约为多少 dB？（保留 2 位小数）",
+     "answer": 4.44,
+     "tolerance": 0.15,
+     "unit": "dB",
+     "explanation": "$20\\log_{10}(1.0 / (0.80 - 0.20)) = 20\\log_{10}(1.667) \\approx 4.44\\text{ dB}$。"
+    },
+    {
+     "id": "q2",
+     "type": "mcq",
+     "prompt": "相比线性 RX CTLE，判决反馈均衡（DFE）消除后游标 ISI 的最大物理优势是什么？",
+     "options": [
+      "它可以消除前游标 $h_{-1}$",
+      "它直接减去已知历史判决的确定性拖尾，不会放大输入高频噪声与串扰",
+      "它完全没有时序延迟限制",
+      "它可以增大电源电压"
+     ],
+     "answer": 1,
+     "explanation": "DFE 利用数字判决反馈绕过了噪声放大，唯独面临严苛的 1-UI 反馈闭合时序与轻微误码传播风险。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "以下哪一项 ISI 分量是传统 DFE **无法**直接消除的？",
+     "options": [
+      "第一后游标 $h_1$",
+      "第二后游标 $h_2$",
+      "前游标 $h_{-1}$（先于主峰到达）",
+      "第三后游标 $h_3$"
+     ],
+     "answer": 2,
+     "explanation": "因果反馈只能利用已判决的过去比特，消除前游标必须靠 TX FFE 或 RX 线性均衡器。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "当 1-Tap DFE 在 $25\\text{–}56\\text{ Gb/s}$ 下无法在一个 UI 内闭合直接反馈环时，常用什么电路技巧化解？",
+     "options": [
+      "改用直流耦合",
+      "环路展开 / 预判架构（Speculative / Loop-Unrolled DFE）",
+      "把主频降到 100 Hz",
+      "删掉判决器"
+     ],
+     "answer": 1,
+     "explanation": "同时按上一拍为 0 与 1 两种假设提前做双份比较，等上一拍判决出来后再用高速 MUX 选择结果，大幅放宽反馈时序。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "digital.cdr-link-clocking"
+   ]
+  },
+  "digital.static-timing-analysis": {
+   "id": "digital.static-timing-analysis",
+   "domain": "digital",
+   "stage": 10,
+   "title_zh": "静态时序分析（STA）：建立、保持与裕量方程",
+   "title_en": "Static Timing Analysis: Setup, Hold, and Slack",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.flip-flops",
+    "foundations.setup-hold-time",
+    "foundations.clock-skew"
+   ],
+   "symbols": [
+    {
+     "symbol": "T_clk",
+     "meaning": "时钟周期",
+     "unit": "s"
+    },
+    {
+     "symbol": "Slack",
+     "meaning": "时序裕量（≥0 为通过）",
+     "unit": "s"
+    },
+    {
+     "symbol": "t_skew",
+     "meaning": "时钟偏斜（t_cap − t_launch）",
+     "unit": "s"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 接力赛交棒：来太晚叫 Setup 违例，跑太快叫 Hold 违例！",
+     "body": [
+      "同步数字电路每隔 $T_{\\text{clk}}$ 敲一次发令枪交接接力棒：如果前一棒跑太慢，下一棒在时钟沿抓了空，这叫 **建立时间（Setup）违例**；如果前一棒跑得**太快**，同一拍发令枪刚响就把新棒硬塞进后一棒手里，覆盖了上一拍的旧数据，这叫 **保持时间（Hold）违例**！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. Setup 与 Hold 的两大核心方程",
+     "body": [
+      "定义时钟偏斜 $t_{\\text{skew}} = t_{\\text{cap}} - t_{\\text{launch}}$：",
+      "- **Setup（最长路径，下一拍检查）**：$\\text{Slack}_{\\text{setup}} = (T_{\\text{clk}} + t_{\\text{skew}} - t_{\\text{jitter}}) - (t_{cq,\\max} + t_{\\text{comb},\\max} + t_{\\text{setup}}) \\ge 0$",
+      "- **Hold（最短路径，同一拍检查，不含 $T_{\\text{clk}}$！）**：$\\text{Slack}_{\\text{hold}} = (t_{cq,\\min} + t_{\\text{comb},\\min}) - (t_{\\text{skew}} + t_{\\text{jitter}} + t_{\\text{hold}}) \\ge 0$"
+     ],
+     "figures": [
+      {
+       "src": "site/figs/dig_sta_paths.svg",
+       "caption": "图：静态时序分析（STA）的发射/捕获路径与 Setup、Hold 合法时间窗口示意。"
+      }
+     ],
+     "worked_example": {
+      "title": "例题 · 1.0 GHz 路径的 Setup 裕量计算",
+      "problem": "$T_{\\text{clk}} = 1000\\text{ ps}$，$t_{cq,\\max} = 80\\text{ ps}$，$t_{\\text{comb},\\max} = 760\\text{ ps}$，$t_{\\text{setup}} = 50\\text{ ps}$，$t_{\\text{jitter}} = 30\\text{ ps}$，不利偏斜 $t_{\\text{skew}} = -40\\text{ ps}$。求 $\\text{Slack}_{\\text{setup}}$。",
+      "solution": "要求到达时刻：$1000 + (-40) - 30 = 930\\text{ ps}$；实际到达时刻：$80 + 760 + 50 = 890\\text{ ps}$；故 $\\text{Slack}_{\\text{setup}} = 930 - 890 = \\mathbf{+40\\text{ ps}}$（通过）。",
+      "remark": "看清公式结构：**正 Skew 帮 Setup 却坑 Hold**；**负 Skew 帮 Hold 却坑 Setup**！STA 用数学遍历所有弧，无需穷举仿真激励。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：流片回来报 Hold 违例，降频能救命吗？",
+     "items": [
+      {
+       "bait": "“这颗芯片回片功能偶尔出错，肯定是时序问题，把主频从 1 GHz 降到 10 MHz 就稳了！”",
+       "truth": "错！**Hold 违例方程里根本没有 $T_{\\text{clk}}$**——哪怕你降频到 1 Hz，同一个时钟沿上跑太快的短路径依然会把旧数据冲掉！只有 Setup 违例才能靠降频救活。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "某路径 $t_{cq,\\min} = 40\\text{ ps}$、$t_{\\text{comb},\\min} = 20\\text{ ps}$、$t_{\\text{hold}} = 25\\text{ ps}$、$t_{\\text{jitter}} = 15\\text{ ps}$、正偏斜 $t_{\\text{skew}} = +30\\text{ ps}$。计算 $\\text{Slack}_{\\text{hold}}$（ps，带正负号）。",
+     "answer": -10,
+     "tolerance": 0.5,
+     "unit": "ps",
+     "explanation": "$(40 + 20) - (30 + 15 + 25) = 60 - 70 = -10\\text{ ps}$（违例！需插延时缓冲修复）。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "在例题条件（$T_{\\text{clk}} = 1000\\text{ ps}, \\text{Slack}_{\\text{setup}} = +40\\text{ ps}$）下，理论上极限最短周期 $T_{\\min}$ 是多少 ps？",
+     "answer": 960,
+     "tolerance": 1,
+     "unit": "ps",
+     "explanation": "$1000 - 40 = 960\\text{ ps}$（最高约 $1.04\\text{ GHz}$）。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "芯片回片后发现存在 **Hold 时间违例**，下面哪种措施**完全无法**缓解它？",
+     "options": [
+      "在短路径上插入延迟缓冲单元（Metal ECO）",
+      "大幅降低系统主时钟频率 $f_{\\text{clk}}$",
+      "微调局部时钟偏斜减少正 $t_{\\text{skew}}$",
+      "适当调整供电电压/体偏置改变快慢角（有时可救急）"
+     ],
+     "answer": 1,
+     "explanation": "Hold 检查针对同一时钟沿，方程与 $T_{\\text{clk}}$ 无关，降频无效。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "若捕获触发器时钟比发射触发器晚到 $50\\text{ ps}$（正偏斜 $t_{\\text{skew}} = +50\\text{ ps}$），对 Setup 和 Hold 分别有何影响？",
+     "options": [
+      "Setup 变宽裕，Hold 变紧张",
+      "Setup 变紧张，Hold 变宽裕",
+      "两者都变宽裕",
+      "两者均无变化"
+     ],
+     "answer": 0,
+     "explanation": "晚到的捕获沿给了数据更长的奔跑时间（利好 Setup），但也更容易踩进下一拍数据冲来的窗口（恶化 Hold）。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "digital.clock-tree-cdc"
+   ]
+  },
   "pll.adpll-architecture": {
    "id": "pll.adpll-architecture",
    "domain": "pll",
@@ -10816,6 +12249,787 @@ const SILICONPATH_LESSONS = {
     "disclosure": "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."
    }
   },
+  "digital.ams-soc-verification": {
+   "id": "digital.ams-soc-verification",
+   "domain": "digital",
+   "stage": 100,
+   "title_en": "AMS SoC Co-Verification, DFT, and AI-Assisted Design",
+   "title_zh": "数模混合（AMS）全芯片协同验证、DFT 与 AI 辅助设计",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "digital.rtl-to-gds-flow",
+     "type": "hard"
+    },
+    {
+     "id": "digital.cdr-link-clocking",
+     "type": "hard"
+    },
+    {
+     "id": "pll.modeling-verification",
+     "type": "soft"
+    },
+    {
+     "id": "adc.modeling-verification",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "Speedup",
+     "meaning": "Behavioral vs SPICE speedup",
+     "unit": "x"
+    },
+    {
+     "symbol": "FC",
+     "meaning": "Scan fault coverage",
+     "unit": "%"
+    },
+    {
+     "symbol": "DL",
+     "meaning": "Defect level (escaped faulty dies)",
+     "unit": "DPM"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Real-number behavioral models (SV-RNM / Verilog-A) enable full-chip mixed-signal verification orders of magnitude faster than transistor-level SPICE.",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design",
+      "book:murmann-data-converters"
+     ]
+    },
+    {
+     "text": "Williams-Brown defect level relates fab yield Y and test fault coverage FC via DL = 1 - Y^(1 - FC).",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Testing a full chip containing a CPU, PLL, ADC, and SerDes solely in transistor SPICE is like simulating every molecule of air before flying a paper plane — you'll finish after retirement! Closing the **five-volume SiliconPath loop** means combining **fast behavioral models** (`SV-RNM`) for whole-chip regressions, **native SPICE sign-off** for analog/RF blocks, **Design-for-Test (DFT)** scan chains to catch defective manufactured dies, and machine-validated flows!",
+    "model": "1. **Hierarchical Verification Pyramid**:\n   - Bottom: Transistor-level `SPICE` / extracted `DSPF` post-layout (`PLL`, `ADC`, `LNA`, `PA`, `SRAM` bitcell).\n   - Middle: Mixed-signal co-sim (`Verilog-AMS` / `SPICE + RTL`).\n   - Top: Digital-solver real-number modeling (`SV-RNM` / `wreal`) verifying firmware boot, calibration FSMs, and lock/enable sequencing across thousands of cycles.\n2. **DFT Defect Escape (Williams-Brown formula)**:\n   For wafer yield `Y` (`0 < Y < 1`) and stuck-at/at-speed fault coverage `FC` (`0..1`):\n   **`DL = 1 - Y^(1 - FC)`**  (multiplied by `10^6` for **DPM**, defective parts per million!).",
+    "worked_example": "First compare mixed-signal verification throughput (representative engineering benchmark, not a fixed guarantee): simulating `20 us` of PLL + ADC + firmware startup takes `36 h` (`129,600 s`) in full transistor SPICE vs `18 s` in calibrated `SV-RNM` — a **`7,200×` speedup**!\n\nNext evaluate **Williams-Brown defect level** at fab yield **`Y = 0.85`**:\n- At `FC = 95.0%` (`0.95`): `DL = 1 - 0.85^0.05 = 0.00809` → **`8,092 DPM`** (8 bad chips per 1,000 shipped — unacceptable for automotive!).\n- Raise scan coverage to `FC = 99.2%` (`0.992`): `DL = 1 - 0.85^0.008 = 0.00130` → **`1,299 DPM`** (**`6.2×` fewer escaped defective dies**!).",
+    "misconceptions": "- Treating `SV-RNM` pass as final analog sign-off. Behavioral models *only* test the physics you remembered to code; unmodeled bugs (metastability, substrate bounce, startup deadlock) still demand transistor-level extracted post-sim!\n- Bolting DFT scan chains onto a chip *after* timing closure. Scan muxes, ATPG compression, and Built-In Self-Test (`MBIST` / `LBIST` / loopback `BIST`) add area and path delay and must be architected from day one.",
+    "checkpoint": "If fab yield is `Y = 0.90` and test fault coverage is `FC = 99.0%`, estimate the defect level `DL` in `DPM`. (Answer: `1 - 0.90^0.01 = 1 - 0.99895 ≈ 0.00105 = 1,053 DPM`.)",
+    "frontier": "AI-assisted schematic/layout copilots, machine-validated cross-domain design graphs (like SiliconPath!), formal equivalence proofs, and self-healing on-chip telemetry close the loop from spec sheet to verified silicon yield."
+   },
+   "checkpoint": {
+    "q": "If fab yield is `Y = 0.90` and test fault coverage is `FC = 99.0%`, estimate the defect level `DL` in `DPM`.",
+    "a": "`1 - 0.90^0.01 = 1 - 0.99895 ≈ 0.00105 = 1,053 DPM`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "digital.cdr-link-clocking": {
+   "id": "digital.cdr-link-clocking",
+   "domain": "digital",
+   "stage": 50,
+   "title_en": "Clock and Data Recovery, Jitter Transfer, and Jitter Tolerance",
+   "title_zh": "时钟数据恢复（CDR）、抖动传递与抖动容限",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "digital.serdes-equalization",
+     "type": "hard"
+    },
+    {
+     "id": "pll.loop-dynamics-stability",
+     "type": "soft"
+    },
+    {
+     "id": "pll.loop-bandwidth-tradeoff",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "f_CDR",
+     "meaning": "CDR loop bandwidth",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "TJ",
+     "meaning": "Total jitter at target BER",
+     "unit": "s"
+    },
+    {
+     "symbol": "JTOL",
+     "meaning": "Jitter tolerance",
+     "unit": "UI_pp"
+    }
+   ],
+   "claims": [
+    {
+     "text": "At BER = 10^-12, dual-Dirac total jitter equals TJ = DJ + 14.06 * RJ_rms.",
+     "evidence_refs": [
+      "book:razavi-design-of-cmos-plls"
+     ]
+    },
+    {
+     "text": "CDR bandwidth trades off low-frequency jitter tracking (higher JTOL) against high-frequency jitter filtering (lower jitter peaking).",
+     "evidence_refs": [
+      "book:razavi-design-of-cmos-plls"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "A SerDes link sends *data only* — no separate clock wire! Like a drummer tapping along to a guitarist's strumming, a **Clock and Data Recovery (CDR)** circuit watches the incoming data edges, nudges an internal VCO/PI phase until its sampling tick lands dead center inside the open eye, and tracks slow wander while ignoring frantic high-frequency jitter!",
+    "model": "Unlike a PLL driven by a steady periodic clock, a CDR relies on a **bang-bang (Alexander) or linear (Hogge) phase detector** that updates only when data transitions occur.\n\n1. **Dual-Dirac Total Jitter** at `BER = 10^-12` (`Q ≈ 7.03` sigma on each edge, `2Q = 14.06`):\n   **`TJ = DJ + 14.06 * RJ_rms`**\n   Horizontal eye margin = `1 UI - TJ` (must stay positive with margin for sampler setup/hold!).\n2. **CDR Bandwidth Tradeoff**:\n   - **Below `f_CDR`**: recovered clock tracks incoming data wander → high **Jitter Tolerance (JTOL)**!\n   - **Above `f_CDR`**: CDR ignores noisy input transitions → low **Jitter Transfer (JTRAN)** & low peaking (often `<= 0.1 dB`).",
+    "worked_example": "Check the horizontal timing budget of a `25 Gb/s` NRZ link (`1 UI = 40.0 ps`) at target **`BER = 10^-12`** (model budget, `RJ_rms` integrated over `100 kHz–20 MHz` or specified link band):\n\n- Deterministic jitter `DJ = 14.0 ps`, random jitter `RJ_rms = 0.80 ps`.\n- Total jitter: **`TJ = 14.0 + 14.06 * 0.80 = 25.25 ps`** (**`0.631 UI`**).\n- Remaining horizontal eye opening: **`40.0 - 25.25 = 14.75 ps`** (**`0.369 UI`**).\n\nNotice how fiercely `RJ_rms` gets multiplied (`14.06×`!): shaving just `0.20 ps` of PLL random jitter buys back `2.81 ps` (`7%` of a UI!) of horizontal margin!",
+    "misconceptions": "- Confusing deterministic jitter (`DJ`, bounded — ISI, duty-cycle distortion, periodic supply spurs) with Gaussian random jitter (`RJ`, unbounded tail!). `DJ` adds linearly; `RJ` grows with `sqrt(sum)` and gets multiplied by **`14.06`** at `BER = 10^-12`!\n- Expecting a CDR to track rapid `50 MHz` jitter *and* keep output clock clean simultaneously — just like a PLL, the CDR bandwidth splits tracking from filtering.",
+    "checkpoint": "If a `10 Gb/s` link (`1 UI = 100 ps`) has `DJ = 20 ps` and `RJ_rms = 2.0 ps`, what is `TJ` at `BER = 10^-12` and how much horizontal eye margin remains? (Answer: `TJ = 20 + 14.06 * 2.0 = 48.1 ps`, leaving `100 - 48.1 = 51.9 ps` = `0.519 UI`.)",
+    "frontier": "Digital Baud-rate Mueller-Müller CDRs (MM-CDR) eliminate extra edge samplers at `112+ Gb/s`, saving power and co-adapting seamlessly alongside DSP equalizers."
+   },
+   "checkpoint": {
+    "q": "If a `10 Gb/s` link (`1 UI = 100 ps`) has `DJ = 20 ps` and `RJ_rms = 2.0 ps`, what is `TJ` at `BER = 10^-12` and how much horizontal eye margin remains?",
+    "a": "`TJ = 20 + 14.06 * 2.0 = 48.1 ps`, leaving `100 - 48.1 = 51.9 ps` = `0.519 UI`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "digital.clock-tree-cdc": {
+   "id": "digital.clock-tree-cdc",
+   "domain": "digital",
+   "stage": 10,
+   "title_en": "Clock Tree Synthesis, Jitter, and Clock-Domain Crossing",
+   "title_zh": "时钟树综合（CTS）、抖动预算与跨时钟域（CDC）",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "digital.static-timing-analysis",
+     "type": "hard"
+    },
+    {
+     "id": "pll.phase-noise-and-jitter",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "MTBF",
+     "meaning": "Mean time between synchronizer failures",
+     "unit": "s"
+    },
+    {
+     "symbol": "tau_m",
+     "meaning": "Flip-flop metastability resolution constant",
+     "unit": "s"
+    },
+    {
+     "symbol": "T_res",
+     "meaning": "Available metastability settling window",
+     "unit": "s"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Two-flip-flop synchronizer MTBF grows exponentially with resolution time T_res via exp(T_res / tau_m) / (T_0 * f_clk * f_data).",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    },
+    {
+     "text": "Multi-bit buses crossing asynchronous clock domains require handshake or Gray-coded async FIFOs rather than parallel 2-FF synchronizers.",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Balancing a single flip-flop on the knife-edge between `0` and `1` is like balancing a coin upright on its rim: eventually it falls one way or the other, *but you never know how long it will wobble*! Whenever a signal jumps from one PLL clock domain to an unrelated clock domain (CDC), it inevitably violates setup/hold — so we give it a quiet extra cycle inside a **2-FF synchronizer** to finish wobbling before logic reads it.",
+    "model": "A **Clock Tree (CTS)** distributes the PLL output (e.g., H-tree / mesh) to millions of sequential sinks with controlled insertion latency, minimal skew, sharp transition times, and low dynamic power (often `30–40%` of total chip switching power!).\n\nWhen a single-bit signal crosses asynchronously into domain `f_clk` at transition rate `f_data`, the **Mean Time Between Failures (MTBF)** of a synchronizer with settling window `T_res` is:\n\n`MTBF = exp(T_res / tau_m) / (T_0 * f_clk * f_data)`\n\nwhere `tau_m` is the flip-flop latch regeneration time constant (`1 / (g_m / C_eff)`-like) and `T_0` is the asymptotic aperture window.",
+    "worked_example": "Evaluate a 2-FF synchronizer (model parameters, `f_clk = 500 MHz → T_clk = 2000 ps`, `f_data = 50 MHz`, `tau_m = 40 ps`, `T_0 = 20 ps`):\n\n- **Clean full-cycle settling** (`T_res = 1840 ps`, leaving `160 ps` for `t_cq + t_setup`):\n  `T_res / tau_m = 46` → `exp(46) = 9.50e19` → **`MTBF ≈ 1.90e14 s` (~`6.0 million years`!)**\n- **Crowded combinational logic placed between FF1 and FF2** (`T_res = 400 ps`):\n  `T_res / tau_m = 10` → `exp(10) = 2.20e4` → **`MTBF ≈ 0.044 s`** (crashes **22 times every second**!).",
+    "misconceptions": "- Putting `2-FF` synchronizers on every wire of a parallel multi-bit data bus (`0111 → 1000`). Different wire delays cause some bits to flip early and others late, latching bogus transient values (`1111` or `0000`)! Always use **Gray-code pointers + asynchronous FIFO** or a req/ack handshake.\n- Inserting combinational logic between FF1 and FF2 of a synchronizer, destroying `T_res` and collapsing MTBF by twelve orders of magnitude!",
+    "checkpoint": "Why does a Gray-code counter safely cross an asynchronous clock domain inside an async FIFO while a standard binary counter does not? (Answer: Adjacent Gray-code states differ by **only 1 bit**, so a missed/uncertain transition can only resolve to either the old count or the new count — never a corrupted intermediate value.)",
+    "frontier": "Resonant clock meshes, adaptive useful-skew CTS, and automated formal CDC/RDC verification engines keep gigahertz multi-domain SoCs free of rare field-only metastability hangs."
+   },
+   "checkpoint": {
+    "q": "Why does a Gray-code counter safely cross an asynchronous clock domain inside an async FIFO while a standard binary counter does not?",
+    "a": "Adjacent Gray-code states differ by **only 1 bit**, so a missed/uncertain transition can only resolve to either the old count or the new count — never a corrupted intermediate value."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "digital.cmos-inverter-delay": {
+   "id": "digital.cmos-inverter-delay",
+   "domain": "digital",
+   "stage": 1,
+   "title_en": "CMOS Gate Delay, Logical Effort, and Dynamic Power",
+   "title_zh": "CMOS 逻辑门延时、逻辑努力与动态功耗",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "digital.landscape",
+     "type": "soft"
+    },
+    {
+     "id": "analog.mos-physics-biasing",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "t_pd",
+     "meaning": "Propagation delay",
+     "unit": "s"
+    },
+    {
+     "symbol": "g",
+     "meaning": "Logical effort",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "F",
+     "meaning": "Path effort",
+     "unit": "dimensionless"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Normalized CMOS gate delay equals d = g*h + p, combining logical effort g, electrical fanout h, and parasitic delay p.",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    },
+    {
+     "text": "Minimum delay through an N-stage buffer chain occurs when every stage shares equal stage effort f_opt = F^(1/N).",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Imagine a single tiny sprinter trying to push a heavy freight train — hopelessly slow! Instead, line up a relay of progressively larger pushers (each roughly `3×` stronger than the last). Logical effort gives a back-of-the-envelope formula telling you the *exact* optimal size ratio so signals sprint from tiny register outputs to huge clock/pad loads.",
+    "model": "In **Logical Effort** (Sutherland, Sproull & Harris; normalized to the unit-delay constant `tau` of a minimum inverter driving an identical copy):\n\n- Single-gate delay: **`d = g * h + p`**\n  - `g`: **logical effort** (input cap ratio vs an inverter of equal drive; `g_inv = 1`, `g_nand2 = 4/3`, `g_nor2 = 5/3`).\n  - `h = C_out / C_in`: **electrical effort** (fanout).\n  - `p`: **parasitic delay** (self-loading junction cap; `p_inv ≈ 1`).\n- Multi-stage path effort: `F = G * B * H` (product of logical, branching, and electrical efforts).\n- For an `N`-stage path, minimum delay occurs when every stage carries equal effort **`f_opt = F^(1/N)`**, yielding **`D_min = N * F^(1/N) + sum(p_i)`**.",
+    "worked_example": "Drive a heavy load `C_L` that is `H = 81` times larger than a minimum inverter input (`G = 1, B = 1, p_inv = 1`, ideal logical-effort model):\n\n- **Single giant inverter** (`N = 1`): `D_1 = 1 * 81 + 1 = 82.0 tau` (brutal!).\n- **4-stage tapered inverter chain** (`N = 4`): optimal stage ratio **`f_opt = 81^(1/4) = 3.0`** (sizes `1 → 3 → 9 → 27`), yielding **`D_4 = 4 * 3.0 + 4 * 1.0 = 16.0 tau`** — **`5.1×` faster**!\n\nIn practice, wire capacitance and area/power overhead push optimal fanout slightly higher (`~3.6–4`, the famous `FO4` benchmark rule of thumb).",
+    "misconceptions": "- Believing making a logic gate infinitely wide keeps making a path faster. Widening a gate speeds up *its own output* (`h` shrinks), **but makes its input cap heavier for the previous stage** — optimal delay balances both sides!\n- Forgetting that `g_nor2 = 5/3 > g_nand2 = 4/3` in standard CMOS (because series PMOS mobility is lower than NMOS), which is why standard-cell libraries prefer NAND-rich cones on critical paths.",
+    "checkpoint": "In a 3-stage inverter chain (`G = 1, B = 1, p_inv = 1`) driving electrical effort `H = 64`, what are the optimal stage effort `f_opt` and total normalized delay `D_min`? (Answer: `f_opt = 64^(1/3) = 4.0`, `D_min = 3 * 4.0 + 3 * 1.0 = 15.0 tau`.)",
+    "frontier": "Multi-`V_th` cell swapping, FinFET/GAA discrete fin-width sizing, and machine-learning-guided gate sizing optimize both `FO4` speed and leakage simultaneously across millions of instances."
+   },
+   "checkpoint": {
+    "q": "In a 3-stage inverter chain (`G = 1, B = 1, p_inv = 1`) driving electrical effort `H = 64`, what are the optimal stage effort `f_opt` and total normalized delay `D_min`?",
+    "a": "`f_opt = 64^(1/3) = 4.0`, `D_min = 3 * 4.0 + 3 * 1.0 = 15.0 tau`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "digital.high-speed-io-channels": {
+   "id": "digital.high-speed-io-channels",
+   "domain": "digital",
+   "stage": 50,
+   "title_en": "High-Speed Channel Loss, ISI, and Pulse Response",
+   "title_zh": "高速信道损耗、码间串扰（ISI）与脉冲响应",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "digital.interconnect-rc-crosstalk",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "UI",
+     "meaning": "Unit interval (1 / data rate)",
+     "unit": "s"
+    },
+    {
+     "symbol": "f_Nyq",
+     "meaning": "Nyquist frequency for NRZ (R_b / 2)",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "h_k",
+     "meaning": "Sampled pulse-response cursors",
+     "unit": "V"
+    }
+   ],
+   "claims": [
+    {
+     "text": "High-speed PCB/package channels attenuate high frequencies via skin-effect and dielectric losses, smearing single-bit pulses into inter-symbol interference (ISI).",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design",
+      "book:razavi-design-of-cmos-plls"
+     ]
+    },
+    {
+     "text": "Worst-case antipodal vertical eye opening equals 2*(h_0 - sum_{k!=0} |h_k|), closing completely when total ISI cursors exceed the main cursor h_0.",
+     "evidence_refs": [
+      "book:razavi-design-of-cmos-plls"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Shout a rapid-fire tongue twister down a long stone hallway: each syllable echoes forward and smears right on top of the next syllable until every word blurs into mush! On a high-speed copper trace (`10–112 Gb/s`), skin effect and dielectric loss attenuate high frequencies sharply, stretching each sharp square bit (`1 UI` wide) into a sluggish smeared pulse whose tail **crashes into neighboring bits** — creating **Inter-Symbol Interference (ISI)** and slamming the eye diagram shut!",
+    "model": "For NRZ (`2`-level) signaling at bit rate `R_b`:\n\n- Unit interval: **`UI = 1 / R_b`**\n- Fundamental Nyquist frequency (alternating `1010...`): **`f_Nyq = R_b / 2`**\n\nSending a single isolated `1-UI` pulse through a linear channel yields the **single-bit pulse response**, sampled every `UI` into:\n- Main cursor **`h_0`** (desired bit),\n- Pre-cursor **`h_-1, h_-2, ...`** (energy ahead of the main peak),\n- Post-cursors **`h_1, h_2, ...`** (long sluggish tail).\n\nFor symmetric `±1` signaling, worst-case noise-free vertical **eye height** is:\n\n**`EH_wc = 2 * (h_0 - sum_{k != 0} |h_k|)`**  (closes completely if `sum |h_k| >= h_0`!).",
+    "worked_example": "Evaluate a `28 Gb/s` NRZ link (`UI = 1 / 28e9 = 35.7 ps`, `f_Nyq = 14.0 GHz`, linear channel model) with sampled pulse-response cursors (scaled to `±1` input): `h_0 = 0.28 V`, `h_-1 = 0.04 V`, `h_1 = 0.11 V`, `h_2 = 0.05 V` (higher terms negligible).\n\n- Sum of absolute ISI cursors: `|0.04| + |0.11| + |0.05| = 0.20 V`.\n- Worst-case vertical eye opening: **`EH_wc = 2 * (0.28 - 0.20) = 0.16 Vpp`** (barely `160 mVpp` out of a much larger launch swing!).\n- If `h_1` rose to `0.19 V` (heavier channel loss), total ISI would hit `0.28 V` and the eye would **collapse completely to `0 V`** without equalization!",
+    "misconceptions": "- Blaming a closed high-speed eye diagram purely on random thermal noise. Most multi-gigabit copper eyes close primarily from **deterministic ISI**, reflections, and crosstalk — which equalization *can* systematically undo!\n- Measuring only DC continuity of a PCB trace. A trace with `0.5 Ohm` DC resistance can still suffer `20–30 dB` insertion loss at `14–28 GHz`!",
+    "checkpoint": "A `±1` NRZ channel has main cursor `h_0 = 0.30 V`, pre-cursor `h_-1 = 0.03 V`, and post-cursors `h_1 = 0.12 V, h_2 = 0.04 V`. What is the worst-case vertical eye height `EH_wc`? (Answer: `2 * (0.30 - (0.03 + 0.12 + 0.04)) = 2 * 0.11 = 0.22 Vpp`.)",
+    "frontier": "At `112–224 Gb/s` per lane, SerDes links move from NRZ to `PAM-4` (cutting `f_Nyq` in half at the cost of `9.5 dB` SNR penalty), pairing ADC-based DSP equalizers with ultra-low-loss twinax and co-packaged optics."
+   },
+   "checkpoint": {
+    "q": "A `±1` NRZ channel has main cursor `h_0 = 0.30 V`, pre-cursor `h_-1 = 0.03 V`, and post-cursors `h_1 = 0.12 V, h_2 = 0.04 V`. What is the worst-case vertical eye height `EH_wc`?",
+    "a": "`2 * (0.30 - (0.03 + 0.12 + 0.04)) = 2 * 0.11 = 0.22 Vpp`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "digital.interconnect-rc-crosstalk": {
+   "id": "digital.interconnect-rc-crosstalk",
+   "domain": "digital",
+   "stage": 10,
+   "title_en": "On-Chip Interconnect RC Delay, Crosstalk, and Repeaters",
+   "title_zh": "片上互连 RC 延迟、串扰与中继器插入",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "digital.cmos-inverter-delay",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "t_wire",
+     "meaning": "Distributed wire RC delay",
+     "unit": "s"
+    },
+    {
+     "symbol": "R_w",
+     "meaning": "Total wire resistance",
+     "unit": "Ohm"
+    },
+    {
+     "symbol": "C_w",
+     "meaning": "Total wire capacitance",
+     "unit": "F"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Unbuffered distributed RC interconnect delay grows quadratically with wire length L (t_pd ≈ 0.38 * r * c * L^2).",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    },
+    {
+     "text": "Inserting evenly spaced repeaters linearizes interconnect delay with respect to length L.",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Running across a muddy field gets disproportionately slower the longer the field is — your boots get heavier as distance piles up! An unbuffered thin metal wire on silicon behaves identically: **doubling its length quadruples its delay** (`L^2`), because both resistance `R` and capacitance `C` double together! Chopping the long wire into short hops with **repeaters (inverters/buffers)** turns painful `L^2` growth back into linear `L` scaling.",
+    "model": "For a uniform distributed RC line of length `L`, resistance per unit length `r`, and capacitance per unit length `c`:\n\n- **Unbuffered 50% propagation delay** (Elmore / distributed diffusion):\n  `t_wire ≈ 0.38 * r * c * L^2`  (often rounded to `0.4 * R_w * C_w`; Elmore `0.5 * R_w * C_w` bounds the 63% time constant).\n- **With `M` equal repeater segments** (each length `L/M` and repeater intrinsic delay `t_buf`):\n  `t_tot ≈ M * (0.38 * r * c * (L/M)^2 + t_buf) = (0.38 * r * c * L^2)/M + M * t_buf`\n\nAdjacent tightly pitched metal wires also share **coupling capacitance `C_c`**: if an aggressor flips opposite to a victim, Miller effect **doubles** the apparent capacitance (`2*C_c`), causing both delay push-out and glitch noise spikes!",
+    "worked_example": "Consider a `4.0 mm` global wire (simplified model: `r = 250 Ohm/mm`, `c = 200 fF/mm`, total `R_w = 1000 Ohm`, `C_w = 800 fF`):\n\n- **Unbuffered**: `t_wire = 0.38 * 1000 * 800e-15 = 304 ps`!\n- **Split into `M = 4` repeater segments** (`1.0 mm` each, `t_buf = 19 ps` per repeater stage):\n  Wire delay per segment drops `16×` to `0.38 * 250 * 200e-15 = 19.0 ps`, giving **`t_tot = 4 * (19.0 + 19.0) = 152 ps`** — a **`2.0×` speedup**!",
+    "misconceptions": "- Believing shrinking transistors automatically shrinks chip-to-chip or global wire delay. In scaled FinFET/GAA nodes, narrower metal pitches **raise wire resistance `r` steeply**, making interconnect RC dominate total path delay!\n- Routing sensitive analog/clock traces side-by-side with full-swing digital buses without ground shields, inviting `2*C_c` Miller delay jumps and crosstalk spurs.",
+    "checkpoint": "If an unbuffered wire's length `L` triples (same metal layer width and spacing), by what factor does its distributed RC delay `t_wire` increase? (Answer: `3^2 = 9×`.)",
+    "frontier": "Upper thick-metal global layers, cobalt/ruthenium barrier-thinning interconnects, optical interposers, and 3D die stacking directly attack the global RC interconnect bottleneck."
+   },
+   "checkpoint": {
+    "q": "If an unbuffered wire's length `L` triples (same metal layer width and spacing), by what factor does its distributed RC delay `t_wire` increase?",
+    "a": "`3^2 = 9×`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "digital.landscape": {
+   "id": "digital.landscape",
+   "domain": "digital",
+   "stage": 0,
+   "title_en": "Digital and SoC Landscape: PPA and RTL-to-GDSII",
+   "title_zh": "数字与系统集成全景：PPA 与 RTL-to-GDSII",
+   "status": "draft",
+   "prereqs": [],
+   "symbols": [
+    {
+     "symbol": "P_tot",
+     "meaning": "Total chip power dissipation",
+     "unit": "W"
+    },
+    {
+     "symbol": "f_clk",
+     "meaning": "System clock frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "V_DD",
+     "meaning": "Core supply voltage",
+     "unit": "V"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Total CMOS digital power combines switching dynamic power (alpha*C_tot*V_DD^2*f_clk) and static leakage power (I_leak*V_DD).",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    },
+    {
+     "text": "Modern SoCs optimize Power, Performance, and Area (PPA) jointly across RTL synthesis, physical implementation, clock/PDN design, and mixed-signal verification.",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "A modern SoC packs billions of tiny CMOS switches marching to a nanosecond heartbeat alongside delicate PLLs, ADCs, and RF front ends. Every digital architecture decision fights a three-corner tug-of-war called **PPA**: Performance (clock speed & throughput), Power (dynamic switching plus always-on leakage), and Area (die cost & interconnect length).",
+    "model": "Ignoring smaller short-circuit crowbar currents, total digital block power splits into two core terms:\n\n`P_tot = P_dyn + P_leak = alpha * C_tot * V_DD^2 * f_clk + I_leak * V_DD`\n\nwhere `alpha` is average activity factor (fraction of nodes toggling per cycle, often `0.05–0.25`), `C_tot` is total switched capacitance, and `I_leak` aggregates subthreshold and gate leakage currents (strongly exponential in temperature and `V_th`). Because `P_dyn` scales **quadratically** with `V_DD`, dynamic voltage and frequency scaling (DVFS) delivers massive energy savings when peak speed is unnecessary.",
+    "worked_example": "Consider a digital subsystem (model estimate) with `C_tot = 500 pF`, `alpha = 0.15`, `V_DD = 0.80 V`, `f_clk = 1.0 GHz`, and `I_leak = 15.0 mA`:\n\n- Dynamic power: `P_dyn = 0.15 * 500e-12 * 0.80^2 * 1.0e9 = 48.0 mW`.\n- Leakage power: `P_leak = 0.015 * 0.80 = 12.0 mW` (`20%` of total!).\n- Total power: **`P_tot = 60.0 mW`**.\n\nScaling down to `V_DD = 0.65 V` and `f_clk = 500 MHz` cuts `P_dyn` to **`0.15 * 500e-12 * 0.65^2 * 500e6 = 15.8 mW`** — a `3.0x` drop in dynamic power!",
+    "misconceptions": "- Treating digital circuits as purely abstract `0/1` Boolean math. In nanometer silicon, wire RC delay, supply IR drop, clock jitter, and leakage force digital designers to think like analog/RF physicists every day.\n- Assuming lowering `f_clk` alone reduces energy per task. Lowering frequency reduces dynamic *power*, not energy per operation (`alpha * C_tot * V_DD^2`), unless you also lower `V_DD` — and running slower actually lets leakage accumulate longer!",
+    "checkpoint": "If `V_DD` is reduced from `1.0 V` to `0.8 V` at fixed `alpha`, `C_tot`, and `f_clk`, by what percentage does dynamic switching power `P_dyn` drop? (Answer: `1 - 0.8^2 = 0.36`, i.e. a **`36%`** reduction!)",
+    "frontier": "Chiplets (`2.5D/3D`), gate-all-around (GAA) nanosheets, backside power delivery, and AI-guided floorplanning push SoC integration beyond single-reticle thermal and wire-delay walls."
+   },
+   "checkpoint": {
+    "q": "If `V_DD` is reduced from `1.0 V` to `0.8 V` at fixed `alpha`, `C_tot`, and `f_clk`, by what percentage does dynamic switching power `P_dyn` drop?",
+    "a": "`1 - 0.8^2 = 0.36`, i.e. a **`36%`** reduction!"
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "digital.memory-sram-basics": {
+   "id": "digital.memory-sram-basics",
+   "domain": "digital",
+   "stage": 50,
+   "title_en": "6T SRAM Cell, Read/Write Margin, and Sense Amplifiers",
+   "title_zh": "6T SRAM 单元、读写裕度（SNM）与外围灵敏放大",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "digital.cmos-inverter-delay",
+     "type": "hard"
+    },
+    {
+     "id": "analog.differential-pairs",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "SNM",
+     "meaning": "Static noise margin",
+     "unit": "V"
+    },
+    {
+     "symbol": "C_BL",
+     "meaning": "Bitline capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "Delta V_BL",
+     "meaning": "Minimum sense-amp differential swing",
+     "unit": "V"
+    }
+   ],
+   "claims": [
+    {
+     "text": "A 6T SRAM cell must balance read stability (pull-down stronger than access transistor) against writability (access stronger than pull-up).",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    },
+    {
+     "text": "Differential sense amplifiers drastically cut read latency and bitline switching power by firing on small Delta V_BL swings rather than rail-to-rail discharge.",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Millions of minimum-sized transistors packed into a tiny `6T` SRAM bitcell whisper their stored `0/1` onto long, heavy bitlines (`C_BL`). Waiting for one tiny cell to drain the entire bitline from `V_DD` to `0` would take forever and burn huge power! Instead, an analog **sense amplifier** watches the pair of complementary bitlines (`BL` / `BLB`) and latches the answer the instant they separate by just `60–100 mV`!",
+    "model": "A classic `6T` bitcell pairs two cross-coupled inverters (`PU` pull-up PMOS, `PD` pull-down NMOS) with two wordline-gated access NMOS transistors (`AX`):\n\n- **Read stability** (`cell ratio CR = W_PD/L_PD ÷ W_AX/L_AX > 1`): stops a precharged bitline from lifting the stored `'0'` node past the opposite inverter's trip point and flipping the cell!\n- **Writability** (`pull-up ratio PR = W_PU/L_PU ÷ W_AX/L_AX < 1`): lets the write driver pulling `BL` low overpower `PU` and overwrite a stored `'1'`.\n- **Read bitline delay** (small-swing approximation):\n  `t_BL ≈ C_BL * Delta V_BL / I_cell`\n\nBecause bitcell transistors are near-minimum area, threshold mismatch (`sigma_Vth` via Pelgrom's law) drives `SNM` yield across millions of bits — requiring `> 6 sigma` failure immunity!",
+    "worked_example": "Compare full-swing vs sense-amplifier read (simplified constant-current discharge model, `V_DD = 0.80 V`, `C_BL = 120 fF`, `I_cell = 24 uA`):\n\n- **Full rail-to-rail discharge** (`Delta V_BL = 0.80 V`): `t_full = 120e-15 * 0.80 / 24e-6 = 4.0 ns`.\n- **Differential sense-amp firing at `Delta V_BL = 80 mV`**: **`t_sa = 120e-15 * 0.080 / 24e-6 = 400 ps`** — a **`10×` speedup** (and roughly `10×` lower bitline dynamic power)!",
+    "misconceptions": "- Treating SRAM purely as a digital block. **Sense-amp offset, bitline coupling, and 6-sigma cell mismatch are pure analog design problems** masquerading inside a memory macro!\n- Assuming raising `CR` helps both read and write. Strengthening `AX` helps *writeability* while *hurting* read stability — forcing dual-rail/wordline-underdrive/negative-bitline assist circuits in scaled FinFET SRAM.",
+    "checkpoint": "If a bitline has `C_BL = 100 fF`, cell read current `I_cell = 25 uA`, and the sense amplifier requires `Delta V_BL = 75 mV` to overcome offset, how long must the wordline stay asserted? (Answer: `100e-15 * 0.075 / 25e-6 = 300 ps`.)",
+    "frontier": "Read/write-assist circuits (negative bitline, wordline underdrive), `8T` decoupled-read cells, and compute-in-memory (CiM) SRAM arrays accelerate edge AI inference at ultra-low `V_min`."
+   },
+   "checkpoint": {
+    "q": "If a bitline has `C_BL = 100 fF`, cell read current `I_cell = 25 uA`, and the sense amplifier requires `Delta V_BL = 75 mV` to overcome offset, how long must the wordline stay asserted?",
+    "a": "`100e-15 * 0.075 / 25e-6 = 300 ps`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "digital.power-integrity-ir-drop": {
+   "id": "digital.power-integrity-ir-drop",
+   "domain": "digital",
+   "stage": 10,
+   "title_en": "Power Delivery Network, IR Drop, L di/dt Bounce, and Decap",
+   "title_zh": "供电网络（PDN）、IR 压降、L·di/dt 地弹与去耦",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "digital.cmos-inverter-delay",
+     "type": "hard"
+    },
+    {
+     "id": "analog.ldo-regulator",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "Delta V_IR",
+     "meaning": "Resistive supply voltage drop",
+     "unit": "V"
+    },
+    {
+     "symbol": "L_pkg",
+     "meaning": "Package/bond-wire parasitic inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "C_decap",
+     "meaning": "On-die decoupling capacitance",
+     "unit": "F"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Power delivery networks must suppress both static resistive IR drop (I*R_pdn) and inductive transient bounce (L_pkg * di/dt).",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    },
+    {
+     "text": "On-die decoupling capacitors supply instantaneous charge during switching bursts while keeping total supply droop within budget.",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Millions of gates switching simultaneously on the same rising clock edge gulp current like an entire apartment building flushing toilets at the exact same second! Thin power-grid wires sag from **resistive pressure loss (`IR` drop)**, while package inductance fights sudden current surges with **inductive hammer (`L·di/dt` bounce)**. Local **decoupling capacitors (`C_decap`)** act like rooftop water tanks sitting right next to the gates, covering the surge instantly until the external regulator catches up.",
+    "model": "A Power Delivery Network (PDN) spans PCB VRMs → package bumps/bond-wires (`L_pkg`) → on-die metal mesh (`R_pdn`) → local decoupling caps (`C_decap`):\n\n- **Static IR drop**: `Delta V_IR = I_avg * R_pdn` (typically budgeted `<= 2–5%` of `V_DD`).\n- **Inductive bounce** (unbuffered edge): `Delta V_L = L_pkg * (Delta I / Delta t)`.\n- **Decoupling charge sizing** (triangular current surge of peak `Delta I` over response time `T_resp`, allowed droop `Delta V_max`):\n  `C_decap >= (Delta I * T_resp / 2) / Delta V_max`.\n\nEvery `5–10%` droop on a `0.80 V` supply slows digital gate delays substantially (and shifts clock-buffer skew), creating **dynamic timing failures** invisible to nominal-VDD STA!",
+    "worked_example": "Consider an SoC core tile at `V_DD = 0.80 V` (simplified model): steady current `I_avg = 2.0 A`, power-grid resistance `R_pdn = 15 mOhm`, package inductance `L_pkg = 100 pH`, and a burst surge `Delta I = 2.0 A` in `Delta t = 500 ps` (`0.5 ns`):\n\n- Static IR drop: **`Delta V_IR = 2.0 * 0.015 = 30 mV`** (`3.75%` of `0.80 V`).\n- Unbuffered inductive spike: **`L_pkg * di/dt = 100e-12 * (2.0 / 0.5e-9) = 400 mV`** (`50%` of `V_DD` — catastrophic!).\n- On-die decoupling to hold droop `<= 40 mV` across a `T_resp = 2.0 ns` triangular demand:\n  **`C_decap >= (2.0 * 2.0e-9 / 2) / 0.040 = 50.0 nF`**.",
+    "misconceptions": "- Placing big external PCB capacitors far away from the die and expecting them to fix picosecond switching spikes. Package inductance isolates external caps above `~10–50 MHz`; GHz current transients *must* be serviced by **on-die MIM/MOS decoupling caps**.\n- Treating `IR` drop purely as a digital reliability/EM issue. Supply ripple on shared rails couples directly through `K_VCO` and PSRR to inject deterministic spurs into PLLs, ADCs, and RF LNAs!",
+    "checkpoint": "If a `1.0 A` current surge occurs over `Delta t = 250 ps` through an unbuffered `50 pH` package inductance, what peak inductive voltage bounce `L * di/dt` appears? (Answer: `50e-12 * (1.0 / 0.25e-9) = 0.20 V = 200 mV`.)",
+    "frontier": "Backside Power Delivery Networks (BSPDN), integrated trench/MIM deep decaps, and droop-aware adaptive clock stretching defend sub-volt AI and server processors against multi-hundred-amp transient surges."
+   },
+   "checkpoint": {
+    "q": "If a `1.0 A` current surge occurs over `Delta t = 250 ps` through an unbuffered `50 pH` package inductance, what peak inductive voltage bounce `L * di/dt` appears?",
+    "a": "`50e-12 * (1.0 / 0.25e-9) = 0.20 V = 200 mV`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "digital.rtl-to-gds-flow": {
+   "id": "digital.rtl-to-gds-flow",
+   "domain": "digital",
+   "stage": 100,
+   "title_en": "Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS",
+   "title_zh": "物理实现与签核闭环：综合、布局布线、多角 STA 与 DRC/LVS",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "digital.clock-tree-cdc",
+     "type": "hard"
+    },
+    {
+     "id": "digital.power-integrity-ir-drop",
+     "type": "hard"
+    },
+    {
+     "id": "analog.layout-matching-pvt",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "Util",
+     "meaning": "Standard-cell placement utilization",
+     "unit": "%"
+    },
+    {
+     "symbol": "OCV",
+     "meaning": "On-chip variation derate factor",
+     "unit": "%"
+    },
+    {
+     "symbol": "CPPR",
+     "meaning": "Clock path pessimism removal",
+     "unit": "s"
+    }
+   ],
+   "claims": [
+    {
+     "text": "RTL-to-GDSII sign-off closes timing across multi-corner multi-mode (MCMM) views including OCV/POCV derates, crosstalk SI, and dynamic IR drop.",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    },
+    {
+     "text": "Tape-out requires simultaneous cleanliness across physical DRC, LVS, antenna, electromigration (EM/IR), and formal equivalence checks.",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Turning verified Verilog RTL into a billion-transistor GDSII layout is like planning a mega-city that has to satisfy earthquake codes, rush-hour traffic, power grid capacity, and zero overlapping buildings *all at once*. **RTL-to-GDSII** runs Synthesis → Floorplan → Placement → CTS → Routing → Sign-Off Extraction/STA/DRC/LVS — and every single violation loops back until every corner goes green!",
+    "model": "Key physical sign-off gates before mask tape-out:\n\n1. **Multi-Corner Multi-Mode (MCMM) STA**: checks functional/scan modes across `SS/TT/FF × V_min/V_max × T_cold/T_hot × RC_best/RC_worst`.\n2. **On-Chip Variation (OCV) & CPPR**: applies asymmetric derates (`+delta%` late data path, `-delta%` early capture clock path) to model local within-die mismatch, then adds back **Clock Path Pessimism Removal (`CPPR`)** for the *shared* clock trunk so a single buffer isn't falsely treated as both fast and slow simultaneously!\n3. **Physical Verification**: Calibre/ICV **DRC** (geometry/spacing/density), **LVS** (layout == netlist), **Antenna** (plasma gate charging), and **EM/IR** (electromigration current density + voltage drop).",
+    "worked_example": "Compute the OCV timing penalty on a setup path (flat `±6%` OCV derate model): data path nominal `880 ps` (derated late `+6%`), capture clock path nominal `300 ps` (derated early `-6%`), with shared-trunk `CPPR` credit `12.0 ps`:\n\n- Data-path late penalty: `+0.06 * 880 = +52.8 ps`.\n- Capture-clock early penalty: `-0.06 * 300 = -18.0 ps` (shrinks required window).\n- Less shared-trunk `CPPR` credit: `-12.0 ps`.\n- Net setup margin consumed by OCV: **`52.8 + 18.0 - 12.0 = 58.8 ps`**!",
+    "misconceptions": "- Believing packing standard-cell utilization `Util = 90%+` saves die cost. Above `~70–80%`, routing congestion explodes, forcing detours, crosstalk glitches, hold-buffer bloat, and worse total PPA!\n- Thinking clean pre-layout synthesis timing means the chip meets `f_clk`. Post-route parasitic `RC` extraction, CTS skew, crosstalk `SI`, and `IR` drop regularly steal `20–40%` of the period.",
+    "checkpoint": "Why does **CPPR** (Clock Path Pessimism Removal) safely reclaim timing slack during flat OCV STA without risking silicon failure? (Answer: Because the **shared trunk** upstream of the clock divergence point is the exact same physical cells at the exact same instant — they cannot simultaneously run both `+6%` slow and `-6%` fast!)",
+    "frontier": "Graph-neural-network congestion prediction, automated RL macro floorplanning, and incremental cloud MCMM timing closure compress multi-week physical iterations into overnight loops."
+   },
+   "checkpoint": {
+    "q": "Why does **CPPR** (Clock Path Pessimism Removal) safely reclaim timing slack during flat OCV STA without risking silicon failure?",
+    "a": "Because the **shared trunk** upstream of the clock divergence point is the exact same physical cells at the exact same instant — they cannot simultaneously run both `+6%` slow and `-6%` fast!"
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "digital.serdes-equalization": {
+   "id": "digital.serdes-equalization",
+   "domain": "digital",
+   "stage": 50,
+   "title_en": "SerDes Equalization: TX FFE, RX CTLE, and DFE",
+   "title_zh": "SerDes 均衡：TX FFE、RX CTLE 与判决反馈均衡（DFE）",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "digital.high-speed-io-channels",
+     "type": "hard"
+    },
+    {
+     "id": "analog.feedback-stability",
+     "type": "soft"
+    },
+    {
+     "id": "adc.high-speed-gsps",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "c_k",
+     "meaning": "TX FFE tap coefficients",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "A_pk",
+     "meaning": "RX CTLE peaking boost",
+     "unit": "dB"
+    },
+    {
+     "symbol": "d_1",
+     "meaning": "First post-cursor DFE tap weight",
+     "unit": "V"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Linear equalizers (TX FFE and RX CTLE) flatten channel frequency loss at the cost of attenuating DC swing (FFE) or amplifying high-frequency noise and crosstalk (CTLE).",
+     "evidence_refs": [
+      "book:razavi-design-of-cmos-plls"
+     ]
+    },
+    {
+     "text": "Decision-feedback equalization (DFE) subtracts known past-decision post-cursor ISI without amplifying noise, subject to a strict single-UI timing loop.",
+     "evidence_refs": [
+      "book:razavi-design-of-cmos-plls"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "When a channel muffles treble frequencies, you have three clever ways to restore crisp speech:\n1. **TX FFE (De-emphasis)**: deliberately turn *down* steady booming lows at the transmitter so fast transitions stand out sharply.\n2. **RX CTLE**: add a treble-boost filter at the receiver — great for opening the eye, *except* it boosts hiss and crosstalk too!\n3. **RX DFE**: once you decide the previous bit was a `1`, **subtract its exact echo (`d_1`)** from the current bit — zero noise amplification, just a blistering race to finish the subtraction within `1 UI`!",
+    "model": "- **Peak-constrained TX FFE** (`sum |c_k| = 1.0` due to supply swing limit):\n  De-emphasis ratio in dB for 3-tap FIR (`c_-1, c_0, c_1`):\n  `DE = 20 * log10((|c_0| + |c_-1| + |c_1|) / (|c_0| - |c_-1| - |c_1|))` (when `c_-1, c_1 <= 0, c_0 > 0`).\n- **RX CTLE**: zero-pole transfer `H(s) = A_dc * (1 + s/omega_z) / ((1 + s/omega_p1)(1 + s/omega_p2))`, providing high-frequency peaking `A_pk ≈ 20*log10(omega_p1 / omega_z)` (ideal 1-zero/2-pole approx near Nyquist).\n- **1-tap DFE**: `y_eq[n] = y[n] - d_1 * b_hat[n-1]`, cancelling post-cursor `h_1` cleanly **without boosting noise or crosstalk**. Critical timing constraint: **`t_cq + t_sum + t_setup <= 1 UI`** (bypassed at extreme speeds via speculative / loop-unrolled DFE).",
+    "worked_example": "Design a cooperative equalization budget (model estimate, `25 Gb/s → 1 UI = 40.0 ps`):\n\n- **3-tap TX FFE**: `c_-1 = -0.10`, `c_0 = +0.75`, `c_1 = -0.15` (`sum |c_k| = 1.00`). Steady DC run amplitude drops to `0.75 - 0.10 - 0.15 = 0.50`, giving **`DE = 20*log10(1.00 / 0.50) = 6.02 dB`** de-emphasis!\n- **RX CTLE**: provides `+7.5 dB` peaking near `12.5 GHz` to lift the attenuated transition edges.\n- **1-tap DFE**: subtracts residual `d_1 = 65 mV` post-cursor ISI **with zero noise gain**, finishing feedback summation inside `< 40 ps` (`1 UI`).",
+    "misconceptions": "- Cranking RX CTLE peaking to `+20 dB` instead of using DFE. Heavy CTLE amplifies input-referred receiver thermal noise and high-frequency crosstalk (NEXT/FEXT) right alongside the signal!\n- Assuming DFE can cancel *pre-cursor* ISI (`h_-1`). Because DFE depends only on *past* bit decisions, it can only cancel **post-cursor** terms (`h_1, h_2, ...`) — pre-cursors require TX FFE or linear RX equalization.",
+    "checkpoint": "For a peak-constrained 2-tap TX FFE with `c_0 = +0.80` and `c_1 = -0.20` (`sum |c_k| = 1.0`), what is its de-emphasis ratio in `dB`? (Answer: `20*log10(1.0 / (0.80 - 0.20)) = 20*log10(1.667) ≈ 4.44 dB`.)",
+    "frontier": "Modern `56–224 Gb/s` PAM-4 receivers combine compact analog CTLE fronts with time-interleaved SAR ADCs and multi-tap digital FFE/DFE/MLSD engines running in deep-submicron CMOS."
+   },
+   "checkpoint": {
+    "q": "For a peak-constrained 2-tap TX FFE with `c_0 = +0.80` and `c_1 = -0.20` (`sum |c_k| = 1.0`), what is its de-emphasis ratio in `dB`?",
+    "a": "`20*log10(1.0 / (0.80 - 0.20)) = 20*log10(1.667) ≈ 4.44 dB`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "digital.static-timing-analysis": {
+   "id": "digital.static-timing-analysis",
+   "domain": "digital",
+   "stage": 10,
+   "title_en": "Static Timing Analysis: Setup, Hold, and Slack",
+   "title_zh": "静态时序分析（STA）：建立、保持与裕量方程",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "digital.cmos-inverter-delay",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "T_clk",
+     "meaning": "Clock period",
+     "unit": "s"
+    },
+    {
+     "symbol": "Slack",
+     "meaning": "Timing margin (positive = pass)",
+     "unit": "s"
+    },
+    {
+     "symbol": "t_skew",
+     "meaning": "Clock arrival difference (t_cap - t_launch)",
+     "unit": "s"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Setup slack requires data to arrive before the next capture clock edge minus setup time and clock uncertainty, so slowing f_clk can fix setup violations.",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    },
+    {
+     "text": "Hold slack checks the same clock edge and is independent of clock period T_clk, so hold violations require delay padding rather than slowing the clock.",
+     "evidence_refs": [
+      "book:weste-harris-cmos-vlsi-design"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Picture a baton handoff between two sprinters running around a track every `1000 ps`:\n- **Setup violation**: the first runner arrives too *late* — the second runner already grabbed empty air on the next clock edge. Solution: slow the track beat (`T_clk` bigger) or shorten the logic path!\n- **Hold violation**: the first runner sprints *so fast* on the very same beat that they shove the **new** baton into the receiver's hand while the receiver is still trying to close their fingers on the **old** one! Slowing the clock does nothing — you must add delay buffers!",
+    "model": "Let clock skew be `t_skew = t_capture - t_launch` (positive skew helps setup, hurts hold; negative skew hurts setup, helps hold):\n\n- **Setup (max-path) constraint**:\n  `Slack_setup = (T_clk + t_skew - t_jitter) - (t_cq,max + t_comb,max + t_setup) >= 0`\n- **Hold (min-path) constraint** (same clock edge — **`T_clk` cancels out!**):\n  `Slack_hold = (t_cq,min + t_comb,min) - (t_skew + t_jitter + t_hold) >= 0`\n\nStatic Timing Analysis (STA) checks every launch-to-capture path across all corners mathematically without needing exhaustive simulation vectors.",
+    "worked_example": "Evaluate a `1.0 GHz` synchronous path (`T_clk = 1000 ps`, simplified ideal-wire STA model): `t_cq,max = 80 ps`, `t_comb,max = 760 ps`, `t_setup = 50 ps`, cycle-to-cycle `t_jitter = 30 ps`, and adverse skew `t_skew = -40 ps` (capture clock arrives `40 ps` early):\n\n- Required arrival time: `1000 + (-40) - 30 = 930 ps`.\n- Data arrival time: `80 + 760 + 50 = 890 ps`.\n- **`Slack_setup = 930 - 890 = +40 ps`** (passes with `40 ps` margin!).\n\nIf a chip comes back from the fab failing **hold** instead, cutting the clock from `1.0 GHz` to `10 MHz` will **still fail** because `T_clk` never appears in `Slack_hold`.",
+    "misconceptions": "- Thinking you can rescue a post-silicon hold failure by lowering the system clock frequency. Only **setup** failures vanish when `T_clk` grows; hold failures brick silicon unless patched by supply/body-bias tweaks or metal ECO!\n- Checking setup only at `SS/hot` and hold only at `FF/cold`. At advanced FinFET nodes (`temperature inversion`), `SS/cold` can actually be the worst setup corner!",
+    "checkpoint": "A flip-flop path has `t_cq,min = 40 ps`, `t_comb,min = 20 ps`, `t_hold = 25 ps`, `t_jitter = 15 ps`, and positive skew `t_skew = +30 ps`. Compute `Slack_hold` and state pass or fail. (Answer: `(40 + 20) - (30 + 15 + 25) = 60 - 70 = -10 ps` — **FAIL** by `10 ps`!)",
+    "frontier": "Graph-based and path-based Parametric On-Chip Variation (POCV) and machine-learning-accelerated STA sign off billions of timing arcs across dozens of process/voltage/temperature corners."
+   },
+   "checkpoint": {
+    "q": "A flip-flop path has `t_cq,min = 40 ps`, `t_comb,min = 20 ps`, `t_hold = 25 ps`, `t_jitter = 15 ps`, and positive skew `t_skew = +30 ps`. Compute `Slack_hold` and state pass or fail.",
+    "a": "`(40 + 20) - (30 + 15 + 25) = 60 - 70 = -10 ps` — **FAIL** by `10 ps`!"
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
   "pll.adpll-architecture": {
    "id": "pll.adpll-architecture",
    "domain": "pll",
@@ -13573,7 +15787,9 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.cp-pll-architecture",
-    "analog.feedback-stability"
+    "analog.feedback-stability",
+    "digital.cmos-inverter-delay",
+    "digital.interconnect-rc-crosstalk"
    ],
    "status": "reviewed",
    "symbols": [
@@ -14507,7 +16723,8 @@ const SILICONPATH_LESSONS = {
    "minutes": 5,
    "serves": [
     "pll.divider-and-pfd",
-    "pll.adpll-architecture"
+    "pll.adpll-architecture",
+    "digital.static-timing-analysis"
    ],
    "status": "reviewed",
    "symbols": [
@@ -14600,7 +16817,9 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.background-calibration",
     "pll.adpll-architecture",
-    "adc.sar-architecture"
+    "adc.sar-architecture",
+    "digital.landscape",
+    "digital.rtl-to-gds-flow"
    ],
    "status": "reviewed",
    "symbols": [
@@ -14645,7 +16864,8 @@ const SILICONPATH_LESSONS = {
     "pll.digital-loop-filter",
     "pll.adpll-architecture",
     "adc.modeling-verification",
-    "adc.calibration-dnl-inl"
+    "adc.calibration-dnl-inl",
+    "digital.ams-soc-verification"
    ],
    "status": "reviewed",
    "symbols": [
@@ -14734,7 +16954,9 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.tdc-fundamentals",
     "pll.adpll-architecture",
-    "adc.high-speed-gsps"
+    "adc.high-speed-gsps",
+    "digital.static-timing-analysis",
+    "digital.serdes-equalization"
    ],
    "status": "reviewed",
    "symbols": [
@@ -14778,7 +17000,8 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.tdc-fundamentals",
     "pll.divider-and-pfd",
-    "adc.comparator-design"
+    "adc.comparator-design",
+    "digital.clock-tree-cdc"
    ],
    "status": "reviewed",
    "symbols": [
@@ -14823,7 +17046,10 @@ const SILICONPATH_LESSONS = {
     "pll.adpll-architecture",
     "pll.digital-loop-filter",
     "adc.interleaving",
-    "adc.high-speed-gsps"
+    "adc.high-speed-gsps",
+    "digital.static-timing-analysis",
+    "digital.clock-tree-cdc",
+    "digital.cdr-link-clocking"
    ],
    "status": "reviewed",
    "symbols": [
@@ -14866,7 +17092,8 @@ const SILICONPATH_LESSONS = {
     "adc.dac-and-reference",
     "adc.high-speed-gsps",
     "analog.ldo-regulator",
-    "rf.link-budget-system"
+    "rf.link-budget-system",
+    "digital.power-integrity-ir-drop"
    ],
    "status": "reviewed",
    "symbols": [
@@ -14913,7 +17140,8 @@ const SILICONPATH_LESSONS = {
     "adc.calibration-dnl-inl",
     "adc.frontier-converters",
     "analog.layout-matching-pvt",
-    "rf.frontier-mmwave"
+    "rf.frontier-mmwave",
+    "digital.rtl-to-gds-flow"
    ],
    "status": "reviewed",
    "symbols": [
@@ -14961,7 +17189,8 @@ const SILICONPATH_LESSONS = {
     "adc.dac-and-reference",
     "analog.current-mirrors",
     "analog.layout-matching-pvt",
-    "rf.transceiver-architectures"
+    "rf.transceiver-architectures",
+    "digital.memory-sram-basics"
    ],
    "status": "reviewed",
    "symbols": [
@@ -15054,7 +17283,9 @@ const SILICONPATH_LESSONS = {
     "adc.high-speed-gsps",
     "analog.layout-matching-pvt",
     "rf.passive-rlc-onchip",
-    "rf.lna-design"
+    "rf.lna-design",
+    "digital.interconnect-rc-crosstalk",
+    "digital.high-speed-io-channels"
    ],
    "status": "reviewed",
    "symbols": [

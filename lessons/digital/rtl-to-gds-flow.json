@@ -1,0 +1,106 @@
+{
+  "id": "digital.rtl-to-gds-flow",
+  "domain": "digital",
+  "stage": 100,
+  "title_zh": "物理实现与签核闭环：综合、布局布线、多角 STA 与 DRC/LVS",
+  "title_en": "Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.finite-state-machine",
+    "foundations.pvt-variation"
+  ],
+  "symbols": [
+    { "symbol": "Util", "meaning": "标准单元摆放利用率", "unit": "%" },
+    { "symbol": "OCV", "meaning": "片内工艺偏差折减系数", "unit": "%" },
+    { "symbol": "CPPR", "meaning": "公共时钟路径悲观消除", "unit": "s" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 把代码变成十亿栋楼房的超级城市规划：全签核过关才准流片",
+      "body": [
+        "综合、布局规划、摆放、时钟树（CTS）、布线、寄生提取（PEX）——RTL 到 GDSII 的每一步都要同时满足时序、拥塞、动态 IR 压降、电迁移与几何规则。只要还有一个角亮红灯，就得回炉做 ECO 迭代，直至 **MCMM STA + DRC/LVS + Antenna + EM/IR** 全部转绿！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 多角多模（MCMM）、OCV 折减与 CPPR 纠偏",
+      "body": [
+        "实际芯片内部晶体管也有微小的片内快慢差。传统平面 **OCV** 在 Setup 检查中对发射数据路径施加**变慢折减（$+\\delta\\%$）**，对捕获时钟路径施加**变快折减（$-\\delta\\%$）**；但两条路径共享的公共时钟主干物理上是同一串缓冲器，绝不可能同时又快又慢——因此必须加回 **CPPR（公共时钟路径悲观消除）**信用！"
+      ],
+      "figures": [
+        { "src": "site/figs/dig_rtl_to_gds.svg", "caption": "图：数字全芯片 RTL-to-GDSII 物理实现流与 MCMM STA / EM-IR / DRC-LVS 多角签核闭环。" }
+      ],
+      "worked_example": {
+        "title": "例题 · ±6% OCV 折减与 CPPR 回收的 Setup 裕量",
+        "problem": "平面 $\\pm 6\\%$ OCV 折减下，数据路径标称 $880\\text{ ps}$、捕获时钟路径标称 $300\\text{ ps}$，公共主干 CPPR 信用为 $12.0\\text{ ps}$。求净被 OCV 吃掉的 Setup 裕量。",
+        "solution": "数据路径变慢惩罚：$+0.06\\times 880 = +52.8\\text{ ps}$；捕获时钟变快惩罚：$-0.06\\times 300 = -18.0\\text{ ps}$；扣回公共主干 CPPR 信用：$-12.0\\text{ ps}$；净吞噬 Setup 裕量 $= 52.8 + 18.0 - 12.0 = \\mathbf{58.8\\text{ ps}}$！",
+        "remark": "先进节点正从平面 OCV 升级为基于高斯统计的 **POCV（参数化片内偏差）**，避免过度悲观浪费功耗与面积。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：以为塞到 95% 利用率最省钱",
+      "items": [
+        {
+          "bait": "“把标准单元利用率 Util 拉到 95%，芯片面积最小、流片一定最便宜！”",
+          "truth": "错！一旦超过 $70\\%\\text{–}80\\%$，布线通道瞬间堵塞，绕线激增、串扰爆发、缓冲器暴涨，最终时序崩盘、总 PPA 反而更差！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "若 $\\pm 5\\%$ OCV 下数据路径 $800\\text{ ps}$、捕获时钟路径 $200\\text{ ps}$，CPPR 回收 $10\\text{ ps}$，净吞噬多少 ps Setup 裕量？",
+      "answer": 40,
+      "tolerance": 0.5,
+      "unit": "ps",
+      "explanation": "$0.05\\times 800 + 0.05\\times 200 - 10 = 40 + 10 - 10 = 40\\text{ ps}$。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "为什么 STA 里的 **CPPR**（公共时钟路径悲观消除）可以安全地把一部分时序裕量加回来？",
+      "options": [
+        "因为时钟树不消耗延迟",
+        "因为分叉点之前的公共主干物理上是同一串器件，同一时刻不可能既跑慢 $+\\delta\\%$ 又跑快 $-\\delta\\%$",
+        "因为它忽略了建立时间",
+        "因为它只检查 TT 角"
+      ],
+      "answer": 1,
+      "explanation": "剔除非物理的双重悲观假设才能避免无意义的缓冲器膨胀与过设计。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "把标准单元摆放利用率 `Util` 硬塞到 90%–95% 最容易诱发什么灾难？",
+      "options": [
+        "动态功耗自动归零",
+        "布线严重拥塞、绕线变长、串扰与 DRC 违例爆发，反而拖垮最终 PPA",
+        "时钟频率翻倍",
+        "完全免除 LVS 检查"
+      ],
+      "answer": 1,
+      "explanation": "工程上常保留 20%–30% 空隙给布线通道、ECO 修复缓冲器和片上 Decap。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "流片（Tape-out）前的物理验证四大守门员通常包括？",
+      "options": [
+        "仅跑一遍 RTL 行为仿真",
+        "DRC（几何间距/密度）、LVS（版图与网表一致）、Antenna（天线效应）与 EM/IR（电迁移/压降）",
+        "只查文件大小",
+        "只看 PPT 截图"
+      ],
+      "answer": 1,
+      "explanation": "全部物理签核规则与 MCMM 时序同时清零，才能放心送往代工厂光刻。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["digital.ams-soc-verification"]
+}

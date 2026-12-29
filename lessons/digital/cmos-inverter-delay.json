@@ -1,0 +1,100 @@
+{
+  "id": "digital.cmos-inverter-delay",
+  "domain": "digital",
+  "stage": 1,
+  "title_zh": "CMOS 逻辑门延时、逻辑努力与动态功耗",
+  "title_en": "CMOS Gate Delay, Logical Effort, and Dynamic Power",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.rc-transient-response"
+  ],
+  "symbols": [
+    { "symbol": "t_pd", "meaning": "门传播延时", "unit": "s" },
+    { "symbol": "g", "meaning": "逻辑努力（Logical Effort）", "unit": "无量纲" },
+    { "symbol": "F", "meaning": "路径总努力", "unit": "无量纲" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 一个小个子推不动货运列车：用“逐级放大接力”跑出极限速度",
+      "body": [
+        "让一颗最小尺寸的反相器直接拖巨大的时钟树或片外焊盘负载（$H = 81$ 倍电容），延时慢到让人崩溃。**逻辑努力（Logical Effort）**用一条极简手算公式告诉你：插几级缓冲、每级放大多少倍，才能让信号跑得最快！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. d = gh + p 与多级路径等努力原则",
+      "body": [
+        "以最小反相器驱动自身时的延时 $\\tau$ 归一化，单级逻辑门延时为：",
+        "$$d = g \\cdot h + p$$",
+        "其中 $g$ 为逻辑努力（反相器 $g=1$，二输入 NAND $g=4/3$，二输入 NOR $g=5/3$），$h = C_{\\text{out}}/C_{\\text{in}}$ 为电气扇出，$p$ 为本征寄生延时（反相器 $p \\approx 1$）。对总努力 $F = G B H$ 的 $N$ 级路径，**每级努力均等 $f_{\\text{opt}} = F^{1/N}$** 时总延时最小：$D_{\\min} = N F^{1/N} + \\sum p_i$。"
+      ],
+      "worked_example": {
+        "title": "例题 · 4 级反相器缓冲链驱动 H = 81 大负载",
+        "problem": "已知 $G=1, B=1, p_{\\text{inv}}=1$，目标负载电容是最小反相器输入的 $H = 81$ 倍。对比单级直驱与 4 级最优放大链的归一化延时。",
+        "solution": "单级直驱：$D_1 = 1\\times 81 + 1 = \\mathbf{82.0\\,\\tau}$；4 级缓冲链：$f_{\\text{opt}} = 81^{1/4} = \\mathbf{3.0}$（尺寸序列 $1\\to 3\\to 9\\to 27$），最小总延时 $D_4 = 4\\times 3.0 + 4\\times 1.0 = \\mathbf{16.0\\,\\tau}$，足足快了 **$5.1\\times$**！",
+        "remark": "计入片上连线寄生与面积/功耗约束后，工程最佳级间扇出比通常略高于 $e$，落在约 $3.6\\text{–}4$（即著名的 `FO4` 基准尺）。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：无脑加宽关键路径逻辑门反而会变慢",
+      "items": [
+        {
+          "bait": "“这条路径延时超标了，把上面这颗门尺寸加宽 10 倍，它一定瞬间飞起来！”",
+          "truth": "错！加宽本级确实减小了它自己的扇出负担 $h$，但同时把输入电容放大了 10 倍，直接把**上一级**拖垮；最优尺寸必须让相邻两级共同分摊等努力。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "3 级反相器链（$G=1, B=1, p_{\\text{inv}}=1$）驱动 $H = 64$ 负载，最优每级努力 $f_{\\text{opt}} = F^{1/N}$ 是多少？",
+      "answer": 4,
+      "tolerance": 0.1,
+      "unit": "无量纲",
+      "explanation": "$64^{1/3} = 4.0$（尺寸序列 $1 \\to 4 \\to 16$）。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "接上题，该 3 级反相器链的最小归一化总延时 $D_{\\min} = N F^{1/N} + \\sum p_i$ 是多少 $\\tau$？",
+      "answer": 15,
+      "tolerance": 0.2,
+      "unit": "τ",
+      "explanation": "$3 \\times 4.0 + 3 \\times 1.0 = 15.0\\,\\tau$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "在标准 CMOS 单元库中，为什么关键路径通常更偏爱 NAND 门而非 NOR 门？",
+      "options": [
+        "因为 NOR 门没有供电脚",
+        "因为 NOR 门需要把迁移率较低的 PMOS 串联，逻辑努力 $g_{\\text{NOR2}} = 5/3$ 大于 $g_{\\text{NAND2}} = 4/3$",
+        "因为 NAND 门功耗永远为零",
+        "因为 NAND 门只含 NMOS"
+      ],
+      "answer": 1,
+      "explanation": "串联 PMOS 要维持相同下拉/上拉驱动力必须做得极宽，带来更大的输入电容负担。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "把某一级逻辑门尺寸单独加宽 10 倍，通常会产生什么副作用？",
+      "options": [
+        "让上一级的输入电容负载暴增 10 倍，可能反而拖慢整条路径",
+        "让上一级变得无限快",
+        "自动消除连线电容",
+        "把静态漏电减为十分之一"
+      ],
+      "answer": 0,
+      "explanation": "前级驱动后级输入电容，最优速度需按路径等努力联合 Sizing。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["digital.static-timing-analysis", "digital.interconnect-rc-crosstalk", "digital.power-integrity-ir-drop", "digital.memory-sram-basics"]
+}

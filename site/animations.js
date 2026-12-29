@@ -49,6 +49,11 @@
       title: "RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）仿真",
       subtitle: "Friis 噪声系数、级联 IIP3、双音 IM3 3:1 斜率与无杂散动态范围",
     },
+    {
+      id: "serdes-eye-sta",
+      title: "高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图仿真",
+      subtitle: "码间串扰 ISI 脉冲拖尾、连续时间均衡与判决反馈开眼全过程",
+    },
   ];
 
   const activeCleanups = [];
@@ -536,7 +541,186 @@
     };
   }
 
-  const physics = { pllLockModel, phaseNoiseModel, samplingModel, sigmaDeltaModel, rfCascadeModel };
+  function serdesEyeModel(opts) {
+    const o = opts || {};
+    const dataRateGbps = o.dataRateGbps != null ? o.dataRateGbps : 25;
+    const channelLossDb = o.channelLossDb != null ? o.channelLossDb : 18;
+    const ctleBoostDb = o.ctleBoostDb != null ? o.ctleBoostDb : 6;
+    const dfeTap1Mv = o.dfeTap1Mv != null ? o.dfeTap1Mv : 45;
+    const rjRmsPs = o.rjRmsPs != null ? o.rjRmsPs : 0.7;
+
+    const sps = 16; // samples per UI
+    const uiPs = 1000 / dataRateGbps;
+    const dt = uiPs / sps;
+    const nBits = 127; // PRBS-7 maximal length sequence
+    const bits = new Array(nBits);
+    let lfsr = 0x7f;
+    for (let i = 0; i < nBits; i++) {
+      const bit = lfsr & 1;
+      bits[i] = bit ? 1 : -1;
+      const fb = ((lfsr >> 0) ^ (lfsr >> 1)) & 1;
+      lfsr = (lfsr >> 1) | (fb << 6);
+    }
+
+    // Calibrate causal 2-pole dispersive channel so magnitude at Nyquist (f_Nyq = R_b/2) = -channelLossDb
+    const wNyq = Math.PI / uiPs; // rad/ps
+    const gainTarget = Math.pow(10, -channelLossDb / 20);
+    // Two identical poles |H(jw)| = 1 / (1 + (w*tau)^2) = gainTarget -> tau = sqrt(1/gainTarget - 1) / wNyq
+    const tauCh = Math.sqrt(Math.max(0.05, (1 / gainTarget) - 1)) / wNyq;
+    const alphaCh = 1 - Math.exp(-dt / tauCh);
+
+    function applyChannel(sig) {
+      let s1 = 0, s2 = 0;
+      const out = new Float64Array(sig.length);
+      for (let i = 0; i < sig.length; i++) {
+        s1 += alphaCh * (sig[i] - s1);
+        s2 += alphaCh * (s1 - s2);
+        out[i] = s2;
+      }
+      return out;
+    }
+
+    // Causal discrete CTLE: exact unity DC gain + high-pass peaking boostLin = 10^(ctleBoostDb/20)
+    // H(s) = 1 + (boostLin - 1) * (s / (s + wZ))  =>  |H(0)| = 1.000, |H(inf)| = boostLin
+    const wZ = wNyq * 0.28;
+    const boostLin = Math.pow(10, ctleBoostDb / 20);
+    const alphaHp = Math.exp(-wZ * dt);
+    const kPeak = Math.max(0, boostLin - 1) * 1.15;
+    function applyCtle(sig) {
+      if (ctleBoostDb <= 0.05) return Float64Array.from(sig);
+      const out = new Float64Array(sig.length);
+      let lp = 0;
+      for (let i = 0; i < sig.length; i++) {
+        lp = alphaHp * lp + (1 - alphaHp) * sig[i];
+        const hp = sig[i] - lp;
+        out[i] = sig[i] + kPeak * hp;
+      }
+      return out;
+    }
+
+    // 1. Single-bit isolated pulse response (launch +/-400 mV -> 800 mVpp pulse on 0 baseline)
+    const nPulseBits = 12;
+    const pIn = new Float64Array(nPulseBits * sps);
+    const pStart = 2 * sps;
+    for (let k = 0; k < sps; k++) pIn[pStart + k] = 400; // mV
+    const pRaw = applyChannel(pIn);
+    const pCtle = applyCtle(pRaw);
+    // Find peak cursor index
+    let peakIdx = pStart;
+    for (let i = pStart; i < pCtle.length; i++) {
+      if (pCtle[i] > pCtle[peakIdx]) peakIdx = i;
+    }
+    const h0Mv = pCtle[peakIdx];
+    const hPost1RawMv = pRaw[Math.min(pRaw.length - 1, peakIdx + sps)];
+    const hPost1CtleMv = pCtle[Math.min(pCtle.length - 1, peakIdx + sps)];
+    // Idealized post-cursor sample subtraction from 1-tap DFE
+    const hPost1EqMv = hPost1CtleMv - dfeTap1Mv;
+    const pEq = Float64Array.from(pCtle);
+    if (dfeTap1Mv > 0) {
+      for (let i = 0; i < sps; i++) {
+        const idx = peakIdx + Math.floor(sps * 0.5) + i;
+        if (idx < pEq.length) pEq[idx] -= dfeTap1Mv;
+      }
+    }
+
+    // 2. Full PRBS-7 stream (2 cycles so startup settles cleanly)
+    const totalBits = nBits * 2;
+    const stream = new Float64Array(totalBits * sps);
+    for (let b = 0; b < totalBits; b++) {
+      const val = bits[b % nBits] * 400; // +/-400 mV launch
+      for (let k = 0; k < sps; k++) stream[b * sps + k] = val;
+    }
+    const chOut = applyChannel(stream);
+    const ctleOut = applyCtle(chOut);
+
+    // Sample-centered 1-tap DFE subtraction across settled 2nd PRBS-7 repetition
+    const eqOut = Float64Array.from(ctleOut);
+    const startBit = nBits;
+    // Align bit window around the cursor peak of the isolated pulse response
+    const sampShift = (peakIdx - pStart);
+    let prevDec = bits[(startBit - 1) % nBits];
+    for (let b = startBit; b < totalBits; b++) {
+      const bCenter = b * sps + sampShift;
+      const bStart = bCenter - Math.floor(sps * 0.5);
+      for (let k = 0; k < sps; k++) {
+        const idx = bStart + k;
+        if (idx >= 0 && idx < eqOut.length) {
+          eqOut[idx] -= dfeTap1Mv * prevDec;
+        }
+      }
+      if (bCenter >= 0 && bCenter < eqOut.length) {
+        prevDec = eqOut[bCenter] >= 0 ? 1 : -1;
+      }
+    }
+    const offset = ((sampShift - Math.floor(sps * 0.5)) % sps + sps) % sps;
+
+    // Fold 2-UI eye traces over the settled PRBS-7 cycle
+    const eyeTraces = [];
+    const midOff = Math.floor(sps * 0.5);
+    const traceLen = 2 * sps + 1;
+    let minPosAtCenter = Infinity;
+    let maxNegAtCenter = -Infinity;
+    let bestCenterK = sps;
+    // Search best sampling phase across 1 UI
+    let bestHeight = -Infinity;
+    for (let ph = 0; ph < sps; ph++) {
+      let loP = Infinity, hiN = -Infinity;
+      for (let b = startBit + 2; b < totalBits - 3; b++) {
+        const v = eqOut[b * sps + offset + ph];
+        if (v >= 0) { if (v < loP) loP = v; }
+        else { if (v > hiN) hiN = v; }
+      }
+      const eh = (loP < Infinity && hiN > -Infinity) ? (loP - hiN) : -200;
+      if (eh > bestHeight) { bestHeight = eh; bestCenterK = ph; minPosAtCenter = loP; maxNegAtCenter = hiN; }
+    }
+    const rjPenaltyMv = rjRmsPs * 14.06 * (bestHeight > 0 ? (bestHeight / uiPs) * 0.12 : 0);
+    const eyeHeightMv = Math.max(0, bestHeight - rjPenaltyMv);
+
+    // Measure horizontal eye width (fraction of 1 UI where traces stay open around bestCenterK)
+    let openCols = 0;
+    for (let ph = 0; ph < sps; ph++) {
+      let loP = Infinity, hiN = -Infinity;
+      for (let b = startBit + 2; b < totalBits - 3; b++) {
+        const v = eqOut[b * sps + offset + ph];
+        if (v >= 0) { if (v < loP) loP = v; }
+        else { if (v > hiN) hiN = v; }
+      }
+      if (loP - hiN > 20) openCols++;
+    }
+    const eyeWidthRawUi = openCols / sps;
+    const rjUi = (14.06 * rjRmsPs) / uiPs;
+    const eyeWidthUi = Math.max(0, eyeWidthRawUi - rjUi * 0.55);
+    const eyeWidthPs = eyeWidthUi * uiPs;
+
+    const traceStartOff = (bestCenterK + sps - Math.floor(sps)) % sps;
+    for (let b = startBit + 2; b < totalBits - 3; b += 1) {
+      const seg = new Float64Array(traceLen);
+      const base = b * sps + offset + bestCenterK - sps;
+      for (let k = 0; k < traceLen; k++) {
+        const idx = base + k;
+        seg[k] = (idx >= 0 && idx < eqOut.length) ? eqOut[idx] : 0;
+      }
+      eyeTraces.push(seg);
+    }
+    void midOff; void minPosAtCenter; void maxNegAtCenter; void traceStartOff;
+
+    // Extract 6-UI pulse windows aligned at peakIdx - 1.5*sps
+    const pWinLen = 6 * sps;
+    const pWinStart = Math.max(0, peakIdx - Math.floor(1.5 * sps));
+    const pulseRaw = Array.from(pRaw.slice(pWinStart, pWinStart + pWinLen));
+    const pulseEq = Array.from(pEq.slice(pWinStart, pWinStart + pWinLen));
+    const peakInWin = peakIdx - pWinStart;
+
+    return {
+      dataRateGbps, channelLossDb, ctleBoostDb, dfeTap1Mv, rjRmsPs,
+      uiPs, sps, eyeHeightMv, eyeWidthPs, eyeWidthUi,
+      h0Mv, hPost1RawMv, hPost1CtleMv, hPost1EqMv,
+      isOpen: eyeHeightMv > 40 && eyeWidthUi > 0.15,
+      eyeTraces, pulseRaw, pulseEq, peakInWin,
+    };
+  }
+
+  const physics = { pllLockModel, phaseNoiseModel, samplingModel, sigmaDeltaModel, rfCascadeModel, serdesEyeModel };
 
   // Expose immediately for Node unit tests
   if (typeof module !== "undefined" && module.exports) {
@@ -2417,6 +2601,273 @@
     addResizeListener(draw);
   }
 
+  function mountSerdesEye(host, meta) {
+    const state = {
+      dataRateGbps: 25,
+      channelLossDb: 18,
+      ctleBoostDb: 6,
+      dfeTap1Mv: 55,
+      rjRmsPs: 0.7,
+      model: null,
+      sweep: 0,
+      rafId: null,
+      lastTs: 0,
+    };
+
+    host.innerHTML = `<div class="anim-card">
+      <div class="anim-head">
+        <div>
+          <div class="anim-head-meta">
+            <span class="anim-badge-live">● 实时物理仿真</span>
+            <span class="anim-badge-sub">PRBS-7 (127-bit) · 2-UI 眼图余辉 · CTLE + 1-Tap DFE</span>
+          </div>
+          <h3>${meta.title || "高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图仿真"}</h3>
+          <p class="anim-desc">${meta.description || "切换信道损耗与均衡开关，观察单比特脉冲 ISI 拖尾如何把眼图砸扁，再被 CTLE + 1-Tap DFE 重新撑开。"}</p>
+        </div>
+      </div>
+      <div class="anim-presets">
+        <span class="anim-preset-lbl">典型场景：</span>
+        <button type="button" class="anim-preset-btn" data-preset="closed">未均衡闭眼 (18dB损耗)</button>
+        <button type="button" class="anim-preset-btn" data-preset="ctle">仅开 CTLE (+7dB)</button>
+        <button type="button" class="anim-preset-btn active" data-preset="both">CTLE + DFE 协同开眼</button>
+        <button type="button" class="anim-preset-btn" data-preset="hard">极限信道 (24dB+高抖动)</button>
+      </div>
+      <div class="anim-kpis" data-kpis></div>
+      <div class="anim-canvas-wrap" data-canvas-wrap>
+        <canvas data-canvas></canvas>
+      </div>
+      <div class="anim-controls">
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">信道损耗 <i>IL@Nyq</i></span>
+          <input type="range" min="4" max="26" step="1" value="${state.channelLossDb}" data-in="loss">
+          <span class="anim-ctrl-val" data-val="loss">${state.channelLossDb} dB</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">CTLE 提升 <i>A_pk</i></span>
+          <input type="range" min="0" max="12" step="1" value="${state.ctleBoostDb}" data-in="ctle">
+          <span class="anim-ctrl-val" data-val="ctle">+${state.ctleBoostDb} dB</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">DFE 抽头 <i>d₁</i></span>
+          <input type="range" min="0" max="110" step="5" value="${state.dfeTap1Mv}" data-in="dfe">
+          <span class="anim-ctrl-val" data-val="dfe">${state.dfeTap1Mv} mV</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">随机抖动 <i>RJ_rms</i></span>
+          <input type="range" min="0.2" max="1.8" step="0.1" value="${state.rjRmsPs}" data-in="rj">
+          <span class="anim-ctrl-val" data-val="rj">${state.rjRmsPs.toFixed(1)} ps</span>
+        </label>
+      </div>
+      <div class="anim-footnote">注：25 Gb/s NRZ（1 UI = 40 ps，发射 ±400 mV），两极点色散信道 + 连续时间 Lead-Lag CTLE + 理想 1-Tap 判决反馈模型（非硅测波形）。</div>
+    </div>`;
+
+    const wrap = host.querySelector("[data-canvas-wrap]");
+    const canvas = host.querySelector("[data-canvas]");
+    const kpiEl = host.querySelector("[data-kpis]");
+
+    function recompute() {
+      state.model = serdesEyeModel({
+        dataRateGbps: state.dataRateGbps,
+        channelLossDb: state.channelLossDb,
+        ctleBoostDb: state.ctleBoostDb,
+        dfeTap1Mv: state.dfeTap1Mv,
+        rjRmsPs: state.rjRmsPs,
+      });
+      const m = state.model;
+      kpiEl.innerHTML = [
+        ["眼高 (EH)", `${m.eyeHeightMv.toFixed(0)} mV`, m.eyeHeightMv >= 140 ? "ok" : (m.eyeHeightMv < 40 ? "bad" : "warn")],
+        ["眼宽 (EW)", `${m.eyeWidthUi.toFixed(2)} UI`, m.eyeWidthUi >= 0.4 ? "ok" : (m.eyeWidthUi < 0.15 ? "bad" : "warn")],
+        ["主游标 h₀", `${m.h0Mv.toFixed(0)} mV`, ""],
+        ["后拖尾 h₁ (原→均)", `${m.hPost1RawMv.toFixed(0)}→${m.hPost1EqMv.toFixed(0)} mV`, Math.abs(m.hPost1EqMv) < Math.abs(m.hPost1RawMv) ? "ok" : "warn"],
+        ["眼图状态", m.isOpen ? "✓ 清晰张开" : "⚠ 严重闭合", m.isOpen ? "ok" : "bad"],
+      ].map(([k, v, cls]) => `<div class="anim-kpi ${cls}"><span>${k}</span><b>${v}</b></div>`).join("");
+    }
+
+    function draw() {
+      const m = state.model;
+      const cw = containerWidth(wrap, 740);
+      const compact = cw < 620;
+      const ch = compact ? 420 : 316;
+      const { ctx, w, h } = setupCanvas(canvas, cw, ch);
+      ctx.clearRect(0, 0, w, h);
+
+      const leftW = compact ? w : Math.round(w * 0.54);
+      const rightX = compact ? 0 : leftW + 10;
+      const rightW = compact ? w : w - rightX;
+
+      // --- Left Panel: 2-UI Persistence Eye Diagram ---
+      const lPadL = 48, lPadR = 12, lTop = 30, lH = compact ? 160 : 240;
+      const lPW = leftW - lPadL - lPadR;
+      const vLim = 460;
+      const toXe = k => lPadL + (k / (2 * m.sps)) * lPW;
+      const toYe = mv => lTop + lH / 2 - Math.max(-1, Math.min(1, mv / vLim)) * (lH * 0.46);
+
+      drawBox(ctx, lPadL, lTop, lPW, lH, "#0f172a");
+      niceText(ctx, `2-UI PRBS-7 眼图余辉 (${m.dataRateGbps} Gb/s · 1 UI = ${m.uiPs.toFixed(0)} ps)`, lPadL, lTop - 10, {
+        font: "700 11.3px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      // Faint dark-scope grid
+      ctx.strokeStyle = "rgba(148,163,184,0.18)";
+      ctx.lineWidth = 0.8;
+      for (let i = 0; i <= 4; i++) {
+        const xx = lPadL + (lPW * i) / 4;
+        ctx.beginPath(); ctx.moveTo(xx, lTop); ctx.lineTo(xx, lTop + lH); ctx.stroke();
+      }
+      [-300, -150, 0, 150, 300].forEach(mv => {
+        const yy = toYe(mv);
+        ctx.beginPath(); ctx.moveTo(lPadL, yy); ctx.lineTo(lPadL + lPW, yy); ctx.stroke();
+        niceText(ctx, `${mv}`, lPadL - 5, yy + 3.5, { align: "right", font: "9.4px sans-serif" });
+      });
+
+      // Draw all folded eye traces (subtle phosphor glow)
+      ctx.save();
+      ctx.beginPath(); ctx.rect(lPadL, lTop, lPW, lH); ctx.clip();
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = m.isOpen ? "rgba(56, 189, 248, 0.24)" : "rgba(251, 146, 60, 0.28)";
+      m.eyeTraces.forEach(tr => {
+        ctx.beginPath();
+        for (let k = 0; k < tr.length; k++) {
+          const x = toXe(k), y = toYe(tr[k]);
+          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      // Highlight 1 animated sweep trace
+      const hiIdx = Math.floor(state.sweep) % m.eyeTraces.length;
+      const hi = m.eyeTraces[hiIdx];
+      if (hi) {
+        ctx.strokeStyle = m.isOpen ? "rgba(186, 230, 253, 0.92)" : "rgba(254, 215, 170, 0.92)";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        for (let k = 0; k < hi.length; k++) {
+          const x = toXe(k), y = toYe(hi[k]);
+          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      // Diamond BER 10^-12 mask target in center
+      const mx = lPadL + lPW * 0.5, my = lTop + lH * 0.5;
+      const mw = lPW * 0.12, mh = lH * 0.10;
+      ctx.strokeStyle = m.isOpen ? "rgba(74, 222, 128, 0.8)" : "rgba(248, 113, 113, 0.85)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(mx, my - mh); ctx.lineTo(mx + mw, my); ctx.lineTo(mx, my + mh); ctx.lineTo(mx - mw, my);
+      ctx.closePath(); ctx.stroke();
+      ctx.restore();
+
+      ["−1 UI", "−0.5", "采样中心", "+0.5", "+1 UI"].forEach((lbl, i) => {
+        niceText(ctx, lbl, lPadL + (lPW * i) / 4, lTop + lH + 15, { align: "center", font: "9.3px sans-serif", color: i === 2 ? PAL.accent : PAL.muted });
+      });
+      niceText(ctx, `BER 10⁻¹² 菱形模板（${m.isOpen ? "过关" : "违例触碰"}）`, lPadL + lPW / 2, lTop + lH + 31, {
+        align: "center", font: "600 9.6px -apple-system, 'Noto Sans CJK SC', sans-serif", color: m.isOpen ? PAL.ok : PAL.bad,
+      });
+
+      // --- Right Panel: Single-UI Pulse Response (Raw vs CTLE+DFE) ---
+      const rPadL = rightX + 42, rPadR = 14, rTop = compact ? 230 : 30, rH = compact ? 150 : 240;
+      const rPW = rightW - 56;
+      const nP = m.pulseRaw.length;
+      const toXp = i => rPadL + (i / (nP - 1)) * rPW;
+      const maxP = Math.max(360, m.h0Mv * 1.18, ...m.pulseRaw);
+      const minP = Math.min(-100, ...m.pulseEq) * 1.1;
+      const toYp = v => rTop + rH - ((v - minP) / (maxP - minP)) * rH;
+
+      drawBox(ctx, rPadL, rTop, rPW, rH, PAL.paper);
+      niceText(ctx, "单比特脉冲响应：原始拖尾 vs 均衡后", rPadL, rTop - 10, {
+        font: "700 11.3px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      const y0 = toYp(0);
+      ctx.strokeStyle = PAL.axis; ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.moveTo(rPadL, y0); ctx.lineTo(rPadL + rPW, y0); ctx.stroke();
+      niceText(ctx, "0", rPadL - 5, y0 + 3.5, { align: "right", font: "9.3px sans-serif" });
+      niceText(ctx, `${maxP.toFixed(0)}`, rPadL - 5, rTop + 10, { align: "right", font: "9.3px sans-serif" });
+
+      // Raw channel pulse (orange dashed)
+      ctx.save();
+      ctx.strokeStyle = PAL.accent2; ctx.lineWidth = 2.0; ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      m.pulseRaw.forEach((v, i) => {
+        if (i === 0) ctx.moveTo(toXp(i), toYp(v)); else ctx.lineTo(toXp(i), toYp(v));
+      });
+      ctx.stroke();
+      // Equalized pulse (blue solid)
+      ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.3; ctx.setLineDash([]);
+      ctx.beginPath();
+      m.pulseEq.forEach((v, i) => {
+        if (i === 0) ctx.moveTo(toXp(i), toYp(v)); else ctx.lineTo(toXp(i), toYp(v));
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Mark h0 and h1 cursors
+      const xH0 = toXp(m.peakInWin);
+      const xH1 = toXp(Math.min(nP - 1, m.peakInWin + m.sps));
+      ctx.fillStyle = PAL.accent; ctx.beginPath(); ctx.arc(xH0, toYp(m.h0Mv), 4.2, 0, Math.PI * 2); ctx.fill();
+      niceText(ctx, "h₀", xH0, Math.max(rTop + 14, toYp(m.h0Mv) - 7), { align: "center", font: "700 9.6px sans-serif", color: PAL.accent });
+      ctx.fillStyle = PAL.accent2; ctx.beginPath(); ctx.arc(xH1, toYp(m.hPost1RawMv), 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = PAL.ok; ctx.beginPath(); ctx.arc(xH1, toYp(m.hPost1EqMv), 4.0, 0, Math.PI * 2); ctx.fill();
+      niceText(ctx, "h₁", xH1 + 8, toYp(m.hPost1EqMv) + 4, { font: "700 9.4px sans-serif", color: PAL.ok });
+
+      niceText(ctx, "橙虚线 = 原始损耗信道   蓝实线 = CTLE+DFE 均衡", rPadL + rPW / 2, rTop + rH + 15, {
+        align: "center", font: "600 9.3px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.inkSoft,
+      });
+      niceText(ctx, "时间窗（6 UI 单脉冲）", rPadL + rPW / 2, rTop + rH + 31, {
+        align: "center", font: "600 9.6px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.muted,
+      });
+    }
+
+    function tick(ts) {
+      if (!state.lastTs) state.lastTs = ts;
+      const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+      state.lastTs = ts;
+      state.sweep += dt * 12;
+      draw();
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function syncInputs() {
+      host.querySelector('[data-in="loss"]').value = state.channelLossDb;
+      host.querySelector('[data-in="ctle"]').value = state.ctleBoostDb;
+      host.querySelector('[data-in="dfe"]').value = state.dfeTap1Mv;
+      host.querySelector('[data-in="rj"]').value = state.rjRmsPs;
+      host.querySelector('[data-val="loss"]').textContent = `${state.channelLossDb} dB`;
+      host.querySelector('[data-val="ctle"]').textContent = `+${state.ctleBoostDb} dB`;
+      host.querySelector('[data-val="dfe"]').textContent = `${state.dfeTap1Mv} mV`;
+      host.querySelector('[data-val="rj"]').textContent = `${state.rjRmsPs.toFixed(1)} ps`;
+    }
+
+    [["loss", "channelLossDb"], ["ctle", "ctleBoostDb"], ["dfe", "dfeTap1Mv"], ["rj", "rjRmsPs"]].forEach(([k, prop]) => {
+      host.querySelector(`[data-in="${k}"]`).addEventListener("input", e => {
+        state[prop] = Number(e.target.value);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    const presets = {
+      closed: { channelLossDb: 18, ctleBoostDb: 0, dfeTap1Mv: 0, rjRmsPs: 0.7 },
+      ctle: { channelLossDb: 18, ctleBoostDb: 7, dfeTap1Mv: 0, rjRmsPs: 0.7 },
+      both: { channelLossDb: 18, ctleBoostDb: 6, dfeTap1Mv: 55, rjRmsPs: 0.7 },
+      hard: { channelLossDb: 24, ctleBoostDb: 8, dfeTap1Mv: 55, rjRmsPs: 1.3 },
+    };
+    host.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = presets[btn.getAttribute("data-preset")];
+        if (!p) return;
+        Object.assign(state, p);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b === btn));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    recompute();
+    draw();
+    state.rafId = requestAnimationFrame(tick);
+    activeCleanups.push(() => { if (state.rafId) cancelAnimationFrame(state.rafId); });
+    addResizeListener(draw);
+  }
+
   function mount(host, animId, opts) {
     if (!host) return false;
     const meta = opts || {};
@@ -2425,6 +2876,7 @@
     if (animId === "sampling-quantization") { mountSamplingQuant(host, meta); return true; }
     if (animId === "sigma-delta-shaping") { mountSigmaDelta(host, meta); return true; }
     if (animId === "rf-link-linearity") { mountRfCascade(host, meta); return true; }
+    if (animId === "serdes-eye-sta") { mountSerdesEye(host, meta); return true; }
     return false;
   }
 

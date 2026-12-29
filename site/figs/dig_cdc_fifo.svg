@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="跨时钟域 2-FF 同步器与格雷码异步 FIFO" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff;border-radius:10px">
+<defs>
+  <marker id="arrB" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#0b6bcb"/></marker>
+  <marker id="arrO" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="arrG" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="arrK" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#33415f"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="759" height="319" rx="10" fill="#fbfaf7" stroke="#cfc9ba"/>
+<text x="22" y="28" text-anchor="start" font-size="14.5" font-weight="700" fill="#17203a">跨时钟域（CDC）：2-FF 同步器与格雷码异步 FIFO</text>
+<text x="22" y="46" text-anchor="start" font-size="11" font-weight="400" fill="#5b6a8c">MTBF 随决议窗口 T_res 指数飙升；多位总线禁止并行 2-FF，必须用单比特翻转格雷码或握手</text>
+<rect x="20" y="64" width="368" height="236" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
+<text x="36" y="86" text-anchor="start" font-size="11" font-weight="700" fill="#0b6bcb">单比特 CDC：两级同步器（严禁在中间插组合逻辑！）</text>
+<rect x="36" y="110" width="74" height="50" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.4"/>
+<text x="73.0" y="131.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">FF_src</text>
+<text x="73.0" y="148.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">域 CLK_A</text>
+<line x1="110" y1="135" x2="148" y2="135" stroke="#c2410c" stroke-width="1.9" marker-end="url(#arrO)"/>
+<text x="129" y="127" text-anchor="middle" font-size="9.0" font-weight="700" fill="#c2410c">异步</text>
+<rect x="150" y="110" width="86" height="50" rx="8" fill="#eaf3fd" stroke="#0b6bcb" stroke-width="1.6"/>
+<text x="193.0" y="131.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b6bcb">FF1 同步</text>
+<text x="193.0" y="148.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">给足 T_res</text>
+<line x1="236" y1="135" x2="278" y2="135" stroke="#15803d" stroke-width="2.0" marker-end="url(#arrG)"/>
+<text x="257" y="127" text-anchor="middle" font-size="8.8" font-weight="700" fill="#15803d">纯净直连</text>
+<rect x="280" y="110" width="86" height="50" rx="8" fill="#edf9f1" stroke="#15803d" stroke-width="1.6"/>
+<text x="323.0" y="131.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">FF2 同步</text>
+<text x="323.0" y="148.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">域 CLK_B</text>
+<text x="204" y="186" text-anchor="middle" font-size="9.6" font-weight="600" fill="#33415f">亚稳态势能脊（ridge）：像竖立的硬币随机滑向 0 或 1</text>
+<polyline points="66.0,258.0 68.8,258.0 71.5,258.0 74.3,258.0 77.0,258.0 79.8,258.0 82.6,258.0 85.3,258.0 88.1,258.0 90.8,258.0 93.6,258.0 96.4,258.0 99.1,258.0 101.9,258.0 104.6,257.9 107.4,257.9 110.2,257.9 112.9,257.8 115.7,257.8 118.4,257.7 121.2,257.5 124.0,257.4 126.7,257.2 129.5,256.9 132.2,256.5 135.0,256.1 137.8,255.6 140.5,254.9 143.3,254.1 146.0,253.2 148.8,252.0 151.6,250.7 154.3,249.2 157.1,247.5 159.8,245.5 162.6,243.4 165.4,241.1 168.1,238.6 170.9,235.9 173.6,233.2 176.4,230.4 179.2,227.6 181.9,224.8 184.7,222.2 187.4,219.7 190.2,217.5 193.0,215.6 195.7,214.1 198.5,212.9 201.2,212.2 204.0,212.0 206.8,212.2 209.5,212.9 212.3,214.1 215.0,215.6 217.8,217.5 220.6,219.7 223.3,222.2 226.1,224.8 228.8,227.6 231.6,230.4 234.4,233.2 237.1,235.9 239.9,238.6 242.6,241.1 245.4,243.4 248.2,245.5 250.9,247.5 253.7,249.2 256.4,250.7 259.2,252.0 262.0,253.2 264.7,254.1 267.5,254.9 270.2,255.6 273.0,256.1 275.8,256.5 278.5,256.9 281.3,257.2 284.0,257.4 286.8,257.5 289.6,257.7 292.3,257.8 295.1,257.8 297.8,257.9 300.6,257.9 303.4,257.9 306.1,258.0 308.9,258.0 311.6,258.0 314.4,258.0 317.2,258.0 319.9,258.0 322.7,258.0 325.4,258.0 328.2,258.0 331.0,258.0 333.7,258.0 336.5,258.0 339.2,258.0 342.0,258.0" fill="none" stroke="#c2410c" stroke-width="2.3"/>
+<circle cx="204" cy="212" r="5" fill="#c2410c" stroke="#ffffff" stroke-width="1.4"/>
+<text x="106" y="248" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0b6bcb">稳定 &#x27;0&#x27;</text>
+<text x="302" y="248" text-anchor="middle" font-size="9.6" font-weight="700" fill="#15803d">稳定 &#x27;1&#x27;</text>
+<text x="204" y="282" text-anchor="middle" font-size="10.0" font-weight="700" fill="#17203a">MTBF = exp(T_res / τ_m) / (T₀ · f_clk · f_data)</text>
+<rect x="404" y="64" width="336" height="236" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
+<text x="420" y="86" text-anchor="start" font-size="11" font-weight="700" fill="#15803d">多位总线 CDC：格雷码指针异步 FIFO</text>
+<rect x="420" y="108" width="138" height="42" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/>
+<text x="489.0" y="125.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">写时钟域 CLK_A</text>
+<text x="489.0" y="142.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">写指针 → 格雷码</text>
+<rect x="584" y="108" width="138" height="42" rx="8" fill="#eaf3fd" stroke="#0b6bcb" stroke-width="1.3"/>
+<text x="653.0" y="125.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b6bcb">读时钟域 CLK_B</text>
+<text x="653.0" y="142.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">读指针 → 格雷码</text>
+<rect x="470" y="174" width="204" height="48" rx="8" fill="#edf9f1" stroke="#15803d" stroke-width="1.5"/>
+<text x="572.0" y="194.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">双端口 SRAM 阵列</text>
+<text x="572.0" y="211.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">数据留原地，只跨时钟域传指针</text>
+<line x1="489" y1="150" x2="515" y2="174" stroke="#c2410c" stroke-width="1.6" marker-end="url(#arrO)"/>
+<line x1="653" y1="150" x2="625" y2="174" stroke="#0b6bcb" stroke-width="1.6" marker-end="url(#arrB)"/>
+<rect x="420" y="240" width="302" height="42" rx="8" fill="#ffffff" stroke="#33415f" stroke-width="1.3"/>
+<text x="571.0" y="257.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17203a">格雷码相邻态仅变 1 bit（防错采样）</text>
+<text x="571.0" y="274.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">000 → 001 → 011 → 010 → 110 → 111 → 101 → 100</text>
+</svg>

@@ -87,10 +87,8 @@
     const adcCount = data.nodes.filter(n => n.domain === "adc").length;
     const analogCount = data.nodes.filter(n => n.domain === "analog").length;
     const rfCount = data.nodes.filter(n => n.domain === "rf").length;
-    const pllFullCount = data.nodes.filter(n => n.domain === "pll" && n.has_full_lesson).length;
-    const adcFullCount = data.nodes.filter(n => n.domain === "adc" && n.has_full_lesson).length;
-    const analogFullCount = data.nodes.filter(n => n.domain === "analog" && n.has_full_lesson).length;
-    const rfFullCount = data.nodes.filter(n => n.domain === "rf" && n.has_full_lesson).length;
+    const digitalCount = data.nodes.filter(n => n.domain === "digital").length;
+    const fullCount = data.nodes.filter(n => n.has_full_lesson).length;
     const animCount = window.SiliconAnimations ? window.SiliconAnimations.list().length : 0;
     const vol1Pages = stats.vol1_pdf_pages || 0;
     appEl.innerHTML = `<section class="hero">
@@ -111,13 +109,13 @@
           <h2>我有目标，选领域</h2>
           <p>按芯片核心领域切入可缩放、可点击的概念图谱，查看每个节点是未学、学习中还是已掌握。</p>
           <div class="domain-pills">
-            <a class="domain-pill live" href="#graph?domain=pll">PLL（${pllCount} 节点）</a>
-            <a class="domain-pill live" href="#graph?domain=analog">模拟基础（${analogCount} 节点）</a>
-            <a class="domain-pill live" href="#graph?domain=adc">ADC（${adcCount} 节点）</a>
-            <a class="domain-pill live" href="#graph?domain=rf">RF 前端（${rfCount} 节点）</a>
-            <button type="button" class="domain-pill soon" data-soon="数字与系统（时序/时钟网络/SerDes/签核）：即将于 M7 点亮。">数字</button>
+            <a class="domain-pill live" href="#graph?domain=analog">模拟基础（${analogCount}）</a>
+            <a class="domain-pill live" href="#graph?domain=pll">PLL（${pllCount}）</a>
+            <a class="domain-pill live" href="#graph?domain=adc">ADC（${adcCount}）</a>
+            <a class="domain-pill live" href="#graph?domain=rf">RF 前端（${rfCount}）</a>
+            <a class="domain-pill live" href="#graph?domain=digital">数字与系统（${digitalCount}）</a>
           </div>
-          <div class="domain-note" id="home-domain-note">点击 PLL、模拟基础、ADC 或 RF 前端直接打开对应图谱。</div>
+          <div class="domain-note" id="home-domain-note">全部 5 大核心领域均已点亮，点击任意入口直开概念图谱。</div>
         </div>
 
         <div class="entry-card">
@@ -132,13 +130,13 @@
       </div>
 
       <div class="honest-strip">
-        <span><b>当前进度（M6 四领域全量详课）：</b>${pllFullCount + analogFullCount + adcFullCount + rfFullCount}/${data.nodes.length} 节中文互动详课 · ${stats.zh_micro_count} 片微切片 · ${animCount} 个实时动画 · ${stats.anchored_node_count || 0} 处网页↔PDF 双向精确锚点</span>
+        <span><b>当前进度（M7 五大领域全亮）：</b>${fullCount}/${data.nodes.length} 节中文互动详课 · ${stats.zh_micro_count} 片微切片 · ${animCount} 个实时动画 · ${stats.anchored_node_count || 0} 处网页↔PDF 双向精确锚点</span>
         <span>·</span>
         <span>诚实标注：草稿未经人工终审</span>
       </div>
 
       <div class="quick-links">
-        <a href="#graph?domain=all">四领域全景图谱（${data.nodes.length} 节点）</a>
+        <a href="#graph?domain=all">五领域全景图谱（${data.nodes.length} 节点）</a>
         <span>·</span>
         <a href="#animations">动画实验室（${animCount} 个仿真）</a>
         <span>·</span>
@@ -215,7 +213,8 @@
           <button class="tab-btn ${domain === "analog" ? "active" : ""}" data-dom="analog">模拟基础（${data.nodes.filter(n => n.domain === "analog").length}）</button>
           <button class="tab-btn ${domain === "adc" ? "active" : ""}" data-dom="adc">ADC（${data.nodes.filter(n => n.domain === "adc").length}）</button>
           <button class="tab-btn ${domain === "rf" ? "active" : ""}" data-dom="rf">RF 前端（${data.nodes.filter(n => n.domain === "rf").length}）</button>
-          <button class="tab-btn ${domain === "all" ? "active" : ""}" data-dom="all">四领域全景（${data.nodes.length}）</button>
+          <button class="tab-btn ${domain === "digital" ? "active" : ""}" data-dom="digital">数字与系统（${data.nodes.filter(n => n.domain === "digital").length}）</button>
+          <button class="tab-btn ${domain === "all" ? "active" : ""}" data-dom="all">五领域全景（${data.nodes.length}）</button>
         </div>
         <div class="zoom-group">
           <button class="zoom-btn" id="g-out">−</button>
@@ -435,6 +434,16 @@
           { href: "#lesson/rf.link-budget-system", label: "射频链路预算" },
         ],
       },
+      {
+        id: "serdes-eye-sta",
+        title: "6. 高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图",
+        description: "切换未均衡闭眼与 CTLE + 1-Tap DFE 协同开眼，直观对比单比特脉冲 ISI 拖尾消除与 PRBS-7 眼图余辉。",
+        links: [
+          { href: "#lesson/digital.high-speed-io-channels", label: "高速信道损耗与 ISI" },
+          { href: "#lesson/digital.serdes-equalization", label: "TX FFE / CTLE / DFE 均衡" },
+          { href: "#lesson/digital.cdr-link-clocking", label: "CDR 与抖动容限" },
+        ],
+      },
     ];
 
     appEl.innerHTML = `
@@ -443,7 +452,7 @@
           <h1>动画实验室</h1>
           <p>${items.length} 个纯 Canvas 实时物理仿真（零视频文件、零外部库），所有公式与教材及互动课严格同源。</p>
         </div>
-        <span class="badge badge-full" style="font-size:13px">M6 · ${items.length} 个交互仿真</span>
+        <span class="badge badge-full" style="font-size:13px">M7 · ${items.length} 个交互仿真</span>
       </div>
       <div class="anim-lab-list">
         ${items.map(it => `

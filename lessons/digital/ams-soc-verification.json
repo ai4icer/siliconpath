@@ -1,0 +1,100 @@
+{
+  "id": "digital.ams-soc-verification",
+  "domain": "digital",
+  "stage": 100,
+  "title_zh": "数模混合（AMS）全芯片协同验证、DFT 与 AI 辅助设计",
+  "title_en": "AMS SoC Co-Verification, DFT, and AI-Assisted Design",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.fixed-point-arithmetic"
+  ],
+  "symbols": [
+    { "symbol": "Speedup", "meaning": "行为级相对 SPICE 加速比", "unit": "×" },
+    { "symbol": "FC", "meaning": "DFT 扫描故障覆盖率", "unit": "%" },
+    { "symbol": "DL", "meaning": "出厂漏检缺陷水平", "unit": "DPM" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 五卷终章：把模拟、PLL、ADC、RF 与数字拧成一颗能出货的真芯片！",
+      "body": [
+        "只用晶体管级 SPICE 仿真整颗带 CPU、PLL、ADC、SerDes 的芯片，跑完一次上电启动可能要到你退休。走完 **SiliconPath 五卷闭环**的最后一步，是用**分层协同验证**（SV-RNM 加速全芯片 + SPICE/DSPF 锁死模拟签核）、**DFT 良率测试**（压低漏检 DPM）以及**机器可校验的知识/AI 工作流**把指标一路闭环到量产芯片！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 分层验证金字塔与 Williams-Brown 缺陷逃逸公式",
+      "body": [
+        "底层用晶体管/后仿 DSPF 精算 PLL、ADC、LNA、SRAM 单元；顶层用 **SystemVerilog 实数建模（SV-RNM）**在数字仿真器里以数千倍速度回归固件启动、校准状态机与锁定序列。",
+        "量产出厂缺陷水平（Defective Parts Per Million, **DPM**）由制造良率 $Y$ 与测试故障覆盖率 $\\text{FC}$ 共同决定（**Williams-Brown 公式**）：",
+        "$$\\text{DL} = 1 - Y^{(1 - \\text{FC})}$$"
+      ],
+      "worked_example": {
+        "title": "例题 · 7200× 加速比与 95% → 99.2% DFT 覆盖率的巨大差异",
+        "problem": "(a) 典型混合信号上电 $20\\ \\mu\\text{s}$：SPICE 需 $36\\text{ h}$ vs SV-RNM 需 $18\\text{ s}$，求加速比；(b) 制造良率 $Y = 0.85$，对比故障覆盖率 $\\text{FC} = 95.0\\%$ 与 $99.2\\%$ 时的出厂缺陷率 DPM（模型估算）。",
+        "solution": "(a) $36\\times 3600 / 18 = \\mathbf{7,200\\times}$；(b) $\\text{FC}=95\\%$：$\\text{DL} = 1 - 0.85^{0.05} = 0.00809 \\to \\mathbf{8,092\\text{ DPM}}$（每千颗漏 8 颗坏片）；升至 $\\text{FC}=99.2\\%$：$\\text{DL} = 1 - 0.85^{0.008} = 0.00130 \\to \\mathbf{1,299\\text{ DPM}}$（**漏检暴降 $6.2\\times$**）。",
+        "remark": "记住这正是 SiliconPath 的工程哲学：**概念图谱可校验 + 行为模型快迭代 + 原生仿真严签核 + 隐私与回归 CI 自动守门**！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：SV-RNM 通过不等于硅片一定能工作",
+      "items": [
+        {
+          "bait": "“顶层 SV-RNM 全芯片回归 100% PASS，模拟后仿太慢干脆跳过直接流片吧！”",
+          "truth": "错！**行为模型里没写出来的物理机制永远不会报错**（如亚稳态、衬底噪声、启动死锁、电荷注入）；必须让高速行为级回归与原生提取后仿分层互验，且 DFT 扫描链要从架构第一天就预留。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "按 Williams-Brown 公式 $\\text{DL} = 1 - Y^{(1-\\text{FC})}$，当晶圆良率 $Y = 0.90$、测试覆盖率 $\\text{FC} = 99.0\\%$ 时，出厂缺陷水平是多少 DPM？（允许误差 ±40）",
+      "answer": 1053,
+      "tolerance": 40,
+      "unit": "DPM",
+      "explanation": "$(1 - 0.90^{0.01}) \\times 10^6 \\approx 1,053\\text{ DPM}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "某混合信号回归在 SPICE 中需要 $10\\text{ h}$（$36,000\\text{ s}$），换成校准后的 SV-RNM 仅需 $18\\text{ s}$，加速比是多少倍？",
+      "answer": 2000,
+      "tolerance": 10,
+      "unit": "倍",
+      "explanation": "$36,000 / 18 = 2,000\\times$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "为什么 SV-RNM 行为级验证通过后，依然必须对 PLL / ADC / LNA 等关键模块保留晶体管级与寄生后仿签核？",
+      "options": [
+        "因为 SV-RNM 不能仿真数字门",
+        "因为行为模型无法捕获未被建模的底层物理缺陷（亚稳态、热噪声、寄生耦合、建立不完全与失配）",
+        "因为代工厂要求必须跑满 100 小时 SPICE",
+        "因为 SV-RNM 不能算加减法"
+      ],
+      "answer": 1,
+      "explanation": "快模型管系统集成与固件覆盖，慢仿真管真实物理签核，二者缺一不可。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "DFT（可测性设计）扫描链与内建自测试（BIST）应当在芯片研发流程的哪个阶段规划？",
+      "options": [
+        "等流片回来发现坏片再补",
+        "等最终时序签核完全结束后随便塞进去",
+        "从架构与综合早期就同步规划，留足面积与时序裕量",
+        "只有模拟电阻才需要 DFT"
+      ],
+      "answer": 2,
+      "explanation": "扫描多路选择器与压缩逻辑会直接影响面积、功耗、布线和关键路径延时。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": []
+}

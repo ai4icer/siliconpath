@@ -1,0 +1,103 @@
+{
+  "id": "digital.clock-tree-cdc",
+  "domain": "digital",
+  "stage": 10,
+  "title_zh": "时钟树综合（CTS）、抖动预算与跨时钟域（CDC）",
+  "title_en": "Clock Tree Synthesis, Jitter, and Clock-Domain Crossing",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.metastability",
+    "foundations.clock-skew"
+  ],
+  "symbols": [
+    { "symbol": "MTBF", "meaning": "同步器平均无故障时间", "unit": "s" },
+    { "symbol": "tau_m", "meaning": "触发器亚稳态恢复时间常数", "unit": "s" },
+    { "symbol": "T_res", "meaning": "可用亚稳态判决稳定窗口", "unit": "s" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 把硬币立在桌沿上：没人能预测它到底晃多久才倒下",
+      "body": [
+        "当信号从一个 PLL 时钟域跨进另一个完全无关的时钟域（CDC），它迟早会撞进建立/保持禁区，让触发器陷入非 0 非 1 的**亚稳态（Metastability）**。我们消灭不了它，但能用 **2-FF 同步器**留足一个整周期给它慢慢倒稳，把出错概率压到**几百万年一次**！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 同步器 MTBF 指数律与格雷码异步 FIFO",
+      "body": [
+        "单比特异步跨时钟域 2-FF 同步器的平均无故障时间（MTBF）随决议窗口 $T_{\\text{res}}$ 呈**惊人的指数暴涨**：",
+        "$$\\text{MTBF} = \\frac{e^{T_{\\text{res}}/\\tau_m}}{T_0 \\cdot f_{\\text{clk}} \\cdot f_{\\text{data}}}$$",
+        "同时时钟树综合（CTS）需将 PLL 输出以低偏斜、陡峭边沿分发至数百万个触发器（常占全芯片动态功耗的 $30\\%\\text{–}40\\%$）。而多位总线跨时钟域绝不能并排塞 2-FF，必须用 **格雷码（Gray Code）指针异步 FIFO** 或握手协议。"
+      ],
+      "figures": [
+        { "src": "site/figs/dig_cdc_fifo.svg", "caption": "图：单比特 2-FF 同步器、亚稳态势能脊与多位总线格雷码异步 FIFO 结构。" }
+      ],
+      "worked_example": {
+        "title": "例题 · 中间误插组合逻辑，MTBF 从 600 万年暴跌到 0.044 秒！",
+        "problem": "2-FF 同步器（模型参数）：$f_{\\text{clk}} = 500\\text{ MHz}$（$T_{\\text{clk}}=2000\\text{ ps}$），$f_{\\text{data}} = 50\\text{ MHz}$，$\\tau_m = 40\\text{ ps}$，$T_0 = 20\\text{ ps}$。对比纯净直连（$T_{\\text{res}}=1840\\text{ ps}$）与误插组合逻辑（$T_{\\text{res}}=400\\text{ ps}$）的 MTBF。",
+        "solution": "纯净直连：$T_{\\text{res}}/\\tau_m = 46 \\implies \\text{MTBF} \\approx \\mathbf{1.90\\times 10^{14}\\text{ s}}$（约 **602 万年**！）；误插逻辑后：$T_{\\text{res}}/\\tau_m = 10 \\implies \\text{MTBF} \\approx \\mathbf{0.044\\text{ s}}$（每秒死机 **22 次**！）。",
+        "remark": "这就是为什么所有 CDC 检查脚本都把“FF1 到 FF2 之间严禁任何组合逻辑”当成铁律！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：给多位总线每一根线各加一个 2-FF 就安全？",
+      "items": [
+        {
+          "bait": "“一个比特加 2-FF 安全，那 8 位计数器 8 根线各自加一个 2-FF 肯定也安全！”",
+          "truth": "大错特错！二进制 `0111 → 1000` 同时翻 4 个比特，布线微偏斜会让部分线先翻、部分晚翻，采样出完全不存在的假数字 `1111` 或 `0000`！必须改为相邻态**仅变 1 bit** 的格雷码指针。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "异步 FIFO 中为什么必须把读写指针转换成格雷码（Gray Code）后再跨时钟域同步？",
+      "options": [
+        "为了节省触发器数量",
+        "因为格雷码相邻状态只翻转 1 个比特，即使遭遇亚稳态也只会采到旧值或新值，不会产生荒谬的中间态",
+        "因为格雷码比二进制跑得快 10 倍",
+        "为了消除动态功耗"
+      ],
+      "answer": 1,
+      "explanation": "单比特跳变从根本上杜绝了多位数据跨时钟域时的比特间偏斜撕裂。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "在两级同步器（FF1 → FF2）的公式中，哪一项操作对 MTBF 的破坏最具有毁灭性（指数级暴跌）？",
+      "options": [
+        "把时钟名从 clk 改名为 clk_b",
+        "在 FF1 与 FF2 之间插入组合逻辑吃掉决议窗口 $T_{\\text{res}}$",
+        "把 FF1 和 FF2 摆放在紧邻的位置",
+        "提高芯片封装散热"
+      ],
+      "answer": 1,
+      "explanation": "MTBF 与 $\\exp(T_{\\text{res}}/\\tau_m)$ 成正比，哪怕 $T_{\\text{res}}$ 缩小几百 ps 也能让寿命缩水十几个数量级。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "若 2-FF 同步器的 $T_{\\text{res}}/\\tau_m$ 比值从 $40$ 提升到 $46$，仅分子项 $e^{T_{\\text{res}}/\\tau_m}$ 增大了约多少倍？（保留 0 位小数，提示 $e^6 \\approx 403$）",
+      "answer": 403,
+      "tolerance": 15,
+      "unit": "倍",
+      "explanation": "$e^{46}/e^{40} = e^6 \\approx 403.4$ 倍，这就是指数安全红利的威力。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "现代高性能数字 SoC 中，时钟树（CTS）通常占据全芯片总动态开关功耗的约多少比例？",
+      "options": ["不到 0.1%", "约 1%", "常达 30%–40%", "固定 99%"],
+      "answer": 2,
+      "explanation": "时钟网络活性因子为 1（每拍必翻）且扇出极大，因此时钟门控（Clock Gating）是低功耗设计的头号手段。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["digital.rtl-to-gds-flow"]
+}

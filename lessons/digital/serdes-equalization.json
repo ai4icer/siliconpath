@@ -1,0 +1,103 @@
+{
+  "id": "digital.serdes-equalization",
+  "domain": "digital",
+  "stage": 50,
+  "title_zh": "SerDes 均衡：TX FFE、RX CTLE 与判决反馈均衡（DFE）",
+  "title_en": "SerDes Equalization: TX FFE, RX CTLE, and DFE",
+  "reading_minutes": 12,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.setup-hold-time"
+  ],
+  "symbols": [
+    { "symbol": "c_k", "meaning": "TX FFE 抽头权重系数", "unit": "无量纲" },
+    { "symbol": "A_pk", "meaning": "RX CTLE 高频提升量", "unit": "dB" },
+    { "symbol": "d_1", "meaning": "1-Tap DFE 反馈减量", "unit": "V" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 三把互补的声学均衡器，把闭死的铜缆眼图硬生生撬开",
+      "body": [
+        "信道闷掉了高频，工程师联手打出三记组合拳：**TX FFE** 在发端压低直流长连“1”让跳变锐利；**RX CTLE** 在收端拉高高频（顺手也会放大噪声！）；**RX DFE** 则根据上一拍刚判出的比特，直接减掉它的回声 $d_1$——**零噪声放大**，唯独要求在短短 **$1\\text{ UI}$** 内赶完反馈！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. FFE 去加重、CTLE 零极点与 DFE 1-UI 环路",
+      "body": [
+        "- **峰值受限 TX FFE**（$\\sum |c_k| = 1.0$）：去加重比 $\\text{DE} = 20\\log_{10}\\frac{|c_0|+|c_{-1}|+|c_1|}{|c_0|-|c_{-1}|-|c_1|}$；",
+        "- **RX CTLE**：在 $f_{\\text{Nyq}}$ 附近产生约 $+A_{\\text{pk}}$ 高频 peaking，补偿部分信道滚降；",
+        "- **1-Tap DFE**：$y_{\\text{eq}}[n] = y[n] - d_1\\hat{b}[n-1]$，时序死线 **$t_{cq} + t_{\\text{sum}} + t_{\\text{setup}} \\le 1\\text{ UI}$**（极限速率常用环路展开/预判 Speculative DFE 化解）。"
+      ],
+      "figures": [
+        { "src": "site/figs/dig_serdes_link.svg", "caption": "图：高速 SerDes 链路（TX FFE → 信道 → RX CTLE → 1-Tap DFE → 判决器与 CDR）协同架构。" }
+      ],
+      "anim_slot": {
+        "id": "serdes-eye-sta",
+        "milestone": "M7",
+        "title": "交互物理仿真：CTLE + 1-Tap DFE 协同开眼",
+        "description": "拖动 CTLE 高频提升与 DFE 抽头 d₁，观察单比特后拖尾 h₁ 如何精准归零、眼高眼宽如何跨过菱形模板。"
+      },
+      "worked_example": {
+        "title": "例题 · 25 Gb/s 3-Tap TX FFE 去加重与 DFE 协同预算",
+        "problem": "3-Tap TX FFE 系数取 $c_{-1}=-0.10, c_0=+0.75, c_1=-0.15$（满足 $\\sum|c_k|=1.0$）。求去加重比 DE；若 RX 配 CTLE $+7.5\\text{ dB}$ 且 1-Tap DFE 抵消 $d_1=65\\text{ mV}$，该 DFE 反馈环路必须在多少 ps 内完成？",
+        "solution": "稳态 DC 幅度降至 $0.75 - 0.10 - 0.15 = 0.50$，故 $\\text{DE} = 20\\log_{10}(1.00/0.50) = \\mathbf{6.02\\text{ dB}}$；$25\\text{ Gb/s}$ 对应 $1\\text{ UI} = \\mathbf{40.0\\text{ ps}}$，1-Tap DFE 必须在 **$40\\text{ ps}$ 内**完成判决+求和+建立！",
+        "remark": "记住分工：前游标 $h_{-1}$ **只能靠 TX FFE 或线性 CTLE 消除**，DFE 只认识过去的判决，对未来提前漏来的前游标无能为力！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：只拉满 CTLE 增益，不用 DFE 行不行？",
+      "items": [
+        {
+          "bait": "“CTLE 电路最简单，直接把高频提升开到 +20 dB，就能把所有信道拉平！”",
+          "truth": "错！CTLE 是线性滤波器，它把信号高频放大的同时，也把**热噪声和近端串扰（NEXT/FEXT）一起暴放大 20 dB**！只有非线性 DFE 能在**不放大噪声**的前提下精准扣掉后拖尾。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "峰值受限 2-Tap TX FFE 取 $c_0 = +0.80, c_1 = -0.20$（$\\sum|c_k|=1.0$），其去加重比 DE 约为多少 dB？（保留 2 位小数）",
+      "answer": 4.44,
+      "tolerance": 0.15,
+      "unit": "dB",
+      "explanation": "$20\\log_{10}(1.0 / (0.80 - 0.20)) = 20\\log_{10}(1.667) \\approx 4.44\\text{ dB}$。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "相比线性 RX CTLE，判决反馈均衡（DFE）消除后游标 ISI 的最大物理优势是什么？",
+      "options": [
+        "它可以消除前游标 $h_{-1}$",
+        "它直接减去已知历史判决的确定性拖尾，不会放大输入高频噪声与串扰",
+        "它完全没有时序延迟限制",
+        "它可以增大电源电压"
+      ],
+      "answer": 1,
+      "explanation": "DFE 利用数字判决反馈绕过了噪声放大，唯独面临严苛的 1-UI 反馈闭合时序与轻微误码传播风险。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "以下哪一项 ISI 分量是传统 DFE **无法**直接消除的？",
+      "options": ["第一后游标 $h_1$", "第二后游标 $h_2$", "前游标 $h_{-1}$（先于主峰到达）", "第三后游标 $h_3$"],
+      "answer": 2,
+      "explanation": "因果反馈只能利用已判决的过去比特，消除前游标必须靠 TX FFE 或 RX 线性均衡器。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "当 1-Tap DFE 在 $25\\text{–}56\\text{ Gb/s}$ 下无法在一个 UI 内闭合直接反馈环时，常用什么电路技巧化解？",
+      "options": ["改用直流耦合", "环路展开 / 预判架构（Speculative / Loop-Unrolled DFE）", "把主频降到 100 Hz", "删掉判决器"],
+      "answer": 1,
+      "explanation": "同时按上一拍为 0 与 1 两种假设提前做双份比较，等上一拍判决出来后再用高速 MUX 选择结果，大幅放宽反馈时序。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["digital.cdr-link-clocking"]
+}

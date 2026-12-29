@@ -1,0 +1,101 @@
+{
+  "id": "digital.high-speed-io-channels",
+  "domain": "digital",
+  "stage": 50,
+  "title_zh": "高速信道损耗、码间串扰（ISI）与脉冲响应",
+  "title_en": "High-Speed Channel Loss, ISI, and Pulse Response",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.layout-parasitics-intuition"
+  ],
+  "symbols": [
+    { "symbol": "UI", "meaning": "单个符号间隔（1 / 速率）", "unit": "s" },
+    { "symbol": "f_Nyq", "meaning": "NRZ 奈奎斯特基频（R_b/2）", "unit": "Hz" },
+    { "symbol": "h_k", "meaning": "单比特脉冲响应采样游标", "unit": "V" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 在长石洞里快速念绕口令：前一个音的回声会糊死下一个音！",
+      "body": [
+        "在 $10\\text{–}112\\text{ Gb/s}$ 高速铜走线上，高频趋肤效应和介质损耗把原本方方正正的 $1\\text{ UI}$ 脉冲拉成一条拖泥带水的长尾巴——上一拍的能量直接泼到下一拍的判决点上，这就是让眼图啪嗒闭合的头号杀手：**码间串扰（ISI）**！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 单比特脉冲响应游标与最坏情况眼高公式",
+      "body": [
+        "对于速率为 $R_b$ 的 NRZ（$\\pm 1$ 两电平）信号，单位间隔 $\\text{UI} = 1/R_b$，奈奎斯特频点 $f_{\\text{Nyq}} = R_b/2$。把孤立脉冲通过信道按 $\\text{UI}$ 间隔采样得主游标 $h_0$、前游标 $h_{-1}$ 与后拖尾 $h_1, h_2, \\dots$，最坏无噪垂直眼高为：",
+        "$$\\text{EH}_{\\text{wc}} = 2\\!\\left(h_0 - \\sum_{k\\neq 0}|h_k|\\right)$$",
+        "一旦所有前/后拖尾绝对值之和逼近甚至超过主游标 $h_0$，**眼图就会完全闭合归零**！"
+      ],
+      "anim_slot": {
+        "id": "serdes-eye-sta",
+        "milestone": "M7",
+        "title": "交互物理仿真：信道损耗如何砸扁眼图（先切“未均衡闭眼”）",
+        "description": "切换“未均衡闭眼 (18dB)”与“CTLE + DFE 协同开眼”，直观对照右侧脉冲响应长尾巴 h₁ 如何决定左侧 PRBS-7 眼图开合。"
+      },
+      "worked_example": {
+        "title": "例题 · 28 Gb/s NRZ 信道最坏眼高核算",
+        "problem": "$28\\text{ Gb/s}$ NRZ（$\\text{UI} = 35.7\\text{ ps}, f_{\\text{Nyq}} = 14\\text{ GHz}$），脉冲游标 $h_0 = 0.28\\text{ V}, h_{-1} = 0.04\\text{ V}, h_1 = 0.11\\text{ V}, h_2 = 0.05\\text{ V}$。求最坏垂直眼高 $\\text{EH}_{\\text{wc}}$。",
+        "solution": "ISI 游标绝对值之和 $= 0.04 + 0.11 + 0.05 = 0.20\\text{ V}$，故 $\\text{EH}_{\\text{wc}} = 2\\times (0.28 - 0.20) = \\mathbf{0.16\\text{ V}_{\\text{pp}}}$！若 $h_1$ 涨到 $0.19\\text{ V}$，眼高就彻底归零。",
+        "remark": "看清一点：**直流电阻只有 $0.5\\ \\Omega$ 的 PCB 走线，在 14 GHz 处照样能衰减 20–30 dB**！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：以为眼图闭合都是随机噪声害的",
+      "items": [
+        {
+          "bait": "“示波器上眼图全糊成一团了，一定是热噪声太大，把发射功率拼命翻倍就行了！”",
+          "truth": "错！高速铜缆闭眼的主凶通常是**确定性 ISI、反射与串扰**；单纯把发射摆幅翻倍会让信号和 ISI 拖尾一起翻倍，眼图还是闭着的——必须靠**均衡（FFE / CTLE / DFE）**修复！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "某 $\\pm 1$ NRZ 信道脉冲游标为 $h_0 = 0.30\\text{ V}, h_{-1} = 0.03\\text{ V}, h_1 = 0.12\\text{ V}, h_2 = 0.04\\text{ V}$，最坏无噪垂直眼高 $\\text{EH}_{\\text{wc}}$ 是多少 Vpp？（保留 2 位小数）",
+      "answer": 0.22,
+      "tolerance": 0.02,
+      "unit": "Vpp",
+      "explanation": "$2\\times (0.30 - (0.03 + 0.12 + 0.04)) = 2\\times 0.11 = 0.22\\text{ V}_{\\text{pp}}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "$25\\text{ Gb/s}$ NRZ 信号的单位间隔（1 UI）是多少 ps？",
+      "answer": 40,
+      "tolerance": 0.5,
+      "unit": "ps",
+      "explanation": "$1000 / 25 = 40.0\\text{ ps}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "对于速率为 $R_b = 28\\text{ Gb/s}$ 的两电平 NRZ 信号，其奈奎斯特基频 $f_{\\text{Nyq}}$ 是多少？",
+      "options": ["7 GHz", "14 GHz（交替 1010 的基频 R_b/2）", "28 GHz", "56 GHz"],
+      "answer": 1,
+      "explanation": "一个完整 `10` 周期占用 2 UI，因此基频为 $R_b/2 = 14\\text{ GHz}$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在 $112\\text{–}224\\text{ Gb/s}$ 超高速互连中，业界为何广泛从 NRZ 转向 PAM-4 四电平编码？",
+      "options": [
+        "为了完全消除噪声",
+        "把相同比特率下的奈奎斯特频点 $f_{\\text{Nyq}}$ 减半以避开陡峭信道损耗，代价是约 9.5 dB 的固有 SNR 损失",
+        "为了省去全部均衡电路",
+        "为了把功耗降低 100 倍"
+      ],
+      "answer": 1,
+      "explanation": "PAM-4 每符号传 2 bit，将符号率与信道最高频率压力减半，配合 ADC-DSP 均衡突破铜缆极限。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["digital.serdes-equalization"]
+}

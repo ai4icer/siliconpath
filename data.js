@@ -1227,6 +1227,509 @@ const SILICONPATH_DATA = {
    }
   },
   {
+   "id": "digital.ams-soc-verification",
+   "domain": "digital",
+   "stage": 100,
+   "title_en": "AMS SoC Co-Verification, DFT, and AI-Assisted Design",
+   "title_zh": "数模混合（AMS）全芯片协同验证、DFT 与 AI 辅助设计",
+   "status": "draft",
+   "file": "content/digital/ams-soc-verification.md",
+   "prereqs": [
+    {
+     "id": "digital.rtl-to-gds-flow",
+     "type": "hard"
+    },
+    {
+     "id": "digital.cdr-link-clocking",
+     "type": "hard"
+    },
+    {
+     "id": "pll.modeling-verification",
+     "type": "soft"
+    },
+    {
+     "id": "adc.modeling-verification",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "Speedup",
+     "meaning": "Behavioral vs SPICE speedup",
+     "unit": "x"
+    },
+    {
+     "symbol": "FC",
+     "meaning": "Scan fault coverage",
+     "unit": "%"
+    },
+    {
+     "symbol": "DL",
+     "meaning": "Defect level (escaped faulty dies)",
+     "unit": "DPM"
+    }
+   ],
+   "checkpoint": {
+    "q": "If fab yield is `Y = 0.90` and test fault coverage is `FC = 99.0%`, estimate the defect level `DL` in `DPM`.",
+    "a": "`1 - 0.90^0.01 = 1 - 0.99895 ≈ 0.00105 = 1,053 DPM`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "digital.cdr-link-clocking",
+   "domain": "digital",
+   "stage": 50,
+   "title_en": "Clock and Data Recovery, Jitter Transfer, and Jitter Tolerance",
+   "title_zh": "时钟数据恢复（CDR）、抖动传递与抖动容限",
+   "status": "draft",
+   "file": "content/digital/cdr-link-clocking.md",
+   "prereqs": [
+    {
+     "id": "digital.serdes-equalization",
+     "type": "hard"
+    },
+    {
+     "id": "pll.loop-dynamics-stability",
+     "type": "soft"
+    },
+    {
+     "id": "pll.loop-bandwidth-tradeoff",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "f_CDR",
+     "meaning": "CDR loop bandwidth",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "TJ",
+     "meaning": "Total jitter at target BER",
+     "unit": "s"
+    },
+    {
+     "symbol": "JTOL",
+     "meaning": "Jitter tolerance",
+     "unit": "UI_pp"
+    }
+   ],
+   "checkpoint": {
+    "q": "If a `10 Gb/s` link (`1 UI = 100 ps`) has `DJ = 20 ps` and `RJ_rms = 2.0 ps`, what is `TJ` at `BER = 10^-12` and how much horizontal eye margin remains?",
+    "a": "`TJ = 20 + 14.06 * 2.0 = 48.1 ps`, leaving `100 - 48.1 = 51.9 ps` = `0.519 UI`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "digital.clock-tree-cdc",
+   "domain": "digital",
+   "stage": 10,
+   "title_en": "Clock Tree Synthesis, Jitter, and Clock-Domain Crossing",
+   "title_zh": "时钟树综合（CTS）、抖动预算与跨时钟域（CDC）",
+   "status": "draft",
+   "file": "content/digital/clock-tree-cdc.md",
+   "prereqs": [
+    {
+     "id": "digital.static-timing-analysis",
+     "type": "hard"
+    },
+    {
+     "id": "pll.phase-noise-and-jitter",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "MTBF",
+     "meaning": "Mean time between synchronizer failures",
+     "unit": "s"
+    },
+    {
+     "symbol": "tau_m",
+     "meaning": "Flip-flop metastability resolution constant",
+     "unit": "s"
+    },
+    {
+     "symbol": "T_res",
+     "meaning": "Available metastability settling window",
+     "unit": "s"
+    }
+   ],
+   "checkpoint": {
+    "q": "Why does a Gray-code counter safely cross an asynchronous clock domain inside an async FIFO while a standard binary counter does not?",
+    "a": "Adjacent Gray-code states differ by **only 1 bit**, so a missed/uncertain transition can only resolve to either the old count or the new count — never a corrupted intermediate value."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "digital.cmos-inverter-delay",
+   "domain": "digital",
+   "stage": 1,
+   "title_en": "CMOS Gate Delay, Logical Effort, and Dynamic Power",
+   "title_zh": "CMOS 逻辑门延时、逻辑努力与动态功耗",
+   "status": "draft",
+   "file": "content/digital/cmos-inverter-delay.md",
+   "prereqs": [
+    {
+     "id": "digital.landscape",
+     "type": "soft"
+    },
+    {
+     "id": "analog.mos-physics-biasing",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "t_pd",
+     "meaning": "Propagation delay",
+     "unit": "s"
+    },
+    {
+     "symbol": "g",
+     "meaning": "Logical effort",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "F",
+     "meaning": "Path effort",
+     "unit": "dimensionless"
+    }
+   ],
+   "checkpoint": {
+    "q": "In a 3-stage inverter chain (`G = 1, B = 1, p_inv = 1`) driving electrical effort `H = 64`, what are the optimal stage effort `f_opt` and total normalized delay `D_min`?",
+    "a": "`f_opt = 64^(1/3) = 4.0`, `D_min = 3 * 4.0 + 3 * 1.0 = 15.0 tau`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "digital.high-speed-io-channels",
+   "domain": "digital",
+   "stage": 50,
+   "title_en": "High-Speed Channel Loss, ISI, and Pulse Response",
+   "title_zh": "高速信道损耗、码间串扰（ISI）与脉冲响应",
+   "status": "draft",
+   "file": "content/digital/high-speed-io-channels.md",
+   "prereqs": [
+    {
+     "id": "digital.interconnect-rc-crosstalk",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "UI",
+     "meaning": "Unit interval (1 / data rate)",
+     "unit": "s"
+    },
+    {
+     "symbol": "f_Nyq",
+     "meaning": "Nyquist frequency for NRZ (R_b / 2)",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "h_k",
+     "meaning": "Sampled pulse-response cursors",
+     "unit": "V"
+    }
+   ],
+   "checkpoint": {
+    "q": "A `±1` NRZ channel has main cursor `h_0 = 0.30 V`, pre-cursor `h_-1 = 0.03 V`, and post-cursors `h_1 = 0.12 V, h_2 = 0.04 V`. What is the worst-case vertical eye height `EH_wc`?",
+    "a": "`2 * (0.30 - (0.03 + 0.12 + 0.04)) = 2 * 0.11 = 0.22 Vpp`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "digital.interconnect-rc-crosstalk",
+   "domain": "digital",
+   "stage": 10,
+   "title_en": "On-Chip Interconnect RC Delay, Crosstalk, and Repeaters",
+   "title_zh": "片上互连 RC 延迟、串扰与中继器插入",
+   "status": "draft",
+   "file": "content/digital/interconnect-rc-crosstalk.md",
+   "prereqs": [
+    {
+     "id": "digital.cmos-inverter-delay",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "t_wire",
+     "meaning": "Distributed wire RC delay",
+     "unit": "s"
+    },
+    {
+     "symbol": "R_w",
+     "meaning": "Total wire resistance",
+     "unit": "Ohm"
+    },
+    {
+     "symbol": "C_w",
+     "meaning": "Total wire capacitance",
+     "unit": "F"
+    }
+   ],
+   "checkpoint": {
+    "q": "If an unbuffered wire's length `L` triples (same metal layer width and spacing), by what factor does its distributed RC delay `t_wire` increase?",
+    "a": "`3^2 = 9×`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "digital.landscape",
+   "domain": "digital",
+   "stage": 0,
+   "title_en": "Digital and SoC Landscape: PPA and RTL-to-GDSII",
+   "title_zh": "数字与系统集成全景：PPA 与 RTL-to-GDSII",
+   "status": "draft",
+   "file": "content/digital/landscape.md",
+   "prereqs": [],
+   "symbols": [
+    {
+     "symbol": "P_tot",
+     "meaning": "Total chip power dissipation",
+     "unit": "W"
+    },
+    {
+     "symbol": "f_clk",
+     "meaning": "System clock frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "V_DD",
+     "meaning": "Core supply voltage",
+     "unit": "V"
+    }
+   ],
+   "checkpoint": {
+    "q": "If `V_DD` is reduced from `1.0 V` to `0.8 V` at fixed `alpha`, `C_tot`, and `f_clk`, by what percentage does dynamic switching power `P_dyn` drop?",
+    "a": "`1 - 0.8^2 = 0.36`, i.e. a **`36%`** reduction!"
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "digital.memory-sram-basics",
+   "domain": "digital",
+   "stage": 50,
+   "title_en": "6T SRAM Cell, Read/Write Margin, and Sense Amplifiers",
+   "title_zh": "6T SRAM 单元、读写裕度（SNM）与外围灵敏放大",
+   "status": "draft",
+   "file": "content/digital/memory-sram-basics.md",
+   "prereqs": [
+    {
+     "id": "digital.cmos-inverter-delay",
+     "type": "hard"
+    },
+    {
+     "id": "analog.differential-pairs",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "SNM",
+     "meaning": "Static noise margin",
+     "unit": "V"
+    },
+    {
+     "symbol": "C_BL",
+     "meaning": "Bitline capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "Delta V_BL",
+     "meaning": "Minimum sense-amp differential swing",
+     "unit": "V"
+    }
+   ],
+   "checkpoint": {
+    "q": "If a bitline has `C_BL = 100 fF`, cell read current `I_cell = 25 uA`, and the sense amplifier requires `Delta V_BL = 75 mV` to overcome offset, how long must the wordline stay asserted?",
+    "a": "`100e-15 * 0.075 / 25e-6 = 300 ps`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "digital.power-integrity-ir-drop",
+   "domain": "digital",
+   "stage": 10,
+   "title_en": "Power Delivery Network, IR Drop, L di/dt Bounce, and Decap",
+   "title_zh": "供电网络（PDN）、IR 压降、L·di/dt 地弹与去耦",
+   "status": "draft",
+   "file": "content/digital/power-integrity-ir-drop.md",
+   "prereqs": [
+    {
+     "id": "digital.cmos-inverter-delay",
+     "type": "hard"
+    },
+    {
+     "id": "analog.ldo-regulator",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "Delta V_IR",
+     "meaning": "Resistive supply voltage drop",
+     "unit": "V"
+    },
+    {
+     "symbol": "L_pkg",
+     "meaning": "Package/bond-wire parasitic inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "C_decap",
+     "meaning": "On-die decoupling capacitance",
+     "unit": "F"
+    }
+   ],
+   "checkpoint": {
+    "q": "If a `1.0 A` current surge occurs over `Delta t = 250 ps` through an unbuffered `50 pH` package inductance, what peak inductive voltage bounce `L * di/dt` appears?",
+    "a": "`50e-12 * (1.0 / 0.25e-9) = 0.20 V = 200 mV`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "digital.rtl-to-gds-flow",
+   "domain": "digital",
+   "stage": 100,
+   "title_en": "Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS",
+   "title_zh": "物理实现与签核闭环：综合、布局布线、多角 STA 与 DRC/LVS",
+   "status": "draft",
+   "file": "content/digital/rtl-to-gds-flow.md",
+   "prereqs": [
+    {
+     "id": "digital.clock-tree-cdc",
+     "type": "hard"
+    },
+    {
+     "id": "digital.power-integrity-ir-drop",
+     "type": "hard"
+    },
+    {
+     "id": "analog.layout-matching-pvt",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "Util",
+     "meaning": "Standard-cell placement utilization",
+     "unit": "%"
+    },
+    {
+     "symbol": "OCV",
+     "meaning": "On-chip variation derate factor",
+     "unit": "%"
+    },
+    {
+     "symbol": "CPPR",
+     "meaning": "Clock path pessimism removal",
+     "unit": "s"
+    }
+   ],
+   "checkpoint": {
+    "q": "Why does **CPPR** (Clock Path Pessimism Removal) safely reclaim timing slack during flat OCV STA without risking silicon failure?",
+    "a": "Because the **shared trunk** upstream of the clock divergence point is the exact same physical cells at the exact same instant — they cannot simultaneously run both `+6%` slow and `-6%` fast!"
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "digital.serdes-equalization",
+   "domain": "digital",
+   "stage": 50,
+   "title_en": "SerDes Equalization: TX FFE, RX CTLE, and DFE",
+   "title_zh": "SerDes 均衡：TX FFE、RX CTLE 与判决反馈均衡（DFE）",
+   "status": "draft",
+   "file": "content/digital/serdes-equalization.md",
+   "prereqs": [
+    {
+     "id": "digital.high-speed-io-channels",
+     "type": "hard"
+    },
+    {
+     "id": "analog.feedback-stability",
+     "type": "soft"
+    },
+    {
+     "id": "adc.high-speed-gsps",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "c_k",
+     "meaning": "TX FFE tap coefficients",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "A_pk",
+     "meaning": "RX CTLE peaking boost",
+     "unit": "dB"
+    },
+    {
+     "symbol": "d_1",
+     "meaning": "First post-cursor DFE tap weight",
+     "unit": "V"
+    }
+   ],
+   "checkpoint": {
+    "q": "For a peak-constrained 2-tap TX FFE with `c_0 = +0.80` and `c_1 = -0.20` (`sum |c_k| = 1.0`), what is its de-emphasis ratio in `dB`?",
+    "a": "`20*log10(1.0 / (0.80 - 0.20)) = 20*log10(1.667) ≈ 4.44 dB`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "digital.static-timing-analysis",
+   "domain": "digital",
+   "stage": 10,
+   "title_en": "Static Timing Analysis: Setup, Hold, and Slack",
+   "title_zh": "静态时序分析（STA）：建立、保持与裕量方程",
+   "status": "draft",
+   "file": "content/digital/static-timing-analysis.md",
+   "prereqs": [
+    {
+     "id": "digital.cmos-inverter-delay",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "T_clk",
+     "meaning": "Clock period",
+     "unit": "s"
+    },
+    {
+     "symbol": "Slack",
+     "meaning": "Timing margin (positive = pass)",
+     "unit": "s"
+    },
+    {
+     "symbol": "t_skew",
+     "meaning": "Clock arrival difference (t_cap - t_launch)",
+     "unit": "s"
+    }
+   ],
+   "checkpoint": {
+    "q": "A flip-flop path has `t_cq,min = 40 ps`, `t_comb,min = 20 ps`, `t_hold = 25 ps`, `t_jitter = 15 ps`, and positive skew `t_skew = +30 ps`. Compute `Slack_hold` and state pass or fail.",
+    "a": "`(40 + 20) - (30 + 15 + 25) = 60 - 70 = -10 ps` — **FAIL** by `10 ps`!"
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
    "id": "pll.adpll-architecture",
    "domain": "pll",
    "stage": 50,
@@ -2899,7 +3402,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.loop-dynamics-stability",
     "pll.cp-pll-architecture",
-    "analog.feedback-stability"
+    "analog.feedback-stability",
+    "digital.cmos-inverter-delay",
+    "digital.interconnect-rc-crosstalk"
    ],
    "checkpoint": {
     "q": "R = 4 kohm, C = 25 pF. Tau, and time to 0.5% error?",
@@ -3283,7 +3788,8 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.divider-and-pfd",
-    "pll.adpll-architecture"
+    "pll.adpll-architecture",
+    "digital.static-timing-analysis"
    ],
    "checkpoint": {
     "q": "Edge at 500 ps, t_c2q = 35 ps. Q updates at?",
@@ -3319,7 +3825,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.background-calibration",
     "pll.adpll-architecture",
-    "adc.sar-architecture"
+    "adc.sar-architecture",
+    "digital.landscape",
+    "digital.rtl-to-gds-flow"
    ],
    "checkpoint": {
     "q": "In the example, S1 with input 0 goes to?",
@@ -3338,7 +3846,8 @@ const SILICONPATH_DATA = {
     "pll.digital-loop-filter",
     "pll.adpll-architecture",
     "adc.modeling-verification",
-    "adc.calibration-dnl-inl"
+    "adc.calibration-dnl-inl",
+    "digital.ams-soc-verification"
    ],
    "checkpoint": {
     "q": "Q4.2 (step 0.25), code 11: value?",
@@ -3375,7 +3884,9 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.tdc-fundamentals",
     "pll.adpll-architecture",
-    "adc.high-speed-gsps"
+    "adc.high-speed-gsps",
+    "digital.static-timing-analysis",
+    "digital.serdes-equalization"
    ],
    "checkpoint": {
     "q": "T_clk = 600 ps, t_su = 120 ps: max combinational delay?",
@@ -3393,7 +3904,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.tdc-fundamentals",
     "pll.divider-and-pfd",
-    "adc.comparator-design"
+    "adc.comparator-design",
+    "digital.clock-tree-cdc"
    ],
    "checkpoint": {
     "q": "P = 0.01 at t_res; doubling t_res gives?",
@@ -3412,7 +3924,10 @@ const SILICONPATH_DATA = {
     "pll.adpll-architecture",
     "pll.digital-loop-filter",
     "adc.interleaving",
-    "adc.high-speed-gsps"
+    "adc.high-speed-gsps",
+    "digital.static-timing-analysis",
+    "digital.clock-tree-cdc",
+    "digital.cdr-link-clocking"
    ],
    "checkpoint": {
     "q": "t_clk1 = 210 ps, t_clk2 = 175 ps: skew?",
@@ -3434,7 +3949,8 @@ const SILICONPATH_DATA = {
     "adc.dac-and-reference",
     "adc.high-speed-gsps",
     "analog.ldo-regulator",
-    "rf.link-budget-system"
+    "rf.link-budget-system",
+    "digital.power-integrity-ir-drop"
    ],
    "checkpoint": {
     "q": "I_sw = 10 mA, Z_p = 3 ohm, alpha = 0.5. Coupled noise?",
@@ -3455,7 +3971,8 @@ const SILICONPATH_DATA = {
     "adc.calibration-dnl-inl",
     "adc.frontier-converters",
     "analog.layout-matching-pvt",
-    "rf.frontier-mmwave"
+    "rf.frontier-mmwave",
+    "digital.rtl-to-gds-flow"
    ],
    "checkpoint": {
     "q": "80 ps delay, PVT adds 15%: new delay?",
@@ -3477,7 +3994,8 @@ const SILICONPATH_DATA = {
     "adc.dac-and-reference",
     "analog.current-mirrors",
     "analog.layout-matching-pvt",
-    "rf.transceiver-architectures"
+    "rf.transceiver-architectures",
+    "digital.memory-sram-basics"
    ],
    "checkpoint": {
     "q": "I_D = 100 uA, mismatch 3%: current difference?",
@@ -3518,7 +4036,9 @@ const SILICONPATH_DATA = {
     "adc.high-speed-gsps",
     "analog.layout-matching-pvt",
     "rf.passive-rlc-onchip",
-    "rf.lna-design"
+    "rf.lna-design",
+    "digital.interconnect-rc-crosstalk",
+    "digital.high-speed-io-channels"
    ],
    "checkpoint": {
     "q": "R_w = 25 ohm, C_p = 400 fF. tau?",
@@ -3528,9 +4048,9 @@ const SILICONPATH_DATA = {
   }
  ],
  "meta_stats": {
-  "concept_count": 60,
+  "concept_count": 72,
   "micro_count": 52,
-  "full_lesson_count": 60,
+  "full_lesson_count": 72,
   "zh_micro_count": 52,
   "pll_pdf_pages": 29,
   "vol1_pdf_pages": 24,

@@ -1,0 +1,96 @@
+{
+  "id": "digital.interconnect-rc-crosstalk",
+  "domain": "digital",
+  "stage": 10,
+  "title_zh": "片上互连 RC 延迟、串扰与中继器插入",
+  "title_en": "On-Chip Interconnect RC Delay, Crosstalk, and Repeaters",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.rc-transient-response",
+    "foundations.layout-parasitics-intuition"
+  ],
+  "symbols": [
+    { "symbol": "t_wire", "meaning": "分布 RC 互连线延时", "unit": "s" },
+    { "symbol": "R_w", "meaning": "互连线总电阻", "unit": "Ω" },
+    { "symbol": "C_w", "meaning": "互连线总电容", "unit": "F" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 在泥地里跑长跑：金属线长度翻一倍，延时直接变 4 倍！",
+      "body": [
+        "先进工艺里晶体管越来越快，但挤得越来越细的金属线却变得**又窄又阻**。一根没有缓冲的长连线同时变长了电阻 $R$ 和电容 $C$，因此延时呈**可怕的平方律 $L^2$ 暴涨**——唯一的解药是在半路每隔一段插一颗**中继器（Repeater）**，把它砍回线性 $L$！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 分布 RC 扩散延时与串扰密勒倍增",
+      "body": [
+        "单位长度电阻 $r$、电容 $c$ 的均匀分布 RC 长线（总长 $L$），50% 传输延时近似为：",
+        "$$t_{\\text{wire}} \\approx 0.38\\, r c L^2$$",
+        "等距插入 $M$ 段中继器（单级缓冲延时 $t_{\\text{buf}}$）后，总延时变为 $t_{\\text{tot}} \\approx \\frac{0.38 r c L^2}{M} + M t_{\\text{buf}}$。同时，并行紧邻金属线间的耦合电容 $C_c$ 在邻居反向翻转时受密勒效应影响等效变成 **$2 C_c$**，引发延时突变与毛刺串扰！"
+      ],
+      "worked_example": {
+        "title": "例题 · 4.0 mm 全局连线插入 4 段中继器的提速效果",
+        "problem": "全局连线 $L = 4.0\\text{ mm}$，$r = 250\\ \\Omega/\\text{mm}$，$c = 200\\text{ fF/mm}$（总 $R_w = 1000\\ \\Omega, C_w = 800\\text{ fF}$）。比较无缓冲与等距插 4 段中继器（单级 $t_{\\text{buf}} = 19\\text{ ps}$）的延时。",
+        "solution": "无缓冲：$t_{\\text{wire}} = 0.38\\times 1000\\times 800\\times 10^{-15} = \\mathbf{304\\text{ ps}}$；分为 $M = 4$ 段（每段 $1.0\\text{ mm}$）：每段线延时骤降 $16\\times$ 至 $19.0\\text{ ps}$，总延时 $t_{\\text{tot}} = 4\\times (19.0 + 19.0) = \\mathbf{152\\text{ ps}}$（提速 **$2.0\\times$**）！",
+        "remark": "因此现代高层厚金属（Global Metal）专门留给长距离时钟、总线与低阻供电干道。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：以为工艺微缩会让所有延时都变快",
+      "items": [
+        {
+          "bait": "“从 28 nm 升级到 3 nm，逻辑门快了那么多，全局跨核总线延时也一定等比例缩短！”",
+          "truth": "错！微缩虽然缩窄了栅延时，却让细间距局部金属线的单位电阻 $r$ 急剧攀升，**互连 RC 延迟反而在先进节点主导了关键路径**，敏感模拟/时钟走线必须做好地屏蔽防串扰。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "一根无缓冲的均匀片上金属线长度 $L$ 变为原来的 3 倍（线宽间距不变），其分布 RC 延时 $t_{\\text{wire}}$ 变为原来的几倍？",
+      "answer": 9,
+      "tolerance": 0.1,
+      "unit": "倍",
+      "explanation": "$t_{\\text{wire}} \\propto L^2$，故 $3^2 = 9$ 倍。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "已知 $R_w = 1000\\ \\Omega, C_w = 800\\text{ fF}$，按 $t_{\\text{wire}} = 0.38 R_w C_w$ 计算无缓冲 50% 传输延时是多少 ps？",
+      "answer": 304,
+      "tolerance": 2,
+      "unit": "ps",
+      "explanation": "$0.38 \\times 1000 \\times 0.8\\text{ ps} = 304\\text{ ps}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "在紧邻并行的两条金属线间，如果干扰线（Aggressor）与受害线（Victim）**同时反向翻转**，耦合电容 $C_c$ 的等效密勒电容变成多少？",
+      "options": ["0", "$0.5 C_c$", "$1 C_c$", "$2 C_c$（明显拉长受害线延时）"],
+      "answer": 3,
+      "explanation": "两端压摆反向叠加使瞬态位移电流翻倍，等效电容增大至 $2 C_c$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "沿着超长片上全局连线等距插入中继器（Repeater）的本质作用是什么？",
+      "options": [
+        "把延时随长度 $L^2$ 的平方恶化拆成多段，转化为近似线性 $L$ 增长",
+        "让电阻彻底归零",
+        "省去全部电源线",
+        "降低芯片面积到零"
+      ],
+      "answer": 0,
+      "explanation": "分段斩断 RC 乘积累积，用少量缓冲门延时换取大幅总延时缩减。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["digital.high-speed-io-channels"]
+}

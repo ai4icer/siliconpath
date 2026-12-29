@@ -1,0 +1,106 @@
+{
+  "id": "digital.memory-sram-basics",
+  "domain": "digital",
+  "stage": 50,
+  "title_zh": "6T SRAM 单元、读写裕度（SNM）与外围灵敏放大",
+  "title_en": "6T SRAM Cell, Read/Write Margin, and Sense Amplifiers",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.device-mismatch",
+    "foundations.differential-pair-gain"
+  ],
+  "symbols": [
+    { "symbol": "SNM", "meaning": "静态噪声裕度", "unit": "V" },
+    { "symbol": "C_BL", "meaning": "位线总寄生电容", "unit": "F" },
+    { "symbol": "Delta V_BL", "meaning": "灵敏放大器触发最小差分摆幅", "unit": "V" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 让几微安的小单元去拉干整根位线太慢了，灵敏放大器听“耳语”就够！",
+      "body": [
+        "一颗现代 SoC 的缓存里塞着数千万个极小尺寸的 **6T SRAM** 比特单元。如果每次读数据都傻等这颗小管子把重重的位线电容 $C_{\\text{BL}}$ 从 $0.8\\text{ V}$ 放光到 $0\\text{ V}$，速度和功耗都会直接爆炸。外围的**差分灵敏放大器（Sense Amplifier）**只要听到一对互补位线拉开 **$60\\text{–}100\\text{ mV}$** 的微小压差，瞬间就能把它正反馈拉到满摆幅！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 读稳定（CR）vs 写能力（PR）与小摆幅读出提速",
+      "body": [
+        "6T 单元由交叉耦合反相器（`PU`/`PD`）和两颗访问管（`AX`）组成，天生面临左右互搏：",
+        "- **读稳定**（单元比 $\\text{CR} = (W/L)_{\\text{PD}}/(W/L)_{\\text{AX}} > 1$）：防止预充高位线把存着的 `'0'` 节点抬高误翻转；",
+        "- **写能力**（上拉比 $\\text{PR} = (W/L)_{\\text{PU}}/(W/L)_{\\text{AX}} < 1$）：让写驱动把 `'1'` 节点顺利拉下来；",
+        "- **小摆幅位线延时近似**：$t_{\\text{BL}} \\approx C_{\\text{BL}} \\cdot \\Delta V_{\\text{BL}} / I_{\\text{cell}}$。"
+      ],
+      "worked_example": {
+        "title": "例题 · 灵敏放大器 80 mV 触发提速 10 倍",
+        "problem": "$V_{\\text{DD}} = 0.80\\text{ V}$、$C_{\\text{BL}} = 120\\text{ fF}$、单元读电流 $I_{\\text{cell}} = 24\\ \\mu\\text{A}$。比较满摆幅放电与灵敏放大器在 $\\Delta V_{\\text{BL}} = 80\\text{ mV}$ 触发的位线建立时间。",
+        "solution": "满摆幅：$t_{\\text{full}} = 120\\times 10^{-15}\\times 0.80 / (24\\times 10^{-6}) = \\mathbf{4.0\\text{ ns}}$；灵敏放大器：$t_{\\text{sa}} = 120\\times 10^{-15}\\times 0.080 / (24\\times 10^{-6}) = \\mathbf{400\\text{ ps}}$（提速 **$10\\times$** 且位线动态功耗同步骤降）。",
+        "remark": "SRAM 位单元面积接近工艺极限，阈值失配（Pelgrom 定律）直接卡住千万比特阵列里的 $>6\\sigma$ **静态噪声裕度（SNM）良率**！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：以为 SRAM 是纯数字模块",
+      "items": [
+        {
+          "bait": "“SRAM 存的是 0 和 1，完全不用懂模拟失调、匹配和差分放大！”",
+          "truth": "错！**灵敏放大器输入失调、位线电容串扰与百万单元 $6\\sigma$ 阈值失配全是硬核模拟问题**；而且盲目加强访问管 `AX` 会帮写入却毁掉读稳定，先进工艺必须搭配负位线/字线欠压等读写辅助电路。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "位线电容 $C_{\\text{BL}} = 100\\text{ fF}$，单元读电流 $I_{\\text{cell}} = 25\\ \\mu\\text{A}$，灵敏放大器需要 $\\Delta V_{\\text{BL}} = 75\\text{ mV}$ 触发压差，位线放电时间是多少 ps？",
+      "answer": 300,
+      "tolerance": 5,
+      "unit": "ps",
+      "explanation": "$100\\times 10^{-15} \\times 0.075 / (25\\times 10^{-6}) = 3.0\\times 10^{-10}\\text{ s} = 300\\text{ ps}$。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "在 6T SRAM 单元里，加强访问管 `AX`（增大其 $W/L$）会对“读稳定”和“写能力”造成什么相反影响？",
+      "options": [
+        "同时改善读稳定与写能力",
+        "改善写能力，但恶化读稳定（存储 `'0'` 节点更容易被预充位线抬高翻转）",
+        "改善读稳定，但恶化写能力",
+        "两者都无影响"
+      ],
+      "answer": 1,
+      "explanation": "读写共享同一对 `AX` 管，这是 6T 单元最核心的矛盾。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "灵敏放大器（Sense Amplifier）最核心的电路价值是什么？",
+      "options": [
+        "把 6T 单元变成 12T 单元",
+        "在位线只拉开几十毫伏小摆幅时即快速再生锁存到满摆幅，同时大幅提速并降低位线功耗",
+        "完全消除晶体管失配",
+        "取消字线控制"
+      ],
+      "answer": 1,
+      "explanation": "小摆幅差分检测是所有高速大容量 SRAM/DRAM 读出通路的灵魂。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "为什么大容量 SRAM 阵列的最小工作电压 $V_{\\min}$ 往往取决于极少数“尾巴单元”？",
+      "options": [
+        "因为供电电源只接了最后一行",
+        "因为千万颗最小尺寸单元中遵循高斯失配分布，最极端 $6\\sigma$ 失配单元最先发生读翻转或写失败",
+        "因为金属电阻为负数",
+        "因为字线电容为零"
+      ],
+      "answer": 1,
+      "explanation": "数组规模越大，遇到的极值失配 $\\sigma$ 倍数越高，必须留足良率裕度。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["digital.rtl-to-gds-flow"]
+}
