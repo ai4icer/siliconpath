@@ -93,10 +93,10 @@ const qTest = {
 assert.deepStrictEqual(dueReviewItems(qTest, t0 + 10000), ["a", "b"]);
 
 // ============================================================================
-// 3. L3 Physics Model Assertions (all 7 real-time Canvas models across 5 volumes)
+// 3. L3 Physics Model Assertions (all 9 real-time Canvas models across 5 volumes)
 // ============================================================================
 const animList = anim.list();
-assert.strictEqual(animList.length, 7, `expected 7 animations, got ${animList.length}`);
+assert.strictEqual(animList.length, 9, `expected 9 animations, got ${animList.length}`);
 const animIds = new Set(animList.map(x => x.id));
 const P = anim.physics;
 
@@ -141,6 +141,22 @@ for (const order of [0, 1, 2]) {
 }
 const sd64 = P.sigmaDeltaModel({ order: 2, osr: 64, amp: 0.5, nFft: 1024 });
 assert(Math.abs(sd64.sqnrIdealDb - 85.2) <= 0.5, `SD L=2 OSR=64 sqnr=${sd64.sqnrIdealDb}`);
+
+// 3.3b sarCdacModel (4-bit worked example 1.0V @ 1.6V -> 1010 + MSB reference droop missing codes)
+const sarEx = P.sarCdacModel({ vrefV: 1.6, bits: 4, vinV: 1.0, msbDroopPct: 0, compOffsetMv: 0 });
+assert.strictEqual(sarEx.binaryStr, "1010", `4-bit SAR 1.0V/1.6V must yield 1010, got ${sarEx.binaryStr}`);
+assert.strictEqual(sarEx.missingCodeCount, 0, "ideal SAR must have 0 missing codes");
+const sarDroop = P.sarCdacModel({ vrefV: 1.6, bits: 6, vinV: 0.76, msbDroopPct: 10.0, compOffsetMv: 0 });
+assert(sarDroop.missingCodeCount >= 2, `10% MSB droop on 6-bit SAR must cause >=2 missing codes, got ${sarDroop.missingCodeCount}`);
+assert(Math.abs(sarDroop.minDnlLsb - (-1.0)) < 1e-6, `missing code must show DNL = -1.0 LSB, got ${sarDroop.minDnlLsb}`);
+
+// 3.4b smithMatchModel (2.4 GHz 250 Ohm -> 50 Ohm L-match worked example: Qm=2, Cp=530.5fF, Ls=6.63nH)
+const smIdeal = P.smithMatchModel({ f0Ghz: 2.4, z0: 50, rlOhm: 250, xlOhm: 0, shuntCapFf: 530.52, seriesIndNh: 6.6315, indQ: 15 });
+const smLossy = P.smithMatchModel({ f0Ghz: 2.4, z0: 50, rlOhm: 250, xlOhm: 0, shuntCapFf: 530.52, seriesIndNh: 6.6315, indQ: 5 });
+assert(Math.abs(smIdeal.qm - 2.0) < 1e-6, `250->50 Ohm Qm must be 2.0, got ${smIdeal.qm}`);
+assert(smIdeal.s11LosslessDb < -40, `exact lossless L-match must achieve S11 < -40 dB, got ${smIdeal.s11LosslessDb}`);
+assert(smIdeal.s11Db < -20, `Q=15 L-match must achieve S11 < -20 dB, got ${smIdeal.s11Db}`);
+assert(smLossy.ilDb > smIdeal.ilDb + 0.5, `Q=5 inductor must incur >0.5 dB more insertion loss than Q=15 (${smLossy.ilDb} vs ${smIdeal.ilDb})`);
 
 // 3.5 rfCascadeModel
 const rf1 = P.rfCascadeModel({ preLossDb: 1.5, lnaGainDb: 16, lnaNfDb: 2.0, lnaIip3Dbm: -2.0, mixerNfDb: 11.0, mixerGainDb: 6.0, mixerIip3Dbm: 10.0, pinDbm: -28, bwMhz: 20 });
@@ -245,7 +261,7 @@ const totalQuizzes = lessonQuizCount + microQuizCount;
 assert.strictEqual(lessonQuizCount, 288, `expected 288 lesson quizzes, got ${lessonQuizCount}`);
 assert.strictEqual(microQuizCount, 52, `expected 52 micro quizzes, got ${microQuizCount}`);
 assert.strictEqual(totalQuizzes, 340, `expected 340 total quizzes, got ${totalQuizzes}`);
-assert.strictEqual(animMounts, 15, `expected 15 anim_slot mounts, got ${animMounts}`);
+assert.strictEqual(animMounts, 19, `expected 19 anim_slot mounts, got ${animMounts}`);
 
 // ============================================================================
 // 5. Bilingual Instant Search & Alias Recall Audit
@@ -320,6 +336,6 @@ expCards.forEach(c => {
 
 console.log(
   `PASS (test_platform): 5/5 capstone paths, review 1/3/7/21d ok, ` +
-  `7/7 L3 physics models ok, 72 lessons + 52 micro = ${totalQuizzes} auto-graded quizzes ok ` +
+  `9/9 L3 physics models ok, 72 lessons + 52 micro = ${totalQuizzes} auto-graded quizzes ok ` +
   `(figs=${figRefs}, animMounts=${animMounts}, search=${SEARCH_CASES.length}/${SEARCH_CASES.length}, aiAudits=${AiLab.FAULT_CHALLENGES.length}/5, expCards=${expCards.length})`
 );

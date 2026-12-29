@@ -61,6 +61,11 @@
           "caption": "图：源极电感退化 Cascode LNA 电路与 (+jωLs)×(gm/jωCgs) 消频变出零热噪 50 Ω 实部的三步推导。"
         }
       ],
+      "anim_slot": {
+        "id": "smith-l-match",
+        "title": "50 Ω 输入匹配 Smith Chart 轨迹与片上低 Q 电感插损（直接恶化 NF）仿真",
+        "description": "点击“低 Q 片上电感损耗 (Q=5)”预设，体会为什么端口 |S₁₁| 看似匹配完美，低 Q 片上匹配电感的欧姆插损仍会 1:1 恶化 LNA 噪声系数。"
+      },
       "worked_example": {
         "title": "例题 · 5.0 GHz 源极退化 LNA 电感速算",
         "problem": "设计 $5.0\\text{ GHz}$ 的 $50\\ \\Omega$ 匹配 LNA（无损理想模型，$\\omega_0 = 3.142\\times 10^{10}\\text{ rad/s}$），输入管 $g_m = 25.0\\text{ mS}$、$C_{gs} = 200\\text{ fF}$（$f_T \\approx 19.9\\text{ GHz}$）。求 $L_s$ 与 $L_g$。",

@@ -68,7 +68,12 @@
           "src": "book/figs/fig_v4_1-lmatch-smith.svg",
           "caption": "图：L 型无损 LC 串并阻抗缩放网络与 Smith Chart 两步走回 50 Ω 无反射圆心。"
         }
-      ]
+      ],
+      "anim_slot": {
+        "id": "smith-l-match",
+        "title": "50 Ω Smith Chart 阻抗轨迹与 L 型无源匹配带宽仿真",
+        "description": "拖动负载电阻 R_L、并联电容 C_p、串联电感 L_s 与片上电感 Q 值，实时观察等电导圆 + 等电阻圆两步归心轨迹、−10 dB 匹配带宽与插损。"
+      }
     },
     {
       "kind": "callout_warning",

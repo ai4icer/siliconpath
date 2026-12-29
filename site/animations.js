@@ -60,11 +60,25 @@
       subtitle_en: "Nyquist alias folding, ±0.5 LSB error band & 256-pt DFT noise floor",
     },
     {
+      id: "sar-cdac-search",
+      title: "SAR ADC 二分搜索、CDAC 电荷重分配与基准塌陷失码仿真",
+      title_en: "SAR ADC Binary Search, CDAC Charge Redistribution & Missing Codes",
+      subtitle: "逐拍二分试探电压收敛与 MSB 基准未建立引发中点跳码（DNL = −1 LSB）",
+      subtitle_en: "Cycle-by-cycle DAC bit trials & mid-scale missing codes from MSB reference droop",
+    },
+    {
       id: "sigma-delta-shaping",
       title: "Sigma-Delta 调制与噪声整形仿真",
       title_en: "Sigma-Delta Modulation & Noise Shaping",
       subtitle: "1-bit 脉冲密度流、NTF (1−z⁻¹)^L 推噪与 OSR/ENOB 实时权衡",
       subtitle_en: "1-bit pulse density stream, NTF (1−z⁻¹)^L shaping & OSR/ENOB trade-off",
+    },
+    {
+      id: "smith-l-match",
+      title: "50 Ω Smith Chart 阻抗轨迹与 L 型无源匹配带宽仿真",
+      title_en: "50 Ω Smith Chart Impedance Trajectory & L-Match S11 Bandwidth",
+      subtitle: "等电导圆并联 C + 等电阻圆串联 L 两步归心与片上电感有限 Q 插损",
+      subtitle_en: "Constant-g shunt C + constant-r series L arcs to 50 Ω & finite-Q insertion loss",
     },
     {
       id: "rf-link-linearity",
@@ -961,7 +975,183 @@
     };
   }
 
-  const physics = { millerBodeModel, pllLockModel, phaseNoiseModel, samplingModel, sigmaDeltaModel, rfCascadeModel, serdesEyeModel };
+  function sarCdacModel(opts) {
+    const o = opts || {};
+    const vrefV = o.vrefV != null ? o.vrefV : 1.6;
+    const bits = Math.max(3, Math.min(7, Math.round(o.bits != null ? o.bits : 4)));
+    const vinV = Math.max(0, Math.min(vrefV * 0.999, o.vinV != null ? o.vinV : 1.0));
+    const msbDroopPct = Math.max(0, Math.min(18, o.msbDroopPct != null ? o.msbDroopPct : 0));
+    const compOffsetMv = o.compOffsetMv != null ? o.compOffsetMv : 0;
+
+    const nCodes = 1 << bits;
+    const lsbV = vrefV / nCodes;
+    const offV = compOffsetMv * 1e-3;
+
+    function convertVoltage(vIn) {
+      let code = 0;
+      const trials = [];
+      for (let k = 0; k < bits; k++) {
+        const weightCode = 1 << (bits - 1 - k);
+        const candCode = code | weightCode;
+        const effVref = k === 0 ? vrefV * (1 - msbDroopPct / 100) : vrefV;
+        const vTrial = (candCode / nCodes) * effVref;
+        const vxTop = vTrial - vIn;
+        const keep = (vIn + offV) >= vTrial ? 1 : 0;
+        if (keep) code = candCode;
+        trials.push({
+          cycle: k + 1,
+          bitPos: bits - 1 - k,
+          vTrial,
+          vxTop,
+          keep,
+          settledVdac: (code / nCodes) * vrefV,
+        });
+      }
+      const binaryStr = code.toString(2).padStart(bits, "0");
+      return { code, binaryStr, vOutIdeal: (code / nCodes) * vrefV, trials };
+    }
+
+    const single = convertVoltage(vinV);
+    const nRamp = nCodes * 32;
+    const counts = new Int32Array(nCodes);
+    const staircase = [];
+    const stride = Math.max(1, Math.floor(nRamp / 180));
+    for (let i = 0; i < nRamp; i++) {
+      const v = (i + 0.5) / nRamp * vrefV;
+      const c = convertVoltage(v).code;
+      counts[c]++;
+      if (i % stride === 0) staircase.push({ v, code: c });
+    }
+
+    const idealHits = 32;
+    let maxPosDnlLsb = 0;
+    let minDnlLsb = 0;
+    let missingCodeCount = 0;
+    for (let c = 1; c < nCodes - 1; c++) {
+      const d = (counts[c] - idealHits) / idealHits;
+      if (d > maxPosDnlLsb) maxPosDnlLsb = d;
+      if (d < minDnlLsb) minDnlLsb = d;
+      if (counts[c] === 0) missingCodeCount++;
+    }
+
+    return {
+      vrefV, bits, nCodes, lsbV, vinV, msbDroopPct, compOffsetMv,
+      code: single.code, binaryStr: single.binaryStr,
+      vOutIdeal: single.vOutIdeal,
+      quantErrMv: (single.vOutIdeal - vinV) * 1000,
+      trials: single.trials,
+      staircase, maxPosDnlLsb, minDnlLsb, missingCodeCount,
+    };
+  }
+
+  function smithMatchModel(opts) {
+    const o = opts || {};
+    const f0Ghz = o.f0Ghz != null ? o.f0Ghz : 2.4;
+    const z0 = o.z0 != null ? o.z0 : 50;
+    const rlOhm = Math.max(5, Math.min(400, o.rlOhm != null ? o.rlOhm : 250));
+    const xlOhm = Math.max(-180, Math.min(180, o.xlOhm != null ? o.xlOhm : 0));
+    const shuntCapFf = Math.max(0, Math.min(3500, o.shuntCapFf != null ? o.shuntCapFf : 530.5));
+    const seriesIndNh = Math.max(0, Math.min(22, o.seriesIndNh != null ? o.seriesIndNh : 6.63));
+    const indQ = Math.max(3, Math.min(60, o.indQ != null ? o.indQ : 15));
+
+    const w0 = 2 * Math.PI * f0Ghz * 1e9;
+
+    function cDiv(ar, ai, br, bi) {
+      const den = Math.max(1e-30, br * br + bi * bi);
+      return [(ar * br + ai * bi) / den, (ai * br - ar * bi) / den];
+    }
+    function zToGamma(zr, zi) {
+      return cDiv(zr - z0, zi, zr + z0, zi);
+    }
+
+    const zMag2 = rlOhm * rlOhm + xlOhm * xlOhm;
+    const gL = rlOhm / zMag2;
+    const bL = -xlOhm / zMag2;
+    const rpLoad = 1 / gL;
+    let idealCapFf = 0;
+    let idealIndNh = 0;
+    const canDownMatch = rpLoad >= z0;
+    if (canDownMatch) {
+      const bTot = Math.sqrt(Math.max(0, gL / z0 - gL * gL));
+      const bC = Math.max(0, bTot - bL);
+      idealCapFf = (bC / w0) * 1e15;
+      const [, zMidIdealI] = cDiv(1, 0, gL, bL + bC);
+      idealIndNh = (Math.max(0, -zMidIdealI) / w0) * 1e9;
+    }
+    const qm = canDownMatch ? Math.sqrt(Math.max(0, rpLoad / z0 - 1)) : 0;
+
+    function evalAtFreq(fGhz, useIdealLossless) {
+      const w = 2 * Math.PI * fGhz * 1e9;
+      const bCap = w * (shuntCapFf * 1e-15);
+      const yMidR = gL;
+      const yMidI = bL + bCap;
+      const [zMidR, zMidI] = cDiv(1, 0, yMidR, yMidI);
+      const xInd = w * (seriesIndNh * 1e-9);
+      const rInd = useIdealLossless ? 0 : (xInd / indQ);
+      const zinR = zMidR + rInd;
+      const zinI = zMidI + xInd;
+      const [gr, gi] = zToGamma(zinR, zinI);
+      const gMag = Math.min(0.9999, Math.hypot(gr, gi));
+      const s11Db = 20 * Math.log10(Math.max(1e-5, gMag));
+      const mismatchFactor = 1 - gMag * gMag;
+      const ohmicEff = zinR > 1e-9 ? (zMidR / zinR) : 1;
+      const totalTrans = Math.max(1e-6, mismatchFactor * ohmicEff);
+      const ilDb = -10 * Math.log10(totalTrans);
+      return { fGhz, zinR, zinI, zMidR, zMidI, gr, gi, gMag, s11Db, ilDb };
+    }
+
+    const center = evalAtFreq(f0Ghz, false);
+    const centerLossless = evalAtFreq(f0Ghz, true);
+    const vswr = (1 + center.gMag) / Math.max(1e-4, 1 - center.gMag);
+
+    const nArc = 36;
+    const arcShunt = [];
+    for (let i = 0; i <= nArc; i++) {
+      const bStep = w0 * (shuntCapFf * 1e-15) * (i / nArc);
+      const [zr, zi] = cDiv(1, 0, gL, bL + bStep);
+      const [gr, gi] = zToGamma(zr, zi);
+      arcShunt.push({ gr, gi, zr, zi });
+    }
+    const zMid0 = arcShunt[arcShunt.length - 1];
+    const arcSeries = [];
+    for (let i = 0; i <= nArc; i++) {
+      const xStep = w0 * (seriesIndNh * 1e-9) * (i / nArc);
+      const rStep = xStep / indQ;
+      const zr = zMid0.zr + rStep;
+      const zi = zMid0.zi + xStep;
+      const [gr, gi] = zToGamma(zr, zi);
+      arcSeries.push({ gr, gi, zr, zi });
+    }
+    const [gLoadR, gLoadI] = zToGamma(rlOhm, xlOhm);
+
+    const fStart = 1.0, fStop = 3.8, nSweep = 140;
+    const freqSweep = [];
+    let bwLow = null, bwHigh = null;
+    for (let i = 0; i <= nSweep; i++) {
+      const f = fStart + (fStop - fStart) * (i / nSweep);
+      const pt = evalAtFreq(f, false);
+      freqSweep.push(pt);
+      if (pt.s11Db <= -10) {
+        if (bwLow === null) bwLow = f;
+        bwHigh = f;
+      }
+    }
+    const bw10dBMHz = (bwLow !== null && bwHigh !== null) ? Math.round((bwHigh - bwLow) * 1000) : 0;
+
+    return {
+      f0Ghz, z0, rlOhm, xlOhm, shuntCapFf, seriesIndNh, indQ,
+      canDownMatch, idealCapFf, idealIndNh, qm,
+      zinR: center.zinR, zinI: center.zinI,
+      gammaMag: center.gMag, s11Db: center.s11Db, s11LosslessDb: centerLossless.s11Db,
+      vswr, ilDb: center.ilDb, bw10dBMHz,
+      gammaLoad: { gr: gLoadR, gi: gLoadI },
+      gammaMid: { gr: zMid0.gr, gi: zMid0.gi },
+      gammaIn: { gr: center.gr, gi: center.gi },
+      arcShunt, arcSeries, freqSweep,
+    };
+  }
+
+  const physics = { millerBodeModel, pllLockModel, phaseNoiseModel, samplingModel, sarCdacModel, sigmaDeltaModel, smithMatchModel, rfCascadeModel, serdesEyeModel };
 
   // Expose immediately for Node unit tests
   if (typeof module !== "undefined" && module.exports) {
@@ -1155,19 +1345,31 @@
   };
 
   const EN_DEFAULT_TITLES = {
+    "两级 Miller Op-Amp 极点分裂、RHP 零点与阶跃响应": "Two-Stage Miller Op-Amp Pole Splitting, RHP Zero & Step Response",
+    "两级 Miller Op-Amp 极点分裂与重容性负载稳定性仿真": "Two-Stage Miller Op-Amp Pole Splitting & Heavy-Load Stability",
     "PLL 频率跳变锁定过程": "PLL Frequency-Step Lock Transient",
     "相位噪声带宽分工与实时积分抖动": "Phase Noise & Loop-Bandwidth Trade-off",
     "采样混叠折叠与量化阶梯仿真": "Sampling, Aliasing & Quantization Staircase",
+    "SAR ADC 二分搜索、CDAC 电荷重分配与基准塌陷失码仿真": "SAR ADC Binary Search, CDAC Redistribution & Missing Codes",
+    "SAR 静态传输阶梯、中点 DNL = −1 LSB 丢码与失调仿真": "SAR Static Staircase, Mid-Scale DNL = −1 LSB Missing Codes & Offset",
     "Sigma-Delta 调制与噪声整形仿真": "Sigma-Delta Modulation & Noise Shaping",
+    "50 Ω Smith Chart 阻抗轨迹与 L 型无源匹配带宽仿真": "50 Ω Smith Chart Impedance Trajectory & L-Match S11 Bandwidth",
+    "50 Ω 输入匹配 Smith Chart 轨迹与片上低 Q 电感插损（直接恶化 NF）仿真": "50 Ω Input-Match Smith Chart Trajectory & On-Chip Inductor-Q Insertion Loss",
     "RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）仿真": "RF Receiver Cascade Friis NF & Two-Tone IIP3 / SFDR",
     "高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图仿真": "High-Speed SerDes Channel Loss, CTLE/DFE & Eye Diagram",
   };
 
   const EN_DEFAULT_DESCS = {
+    "拖动补偿电容 C_c、消零电阻 R_z、第二级跨导 g_m2 与负载电容 C_L，实时观察极点分裂、RHP 零点吞噬相位裕度及闭环单位增益阶跃振铃。": "Drag Miller C_c, nulling R_z, stage-2 g_m2, and load C_L to watch pole splitting, RHP-zero phase lag, and unity-gain step settling live.",
+    "尝试点击“重容性负载危机 (C_L=24 pF)”预设或拉大 C_L，直观验证为什么两级 Miller Op-Amp 在大容性负载下次极点压迫 UGBW 引发振铃。": "Select 'Heavy Load (C_L=24 pF)' or sweep C_L to verify why large capacitive loads push f_p2 down toward UGBW and cause ringing in two-stage Miller op-amps.",
     "拖动带宽、阻尼因子与目标频跳，实时观察控制电压、相位误差与锁相表盘如何收敛。": "Drag loop bandwidth, damping factor, and frequency step to watch V_ctrl, phase error, and lock convergence live.",
     "拖动环路带宽 f_BW，观察带内参考低通、带外 VCO 高通的合成曲线，以及总积分抖动呈现的 U 形谷底。": "Sweep loop bandwidth f_BW to observe low-pass reference noise, high-pass VCO noise, and the U-shaped RMS jitter minimum.",
     "拖动输入频率 f_in、采样率 f_s 与量化位数 N，实时观察混叠倒转波形、±0.5 LSB 误差带与每增加 1 bit 噪底下降 6 dB 的频谱。": "Sweep f_in, sample rate f_s, and bits N to observe Nyquist alias folding, ±0.5 LSB error bounds, and −6 dB/bit DFT floor.",
+    "拖动输入电压 V_in、分辨率位数 N 与 MSB 基准塌陷率，逐拍观察二分逼近波形及中点跳码（DNL = −1 LSB）现象。": "Sweep input V_in, resolution N, and MSB reference droop to inspect cycle-by-cycle binary search trials and mid-scale missing codes.",
+    "点击“MSB 基准塌陷丢码 (9%)”预设，在右侧静态阶梯曲线上直观查看台阶宽度归零（DNL = −1 LSB）对应的红带跳码区。": "Select 'MSB Ref Droop Missing Codes (9%)' to observe zero-width steps (DNL = −1 LSB) shaded in red on the static transfer staircase.",
     "切换 0/1/2 阶调制与过采样比 OSR，观察 1-bit 脉冲密度流如何还原正弦波，以及量化噪声被推向高频的实时频谱。": "Switch 0/1/2-order modulators and OSR to inspect 1-bit pulse density streams and high-pass shaped quantization noise.",
+    "拖动负载电阻 R_L、并联电容 C_p、串联电感 L_s 与片上电感 Q 值，实时观察等电导圆 + 等电阻圆两步归心轨迹、−10 dB 匹配带宽与插损。": "Sweep load R_L, shunt C_p, series L_s, and inductor Q to trace constant-g + constant-r arcs onto the 50 Ω Smith Chart center and inspect S11 bandwidth.",
+    "点击“低 Q 片上电感损耗 (Q=5)”预设，体会为什么端口 |S₁₁| 看似匹配完美，低 Q 片上匹配电感的欧姆插损仍会 1:1 恶化 LNA 噪声系数。": "Select 'Lossy On-Chip Inductor (Q=5)' to see how finite inductor Q burns ohmic insertion loss (degrading LNA Noise Figure 1:1) even when |S₁₁| looks well matched.",
     "拖动 LNA 增益与输入功率，直观感受“拉高增益压低混频器噪声，却让混频器先饱和拉垮 IIP3”的射频核心跷跷板。": "Sweep LNA gain and input power to explore the classic RF trade-off between Friis noise figure and downstream mixer IIP3.",
     "切换信道损耗与均衡开关，观察单比特脉冲 ISI 拖尾如何把眼图砸扁，再被 CTLE + 1-Tap DFE 重新撑开。": "Adjust channel loss, CTLE boost, and DFE tap weight to cancel post-cursor ISI and open a closed 25 Gb/s NRZ eye.",
   };
@@ -3052,6 +3254,551 @@
     addResizeListener(draw);
   }
 
+  function mountSarCdac(host, meta) {
+    const state = {
+      vinV: 1.00,
+      bits: 4,
+      msbDroopPct: 0.0,
+      compOffsetMv: 0,
+      model: null,
+    };
+
+    const titleDefault = t(
+      "SAR ADC 二分搜索、CDAC 电荷重分配与基准塌陷失码仿真",
+      "SAR ADC Binary Search, CDAC Charge Redistribution & Missing Codes"
+    );
+    const descDefault = t(
+      "拖动输入电压 V_in、分辨率位数 N 与 MSB 基准未建立塌陷率，观察逐拍二分逼近轨迹以及高位判错引发的中点死区跳码（DNL = −1 LSB）。",
+      "Drag input V_in, resolution N, and MSB reference droop to watch cycle-by-cycle binary search trials and mid-scale missing codes (DNL = −1 LSB)."
+    );
+
+    host.innerHTML = `<div class="anim-card">
+      <div class="anim-head">
+        <div>
+          <div class="anim-head-meta">
+            <span class="anim-badge-live">${t("● 实时物理仿真", "● Live Physics Sim")}</span>
+            <span class="anim-badge-sub">${t("电荷再分配 CDAC · V_ref = 1.60 V（对齐 SAR 4-bit 例题）", "Charge-Redistribution CDAC · V_ref = 1.60 V (Aligned with SAR Example)")}</span>
+          </div>
+          <h3>${meta.title ? trStr(meta.title) : titleDefault}</h3>
+          <p class="anim-desc">${meta.description ? trStr(meta.description) : descDefault}</p>
+        </div>
+      </div>
+      <div class="anim-presets">
+        <span class="anim-preset-lbl">${t("经典场景：", "Presets:")}</span>
+        <button type="button" class="anim-preset-btn active" data-preset="ex4">${t("例题 4-bit (1.0V→1010)", "4-bit Example (1.0V→1010)")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="clean6">${t("理想 6-bit 精细逼近", "Ideal 6-bit Search")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="droop">${t("MSB 基准塌陷丢码 (9%)", "MSB Ref Droop Missing Codes (9%)")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="offset">${t("比较器失调 (+25 mV)", "Comparator Offset (+25 mV)")}</button>
+      </div>
+      <div class="anim-kpis" data-kpis></div>
+      <div class="anim-warn-slot" data-warn></div>
+      <div class="anim-canvas-wrap" data-canvas-wrap>
+        <canvas data-canvas></canvas>
+      </div>
+      <div class="anim-controls">
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("输入电压", "Input")} <i>V<sub>in</sub></i></span>
+          <input type="range" min="0.02" max="1.56" step="0.01" value="${state.vinV}" data-in="vin">
+          <span class="anim-ctrl-val" data-val="vin">${state.vinV.toFixed(2)} V</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("分辨率", "Resolution")} <i>N</i></span>
+          <input type="range" min="3" max="6" step="1" value="${state.bits}" data-in="bits">
+          <span class="anim-ctrl-val" data-val="bits">${state.bits} bit</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("MSB 基准塌陷", "MSB Droop")}</span>
+          <input type="range" min="0" max="14" step="0.5" value="${state.msbDroopPct}" data-in="droop">
+          <span class="anim-ctrl-val" data-val="droop">${state.msbDroopPct.toFixed(1)}%</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("比较器失调", "Comp Offset")}</span>
+          <input type="range" min="-30" max="30" step="2" value="${state.compOffsetMv}" data-in="off">
+          <span class="anim-ctrl-val" data-val="off">${state.compOffsetMv >= 0 ? "+" : ""}${state.compOffsetMv} mV</span>
+        </label>
+      </div>
+      <div class="anim-footnote">${t(
+        "注：无冗余纯二进制权重 CDAC 行为模型（V_ref = 1.60 V）；演示 MSB 试探期参考未建立残差为何无法被低位二进制电容补救。",
+        "Note: Pure binary-weighted CDAC model without sub-radix redundancy (V_ref = 1.60 V), illustrating why an erroneous MSB trial causes irreversible missing codes."
+      )}</div>
+    </div>`;
+
+    const wrap = host.querySelector("[data-canvas-wrap]");
+    const canvas = host.querySelector("[data-canvas]");
+    const kpiEl = host.querySelector("[data-kpis]");
+    const warnEl = host.querySelector("[data-warn]");
+
+    function recompute() {
+      state.model = sarCdacModel(state);
+      const m = state.model;
+      kpiEl.innerHTML = [
+        [t("输出二进制码", "Output Code"), `${m.binaryStr} (${m.code})`, "ok"],
+        [t("LSB 步长 Δ", "LSB Step Δ"), `${(m.lsbV * 1000).toFixed(1)} mV`, ""],
+        [t("DAC 等效输出", "Final V_DAC"), `${m.vOutIdeal.toFixed(3)} V`, ""],
+        [t("最差负 DNL", "Worst Min DNL"), `${m.minDnlLsb.toFixed(2)} LSB`, m.minDnlLsb <= -0.98 ? "bad" : (m.minDnlLsb < -0.4 ? "warn" : "ok")],
+        [t("全量程丢码数", "Missing Codes"), m.missingCodeCount > 0 ? `${m.missingCodeCount}` : "0", m.missingCodeCount > 0 ? "bad" : "ok"],
+      ].map(([k, v, cls]) => `<div class="anim-kpi ${cls}"><span>${k}</span><b>${v}</b></div>`).join("");
+
+      warnEl.innerHTML = m.missingCodeCount > 0
+        ? `<div class="anim-warn-pill">${t(
+            `⚠️ MSB 试探期基准塌陷 ${m.msbDroopPct.toFixed(1)}% 造成 DNL = −1.00 LSB，中点 0111…→1000… 附近出现 ${m.missingCodeCount} 个永久失码！需加亚二进制冗余位或加大片上 V_ref 去耦电容。`,
+            `⚠️ ${m.msbDroopPct.toFixed(1)}% MSB reference droop causes DNL = −1.00 LSB and ${m.missingCodeCount} missing code(s) near mid-scale! Fix with sub-radix redundancy or local V_ref decap.`
+          )}</div>`
+        : "";
+    }
+
+    function draw() {
+      const m = state.model;
+      const cw = containerWidth(wrap, 740);
+      const compact = cw < 620;
+      const ch = compact ? 440 : 308;
+      const { ctx, w, h } = setupCanvas(canvas, cw, ch);
+      ctx.clearRect(0, 0, w, h);
+
+      const leftW = compact ? w : Math.round(w * 0.54);
+      const rightX = compact ? 0 : leftW + 10;
+      const rightW = compact ? w : w - rightX;
+
+      const lPadL = 46, lPadR = 14, lTop = 30, lH = compact ? 166 : 236;
+      const lPW = leftW - lPadL - lPadR;
+      const toXc = step => lPadL + (step / (m.bits + 0.4)) * lPW;
+      const toYv = v => lTop + lH - (Math.max(0, Math.min(m.vrefV, v)) / m.vrefV) * lH;
+
+      drawBox(ctx, lPadL, lTop, lPW, lH, PAL.paper);
+      niceText(ctx, t("逐拍二分试探电压 V_trial[k] vs 输入 V_in", "Cycle-by-Cycle Binary Search V_trial[k] vs V_in"), lPadL, lTop - 10, {
+        font: "700 11.2px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      [0, 0.25, 0.5, 0.75, 1.0].forEach(frac => {
+        const v = frac * m.vrefV;
+        const yy = toYv(v);
+        ctx.strokeStyle = frac === 0.5 ? PAL.axis : PAL.grid;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(lPadL, yy); ctx.lineTo(lPadL + lPW, yy); ctx.stroke();
+        niceText(ctx, v.toFixed(2), lPadL - 5, yy + 3.5, { align: "right", font: "9.2px sans-serif" });
+      });
+
+      const yVin = toYv(m.vinV);
+      ctx.save();
+      ctx.strokeStyle = PAL.accent2; ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.moveTo(lPadL, yVin); ctx.lineTo(lPadL + lPW, yVin); ctx.stroke();
+      ctx.restore();
+      niceText(ctx, `V_in = ${m.vinV.toFixed(2)} V`, lPadL + 6, Math.max(lTop + 13, yVin - 5), {
+        font: "700 9.8px sans-serif", color: PAL.accent2,
+      });
+
+      ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      m.trials.forEach((tr, i) => {
+        const x0 = toXc(i + 0.35);
+        const x1 = toXc(i + 1.15);
+        const y = toYv(tr.vTrial);
+        if (i === 0) ctx.moveTo(x0, y); else ctx.lineTo(x0, y);
+        ctx.lineTo(x1, y);
+      });
+      ctx.stroke();
+
+      m.trials.forEach((tr, i) => {
+        const xm = toXc(i + 0.75);
+        const y = toYv(tr.vTrial);
+        ctx.fillStyle = tr.keep ? PAL.ok : PAL.slate;
+        ctx.beginPath(); ctx.arc(xm, y, 5.5, 0, Math.PI * 2); ctx.fill();
+        niceText(ctx, `b${tr.bitPos}=${tr.keep}`, xm, y < lTop + 22 ? y + 16 : y - 9, {
+          align: "center", font: "700 9.5px sans-serif", color: tr.keep ? PAL.ok : PAL.inkSoft,
+        });
+        niceText(ctx, `${i + 1}`, xm, lTop + lH + 13, { align: "center", font: "9.2px sans-serif" });
+      });
+
+      niceText(ctx, t("比较拍次 k (1 = MSB → N = LSB)", "Bit-Trial Cycle k (1 = MSB → N = LSB)"), lPadL + lPW / 2, lTop + lH + 28, {
+        align: "center", font: "600 9.6px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.muted,
+      });
+
+      const rPadL = rightX + 42;
+      const rTop = compact ? 242 : 30;
+      const rH = compact ? 156 : 236;
+      const rPW = rightW - 56;
+      const toXr = v => rPadL + (v / m.vrefV) * rPW;
+      const toYc = c => rTop + rH - (c / (m.nCodes - 1)) * rH;
+
+      drawBox(ctx, rPadL, rTop, rPW, rH, PAL.paper);
+      niceText(ctx, t("静态传输阶梯 D_out vs V_in（红带=失码区）", "Static Transfer Curve D_out vs V_in"), rPadL, rTop - 10, {
+        font: "700 11.2px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      ctx.save();
+      ctx.strokeStyle = PAL.grid; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(rPadL, rTop + rH); ctx.lineTo(rPadL + rPW, rTop); ctx.stroke();
+      ctx.restore();
+
+      if (m.msbDroopPct > 0.5) {
+        const vLo = 0.5 * m.vrefV * (1 - m.msbDroopPct / 100) - m.compOffsetMv * 1e-3;
+        const vHi = 0.5 * m.vrefV - m.compOffsetMv * 1e-3;
+        const xA = Math.max(rPadL, toXr(vLo));
+        const xB = Math.min(rPadL + rPW, toXr(vHi));
+        if (xB > xA + 1) {
+          ctx.fillStyle = "rgba(185, 28, 28, 0.14)";
+          ctx.fillRect(xA, rTop, xB - xA, rH);
+        }
+      }
+
+      ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      m.staircase.forEach((pt, i) => {
+        const x = toXr(pt.v), y = toYc(pt.code);
+        if (i === 0) ctx.moveTo(x, y);
+        else {
+          const prevY = toYc(m.staircase[i - 1].code);
+          ctx.lineTo(x, prevY);
+          ctx.lineTo(x, y);
+        }
+      });
+      ctx.stroke();
+
+      const cx = toXr(m.vinV), cy = toYc(m.code);
+      ctx.fillStyle = PAL.accent2;
+      ctx.beginPath(); ctx.arc(cx, cy, 4.8, 0, Math.PI * 2); ctx.fill();
+
+      [0, Math.floor(m.nCodes / 2), m.nCodes - 1].forEach(c => {
+        niceText(ctx, `${c}`, rPadL - 5, toYc(c) + 3.5, { align: "right", font: "9.2px sans-serif" });
+      });
+      [0, 0.8, 1.6].forEach(v => {
+        niceText(ctx, `${v.toFixed(1)}`, toXr(v), rTop + rH + 13, { align: "center", font: "9.2px sans-serif" });
+      });
+      niceText(ctx, t("输入电压 V_in (V)", "Input Voltage V_in (V)"), rPadL + rPW / 2, rTop + rH + 28, {
+        align: "center", font: "600 9.6px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.muted,
+      });
+    }
+
+    function syncInputs() {
+      host.querySelector('[data-in="vin"]').value = state.vinV;
+      host.querySelector('[data-in="bits"]').value = state.bits;
+      host.querySelector('[data-in="droop"]').value = state.msbDroopPct;
+      host.querySelector('[data-in="off"]').value = state.compOffsetMv;
+      host.querySelector('[data-val="vin"]').textContent = `${state.vinV.toFixed(2)} V`;
+      host.querySelector('[data-val="bits"]').textContent = `${state.bits} bit`;
+      host.querySelector('[data-val="droop"]').textContent = `${state.msbDroopPct.toFixed(1)}%`;
+      host.querySelector('[data-val="off"]').textContent = `${state.compOffsetMv >= 0 ? "+" : ""}${state.compOffsetMv} mV`;
+    }
+
+    [["vin", "vinV"], ["bits", "bits"], ["droop", "msbDroopPct"], ["off", "compOffsetMv"]].forEach(([k, prop]) => {
+      host.querySelector(`[data-in="${k}"]`).addEventListener("input", e => {
+        state[prop] = Number(e.target.value);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    const presets = {
+      ex4: { vinV: 1.00, bits: 4, msbDroopPct: 0.0, compOffsetMv: 0 },
+      clean6: { vinV: 1.07, bits: 6, msbDroopPct: 0.0, compOffsetMv: 0 },
+      droop: { vinV: 0.76, bits: 6, msbDroopPct: 10.0, compOffsetMv: 0 },
+      offset: { vinV: 1.00, bits: 4, msbDroopPct: 0.0, compOffsetMv: 25 },
+    };
+    host.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = presets[btn.getAttribute("data-preset")];
+        if (!p) return;
+        Object.assign(state, p);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b === btn));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    recompute();
+    draw();
+    addResizeListener(draw);
+  }
+
+  function mountSmithMatch(host, meta) {
+    const state = {
+      rlOhm: 250,
+      xlOhm: 0,
+      shuntCapFf: 531,
+      seriesIndNh: 6.63,
+      indQ: 15,
+      model: null,
+    };
+
+    const titleDefault = t(
+      "50 Ω Smith Chart 阻抗轨迹与 L 型无源匹配带宽仿真",
+      "50 Ω Smith Chart Impedance Trajectory & L-Match S11 Bandwidth"
+    );
+    const descDefault = t(
+      "拖动负载 R_L、并联电容 C_p、串联电感 L_s 与片上电感 Q 值，实时观察等电导圆 + 等电阻圆两步归心轨迹及 −10 dB 匹配带宽与插损。",
+      "Sweep load R_L, shunt C_p, series L_s, and inductor Q to trace constant-g + constant-r arcs onto the 50 Ω Smith Chart center and inspect S11 bandwidth."
+    );
+
+    host.innerHTML = `<div class="anim-card">
+      <div class="anim-head">
+        <div>
+          <div class="anim-head-meta">
+            <span class="anim-badge-live">${t("● 实时物理仿真", "● Live Physics Sim")}</span>
+            <span class="anim-badge-sub">${t("f₀ = 2.40 GHz · Z₀ = 50 Ω · 低通并 C 串 L 网络（对齐 250→50 Ω 例题）", "f₀ = 2.40 GHz · Z₀ = 50 Ω · Shunt-C Series-L Network (250→50 Ω Example)")}</span>
+          </div>
+          <h3>${meta.title ? trStr(meta.title) : titleDefault}</h3>
+          <p class="anim-desc">${meta.description ? trStr(meta.description) : descDefault}</p>
+        </div>
+        <div class="anim-actions">
+          <button type="button" class="anim-preset-btn" data-automatch>${t("⚡ 一键匹配 50 Ω", "⚡ Auto-Match 50 Ω")}</button>
+        </div>
+      </div>
+      <div class="anim-presets">
+        <span class="anim-preset-lbl">${t("典型场景：", "Presets:")}</span>
+        <button type="button" class="anim-preset-btn active" data-preset="ex250">${t("例题 250→50 Ω (Q_m=2)", "250→50 Ω Example (Q_m=2)")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="hiq">${t("高变阻比窄带 400→50 Ω", "High-Ratio Narrowband 400→50 Ω")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="lowq">${t("低 Q 片上电感损耗 (Q=5)", "Lossy On-Chip Inductor (Q=5)")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="mis">${t("失配高反射 (VSWR>3)", "Mismatched (VSWR>3)")}</button>
+      </div>
+      <div class="anim-kpis" data-kpis></div>
+      <div class="anim-warn-slot" data-warn></div>
+      <div class="anim-canvas-wrap" data-canvas-wrap>
+        <canvas data-canvas></canvas>
+      </div>
+      <div class="anim-controls">
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("负载电阻", "Load")} <i>R<sub>L</sub></i></span>
+          <input type="range" min="50" max="400" step="10" value="${state.rlOhm}" data-in="rl">
+          <span class="anim-ctrl-val" data-val="rl">${state.rlOhm} Ω</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("并联电容", "Shunt")} <i>C<sub>p</sub></i></span>
+          <input type="range" min="0" max="1500" step="10" value="${state.shuntCapFf}" data-in="cp">
+          <span class="anim-ctrl-val" data-val="cp">${Math.round(state.shuntCapFf)} fF</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("串联电感", "Series")} <i>L<sub>s</sub></i></span>
+          <input type="range" min="0" max="15.0" step="0.1" value="${state.seriesIndNh}" data-in="ls">
+          <span class="anim-ctrl-val" data-val="ls">${state.seriesIndNh.toFixed(2)} nH</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("电感品质因数", "Inductor")} <i>Q<sub>ind</sub></i></span>
+          <input type="range" min="4" max="40" step="1" value="${state.indQ}" data-in="q">
+          <span class="anim-ctrl-val" data-val="q">${state.indQ}</span>
+        </label>
+      </div>
+      <div class="anim-footnote">${t(
+        "注：橙弧沿等电导圆（并联 C_p），蓝弧沿等电阻圆（串联 L_s + R_ind）；虚线内圆为 |S₁₁| = −10 dB（|Γ| = 0.316）工程合格门线。",
+        "Note: Orange arc follows constant-conductance circle (shunt C_p); blue arc follows constant-resistance circle (series L_s + R_ind); inner dashed ring marks |S₁₁| = −10 dB."
+      )}</div>
+    </div>`;
+
+    const wrap = host.querySelector("[data-canvas-wrap]");
+    const canvas = host.querySelector("[data-canvas]");
+    const kpiEl = host.querySelector("[data-kpis]");
+    const warnEl = host.querySelector("[data-warn]");
+
+    function recompute() {
+      state.model = smithMatchModel(state);
+      const m = state.model;
+      const signJ = m.zinI >= 0 ? "+" : "−";
+      kpiEl.innerHTML = [
+        [t("输入阻抗 Z_in", "Input Z_in"), `${m.zinR.toFixed(1)}${signJ}j${Math.abs(m.zinI).toFixed(1)} Ω`, Math.abs(m.zinR - 50) <= 10 && Math.abs(m.zinI) <= 10 ? "ok" : ""],
+        [t("回波损耗 |S₁₁|", "Return Loss |S₁₁|"), `${m.s11Db.toFixed(1)} dB`, m.s11Db <= -15 ? "ok" : (m.s11Db <= -10 ? "warn" : "bad")],
+        ["VSWR", `${m.vswr.toFixed(2)} : 1`, m.vswr <= 1.5 ? "ok" : (m.vswr <= 2.0 ? "warn" : "bad")],
+        [t("−10 dB 带宽", "−10 dB BW"), m.bw10dBMHz > 0 ? `${m.bw10dBMHz} MHz` : "0 MHz", m.bw10dBMHz >= 400 ? "ok" : "warn"],
+        [t("总插入损耗 IL", "Insertion Loss"), `${m.ilDb.toFixed(2)} dB`, m.ilDb <= 0.8 ? "ok" : (m.ilDb <= 1.8 ? "warn" : "bad")],
+      ].map(([k, v, cls]) => `<div class="anim-kpi ${cls}"><span>${k}</span><b>${v}</b></div>`).join("");
+
+      warnEl.innerHTML = m.ilDb > 1.3 && m.s11Db <= -10
+        ? `<div class="anim-warn-pill">${t(
+            `⚠️ 虽然 |S₁₁| = ${m.s11Db.toFixed(1)} dB 已匹配，但变换品质因数 Q_m = ${m.qm.toFixed(1)} 撞上低 Q 电感（Q_ind = ${m.indQ}），仅电感欧姆发热就白白吞掉 ${m.ilDb.toFixed(2)} dB 功率（在 LNA 前端等同直接恶化 ${m.ilDb.toFixed(2)} dB 噪声系数）！`,
+            `⚠️ Even though |S₁₁| = ${m.s11Db.toFixed(1)} dB looks matched, network Q_m = ${m.qm.toFixed(1)} with finite inductor Q_ind = ${m.indQ} burns ${m.ilDb.toFixed(2)} dB in ohmic insertion loss (adding +${m.ilDb.toFixed(2)} dB directly to LNA Noise Figure)!`
+          )}</div>`
+        : "";
+    }
+
+    function draw() {
+      const m = state.model;
+      const cw = containerWidth(wrap, 740);
+      const compact = cw < 620;
+      const ch = compact ? 500 : 324;
+      const { ctx, w, h } = setupCanvas(canvas, cw, ch);
+      ctx.clearRect(0, 0, w, h);
+
+      const leftW = compact ? w : Math.round(w * 0.48);
+      const rightX = compact ? 0 : leftW + 8;
+      const rightW = compact ? w : w - rightX;
+
+      const scTop = 28;
+      const scSize = compact ? Math.min(230, w - 40) : Math.min(leftW - 24, 256);
+      const R = scSize / 2;
+      const cx = compact ? w / 2 : leftW / 2;
+      const cy = scTop + R + 4;
+      const gToX = gr => cx + gr * R;
+      const gToY = gi => cy - gi * R;
+
+      niceText(ctx, t("Smith Chart 复反射平面 (Z₀ = 50 Ω)", "Smith Chart Γ-Plane (Z₀ = 50 Ω)"), cx, scTop - 8, {
+        align: "center", font: "700 11.2px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      ctx.fillStyle = PAL.paper;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+
+      ctx.strokeStyle = PAL.grid; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+
+      [0.2, 0.5, 1.0, 2.0, 5.0].forEach(r => {
+        const cR = r / (r + 1);
+        const rad = 1 / (r + 1);
+        ctx.strokeStyle = r === 1.0 ? "rgba(11, 107, 203, 0.34)" : PAL.grid;
+        ctx.lineWidth = r === 1.0 ? 1.15 : 0.85;
+        ctx.beginPath(); ctx.arc(gToX(cR), cy, rad * R, 0, Math.PI * 2); ctx.stroke();
+      });
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(194, 65, 12, 0.30)"; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.arc(gToX(-0.5), cy, 0.5 * R, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      [0.5, -0.5, 1.0, -1.0, 2.0, -2.0].forEach(x => {
+        ctx.strokeStyle = PAL.grid; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(gToX(1), gToY(1 / x), (1 / Math.abs(x)) * R, 0, Math.PI * 2); ctx.stroke();
+      });
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(21, 128, 61, 0.48)"; ctx.lineWidth = 1.1; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(cx, cy, 0.3162 * R, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = PAL.accent2; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      m.arcShunt.forEach((pt, i) => {
+        const px = gToX(pt.gr), py = gToY(pt.gi);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      m.arcSeries.forEach((pt, i) => {
+        const px = gToX(pt.gr), py = gToY(pt.gi);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = PAL.axis; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.strokeStyle = PAL.ok; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.stroke();
+
+      const drawNode = (pt, col, lbl, dy) => {
+        const px = gToX(pt.gr), py = gToY(pt.gi);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(px, py, 4.4, 0, Math.PI * 2); ctx.fill();
+        niceText(ctx, lbl, px, py + dy, { align: "center", font: "700 9.6px sans-serif", color: col });
+      };
+      drawNode(m.gammaLoad, PAL.accent2, "Z_L", -8);
+      drawNode(m.gammaMid, "#7c3aed", "Z_mid", 14);
+      drawNode(m.gammaIn, m.s11Db <= -10 ? PAL.ok : PAL.bad, "Z_in", -9);
+
+      niceText(ctx, t("橙弧=并 C_p   蓝弧=串 L_s   绿虚圈=−10 dB", "Orange=Shunt C_p   Blue=Series L_s   Green=−10 dB"), cx, cy + R + 18, {
+        align: "center", font: "600 9.4px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.muted,
+      });
+
+      const rPadL = rightX + 44;
+      const rTop = compact ? cy + R + 42 : 28;
+      const rH = compact ? 156 : 244;
+      const rPW = rightW - 58;
+      const toXf = f => rPadL + ((f - 1.0) / 2.8) * rPW;
+      const toYs = db => rTop + ((0 - Math.max(-35, Math.min(0, db))) / 35) * rH;
+
+      drawBox(ctx, rPadL, rTop, rPW, rH, PAL.paper);
+      niceText(ctx, t("回波损耗频率响应 |S₁₁(f)| (dB)", "Return-Loss Response |S₁₁(f)| (dB)"), rPadL, rTop - 9, {
+        font: "700 11.2px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      [0, -10, -20, -30].forEach(db => {
+        const yy = toYs(db);
+        ctx.strokeStyle = db === -10 ? "rgba(21, 128, 61, 0.45)" : PAL.grid;
+        ctx.lineWidth = db === -10 ? 1.1 : 0.8;
+        ctx.save();
+        if (db === -10) ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(rPadL, yy); ctx.lineTo(rPadL + rPW, yy); ctx.stroke();
+        ctx.restore();
+        niceText(ctx, `${db}`, rPadL - 5, yy + 3.5, { align: "right", font: "9.2px sans-serif", color: db === -10 ? PAL.ok : PAL.muted });
+      });
+
+      const x24 = toXf(2.4);
+      ctx.strokeStyle = PAL.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x24, rTop); ctx.lineTo(x24, rTop + rH); ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(rPadL, rTop, rPW, rH); ctx.clip();
+      ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      m.freqSweep.forEach((pt, i) => {
+        const x = toXf(pt.fGhz), y = toYs(pt.s11Db);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = m.s11Db <= -10 ? PAL.ok : PAL.bad;
+      ctx.beginPath(); ctx.arc(x24, toYs(m.s11Db), 4.2, 0, Math.PI * 2); ctx.fill();
+
+      [1.0, 1.7, 2.4, 3.1, 3.8].forEach(f => {
+        niceText(ctx, f.toFixed(1), toXf(f), rTop + rH + 13, { align: "center", font: "9.2px sans-serif", color: f === 2.4 ? PAL.accent : PAL.muted });
+      });
+      niceText(ctx, t("频率 f (GHz)", "Frequency f (GHz)"), rPadL + rPW / 2, rTop + rH + 28, {
+        align: "center", font: "600 9.6px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.muted,
+      });
+    }
+
+    function syncInputs() {
+      host.querySelector('[data-in="rl"]').value = state.rlOhm;
+      host.querySelector('[data-in="cp"]').value = Math.round(state.shuntCapFf);
+      host.querySelector('[data-in="ls"]').value = state.seriesIndNh;
+      host.querySelector('[data-in="q"]').value = state.indQ;
+      host.querySelector('[data-val="rl"]').textContent = `${state.rlOhm} Ω`;
+      host.querySelector('[data-val="cp"]').textContent = `${Math.round(state.shuntCapFf)} fF`;
+      host.querySelector('[data-val="ls"]').textContent = `${state.seriesIndNh.toFixed(2)} nH`;
+      host.querySelector('[data-val="q"]').textContent = `${state.indQ}`;
+    }
+
+    [["rl", "rlOhm"], ["cp", "shuntCapFf"], ["ls", "seriesIndNh"], ["q", "indQ"]].forEach(([k, prop]) => {
+      host.querySelector(`[data-in="${k}"]`).addEventListener("input", e => {
+        state[prop] = Number(e.target.value);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    host.querySelector("[data-automatch]").addEventListener("click", () => {
+      const m = smithMatchModel(state);
+      if (m.canDownMatch) {
+        state.shuntCapFf = Math.round(m.idealCapFf);
+        state.seriesIndNh = Number(m.idealIndNh.toFixed(2));
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+        syncInputs(); recompute(); draw();
+      }
+    });
+
+    const presets = {
+      ex250: { rlOhm: 250, xlOhm: 0, shuntCapFf: 531, seriesIndNh: 6.63, indQ: 15 },
+      hiq: { rlOhm: 400, xlOhm: 0, shuntCapFf: 439, seriesIndNh: 8.77, indQ: 15 },
+      lowq: { rlOhm: 300, xlOhm: 0, shuntCapFf: 494, seriesIndNh: 7.41, indQ: 5 },
+      mis: { rlOhm: 250, xlOhm: 0, shuntCapFf: 180, seriesIndNh: 3.20, indQ: 15 },
+    };
+    host.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = presets[btn.getAttribute("data-preset")];
+        if (!p) return;
+        Object.assign(state, p);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b === btn));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    recompute();
+    draw();
+    addResizeListener(draw);
+  }
+
   function mountRfCascade(host, meta) {
     const state = {
       lnaGainDb: 16,
@@ -3633,7 +4380,9 @@
     else if (animId === "pll-lock") { mountPllLock(host, meta); ok = true; }
     else if (animId === "phase-noise-bw") { mountPhaseNoiseBw(host, meta); ok = true; }
     else if (animId === "sampling-quantization") { mountSamplingQuant(host, meta); ok = true; }
+    else if (animId === "sar-cdac-search") { mountSarCdac(host, meta); ok = true; }
     else if (animId === "sigma-delta-shaping") { mountSigmaDelta(host, meta); ok = true; }
+    else if (animId === "smith-l-match") { mountSmithMatch(host, meta); ok = true; }
     else if (animId === "rf-link-linearity") { mountRfCascade(host, meta); ok = true; }
     else if (animId === "serdes-eye-sta") { mountSerdesEye(host, meta); ok = true; }
     if (ok && isEn() && typeof MutationObserver !== "undefined") {

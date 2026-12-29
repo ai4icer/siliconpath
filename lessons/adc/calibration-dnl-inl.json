@@ -67,7 +67,12 @@
           "src": "book/figs/fig_v3_6-dnl-inl-transfer.svg",
           "caption": "图：ADC 静态阶梯曲线上单格宽度偏差（DNL）、丢码判据（DNL=-1 LSB）与累积弯曲（INL）。"
         }
-      ]
+      ],
+      "anim_slot": {
+        "id": "sar-cdac-search",
+        "title": "SAR 静态传输阶梯、中点 DNL = −1 LSB 丢码与失调仿真",
+        "description": "点击“MSB 基准塌陷丢码 (9%)”预设，在右侧静态阶梯曲线上直观查看台阶宽度归零（DNL = −1 LSB）对应的红带跳码区。"
+      }
     },
     {
       "kind": "callout_warning",

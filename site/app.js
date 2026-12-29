@@ -922,8 +922,20 @@
         ],
       },
       {
+        id: "sar-cdac-search",
+        title: I.t("5. SAR ADC 二分搜索、CDAC 电荷重分配与基准塌陷失码", "5. SAR Binary Search, CDAC Redistribution & Missing Codes"),
+        description: I.t(
+          "拖动输入电压 V_in、位数 N 与 MSB 基准塌陷率，逐拍观察二分试探收敛过程以及高位误判引发的中点死区跳码（DNL = −1 LSB）。",
+          "Explore cycle-by-cycle SAR binary search trials and see why incomplete MSB reference settling causes irreversible mid-scale missing codes."
+        ),
+        links: [
+          { href: "#lesson/adc.sar-architecture", label: I.t("SAR ADC 与 CDAC 架构", "SAR ADC & CDAC") },
+          { href: "#lesson/adc.calibration-dnl-inl", label: I.t("DNL、INL 与数字校准", "DNL, INL & Calibration") },
+        ],
+      },
+      {
         id: "sigma-delta-shaping",
-        title: I.t("5. Sigma-Delta 调制与噪声整形仿真", "5. Sigma-Delta Noise Shaping"),
+        title: I.t("6. Sigma-Delta 调制与噪声整形仿真", "6. Sigma-Delta Noise Shaping"),
         description: I.t(
           "切换 0/1/2 阶调制与过采样比 OSR，观察 1-bit 脉冲密度流还原正弦波及 NTF = (1 − z⁻¹)^L 推噪频谱。",
           "Switch 0/1/2-order modulators and OSR to inspect 1-bit pulse density streams and NTF = (1 − z⁻¹)^L high-pass noise shaping."
@@ -934,8 +946,20 @@
         ],
       },
       {
+        id: "smith-l-match",
+        title: I.t("7. 50 Ω Smith Chart 阻抗轨迹与 L 型无源匹配带宽", "7. 50 Ω Smith Chart Impedance Trajectory & L-Match S11"),
+        description: I.t(
+          "拖动负载 R_L、并联电容 C_p、串联电感 L_s 与电感 Q 值，观察等电导圆 + 等电阻圆两步归心轨迹、−10 dB 带宽与欧姆插损。",
+          "Trace shunt-C constant-g and series-L constant-r arcs onto the 50 Ω Smith Chart center and inspect S11 bandwidth vs inductor-Q loss."
+        ),
+        links: [
+          { href: "#lesson/rf.impedance-matching-smith", label: I.t("阻抗匹配与 Smith Chart", "Impedance Matching & Smith Chart") },
+          { href: "#lesson/rf.lna-design", label: I.t("LNA 源极电感退化", "LNA Inductive Degeneration") },
+        ],
+      },
+      {
         id: "rf-link-linearity",
-        title: I.t("6. RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）", "6. RF Cascade Friis NF & Two-Tone IIP3 / SFDR"),
+        title: I.t("8. RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）", "8. RF Cascade Friis NF & Two-Tone IIP3 / SFDR"),
         description: I.t(
           "拖动 LNA 增益 G₁ 与输入功率 P_in，直观感受 Friis 噪声系数与混频器 IIP3 的跷跷板及 3:1 交调增长。",
           "Sweep LNA gain G₁ and input power P_in to explore the Friis noise-figure vs mixer IIP3 trade-off and 3:1 IM3 intercept."
@@ -948,7 +972,7 @@
       },
       {
         id: "serdes-eye-sta",
-        title: I.t("7. 高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图", "7. High-Speed SerDes Channel, CTLE/DFE & Eye Diagram"),
+        title: I.t("9. 高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图", "9. High-Speed SerDes Channel, CTLE/DFE & Eye Diagram"),
         description: I.t(
           "切换未均衡闭眼与 CTLE + 1-Tap DFE 协同开眼，直观对比单比特脉冲 ISI 拖尾消除与 PRBS-7 眼图余辉。",
           "Compare a closed 18 dB channel eye against CTLE + 1-tap DFE equalization across single-bit ISI pulse response and PRBS-7 eye persistence."
