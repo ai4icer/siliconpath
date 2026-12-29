@@ -206,17 +206,22 @@ assert(eyeOpen.eyeHeightMv - eyeClosed.eyeHeightMv > 120, "CTLE+DFE must open ey
 assert(Math.abs(eyeOpen.hPost1EqMv) < Math.abs(eyeOpen.hPost1RawMv), "DFE must reduce post-cursor ISI");
 
 // ============================================================================
-// 4. Full 72-Lesson + 52-Micro Quiz & Content Hygiene Audit
+// 4. Full Lesson + Micro Quiz & Content Hygiene Audit
+// Counts are data-driven (content grows over time); floors guard against
+// accidental deletions, cross-checks guard against bundle drift.
 // ============================================================================
-assert.strictEqual(data.nodes.length, 72, `expected 72 concept nodes, got ${data.nodes.length}`);
-assert.strictEqual(data.micro.length, 52, `expected 52 micro-nodes, got ${data.micro.length}`);
+assert(data.nodes.length >= 72, `expected >=72 concept nodes, got ${data.nodes.length}`);
+assert(data.micro.length >= 52, `expected >=52 micro-nodes, got ${data.micro.length}`);
 const missingLessons = data.nodes.filter(n => !n.has_full_lesson).map(n => n.id);
 assert.strictEqual(missingLessons.length, 0, `missing full lessons: ${missingLessons.join(",")}`);
 
 const fullLessons = lessonsBundle.fullLessons || {};
 const zhMicro = lessonsBundle.zhMicro || {};
-assert.strictEqual(Object.keys(fullLessons).length, 72, "expected 72 entries in fullLessons");
-assert.strictEqual(Object.keys(zhMicro).length, 52, "expected 52 entries in zhMicro");
+assert.strictEqual(Object.keys(fullLessons).length, data.nodes.length,
+  `fullLessons (${Object.keys(fullLessons).length}) must cover every concept node (${data.nodes.length})`);
+assert.strictEqual(Object.keys(zhMicro).length, data.micro.length,
+  `zhMicro (${Object.keys(zhMicro).length}) must cover every micro-node (${data.micro.length})`);
+data.micro.forEach(m => assert(zhMicro[m.id], `zhMicro missing entry for micro-node ${m.id}`));
 
 function validateQuizItem(q, ctxLabel) {
   assert(q && (q.type === "mcq" || q.type === "numeric"), `${ctxLabel}: bad quiz type ${q && q.type}`);
@@ -276,9 +281,9 @@ Object.entries(fullLessons).forEach(([id, lesson]) => {
   });
   assert(lessonFigs >= 1, `${id}: lesson has 0 SVG figures!`);
 });
-assert.strictEqual(anchoredLessons, 72, `expected 72 PDF-anchored lessons, got ${anchoredLessons}`);
-assert(obstacleCount >= 72, `expected >=72 obstacle cards across lessons, got ${obstacleCount}`);
-assert(derivationCount >= 72, `expected >=72 slow-motion derivations across lessons, got ${derivationCount}`);
+assert.strictEqual(anchoredLessons, data.nodes.length, `expected ${data.nodes.length} PDF-anchored lessons, got ${anchoredLessons}`);
+assert(obstacleCount >= data.nodes.length, `expected >=72 obstacle cards across lessons, got ${obstacleCount}`);
+assert(derivationCount >= data.nodes.length, `expected >=72 slow-motion derivations across lessons, got ${derivationCount}`);
 
 Object.entries(zhMicro).forEach(([id, item]) => {
   scanStrings(item, id);
@@ -287,9 +292,10 @@ Object.entries(zhMicro).forEach(([id, item]) => {
 });
 
 const totalQuizzes = lessonQuizCount + microQuizCount;
-assert.strictEqual(lessonQuizCount, 288, `expected 288 lesson quizzes, got ${lessonQuizCount}`);
-assert.strictEqual(microQuizCount, 52, `expected 52 micro quizzes, got ${microQuizCount}`);
-assert.strictEqual(totalQuizzes, 340, `expected 340 total quizzes, got ${totalQuizzes}`);
+assert.strictEqual(lessonQuizCount, data.nodes.length * 4, `expected ${data.nodes.length * 4} lesson quizzes (4/lesson), got ${lessonQuizCount}`);
+assert.strictEqual(microQuizCount, data.micro.length, `expected ${data.micro.length} micro quizzes (1/micro), got ${microQuizCount}`);
+assert.strictEqual(totalQuizzes, lessonQuizCount + microQuizCount, `total quizzes ${totalQuizzes} != lesson+micro`);
+assert(totalQuizzes >= 340, `expected >=340 total quizzes, got ${totalQuizzes}`);
 assert.strictEqual(animMounts, 23, `expected 23 anim_slot mounts, got ${animMounts}`);
 
 // ============================================================================
@@ -373,6 +379,6 @@ expCards.forEach(c => {
 
 console.log(
   `PASS (test_platform): 5/5 capstone paths, review 1/3/7/21d ok, ` +
-  `${animList.length}/${animList.length} L3 physics models ok, 72 lessons + 52 micro = ${totalQuizzes} auto-graded quizzes ok ` +
+  `${animList.length}/${animList.length} L3 physics models ok, ${data.nodes.length} lessons + ${data.micro.length} micro = ${totalQuizzes} auto-graded quizzes ok ` +
   `(figs=${figRefs}, animMounts=${animMounts}, search=${SEARCH_CASES.length}/${SEARCH_CASES.length}, aiAudits=${AiLab.FAULT_CHALLENGES.length}/10, expCards=${expCards.length})`
 );
