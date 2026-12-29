@@ -1,0 +1,101 @@
+{
+  "id": "adc.modeling-verification",
+  "domain": "adc",
+  "stage": 100,
+  "title_zh": "行为建模与验证",
+  "title_en": "Behavioral Modeling and Verification",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.fourier-spectrum-tones",
+    "foundations.fixed-point-arithmetic"
+  ],
+  "symbols": [
+    { "symbol": "SNDR", "meaning": "信噪失真比", "unit": "dB" },
+    { "symbol": "ENOB", "meaning": "有效位数", "unit": "bit" },
+    { "symbol": "N_fft", "meaning": "相干 FFT 点数", "unit": "点" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 先在电脑里做碰撞测试，别拿流片当试验场",
+      "body": [
+        "如果用晶体管级 Spectre/瞬态仿真跑完 4096 个采样点的 FFT，动辄耗费数小时甚至几天；而用**行为级模型**（理想量化器 + 失调 + 增益误差 + DNL 表 + 孔径抖动），几秒钟就能扫完误差预算、拉通整条数字/射频信号链。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 误差叠加模型、相干采样与敏感度扫描",
+      "body": [
+        "通用行为级离散时间模型可写作：",
+        "$$y[n] = G \\cdot \\bigl(x(nT_s + \\Delta t_j[n])\\bigr) + V_{\\text{os}} + \\text{DNL}(x) + q[n]$$",
+        "做 FFT 测试时要尽量满足**相干采样**（记录窗口内恰好包含整数个正弦周期且周期数 $M$ 与 $N_{\\text{fft}}$ 互质），避免频谱泄漏掩盖真实的谐波和噪底；得到 $\\text{SNDR}$ 后用 $\\text{ENOB} = (\\text{SNDR} - 1.76)/6.02$ 核算。工程排错秘诀是**一次只扫一个非理想项**（逐项关掉或放大），立刻锁定卡脖子的罪魁祸首，并用蒙特卡洛（Monte Carlo）评估失配良率。"
+      ],
+      "worked_example": {
+        "title": "例题 · 行为模型里的“真凶排查”",
+        "problem": "某 12-bit ADC 行为模型（理想 $\\text{SQNR} = 74.0\\text{ dB}$）初始仿真只得到 $\\text{SNDR} = 58.8\\text{ dB}$。求此时 ENOB；若把模型中的时钟抖动从 $1\\text{ ps}$ 压到 $100\\text{ fs}$ 后 SNDR 飙升回 $72\\text{ dB}$，说明什么？（假设条件：模型仿真数，非硅测结果。）",
+        "solution": "$\\text{ENOB} = \\dfrac{58.8 - 1.76}{6.02} \\approx \\mathbf{9.48\\text{ bit}}$，足足丢了约 2.5 bit；把抖动压低 10 倍（理论上抖动噪声降 $20\\text{ dB}$）后 SNDR 回到 $72\\text{ dB}$（接近 11.7 bit），证明此场景下**孔径抖动是压倒量化与静态失配的主导误差源**，应优先收紧时钟抖动预算。",
+        "remark": "行为模型与晶体管级仿真要分层互验：行为模型帮你定预算、验算法；晶体管级仿真负责抓住模型里容易漏掉的亚稳态、建立不完全与电荷注入非线性。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：模型 ENOB 达标不等于芯片流片成功",
+      "items": [
+        {
+          "bait": "“我的 Python/Verilog-A 行为模型已经跑出 12 bit ENOB，可以直接放心流片啦！”",
+          "truth": "错！“没写进模型的物理缺陷，仿真里永远不会现形。”比较器亚稳态、开关导通电阻随电压变化、电源地弹、未完全建立等问题必须用晶体管级后仿与 PVT/蒙特卡洛签核补齐。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "若 FFT 测得 $\\text{SNDR} = 61.9\\text{ dB}$，对应的有效位数 $\\text{ENOB}$ 是多少 bit？（保留 1 位小数）",
+      "answer": 10.0,
+      "tolerance": 0.1,
+      "unit": "bit",
+      "explanation": "$(61.9 - 1.76) / 6.02 = 60.14 / 6.02 \\approx 9.99 \\approx 10.0\\text{ bit}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "想得到真正的 $\\text{ENOB} = 12.0\\text{ bit}$，所需的 $\\text{SNDR}$ 至少是多少 dB？（保留 1 位小数）",
+      "answer": 74.0,
+      "tolerance": 0.2,
+      "unit": "dB",
+      "explanation": "$6.02 \\times 12 + 1.76 = 72.24 + 1.76 = 74.0\\text{ dB}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "对 ADC 输出做 FFT 频谱评估时，采用“相干采样”（记录窗内包含与 $N_{\\text{fft}}$ 互质的整数个周期）的主要目的是什么？",
+      "options": [
+        "让芯片功耗降低一半",
+        "避免频谱泄漏（Spectral Leakage）掩盖真实噪底与谐波峰，同时遍历尽量多的量化码点",
+        "消除电源纹波",
+        "替代抗混叠滤波器"
+      ],
+      "answer": 1,
+      "explanation": "整数周期首尾相接无跳变，互质条件保证每次采样相位不重复，既防泄漏又能充分激发码字非线性。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在行为级验证中，如何快速定位导致 ENOB 下降的主导非理想因素？",
+      "options": [
+        "把所有误差同时放大 10 倍再看总 ENOB",
+        "固定其余条件，一次只开启/扫描一个误差源（失调、增益、DNL、抖动等）做敏感度对比",
+        "只看直流静态偏移",
+        "把 FFT 点数减小到 16 点"
+      ],
+      "answer": 1,
+      "explanation": "单因素敏感度扫描能迅速拆分各误差功率贡献，指导合理的模块指标分配。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.frontier-converters"]
+}

@@ -1,0 +1,100 @@
+{
+  "id": "adc.frontier-converters",
+  "domain": "adc",
+  "stage": 100,
+  "title_zh": "前沿数据转换器",
+  "title_en": "Frontier Data Converters",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.pvt-variation"
+  ],
+  "symbols": [
+    { "symbol": "FoM_S", "meaning": "Schreier 能效优值", "unit": "dB" },
+    { "symbol": "BW", "meaning": "有效信号带宽", "unit": "Hz" },
+    { "symbol": "P", "meaning": "总功耗", "unit": "W" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 速度与精度地图上的边界线：前沿芯片是怎么向外推的？",
+      "body": [
+        "走到 ADC 路径的最后一站，你会发现前沿顶会论文不再靠某一个单点奇技淫巧，而是把整条路线里的武器全部拼装在一起：**多通道交织 + 噪声整形 + 混合量化 + 低压时间域电路 + 数字辅助校准**。要客观比较它们，先得握紧正确的那把尺子。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. Schreier 优值 FoM_S 与 Walden 优值 FoM_W 的适用边界",
+      "body": [
+        "对于高精度、受热噪声（$kT/C$）支配的转换器，每多 1 bit 需要功耗乘 4（即每提升 $+6\\text{ dB}$ SNDR 需功耗 $+6\\text{ dB}$）。因此 **Schreier 优值**定义如下（越高越好）：",
+        "$$\\text{FoM}_S = \\text{SNDR} + 10\\log_{10}\\!\\left(\\frac{\\text{BW}}{P}\\right)\\quad [\\text{dB}]$$",
+        "它天生不会惩罚高分辨率设计；而 **Walden 优值** $\\text{FoM}_W = P / (2^{\\text{ENOB}} f_s)$ 更适合中低精度、受开关与量化速度支配的奈奎斯特转换器。读论文时必须先问：**用的哪套优值、在什么 $f_{\\text{in}}$ / 带宽 / 温度 / 输入摆幅与电源口径下测得？** 没有条件的 FoM 只是营销数字。"
+      ],
+      "worked_example": {
+        "title": "例题 · 同样的 SNDR，谁的 Schreier FoM 更高？",
+        "problem": "转换器在 $\\text{SNDR} = 70\\text{ dB}$、$\\text{BW} = 100\\text{ MHz}$、$P = 1\\text{ mW}$ 时 $\\text{FoM}_S$ 是多少？若性能不变但功耗翻倍，变化多少？（注：公式示意，对比真实芯片须同口径。）",
+        "solution": "$\\text{BW}/P = 10^8 / 10^{-3} = 10^{11}\\text{ Hz/W}$，故 $\\text{FoM}_S = 70 + 10\\log_{10}(10^{11}) = \\mathbf{180\\text{ dB}}$；若功耗翻倍至 $2\\text{ mW}$，$10\\log_{10}(0.5) \\approx -3.0\\text{ dB}$，优值跌至 $\\mathbf{177\\text{ dB}}$。",
+        "remark": "先进工艺下模拟晶体管增益和匹配变差，**数字辅助校准**正在接管模拟失配修正；时间域量化（VCO-based / TDC）与混合 NS-SAR 正不断把前沿边界推向 $<5\\text{ fJ/step}$ 与 $>190\\text{ dB}$ Schreier。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：破纪录的 FoM 不等于最好用的量产芯片",
+      "items": [
+        {
+          "bait": "“这篇论文刷新了世界纪录 FoM_S = 192 dB，我做产品直接照抄这个架构就行了！”",
+          "truth": "错！量产还要看输入满摆幅、共模容忍度、输入阻抗、转换延时（Latency）、面积成本、PVT 与老化鲁棒性以及是否需要昂贵的前台校准。比较优值也必须在同一套指标家族（Schreier vs Schreier、Walden vs Walden）里进行。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "芯片 A：$\\text{SNDR} = 65\\text{ dB}$、$\\text{BW} = 10\\text{ MHz}$、$P = 100\\ \\mu\\text{W}$。计算它的 Schreier 优值 $\\text{FoM}_S$ 是多少 dB？",
+      "answer": 175,
+      "tolerance": 0.2,
+      "unit": "dB",
+      "explanation": "$\\text{BW}/P = 10^7 / 10^{-4} = 10^{11}$，故 $\\text{FoM}_S = 65 + 110 = 175\\text{ dB}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "芯片 B：$\\text{SNDR} = 65\\text{ dB}$、$\\text{BW} = 1\\text{ MHz}$、$P = 5\\ \\mu\\text{W}$。计算它的 Schreier 优值 $\\text{FoM}_S$ 是多少 dB？（保留 1 位小数）",
+      "answer": 178.0,
+      "tolerance": 0.2,
+      "unit": "dB",
+      "explanation": "$\\text{BW}/P = 10^6 / (5\\times 10^{-6}) = 2\\times 10^{11}$，$10\\log_{10}(2\\times 10^{11}) \\approx 113.0\\text{ dB}$，故 $\\text{FoM}_S \\approx 178.0\\text{ dB}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "为什么高精度热噪声受限的 ADC 更适合用 Schreier 优值 $\\text{FoM}_S$ 而不是 Walden 优值来横向比较？",
+      "options": [
+        "因为 Schreier 公式里不含功耗项",
+        "因为热噪声受限区每增加 1 bit 精度需要功耗增至约 4 倍（+6 dB），Schreier 的 SNDR + 10log10(BW/P) 正好与该物理缩放规律对齐",
+        "因为 Walden 优值只能算低频",
+        "因为 Schreier 优值越低越好"
+      ],
+      "answer": 1,
+      "explanation": "Walden 对分辨率按 $2^{\\text{ENOB}}$ 线性归一化，会明显偏向中低分辨率设计；Schreier 忠实反映了 $kT/C$ 功耗-精度折中。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在深亚微米先进 CMOS 工艺中，前沿数据转换器应对模拟失配与增益下降的核心趋势是什么？",
+      "options": [
+        "完全放弃数字电路",
+        "把功耗无限加大到 1 W",
+        "采用数字辅助校准、时间域量化与混合架构来弥补模拟器件匹配和净空余量的不足",
+        "强制所有晶体管都用 5 μm 栅长"
+      ],
+      "answer": 2,
+      "explanation": "利用先进工艺中廉价高速的数字算力和时间分辨率，修正并替代昂贵的模拟匹配与高增益运放，是当代前沿主线。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": []
+}

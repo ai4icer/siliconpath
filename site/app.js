@@ -130,7 +130,7 @@
       </div>
 
       <div class="honest-strip">
-        <span><b>当前进度（${(stats.anchored_node_count || 0) >= 25 ? "M4 闭环完成" : (analogFullCount >= 12 ? "M3 完成" : "M2 完成")}）：</b>${pllFullCount + analogFullCount + adcFullCount} 节中文互动详课 · ${stats.zh_micro_count} 片微切片 · ${animCount} 个实时动画 · ${stats.anchored_node_count || 0} 处网页↔PDF 双向精确锚点</span>
+        <span><b>当前进度（${stats.full_lesson_count >= data.nodes.length ? "M5 全量详课" : "M4 闭环完成"}）：</b>${pllFullCount + analogFullCount + adcFullCount}/${data.nodes.length} 节中文互动详课 · ${stats.zh_micro_count} 片微切片 · ${animCount} 个实时动画 · ${stats.anchored_node_count || 0} 处网页↔PDF 双向精确锚点</span>
         <span>·</span>
         <span>诚实标注：草稿未经人工终审</span>
       </div>
@@ -413,15 +413,24 @@
           { href: "#graph?domain=adc", label: "查看 ADC 概念图谱" },
         ],
       },
+      {
+        id: "sigma-delta-shaping",
+        title: "4. Sigma-Delta 调制与噪声整形仿真",
+        description: "切换 0/1/2 阶调制与过采样比 OSR，观察 1-bit 脉冲密度流还原正弦波及 NTF = (1 − z⁻¹)^L 推噪频谱。",
+        links: [
+          { href: "#lesson/adc.sigma-delta-architecture", label: "Sigma-Delta ADC 架构" },
+          { href: "#lesson/adc.hybrid-architectures", label: "混合架构与噪声整形 SAR" },
+        ],
+      },
     ];
 
     appEl.innerHTML = `
       <div class="view-header">
         <div>
           <h1>动画实验室</h1>
-          <p>3 个纯 Canvas 实时物理仿真（零视频文件、零外部库），所有公式与教材 M0 精修口径及互动课严格同源。</p>
+          <p>4 个纯 Canvas 实时物理仿真（零视频文件、零外部库），所有公式与教材及互动课严格同源。</p>
         </div>
-        <span class="badge badge-full" style="font-size:13px">M2 · 3 个交互仿真</span>
+        <span class="badge badge-full" style="font-size:13px">M5 · 4 个交互仿真</span>
       </div>
       <div class="anim-lab-list">
         ${items.map(it => `

@@ -1,0 +1,107 @@
+{
+  "id": "adc.sigma-delta-architecture",
+  "domain": "adc",
+  "stage": 50,
+  "title_zh": "Sigma-Delta ADC 架构",
+  "title_en": "Sigma-Delta ADC Architecture",
+  "reading_minutes": 14,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.noise-shaping-intuition",
+    "foundations.z-transform-delay-intuition",
+    "foundations.negative-feedback-loop",
+    "foundations.noise-psd-filtering",
+    "foundations.sampling-aliasing-fold"
+  ],
+  "symbols": [
+    { "symbol": "OSR", "meaning": "过采样比 f_s / (2B)", "unit": "无量纲" },
+    { "symbol": "L", "meaning": "调制器噪声整形阶数", "unit": "无量纲" },
+    { "symbol": "ENOB", "meaning": "理想等效位数", "unit": "bit" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 只有 1 bit 的“粗糙开关”，凭什么做出 20 bit 音频精度？",
+      "body": [
+        "1-bit 比较器只能喊“高”或“低”，单次量化误差大得离谱。但如果你以远高于信号带宽的速率飞快采样，并用积分反馈把“这次多算的误差”留到下次扣掉，量化噪声就会被**猛推到高频带外**，最后用数字低通抽取滤波器一刀切光——这就是用**速度换精度**的 **Sigma-Delta（$\\Sigma\\Delta$）调制器**！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. NTF = (1 − z⁻¹)ᴸ 与阶数-OSR 收益公式",
+      "body": [
+        "在 $L$ 阶环路滤波器的包夹下，信号几乎原样通过（$\\text{STF} \\approx 1$），而量化噪声被高通整形函数 $\\text{NTF}(z) = (1 - z^{-1})^L$ 压低，带外按 **$+20L\\text{ dB/dec}$** 攀升！",
+        "每将过采样比 $\\text{OSR}$ 翻倍（1 octave），理想带内 SQNR 额外提升 **$(6L + 3)\\text{ dB}$**：",
+        "- $L=0$（纯过采样）：$+3\\text{ dB/oct}$（0.5 bit）；",
+        "- $L=1$（一阶整形）：$+9\\text{ dB/oct}$（1.5 bit）；",
+        "- $L=2$（二阶整形）：$+15\\text{ dB/oct}$（2.5 bit）！"
+      ],
+      "anim_slot": {
+        "id": "sigma-delta-shaping",
+        "milestone": "M5",
+        "title": "交互物理仿真：Sigma-Delta 调制与噪声整形",
+        "description": "切换 0/1/2 阶调制与过采样比 OSR，观察 1-bit 脉冲密度流还原正弦波及 NTF = (1 − z⁻¹)^L 推噪频谱。"
+      },
+      "worked_example": {
+        "title": "例题 · 二阶 ΣΔ 在 OSR = 64 下的理论天花板",
+        "problem": "1-bit 量化器满摆幅理论 SQNR 约 $7.78\\text{ dB}$。在二阶（$L=2$）、$\\text{OSR} = 64$ 下，用精确公式估算理想带内 SQNR 与 ENOB（未计入热噪声）。",
+        "solution": "$\\text{SQNR} = 7.78 - 10\\log_{10}(\\pi^4/5) + 50\\log_{10}(64) = 7.78 - 12.90 + 90.31 \\approx \\mathbf{85.2\\text{ dB}}$，对应 $\\text{ENOB} = (85.2 - 1.76)/6.02 \\approx \\mathbf{13.9\\text{ bit}}$！",
+        "remark": "注意！仅靠经验近似 $(6L+3)\\log_2(\\text{OSR}) = 15\\times 6 = 90\\text{ dB}$ 估算略乐观了约 $12.9\\text{ dB}$ 的 $\\pi^4/5$ 常数项——精确设计请对照上方实时仿真公式。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：高阶 ΣΔ 不是免费午餐",
+      "items": [
+        {
+          "bait": "“既然 $L$ 越高推噪越猛，干脆把单环做到 8 阶就能轻松 30 bit！”",
+          "truth": "错！高于 2 阶的单环 1-bit 调制器容易失稳发散，必须限制输入幅度并精心设计 NTF 零极点；同时实际芯片很快会被模拟前端热噪声（$kT/C$）封顶，且低阶输入容易出现空载音调（Idle Tones）。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "对于二阶（$L=2$）ΣΔ 调制器，每将过采样比 OSR 翻倍一次（不改变其他条件），理想带内 SQNR 增加多少 dB？",
+      "answer": 15,
+      "tolerance": 0.2,
+      "unit": "dB",
+      "explanation": "每倍频程收益为 $(6L + 3)\\text{ dB} = 6\\times 2 + 3 = 15\\text{ dB}$（约 $2.5\\text{ bit}$）。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "一阶（$L=1$）ΣΔ 调制器的噪声传递函数 $\\text{NTF}(z) = 1 - z^{-1}$，在高频过渡区斜率是多少 dB/dec？",
+      "answer": 20,
+      "tolerance": 0.5,
+      "unit": "dB/dec",
+      "explanation": "$|1 - e^{-j\\omega}| \\approx \\omega$，幅频斜率为 $+20L = +20\\text{ dB/dec}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "为什么 ΣΔ 调制器后端必须接一个数字抽取低通滤波器（Decimation Filter）？",
+      "options": [
+        "为了把采样率提高 10 倍",
+        "为了切除被推到高频带外的量化噪声，并把高速 1-bit 流降速为高分辨率多位宽输出",
+        "为了给模拟电源降压",
+        "为了增加失真"
+      ],
+      "answer": 1,
+      "explanation": "ΣΔ 并没有消灭量化噪声，只是搬家到带外；必须用数字低通滤除后降采样才能兑现高 ENOB。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "单纯把采样率翻倍（无整形 $L=0$）与一阶 ΣΔ 翻倍（$L=1$）分别带来多少 dB/oct 的信噪比增益？",
+      "options": ["都是 +3 dB", "+3 dB 与 +9 dB", "+6 dB 与 +12 dB", "+9 dB 与 +15 dB"],
+      "answer": 1,
+      "explanation": "代入 $(6L + 3)\\text{ dB/oct}$：$L=0$ 为 $+3\\text{ dB}$，$L=1$ 为 $+9\\text{ dB}$。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.hybrid-architectures", "adc.low-power-iot"]
+}

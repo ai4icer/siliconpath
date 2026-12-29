@@ -1,0 +1,94 @@
+{
+  "id": "adc.flash-architecture",
+  "domain": "adc",
+  "stage": 10,
+  "title_zh": "Flash ADC 架构",
+  "title_en": "Flash ADC Architecture",
+  "reading_minutes": 9,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.comparator-regeneration",
+    "foundations.adc-dac-basics"
+  ],
+  "symbols": [
+    { "symbol": "N", "meaning": "分辨率位数", "unit": "bit" },
+    { "symbol": "V_ref", "meaning": "电阻梯参考电压", "unit": "V" },
+    { "symbol": "LSB", "meaning": "最小量化步长", "unit": "V" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 把所有问题在同一瞬间问完",
+      "body": [
+        "如果你想用最快速度猜一个 0–7 之间的数字，最暴力的办法是同时雇 7 位裁判，每人举一个阈值牌一起问“比你大吗？”——**一个时钟周期出结果**，这就是 **Flash（全并行）ADC**！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 电阻梯、温度计码与指数级膨胀",
+      "body": [
+        "N 位 Flash ADC 需要精确的电阻分压梯产生 $2^N - 1$ 个阈值电压（偏置 $0.5\\text{ LSB}$），配合 **$2^N - 1$ 个并行比较器**输出温度计码，再经编码器转为二进制。它没有反馈环路、延迟极低，但**每多 1 bit 比较器数量、输入电容与功耗都直接翻倍！**"
+      ],
+      "worked_example": {
+        "title": "例题 · 3-bit 与 6-bit Flash 规模对比",
+        "problem": "(a) 3 bit、$V_{\\text{ref}} = 1.0\\text{ V}$ Flash ADC 需要几个比较器，阈值从多少到多少？(b) 6 bit、$V_{\\text{ref}} = 2.4\\text{ V}$ 呢？",
+        "solution": "(a) $2^3 - 1 = \\mathbf{7}$ 个比较器，LSB $= 125\\text{ mV}$，阈值在 $62.5\\text{ mV} \\sim 812.5\\text{ mV}$；$V_{\\text{in}} = 0.300\\text{ V}$ 时前两个翻转，输出 `010`（$250\\text{ mV}$）。(b) $2^6 - 1 = \\mathbf{63}$ 个比较器，LSB $= 2400/64 = \\mathbf{37.5\\text{ mV}}$。",
+        "remark": "推到 8 bit 就是 255 个比较器、10 bit 就是 1023 个！因此现代芯片里 Flash 很少单独做高位数，而是退居 Pipeline 内部的 2–4 bit 子 ADC。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：盲目追求 Flash 速度",
+      "items": [
+        {
+          "bait": "“Flash 只需要一个周期，做 12 bit 高精度 ADC 肯定也用 Flash！”",
+          "truth": "12 bit 需要 4095 个高精度并行比较器，输入端寄生电容、回踢噪声（Kickback）和面积功耗都会彻底失控。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "一颗 6 bit Flash ADC 一共需要多少个并行比较器？",
+      "answer": 63,
+      "tolerance": 0.1,
+      "unit": "个",
+      "explanation": "$2^N - 1 = 2^6 - 1 = 63$ 个比较器。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "承接上题，当 $V_{\\text{ref}} = 2.4\\text{ V}$ 时，6 bit Flash ADC 的 LSB 是多少 mV？（允许误差 ±0.2）",
+      "answer": 37.5,
+      "tolerance": 0.2,
+      "unit": "mV",
+      "explanation": "$2400\\text{ mV} / 64 = 37.5\\text{ mV}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "Flash ADC 并行比较器阵列直接输出的原始编码通常叫什么？",
+      "options": ["格雷码", "温度计码（Thermometer Code）", "曼彻斯特码", "CRC 校验码"],
+      "answer": 1,
+      "explanation": "低于输入电压的比较器全为 1、高于的全为 0，形似升高的水银温度计柱。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "为什么 8 bit 以上的独立高分辨率 ADC 很少采用纯 Flash 架构？",
+      "options": [
+        "因为无法输出二进制",
+        "因为比较器数量按 $2^N - 1$ 指数爆炸，导致输入容性负载、回踢噪声与功耗急剧恶化",
+        "因为电阻不能分压",
+        "因为延迟太长"
+      ],
+      "answer": 1,
+      "explanation": "指数级硬件膨胀使纯 Flash 只适合 2–6 bit 超高速或作为流水线的子量化器。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.pipeline-architecture", "adc.comparator-design"]
+}

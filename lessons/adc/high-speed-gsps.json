@@ -1,0 +1,103 @@
+{
+  "id": "adc.high-speed-gsps",
+  "domain": "adc",
+  "stage": 100,
+  "title_zh": "GS/s 高速转换器",
+  "title_en": "GS/s High-Speed Converters",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.setup-hold-time",
+    "foundations.clock-skew",
+    "foundations.supply-noise-coupling",
+    "foundations.layout-parasitics-intuition"
+  ],
+  "symbols": [
+    { "symbol": "f_in", "meaning": "输入信号频率", "unit": "Hz" },
+    { "symbol": "t_j", "meaning": "采样孔径均方根抖动", "unit": "s" },
+    { "symbol": "BW", "meaning": "模拟输入前端带宽", "unit": "Hz" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 给蜂鸟拍高速照片：决定清晰度的是快门抖动，不是像素数",
+      "body": [
+        "当你把信号频率推到数 GHz、采样率推到 GS/s 量级时，最大的瓶颈往往不再是量化器有多少位，而是**采样时刻到底准不准**。哪怕输入端只偏了几十飞秒（$\\text{fs}$），高速斜率 $dV/dt$ 都会把时间误差瞬间翻译成巨大的电压误差——这就是孔径抖动（Aperture Jitter）天花板。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 孔径抖动天花板与前端带宽约束",
+      "body": [
+        "对于满摆幅正弦波输入 $x(t) = A\\sin(2\\pi f_{\\text{in}} t)$，均方根孔径抖动 $t_j$ 所决定的理想信噪比上限为：",
+        "$$\\text{SNR}_j = -20\\log_{10}(2\\pi f_{\\text{in}} t_j)$$",
+        "总 SNR 由量化噪声、热噪声与抖动噪声三者功率叠加，并由最差的一项卡死。与此同时，前端采样开关的 $RC$ 带宽必须显著高于 $f_{\\text{in}}$ 并在采样窗口内完成建立；评估高速转换器必须看 **ENOB vs $f_{\\text{in}}$** 曲线，而不是只看低频静态标称位数。"
+      ],
+      "worked_example": {
+        "title": "例题 · 1 GHz 输入下，50 fs 与 200 fs 抖动差多少？",
+        "problem": "假设量化器为理想 12 bit（$\\text{SQNR} = 74\\text{ dB}$），输入正弦波频率 $f_{\\text{in}} = 1\\text{ GHz}$。分别计算 $t_j = 50\\text{ fs}$ 和 $t_j = 200\\text{ fs}$ 时的抖动信噪比上限 $\\text{SNR}_j$ 及等效位数（理想公式估算，未计入热噪声与失真）。",
+        "solution": "$t_j = 50\\text{ fs}$ 时：$2\\pi f_{\\text{in}} t_j = 2\\pi \\times 10^9 \\times 50\\times 10^{-15} \\approx 3.14\\times 10^{-4}$，故 $\\text{SNR}_j \\approx \\mathbf{70.1\\text{ dB}}$（$\\text{ENOB} \\approx 11.3\\text{ bit}$）；而 $t_j = 200\\text{ fs}$ 时抖动放大 4 倍，恶化 $12.0\\text{ dB}$，跌到 $\\mathbf{58.0\\text{ dB}}$（$\\text{ENOB} \\approx 9.3\\text{ bit}$），不管后端接多少位量化器都救不回来。",
+        "remark": "想在多 GHz 输入下守住 10 bit 以上精度，前端时钟与采样缓冲器的飞秒级积分抖动预算必须与 PLL 卷的相位噪声指标联合分配。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：高速参数里的常见盲区",
+      "items": [
+        {
+          "bait": "“这颗芯片写着 10 bit、10 GS/s，所以在 5 GHz 奈奎斯特频点肯定也能拿到 10 bit 有效精度！”",
+          "truth": "错！提高采样率并不能压低高频 $f_{\\text{in}}$ 处的孔径抖动误差。在 5 GHz 下哪怕只有 $100\\text{ fs}$ 抖动，$\\text{SNR}_j$ 也只有约 $50\\text{ dB}$（不到 8.1 bit）；真实能力必须看高频 ERBW 与 Nyquist 频点实测/标明条件。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "若采样孔径抖动 $t_j = 100\\text{ fs}$，抖动上限 $\\text{SNR}_j$ 降到 $62\\text{ dB}$ 时，对应的输入频率 $f_{\\text{in}}$ 约为多少 GHz？（保留 2 位小数）",
+      "answer": 1.26,
+      "tolerance": 0.05,
+      "unit": "GHz",
+      "explanation": "$2\\pi f_{\\text{in}} t_j = 10^{-62/20} \\approx 7.943\\times 10^{-4}$，代入 $t_j = 10^{-13}\\text{ s}$ 得 $f_{\\text{in}} \\approx 1.26\\text{ GHz}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "输入频率 $f_{\\text{in}}$ 固定时，如果把采样时钟均方根抖动 $t_j$ 压低一半，抖动 SNR 上限会提升多少 dB？",
+      "answer": 6.02,
+      "tolerance": 0.2,
+      "unit": "dB",
+      "explanation": "$-20\\log_{10}(0.5) \\approx +6.02\\text{ dB}$，相当于多出 1 bit 的抖动裕量。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "在多 GHz 直接射频采样的 GS/s ADC 中，以下哪种架构组合最为常见？",
+      "options": [
+        "单通道高阶 Sigma-Delta 调制器",
+        "多通道时间交织（Time-Interleaving）配合高带宽前端采样开关",
+        "只靠增加电源电压来提升采样率",
+        "用长串联电阻分压链替代采样保持"
+      ],
+      "answer": 1,
+      "explanation": "单通道晶体管速度受限，GS/s 转换器通常通过前级高带宽采样网络和多路时间交织并行提升吞吐率。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "为什么“标称 10 bit、10 GS/s”并不能直接等同于奈奎斯特频点也有 10 bit ENOB？",
+      "options": [
+        "因为低频时采样率会自动减半",
+        "因为高频输入下孔径抖动与前端建立误差会显著拉低 SNR/SNDR，必须看 ENOB 随 $f_{\\text{in}}$ 的变化曲线",
+        "因为数字输出线只能传 8 位",
+        "因为电源电压在高频会变成交流"
+      ],
+      "answer": 1,
+      "explanation": "高速 ADC 的瓶颈是 $f_{\\text{in}}$ 相关的抖动、谐波与建立非线性，脱离输入频率条件谈位数毫无意义。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.frontier-converters"]
+}

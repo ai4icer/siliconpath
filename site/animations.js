@@ -39,6 +39,11 @@
       title: "采样混叠折叠与量化阶梯仿真",
       subtitle: "奈奎斯特折叠倒转、±0.5 LSB 误差带与 256 点 DFT 量化噪底",
     },
+    {
+      id: "sigma-delta-shaping",
+      title: "Sigma-Delta 调制与噪声整形仿真",
+      subtitle: "1-bit 脉冲密度流、NTF (1−z⁻¹)^L 推噪与 OSR/ENOB 实时权衡",
+    },
   ];
 
   const activeCleanups = [];
@@ -325,7 +330,148 @@
     };
   }
 
-  const physics = { pllLockModel, phaseNoiseModel, samplingModel };
+  function fftRadix2(re, im) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        let t = re[i]; re[i] = re[j]; re[j] = t;
+        t = im[i]; im[i] = im[j]; im[j] = t;
+      }
+    }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = (-2 * Math.PI) / len;
+      const wlenRe = Math.cos(ang);
+      const wlenIm = Math.sin(ang);
+      for (let i = 0; i < n; i += len) {
+        let wRe = 1;
+        let wIm = 0;
+        const halfLen = len >> 1;
+        for (let j = 0; j < halfLen; j++) {
+          const uRe = re[i + j];
+          const uIm = im[i + j];
+          const vRe = re[i + j + halfLen] * wRe - im[i + j + halfLen] * wIm;
+          const vIm = re[i + j + halfLen] * wIm + im[i + j + halfLen] * wRe;
+          re[i + j] = uRe + vRe;
+          im[i + j] = uIm + vIm;
+          re[i + j + halfLen] = uRe - vRe;
+          im[i + j + halfLen] = uIm - vIm;
+          const nxtRe = wRe * wlenRe - wIm * wlenIm;
+          wIm = wRe * wlenIm + wIm * wlenRe;
+          wRe = nxtRe;
+        }
+      }
+    }
+  }
+
+  function sigmaDeltaModel(opts) {
+    const order = opts.order != null ? opts.order : 1;
+    const osr = opts.osr != null ? opts.osr : 32;
+    const amp = opts.amp != null ? opts.amp : 0.5;
+    const nFft = opts.nFft != null ? opts.nFft : 1024;
+
+    const bandBin = Math.max(2, Math.floor(nFft / (2 * osr)));
+    const kSig = Math.max(1, Math.min(5, Math.floor(bandBin * 0.45)));
+    const x = new Array(nFft);
+    const y = new Array(nFft);
+
+    // Deterministic PRNG for tiny TPDF dither in order=0 baseline
+    let seed = 13379;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+
+    let u1 = 0;
+    let u2 = 0;
+    let yp = 0;
+    for (let n = 0; n < nFft; n++) {
+      const xv = amp * Math.sin((2 * Math.PI * kSig * n) / nFft);
+      x[n] = xv;
+      if (order === 0) {
+        const dith = (rand() - rand()) * 0.25;
+        y[n] = xv + dith >= 0 ? 1 : -1;
+      } else if (order === 1) {
+        u1 += xv - yp;
+        yp = u1 >= 0 ? 1 : -1;
+        y[n] = yp;
+      } else {
+        // Boser-Wooley 2nd-order CIFB: exact Y = X + (1 - z^-1)^2 E
+        u1 += xv - yp;
+        u2 += u1 - yp;
+        yp = u2 >= 0 ? 1 : -1;
+        y[n] = yp;
+      }
+    }
+
+    // Simple centered moving-average LPF reconstruction of 1-bit PDM stream
+    const winW = Math.max(5, Math.min(41, Math.round(osr * 0.75)));
+    const halfW = Math.floor(winW / 2);
+    const yFilt = new Array(nFft);
+    for (let n = 0; n < nFft; n++) {
+      let acc = 0;
+      let cnt = 0;
+      for (let d = -halfW; d <= halfW; d++) {
+        const idx = (n + d + nFft) % nFft;
+        acc += y[idx];
+        cnt++;
+      }
+      yFilt[n] = acc / cnt;
+    }
+
+    // Hann-windowed radix-2 FFT
+    const re = new Float64Array(nFft);
+    const im = new Float64Array(nFft);
+    let sumW = 0;
+    for (let n = 0; n < nFft; n++) {
+      const w = 0.5 * (1 - Math.cos((2 * Math.PI * n) / (nFft - 1)));
+      re[n] = y[n] * w;
+      im[n] = 0;
+      sumW += w;
+    }
+    fftRadix2(re, im);
+
+    const half = nFft / 2;
+    const fNorm = new Array(half + 1);
+    const magDb = new Array(half + 1);
+    let inBandNoisePwr = 0;
+    let totalNoisePwr = 0;
+    for (let k = 0; k <= half; k++) {
+      fNorm[k] = k / nFft;
+      const scale = (k === 0 || k === half) ? sumW : (sumW * 0.5);
+      const mag = Math.hypot(re[k], im[k]) / scale;
+      magDb[k] = Math.max(-115, 20 * Math.log10(Math.max(mag, 1e-6)));
+      if (k >= 1 && Math.abs(k - kSig) > 2) {
+        const pwr = mag * mag;
+        totalNoisePwr += pwr;
+        if (k <= bandBin) inBandNoisePwr += pwr;
+      }
+    }
+
+    const oobNoisePct = totalNoisePwr > 0 ? ((1 - inBandNoisePwr / totalNoisePwr) * 100) : 0;
+    const slopeDbPerDec = 20 * order;
+    const gainPerOctDb = 6 * order + 3;
+    const sqnrBase = 6.0206 + 1.7609; // 1-bit ideal full-scale sine: 7.7815 dB
+    let sqnrIdealDb;
+    if (order === 0) {
+      sqnrIdealDb = sqnrBase + 10 * Math.log10(osr);
+    } else if (order === 1) {
+      sqnrIdealDb = sqnrBase - 10 * Math.log10((Math.PI * Math.PI) / 3) + 30 * Math.log10(osr);
+    } else {
+      sqnrIdealDb = sqnrBase - 10 * Math.log10(Math.pow(Math.PI, 4) / 5) + 50 * Math.log10(osr);
+    }
+    const enobIdeal = Math.max(1, (sqnrIdealDb - 1.7609) / 6.0206);
+
+    return {
+      order, osr, amp, nFft, bandBin, fBandNorm: 1 / (2 * osr), kSig,
+      x, y, yFilt, fNorm, magDb,
+      slopeDbPerDec, gainPerOctDb, sqnrIdealDb, enobIdeal, oobNoisePct,
+    };
+  }
+
+  const physics = { pllLockModel, phaseNoiseModel, samplingModel, sigmaDeltaModel };
 
   // Expose immediately for Node unit tests
   if (typeof module !== "undefined" && module.exports) {
@@ -1592,12 +1738,321 @@
     addResizeListener(draw);
   }
 
+  // =========================================================================
+  // Widget 4: Sigma-Delta Modulation & Noise Shaping
+  // =========================================================================
+
+  function mountSigmaDelta(host, meta) {
+    const OSR_STEPS = [4, 8, 16, 32, 64, 128];
+    const state = {
+      order: 1,
+      osrIdx: 3, // OSR = 32
+      amp: 0.5,
+      playing: true,
+      scroll: 0,
+      rafId: null,
+      lastTs: 0,
+      model: null,
+    };
+
+    host.innerHTML = `<div class="anim-card">
+      <div class="anim-head">
+        <div>
+          <div class="anim-head-meta">
+            <span class="anim-badge-live">● 实时物理仿真</span>
+            <span class="anim-badge-sub">1-bit CIFB 调制器 · 1024 点 Hann FFT · NTF = (1 − z⁻¹)<sup>L</sup></span>
+          </div>
+          <h3>${meta.title || "Sigma-Delta 调制与噪声整形仿真"}</h3>
+          <p class="anim-desc">${meta.description || "切换 0/1/2 阶调制与过采样比 OSR，观察 1-bit 脉冲密度流如何还原正弦波，以及量化噪声被推向高频的实时频谱。"}</p>
+        </div>
+        <div class="anim-actions">
+          <button type="button" class="anim-preset-btn" data-play-toggle>暂停</button>
+        </div>
+      </div>
+      <div class="anim-presets">
+        <span class="anim-preset-lbl">对比预设：</span>
+        <button type="button" class="anim-preset-btn" data-preset="o0">0 阶仅过采样 (32×)</button>
+        <button type="button" class="anim-preset-btn active" data-preset="o1">1 阶 ΣΔ (32×)</button>
+        <button type="button" class="anim-preset-btn" data-preset="o2">2 阶 ΣΔ (64×, ~14b)</button>
+        <button type="button" class="anim-preset-btn" data-preset="o2h">高过采样 (2 阶, 128×)</button>
+      </div>
+      <div class="anim-kpis" data-kpis></div>
+      <div class="anim-canvas-wrap" data-canvas-wrap>
+        <canvas data-canvas></canvas>
+      </div>
+      <div class="anim-controls">
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">调制阶数 <i>L</i></span>
+          <input type="range" min="0" max="2" step="1" value="${state.order}" data-in="order">
+          <span class="anim-ctrl-val" data-val="order">${state.order} 阶</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">过采样比 <i>OSR</i></span>
+          <input type="range" min="0" max="5" step="1" value="${state.osrIdx}" data-in="osr">
+          <span class="anim-ctrl-val" data-val="osr">${OSR_STEPS[state.osrIdx]}×</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">输入幅度 <i>A</i></span>
+          <input type="range" min="0.15" max="0.65" step="0.05" value="${state.amp}" data-in="amp">
+          <span class="anim-ctrl-val" data-val="amp">${state.amp.toFixed(2)} FS</span>
+        </label>
+      </div>
+      <div class="anim-footnote">注：满摆幅 ±1 理想 1-bit 量化与 CIFB 环路（2 阶稳定区 A ≤ 0.65 FS），理论 SQNR/ENOB 未计入热噪声与积分器失配。</div>
+    </div>`;
+
+    const wrap = host.querySelector("[data-canvas-wrap]");
+    const canvas = host.querySelector("[data-canvas]");
+    const kpiEl = host.querySelector("[data-kpis]");
+    const playBtn = host.querySelector("[data-play-toggle]");
+
+    function recompute() {
+      const osr = OSR_STEPS[state.osrIdx];
+      state.model = sigmaDeltaModel({ order: state.order, osr, amp: state.amp, nFft: 1024 });
+      const m = state.model;
+      kpiEl.innerHTML = [
+        ["推噪斜率", m.order === 0 ? "0 dB/dec (平坦)" : `+${m.slopeDbPerDec} dB/dec`, m.order >= 1 ? "ok" : "warn"],
+        ["OSR 翻倍收益", `+${m.gainPerOctDb} dB / oct`, ""],
+        ["理论带内 SQNR", `${m.sqnrIdealDb.toFixed(1)} dB`, m.sqnrIdealDb >= 70 ? "ok" : ""],
+        ["等效位数 ENOB", `${m.enobIdeal.toFixed(1)} bit`, m.enobIdeal >= 11 ? "ok" : ""],
+        ["带外噪声占比", `${m.oobNoisePct.toFixed(1)}%`, m.oobNoisePct >= 95 ? "ok" : ""],
+      ].map(([k, v, cls]) => `<div class="anim-kpi ${cls}"><span>${k}</span><b>${v}</b></div>`).join("");
+    }
+
+    function draw() {
+      const m = state.model;
+      const cw = containerWidth(wrap, 740);
+      const ch = 390;
+      const { ctx, w, h } = setupCanvas(canvas, cw, ch);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 52;
+      const padR = 18;
+      const pw = w - padL - padR;
+
+      // --- Top Plot: Time-domain 1-bit PDM stream + input + LPF reconstruction ---
+      const tTop = 26;
+      const tH = 136;
+      const winN = 180;
+      const startN = Math.floor(state.scroll) % m.nFft;
+      const toXt = i => padL + (i / (winN - 1)) * pw;
+      const toYv = v => tTop + tH / 2 - (v / 1.24) * (tH / 2);
+
+      drawBox(ctx, padL, tTop, pw, tH, PAL.paper);
+      niceText(ctx, `时域：蓝=原正弦 x[n]，橙=1-bit 脉冲密度流 y[n] ∈ {−1, +1}，绿=数字低通还原波形`, padL, tTop - 8, {
+        font: "700 11px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      ctx.strokeStyle = PAL.grid; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, toYv(1)); ctx.lineTo(padL + pw, toYv(1));
+      ctx.moveTo(padL, toYv(0)); ctx.lineTo(padL + pw, toYv(0));
+      ctx.moveTo(padL, toYv(-1)); ctx.lineTo(padL + pw, toYv(-1));
+      ctx.stroke();
+      niceText(ctx, "+1", padL - 6, toYv(1) + 3, { align: "right", font: "10px sans-serif" });
+      niceText(ctx, "0", padL - 6, toYv(0) + 3, { align: "right", font: "10px sans-serif" });
+      niceText(ctx, "−1", padL - 6, toYv(-1) + 3, { align: "right", font: "10px sans-serif" });
+
+      // 1-bit PDM step waveform
+      ctx.strokeStyle = "rgba(194, 65, 12, 0.58)";
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      for (let i = 0; i < winN; i++) {
+        const idx = (startN + i) % m.nFft;
+        const x = toXt(i);
+        const y = toYv(m.y[idx]);
+        if (i === 0) ctx.moveTo(x, y);
+        else {
+          const prevY = toYv(m.y[(startN + i - 1) % m.nFft]);
+          ctx.lineTo(x, prevY);
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.stroke();
+
+      // Original sine input
+      ctx.strokeStyle = PAL.accent;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let i = 0; i < winN; i++) {
+        const idx = (startN + i) % m.nFft;
+        const x = toXt(i), y = toYv(m.x[idx]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Decimated moving-average reconstruction
+      ctx.strokeStyle = PAL.ok;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      for (let i = 0; i < winN; i++) {
+        const idx = (startN + i) % m.nFft;
+        const x = toXt(i), y = toYv(m.yFilt[idx]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // --- Bottom Plot: Log-frequency PSD showing noise shaping ---
+      const fTop = tTop + tH + 34;
+      const fH = h - fTop - 32;
+      const fMin = 1 / m.nFft;
+      const fMax = 0.5;
+      const logMin = Math.log10(fMin);
+      const logMax = Math.log10(fMax);
+      const yMin = -105;
+      const yMax = 5;
+      const toXf = fn => padL + ((Math.log10(Math.max(fMin, fn)) - logMin) / (logMax - logMin)) * pw;
+      const toYd = db => fTop + fH - ((Math.max(yMin, Math.min(yMax, db)) - yMin) / (yMax - yMin)) * fH;
+
+      drawBox(ctx, padL, fTop, pw, fH, PAL.paper);
+      niceText(ctx, `频域（对数横轴）：1024 点 Hann FFT 频谱与理论 NTF = |1 − z⁻¹|^${m.order}（斜率 +${m.slopeDbPerDec} dB/dec）`, padL, fTop - 8, {
+        font: "700 11px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      // Shaded green signal band [fMin, f_s/(2*OSR)]
+      const bandX = toXf(m.fBandNorm);
+      ctx.fillStyle = PAL.okSoft;
+      ctx.fillRect(padL, fTop, Math.max(0, bandX - padL), fH);
+
+      // Grid
+      ctx.strokeStyle = PAL.grid; ctx.lineWidth = 1;
+      [0, -20, -40, -60, -80, -100].forEach(db => {
+        const y = toYd(db);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+        niceText(ctx, `${db}`, padL - 6, y + 3, { align: "right", font: "10px sans-serif" });
+      });
+      [[1 / 512, "f_s/512"], [1 / 128, "f_s/128"], [1 / 32, "f_s/32"], [1 / 8, "f_s/8"], [0.5, "f_s/2"]].forEach(([fn, lbl]) => {
+        const x = toXf(fn);
+        ctx.strokeStyle = PAL.grid;
+        ctx.beginPath(); ctx.moveTo(x, fTop); ctx.lineTo(x, fTop + fH); ctx.stroke();
+        niceText(ctx, lbl, x, fTop + fH + 14, { align: "center", font: "10px sans-serif" });
+      });
+      niceText(ctx, "归一化频率 f / f_s（对数刻度）", padL + pw / 2, fTop + fH + 28, {
+        align: "center", font: "11px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.inkSoft,
+      });
+
+      // Cutoff wall f_B = f_s/(2*OSR)
+      ctx.save();
+      ctx.strokeStyle = PAL.ok;
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(bandX, fTop); ctx.lineTo(bandX, fTop + fH); ctx.stroke();
+      ctx.restore();
+      niceText(ctx, `带内边界 f_s/${2 * m.osr}`, Math.min(bandX + 4, padL + pw - 86), fTop + 14, {
+        color: PAL.ok, font: "700 9.8px sans-serif",
+      });
+
+      // Actual 1024-pt FFT spectrum
+      ctx.strokeStyle = PAL.ink;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let k = 1; k < m.fNorm.length; k++) {
+        const x = toXf(m.fNorm[k]);
+        const y = toYd(m.magDb[k]);
+        if (k === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Highlight signal tone marker
+      const sx = toXf(m.fNorm[m.kSig]);
+      const sy = toYd(m.magDb[m.kSig]);
+      ctx.fillStyle = PAL.accent;
+      ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.fillRect(sx + 5, sy - 9, 44, 13);
+      niceText(ctx, "输入信号", sx + 7, sy + 1, { color: PAL.accent, font: "700 9.5px -apple-system, 'Noto Sans CJK SC', sans-serif" });
+
+      // Theoretical NTF slope overlay (dashed orange)
+      const baseDb = -28 - (m.order === 2 ? 12 : (m.order === 1 ? 6 : 0));
+      ctx.save();
+      ctx.strokeStyle = PAL.accent2;
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const fn = fMin * Math.pow(fMax / fMin, i / 140);
+        const ntfMag = Math.pow(2 * Math.sin(Math.PI * fn), m.order);
+        const db = baseDb + 20 * Math.log10(Math.max(ntfMag, 1e-5));
+        const x = toXf(fn), y = toYd(db);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+      niceText(ctx, m.order === 0 ? "无整形 (0 dB/dec)" : `理论 NTF (+${m.slopeDbPerDec} dB/dec)`, padL + pw - 6, fTop + 14, {
+        align: "right", color: PAL.accent2, font: "700 9.8px -apple-system, 'Noto Sans CJK SC', sans-serif",
+      });
+    }
+
+    function tick(ts) {
+      if (!state.lastTs) state.lastTs = ts;
+      const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+      state.lastTs = ts;
+      if (state.playing) {
+        state.scroll = (state.scroll + dt * 22) % 1024;
+      }
+      draw();
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function syncInputs() {
+      host.querySelector('[data-in="order"]').value = state.order;
+      host.querySelector('[data-in="osr"]').value = state.osrIdx;
+      host.querySelector('[data-in="amp"]').value = state.amp;
+      host.querySelector('[data-val="order"]').textContent = `${state.order} 阶`;
+      host.querySelector('[data-val="osr"]').textContent = `${OSR_STEPS[state.osrIdx]}×`;
+      host.querySelector('[data-val="amp"]').textContent = `${state.amp.toFixed(2)} FS`;
+    }
+
+    host.querySelector('[data-in="order"]').addEventListener("input", e => {
+      state.order = Number(e.target.value);
+      host.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+      syncInputs(); recompute(); draw();
+    });
+    host.querySelector('[data-in="osr"]').addEventListener("input", e => {
+      state.osrIdx = Number(e.target.value);
+      host.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+      syncInputs(); recompute(); draw();
+    });
+    host.querySelector('[data-in="amp"]').addEventListener("input", e => {
+      state.amp = Number(e.target.value);
+      host.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+      syncInputs(); recompute(); draw();
+    });
+
+    const presets = {
+      o0: { order: 0, osrIdx: 3, amp: 0.5 },
+      o1: { order: 1, osrIdx: 3, amp: 0.5 },
+      o2: { order: 2, osrIdx: 4, amp: 0.5 },
+      o2h: { order: 2, osrIdx: 5, amp: 0.5 },
+    };
+    host.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = presets[btn.getAttribute("data-preset")];
+        if (!p) return;
+        state.order = p.order; state.osrIdx = p.osrIdx; state.amp = p.amp;
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b === btn));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    playBtn.addEventListener("click", () => {
+      state.playing = !state.playing;
+      playBtn.textContent = state.playing ? "暂停" : "播放";
+    });
+
+    recompute();
+    draw();
+    state.rafId = requestAnimationFrame(tick);
+    activeCleanups.push(() => { if (state.rafId) cancelAnimationFrame(state.rafId); });
+    addResizeListener(draw);
+  }
+
   function mount(host, animId, opts) {
     if (!host) return false;
     const meta = opts || {};
     if (animId === "pll-lock") { mountPllLock(host, meta); return true; }
     if (animId === "phase-noise-bw") { mountPhaseNoiseBw(host, meta); return true; }
     if (animId === "sampling-quantization") { mountSamplingQuant(host, meta); return true; }
+    if (animId === "sigma-delta-shaping") { mountSigmaDelta(host, meta); return true; }
     return false;
   }
 

@@ -1,0 +1,89 @@
+{
+  "id": "adc.sample-and-hold",
+  "domain": "adc",
+  "stage": 50,
+  "title_zh": "采样保持与输入驱动",
+  "title_en": "Sample-and-Hold and Input Driving",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.thermal-noise-ktc",
+    "foundations.switch-charge-injection",
+    "foundations.capacitor-impedance-pole"
+  ],
+  "symbols": [
+    { "symbol": "C", "meaning": "采样保持电容", "unit": "F" },
+    { "symbol": "kT/C", "meaning": "采样热噪声方差", "unit": "V^2" },
+    { "symbol": "tau_s", "meaning": "RC 跟踪时间常数 R_on·C", "unit": "s" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 把奔跑的电压定格在电容上，要交哪两笔“物理税”？",
+      "body": [
+        "在 ADC 逐位判决期间，输入电压必须“站着别动”。采样保持（S/H）电路用一只开关把信号充进电容 $C$ 再断开——就在断开的瞬间，两笔不可逃避的账单同时到来：**充电需要时间（$R_{\\text{on}} C$ 建立误差）**，以及**冻结电压上自带不可消除的 $kT/C$ 热噪声！**"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. kT/C 噪声底与开关非理想性",
+      "body": [
+        "不管开关电阻 $R_{\\text{on}}$ 多小，RC 采样噪声的总积分方差永远锁死在：$$\\sigma_n^2 = \\frac{k T}{C}, \\qquad \\text{SNR}_{kT/C} = 10\\log_{10}\\!\\left(\\frac{V_{\\text{FS}}^2 / 8}{k T / C}\\right)$$想每多拿 **1 bit（+6 dB）** 动态范围，采样电容 **$C$ 必须扩大 4 倍**！此外，MOS 开关关断瞬间的沟道**电荷注入（Charge Injection）**与**时钟馈通**会带来与信号相关的失真，工业界常采用**自举开关（Bootstrapped Switch）**和**下极板采样**化解。"
+      ],
+      "worked_example": {
+        "title": "例题 · 12-bit 采样电容预算",
+        "problem": "$T = 300\\text{ K}$（$kT = 4.14\\times 10^{-21}\\text{ J}$），$V_{\\text{FS}} = 1.0\\text{ V}$。(a) $C = 1\\text{ pF}$ 时 $kT/C$ SNR 上限是多少？(b) $C = 4\\text{ pF}$ 时 RMS 采样噪声是多少 $\\mu\\text{V}$？",
+        "solution": "(a) $kT/C = 4.14\\times 10^{-9}\\text{ V}^2$，满摆幅正弦功率 $0.125\\text{ V}^2$，故 $\\text{SNR} = 10\\log_{10}(0.125/4.14\\times 10^{-9}) = \\mathbf{74.8\\text{ dB}}$（刚够 12 bit 的 74.0 dB，几乎零余量！）。(b) $C = 4\\text{ pF}$ 时 $\\sigma_n = \\sqrt{4.14\\times 10^{-21}/4\\times 10^{-12}} \\approx \\mathbf{32.2\\ \\mu\\text{V}_{\\text{rms}}}$。",
+        "remark": "这就是高精度 ADC 输入前端既占面积又难驱动的根源：大电容换低噪声，却逼着前级缓冲器烧大电流去快速建立！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：缩小电容就能白赚速度？",
+      "items": [
+        {
+          "bait": "“把采样电容缩小 10 倍，充电又快又省面积，性能肯定全线起飞！”",
+          "truth": "错！缩小 $C$ 会让 $kT/C$ 噪声功率飙升 10 倍（SNR 暴跌 10 dB），直接吞掉约 1.7 bit 动态范围！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "室温 $T = 300\\text{ K}$（$kT \\approx 4.14\\times 10^{-21}\\text{ J}$），采样电容 $C = 4\\text{ pF}$ 的均方根 $kT/C$ 噪声约是多少 μV？（允许误差 ±1.0）",
+      "answer": 32.2,
+      "tolerance": 1.0,
+      "unit": "μV",
+      "explanation": "$\\sqrt{4.14\\times 10^{-21} / 4\\times 10^{-12}} \\approx 32.2\\ \\mu\\text{V}_{\\text{rms}}$。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "在保持电源摆幅与温度不变时，若受 $kT/C$ 噪声限制想多提升 6 dB（1 bit）信噪比，采样电容 $C$ 必须扩大到原来的几倍？",
+      "options": ["1.4 倍", "2 倍", "4 倍", "8 倍"],
+      "answer": 2,
+      "explanation": "$\\text{SNR} \\propto C$，提升 $6\\text{ dB}$ 即功率比扩大 $4$ 倍，所以 $C$ 需扩大 $4$ 倍。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "将理想 MOS 采样开关的导通电阻 $R_{\\text{on}}$ 减半（$C$ 不变），冻结在电容上的总积分 $kT/C$ 噪声功率会怎么变？",
+      "options": ["减半", "不变（仍为 $kT/C$）", "翻倍", "变成 0"],
+      "answer": 1,
+      "explanation": "电阻噪声谱密度减半的同时 RC 噪声带宽翻倍，两者乘积精确抵消为 $kT/C$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "纳米工艺 ADC 中常采用“自举开关（Bootstrapped Switch）”与“下极板采样”，主要是为了抑制什么？",
+      "options": ["电阻温度系数", "随输入电压变化的导通电阻与沟道电荷注入失真", "时钟频率偏移", "晶圆厚度误差"],
+      "answer": 1,
+      "explanation": "自举开关维持恒定 $V_{\\text{GS}}$ 以保证线性 $R_{\\text{on}}$，下极板采样让开关在恒定共模电位先关断以消除信号相关电荷注入。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.dac-and-reference"]
+}

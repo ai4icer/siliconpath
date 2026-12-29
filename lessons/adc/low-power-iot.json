@@ -1,0 +1,101 @@
+{
+  "id": "adc.low-power-iot",
+  "domain": "adc",
+  "stage": 100,
+  "title_zh": "超低功耗转换器",
+  "title_en": "Ultra-Low-Power Converters",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.thermal-noise-ktc",
+    "foundations.flicker-noise-corner"
+  ],
+  "symbols": [
+    { "symbol": "P", "meaning": "平均功耗", "unit": "W" },
+    { "symbol": "ENOB", "meaning": "有效位数", "unit": "bit" },
+    { "symbol": "FoM_W", "meaning": "Walden 能量优值", "unit": "J/step" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 每秒只醒一次的传感器，需要的是“啜饮能量”，不是百米冲刺",
+      "body": [
+        "植入式医疗传感器、无线物联网节点靠纽扣电池或环境取能工作十年。在这类场景里，**SAR ADC** 几乎统治全场：它靠电容阵重新分配电荷完成逐次逼近，两次转换之间没有静态偏置电流，天然适配休眠-突发（Burst Mode）工作模式。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. Walden 优值 FoM_W 与 kT/C 物理底线",
+      "body": [
+        "比较中低精度、奈奎斯特速率转换器的能效时，常用 **Walden 能量优值**（越低越省电）：",
+        "$$\\text{FoM}_W = \\frac{P}{2^{\\text{ENOB}} \\cdot f_s}\\quad [\\text{J/conversion-step}]$$",
+        "物理底线来自采样热噪声 $kT/C$：在固定电源摆幅与速度下，每多挤出 1 bit 热噪声限定精度（SNR $+6\\text{ dB}$），所需的最小采样电容 $C_s$ 与开关充放电能量都要变为原来的 **4 倍**。而在极低采样率下，漏电流、基准源与时钟分发功耗往往反超内核本身，占空比门控（Power Gating）与核心电路同等重要。"
+      ],
+      "worked_example": {
+        "title": "例题 · 算一算 IoT 节点的能耗标尺",
+        "problem": "一颗面向传感器节点的 SAR ADC 在 $\\text{ENOB} = 8$、$f_s = 100\\text{ kS/s}$ 下功耗 $P = 1\\ \\mu\\text{W}$。求其 Walden 优值 $\\text{FoM}_W$；若能优化到 $10\\text{ fJ/step}$，同样任务只需多少功耗？（条件：假设总功耗口径含基准/时钟或仅核内功耗需在比较时统一注明。）",
+        "solution": "$\\text{FoM}_W = \\dfrac{1\\times 10^{-6}}{2^8 \\times 10^5} = \\dfrac{10^{-6}}{2.56\\times 10^7} \\approx \\mathbf{39.1\\text{ fJ/step}}$；若优化到 $10\\text{ fJ/step}$，则所需功耗为 $P = 10\\times 10^{-15} \\times 256 \\times 10^5 = \\mathbf{0.256\\ \\mu\\text{W}}$。",
+        "remark": "先进低功耗 SAR 设计可在文献中达到 $10\\text{ fJ/step}$ 以下，但对比时必须问清是否把基准缓冲器、内部时钟与数字校准功耗计入 $P$。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：只看“纳瓦级”功耗容易被误导",
+      "items": [
+        {
+          "bait": "“A 芯片功耗 50 nW，B 芯片功耗 500 nW，所以 A 肯定比 B 更高效！”",
+          "truth": "错！不除以速度 $f_s$ 和量化步数 $2^{\\text{ENOB}}$ 谈绝对功耗毫无意义；如果 A 只有 100 S/s、6 bit 而 B 有 100 kS/s、10 bit，B 的 $\\text{FoM}_W$ 反而好得多。另外，盲目压低供电电压虽然省动态功耗，却会相对恶化失调与热噪声比例。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "某 SAR ADC 满足 $\\text{ENOB} = 10$、$f_s = 1\\text{ MS/s}$、$\\text{FoM}_W = 5\\text{ fJ/step}$，它的平均功耗 $P$ 是多少 μW？（保留 2 位小数）",
+      "answer": 5.12,
+      "tolerance": 0.1,
+      "unit": "μW",
+      "explanation": "$P = \\text{FoM}_W \\cdot 2^{10} \\cdot f_s = 5\\times 10^{-15} \\times 1024 \\times 10^6 = 5.12\\times 10^{-6}\\text{ W} = 5.12\\ \\mu\\text{W}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "若 $\\text{ENOB} = 8$、$f_s = 100\\text{ kS/s}$、功耗 $P = 1\\ \\mu\\text{W}$，其 Walden 优值为多少 fJ/step？（保留 1 位小数）",
+      "answer": 39.1,
+      "tolerance": 0.5,
+      "unit": "fJ/step",
+      "explanation": "$10^{-6} / (256 \\times 10^5) \\approx 39.06\\text{ fJ/step} \\approx 39.1\\text{ fJ/step}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "为什么 SAR ADC 特别适合间歇唤醒的超低功耗物联网场景？",
+      "options": [
+        "因为它需要大电流高速运放一直开着",
+        "因为它靠无源电容阵电荷再分配工作，转换间歇几乎没有静态偏置电流，非常适合突发/休眠门控",
+        "因为它完全不受 $kT/C$ 热噪声限制",
+        "因为它不需要任何时钟"
+      ],
+      "answer": 1,
+      "explanation": "动态比较器与电容阵列在空闲态不消耗静态电流，使功耗能随采样率近似线性缩放。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在极低采样率（如几十 Hz 到几 kHz）的超低功耗 ADC 中，哪类开销往往会反超动态开关功耗成为主要瓶颈？",
+      "options": [
+        "键合线电感谐振",
+        "静态漏电流、基准源偏置与时钟分发开销",
+        "片上高频趋肤效应",
+        "太赫兹辐射损耗"
+      ],
+      "answer": 1,
+      "explanation": "动态功耗随 $f_s$ 线性下降，但漏电和常开辅助电路功耗不会自动归零，必须靠电源门控与占空比控制压制。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.frontier-converters"]
+}

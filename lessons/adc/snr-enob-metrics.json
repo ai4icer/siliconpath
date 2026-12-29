@@ -1,0 +1,99 @@
+{
+  "id": "adc.snr-enob-metrics",
+  "domain": "adc",
+  "stage": 10,
+  "title_zh": "SNR、SNDR 与 ENOB",
+  "title_en": "SNR, SNDR and ENOB",
+  "reading_minutes": 9,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.db-voltage-power",
+    "foundations.fourier-spectrum-tones",
+    "foundations.variance-psd-integral",
+    "foundations.quantization-noise-floor"
+  ],
+  "symbols": [
+    { "symbol": "SNR", "meaning": "信噪比（不含谐波失真）", "unit": "dB" },
+    { "symbol": "SNDR", "meaning": "信纳比（含噪声与全部谐波）", "unit": "dB" },
+    { "symbol": "ENOB", "meaning": "有效位数", "unit": "bit" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 标称 12 bit 的尺子，到底有几位是诚实的？",
+      "body": [
+        "一把标着 12 位的尺子，如果刻度本身歪斜（失真）或背景模糊不清（噪声），它实际能信任的精度就远低于 12 位。**ENOB（Effective Number of Bits）**就是把随机噪声与谐波失真一并折算后，诚实汇报芯片究竟“值几位”的黄金指标。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. SNR vs SNDR 与 ENOB 换算",
+      "body": [
+        "输入单音正弦波并对输出做相干 FFT：",
+        "- **SNR**：信号功率与纯随机噪声功率（排除谐波分量）之比。",
+        "- **SNDR（或 SINAD）**：信号功率与（随机噪声 + 全部谐波失真）总功率之比。",
+        "由理想 SQNR 公式反解得到：$$\\text{ENOB} = \\frac{\\text{SNDR} - 1.76}{6.02}$$"
+      ],
+      "worked_example": {
+        "title": "例题 · 标称 10 bit 芯片的实际有效位数",
+        "problem": "某标称 10 bit ADC 实测 SNR = 60.5 dB、SNDR = 59.8 dB。对比理想 10 bit 上限，算它真实损失了多少 bit？",
+        "solution": "理想 10 bit $\\text{SQNR} = 61.96\\text{ dB}$。实测 $\\text{ENOB} = (59.8 - 1.76)/6.02 = \\mathbf{9.64\\text{ bit}}$，相比标称 10 bit 共损失了 **$0.36\\text{ bit}$**（分别由热噪声与谐波失真吞噬）。",
+        "remark": "任何 ENOB 数据都必须附带输入频率 $f_{\\text{in}}$、幅度与温度——高频输入下失真与抖动抬头，ENOB 会明显下滑。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：只看一个标题数字",
+      "items": [
+        {
+          "bait": "“数据手册封面上写着 14 bit ADC，那我采 100 MHz 信号也有 14 位精度！”",
+          "truth": "错！ENOB 是输入频率和幅度的函数。必须查看 `ENOB vs f_in` 实测曲线，才能判断目标频点究竟还剩几位。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "某 ADC 测得 $\\text{SNDR} = 68.0\\text{ dB}$，它的有效位数 ENOB 约为多少 bit？（允许误差 ±0.1）",
+      "answer": 11.0,
+      "tolerance": 0.1,
+      "unit": "bit",
+      "explanation": "$\\text{ENOB} = (68.0 - 1.76)/6.02 \\approx 11.0\\text{ bit}$。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "SNR 与 SNDR（SINAD）最核心的区别在于 SNDR 额外计入了哪一项？",
+      "options": ["直流电源电压", "谐波失真功率", "芯片面积", "封装寄生"],
+      "answer": 1,
+      "explanation": "SNR 剔除各次谐波只看随机噪底，SNDR 则同时把谐波失真算进分母。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "若 $\\text{SNDR} = 59.8\\text{ dB}$，对应的 ENOB 是多少 bit？（允许误差 ±0.08）",
+      "answer": 9.64,
+      "tolerance": 0.08,
+      "unit": "bit",
+      "explanation": "$(59.8 - 1.76)/6.02 = 9.64\\text{ bit}$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "为什么报出一个孤立的“ENOB = 11.5 bit”数字是不完整的？",
+      "options": [
+        "因为 ENOB 会随输入频率 $f_{\\text{in}}$、幅度与温度变化",
+        "因为 ENOB 只能是整数",
+        "因为 SNDR 比 ENOB 少 10 dB",
+        "因为没有注明封装颜色"
+      ],
+      "answer": 0,
+      "explanation": "高频处孔径抖动与谐波失真会拉低 SNDR，必须注明测试频点、输入幅度与温度。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.calibration-dnl-inl", "adc.modeling-verification"]
+}

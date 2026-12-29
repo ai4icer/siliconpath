@@ -5,15 +5,15 @@
     - 卷二 PLL（Ch1–Ch6，`29` 页，16 张代码生成 SVG 全量嵌入，18/18 节点已锚定可点击跳转回网页互动课；原 28 页因增设章节顶部可点击锚点徽标微增 1 页且末尾页均衡）。
     - 卷一 模拟基础第 1 章（`ch01-single-stage.md`，9 页，6 张代码 SVG `fig_v1_1`–`fig_v1_6`，5 个节点锚定）与第 2 章（`ch02-diffpair-noise.md`，15 页，Muse 起草 + 异模型审阅，4 张代码 SVG `fig_v1_7`–`fig_v1_10`，2 个节点锚定；M4 互审顺手修复 p24 处 `v_{n,in}` / `V_{in}` 触发 Typst `in` 关键字渲染为 `∈` 的问题及 `\frac{\overline{v_{n,\text{in}}^2}}{\Delta f}` 排版）。
     - 网页 ↔ PDF 双向精确锚定：`book/build_book.py` 通过 `typst query` 自动导出 `book/anchors.json`（**25 个节点** = 18 PLL + 7 模拟基础），`tools/build_site_data.py` 以 `anchors.json` 为唯一页码事实源自动灌入 `data.js`、`site/site-lessons.js` 与 `renderCardFallback`。
-  - **网页层（M1 + M2 + M3 + M4 闭环完成）**：
+  - **网页层（M1 + M2 + M3 + M4 + M5 闭环完成）**：
     - 三入口极简首屏（PLL / 模拟基础 / ADC 全部亮蓝可用）+ 可缩放/拖拽/点击概念图谱（48 概念节点 + 52 微切片 = 100 节点，66 边）。
-    - **31 节中文互动详课**（PLL `18/18` + 模拟基础 `12/12` + ADC `1/1`；共 `124` 道课后题）+ **52/52 中文微切片**（`52` 道自测）= **176 道自动判分题**；34 处代码生成矢量配图引用（已并入 Ch 2 的 `fig_v1_7`–`fig_v1_10`）。
-    - **3 个纯 Canvas 实时物理仿真动画**（`site/animations.js`，零视频文件、零外部库），同步挂入 `#animations` 实验室与 5 节互动课内。
+    - **48/48 节中文互动详课**（PLL `18/18` + 模拟基础 `12/12` + ADC `18/18`；共 `192` 道课后题，零兜底卡片）+ **52/52 中文微切片**（`52` 道自测）= **244 道自动判分题**；34 处代码生成矢量配图引用（含 Ch 2 的 `fig_v1_7`–`fig_v1_10`）。
+    - **4 个纯 Canvas 实时物理仿真动画**（`site/animations.js`：PLL 锁定、相位噪声带宽分工、采样量化、Sigma-Delta 调制与噪声整形；零视频文件、零外部库），同步挂入 `#animations` 实验室与 7 处互动课内（`anim_slot`）。
     - 全站 **0 处外跳 GitHub**；保留并接通路径编译器、诊断跳级与 1/3/7/21 天间隔复习。
-  - **CI 闭环（M4 完成）**：
+  - **CI 闭环（M4 + M5 完成）**：
     - `tools/validate.py --full` 覆盖 L1/L2 DAG + 书/节点锚点存在性与分卷拓扑序 + 全部 SVG XML / 无 `@FIG` 或 LaTeX 泄露 + 详课 JSON/微切片/配图与 `STATE.md` 页数对账 + 公开安全加盐 SHA-256 脱敏与通用 PII/路径/密钥扫描（零明文敏感词入仓）；`.github/workflows/validate.yml` 新增 `--full` 与断锚负例测试。
-- 协同留言：按 `docs/COLLAB.md`，M0–M4 全部里程碑闭环完成并推 `main`。后续 Muse 每新增一章（如卷一第 3 章），在标题前放置 `<!-- @node: <id> -->` 并跑 `python3 book/build_book.py --vol vol1`，即可自动更新 `book/anchors.json` 与 PDF 互跳徽标；更新 `STATE.md` 页数后跑 `python3 tools/build_site_data.py` 与 `python3 tools/validate.py content --full` 验证即可。
+- 协同留言：按 `docs/COLLAB.md`，M0–M5 全部里程碑闭环完成并推 `main`（M5 未改动 `content/*.md` 与 `book/*.pdf`，总页数维持 `53 = 24 + 29` 精确同步）。后续 Muse 每新增一章（如卷一第 3 章），在标题前放置 `<!-- @node: <id> -->` 并跑 `python3 book/build_book.py --vol vol1`，即可自动更新 `book/anchors.json` 与 PDF 互跳徽标；更新 `STATE.md` 页数后跑 `python3 tools/build_site_data.py` 与 `python3 tools/validate.py content --full` 验证即可。
 - 下一节：
   - 持续推进（Muse）：按 `book/OUTLINE-1000.md` 推进卷一第 3 章（反馈与稳定性）及 `content/analog/` 12 节点异模型复审。
-  - 持续推进（Antigravity / 后续按需）：随卷一第 3–5 章扩写增量补齐 `analog.*` 剩余节点双向锚点，或继续扩充 ADC 17 节完整中文互动详课与 RF/数字领域。
+  - 持续推进（Antigravity / 后续按需）：随卷一第 3–5 章扩写增量补齐 `analog.*` 剩余节点双向锚点，或扩充 RF 前端与数字/系统领域图谱与课程。
 - 目标：1000+ 页；每日 1 节约 8-15 页（按卷独立输出 PDF，避免卷一扩写影响卷二页码）

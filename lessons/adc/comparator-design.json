@@ -1,0 +1,90 @@
+{
+  "id": "adc.comparator-design",
+  "domain": "adc",
+  "stage": 50,
+  "title_zh": "比较器设计",
+  "title_en": "Comparator Design",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.comparator-regeneration",
+    "foundations.metastability",
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.differential-pair-gain"
+  ],
+  "symbols": [
+    { "symbol": "tau", "meaning": "锁存再生时间常数 C/gm", "unit": "s" },
+    { "symbol": "V_os", "meaning": "输入失调电压", "unit": "V" },
+    { "symbol": "t_dec", "meaning": "判决再生时间", "unit": "s" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 把几百微伏的微弱差值，在半个时钟内炸成满摆幅 0/1",
+      "body": [
+        "比较器只回答一个是非题：输入比阈值大还是小？**动态锁存比较器（StrongARM / 双尾）**靠背靠背交叉耦合正反馈，让哪怕 1 mV 的微小失衡按指数级雪崩放大成满逻辑电平——就像小镇里一条谣言瞬间传遍全城。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 指数再生时间与亚稳态风险",
+      "body": [
+        "正反馈再生时间常数 $\\tau = C / g_m$，把初始差分电压 $V_{\\text{initial}}$ 放大到满逻辑摆幅 $V_{\\text{logic}}$ 所需时间为：$$t_{\\text{dec}} = \\tau \\ln\\!\\left(\\frac{V_{\\text{logic}}}{V_{\\text{initial}}}\\right)$$输入越接近零，$t_{\\text{dec}}$ 按对数疯狂拉长——恰好为零时无限卡在中间态，即**亚稳态（Metastability）**！同时开关瞬态会通过 $C_{\\text{gd}}$ 向输入端倒灌尖峰，即**回踢噪声（Kickback Noise）**。"
+      ],
+      "worked_example": {
+        "title": "例题 · 再生时间与预算冲突",
+        "problem": "$\\tau = 1.0\\text{ ns}$，需要将 $V_{\\text{initial}} = 1\\text{ mV}$ 拉到 $V_{\\text{logic}} = 1.0\\text{ V}$。求判决时间；若时钟预算仅 5 ns，怎么办？",
+        "solution": "$t_{\\text{dec}} = 1.0\\text{ ns} \\times \\ln(1000) \\approx \\mathbf{6.91\\text{ ns}} > 5\\text{ ns}$，存在严重亚稳态风险！把交叉耦合管跨导 $g_m$ 翻倍（$\\tau$ 减半至 0.5 ns），即可把时间压至 $\\mathbf{3.45\\text{ ns}}$。",
+        "remark": "此外还须把输入失调 $V_{\\text{os}}$ 控制在远小于 $0.5\\text{ LSB}$ 内，或者配合前端预放大/校准消除。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：没失调就不会判错？",
+      "items": [
+        {
+          "bait": "“只要把比较器失调校准到 0 mV，它就能 100% 判对每一个微伏信号！”",
+          "truth": "错！输入折算热噪声仍会让微小输入发生随机翻转，且有限判决时间内的亚稳态同样会制造错误比特。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "锁存比较器再生时间常数 $\\tau = 0.5\\text{ ns}$，初始输入 $V_{\\text{initial}} = 10\\text{ mV}$，放大到 $V_{\\text{logic}} = 1.0\\text{ V}$ 需多少 ns？（允许误差 ±0.1）",
+      "answer": 2.3,
+      "tolerance": 0.1,
+      "unit": "ns",
+      "explanation": "$t_{\\text{dec}} = 0.5 \\times \\ln(100) = 0.5 \\times 4.605 \\approx 2.30\\text{ ns}$。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "比较器开关判决瞬间，大摆幅节点电压经寄生电容 $C_{\\text{gd}}$ 反向耦合干扰敏感输入端的现象叫什么？",
+      "options": ["亚稳态", "回踢噪声（Kickback Noise）", "热漂移", "量子隧穿"],
+      "answer": 1,
+      "explanation": "回踢噪声会污染输入采样电容上的电荷，常需加入隔离预放大或中和电容。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "当差分输入电压无限接近 0 V 时，锁存比较器的判决时间 $t_{\\text{dec}}$ 趋近于？",
+      "options": ["0", "$\\tau$", "趋近无穷大（发生亚稳态）", "恒定 1 ns"],
+      "answer": 2,
+      "explanation": "$\\ln(V_{\\text{logic}}/V_{\\text{initial}}) \\to \\infty$，锁存器会在中间电平犹豫极长时间。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在不改变节点总电容的前提下，要将比较器再生时间减半，最直接的办法是？",
+      "options": ["把 $g_m$ 翻倍（缩短 $\\tau = C/g_m$）", "把电源关掉", "增加输入电阻", "减小输入电压"],
+      "answer": 0,
+      "explanation": "$t_{\\text{dec}}$ 正比于 $\\tau = C/g_m$，$g_m$ 翻倍即可将判决时间减半。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.high-speed-gsps"]
+}

@@ -1,0 +1,94 @@
+{
+  "id": "adc.dac-and-reference",
+  "domain": "adc",
+  "stage": 50,
+  "title_zh": "DAC 与基准设计",
+  "title_en": "DAC and Reference Design",
+  "reading_minutes": 9,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.capacitor-array-dac",
+    "foundations.current-mirror-matching",
+    "foundations.device-mismatch",
+    "foundations.supply-noise-coupling",
+    "foundations.temperature-coefficient",
+    "foundations.adc-dac-basics"
+  ],
+  "symbols": [
+    { "symbol": "LSB", "meaning": "最小刻度步长 V_ref/2^N", "unit": "V" },
+    { "symbol": "V_ref", "meaning": "参考基准电压", "unit": "V" },
+    { "symbol": "sigma_m", "meaning": "单元匹配相对误差", "unit": "无量纲" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 比较器只喊大小，DAC 才是那把真正的尺子",
+      "body": [
+        "无论是 SAR、Pipeline 还是 $\\Sigma\\Delta$，内部都藏着一颗决定精度的 **DAC** 与它依赖的**参考电压 $V_{\\text{ref}}$**。尺子的刻度哪怕歪了一丝，再完美的比较器也量不准！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 匹配精度、动态建立与温漂增益误差",
+      "body": [
+        "- **匹配要求**：二进制 DAC 的最高位（MSB）必须和其余所有低位之和匹配到约 $0.5\\text{ LSB}$ 内（相对精度 $1/2^N$），高位数常改用**分段（温度计+二进制）**与数字校准。",
+        "- **参考建立与噪声**：每次比特试探时的电荷回抽都必须让 $V_{\\text{ref}}$ 在半拍内重新建立到 $0.5\\text{ LSB}$ 以内；同时 $V_{\\text{ref}}$ 的温漂直接等比例变成全系统**增益误差**。"
+      ],
+      "worked_example": {
+        "title": "例题 · 12-bit / 10-bit 基准建立精度预算",
+        "problem": "(a) 12 bit、$V_{\\text{ref}} = 1.0\\text{ V}$：求 LSB 与 0.5 LSB 建立目标（ppm）及 1 mV 温漂的增益误差。(b) 10 bit、$V_{\\text{ref}} = 2.5\\text{ V}$：求 LSB 与 0.5 LSB 目标。",
+        "solution": "(a) LSB $= 244\\ \\mu\\text{V}$，半 LSB $= \\mathbf{122\\ \\mu\\text{V}}$（**122 ppm**）；1 mV 温漂带来 $0.1\\%$ 增益误差。(b) LSB $= 2.5/1024 \\approx \\mathbf{2.44\\text{ mV}}$，半 LSB 建立目标 $= \\mathbf{1.22\\text{ mV}}$。",
+        "remark": "直流电压准得像教科书远远不够！开关切换瞬间的参考振铃如果没在判决沿前平息，依然会造成跳码与严重谐波失真。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：只看直流基准精度",
+      "items": [
+        {
+          "bait": "“只要万用表测得 $V_{\\text{ref}}$ 的直流平均值精准到 1.000 V，ADC 肯定达标！”",
+          "truth": "错！高速转换中每次比特切换都会从 $V_{\\text{ref}}$ 抽电荷，动态建立不足或高频带内噪声照样会让 ADC 严重跳码。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "10 bit ADC 采用 $V_{\\text{ref}} = 2.5\\text{ V}$，其 0.5 LSB 建立精度目标是多少 mV？（允许误差 ±0.05）",
+      "answer": 1.22,
+      "tolerance": 0.05,
+      "unit": "mV",
+      "explanation": "$\\text{LSB} = 2500 / 1024 \\approx 2.441\\text{ mV}$，$0.5\\text{ LSB} \\approx 1.22\\text{ mV}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "12 bit ADC 在 $V_{\\text{ref}} = 1.0\\text{ V}$ 下，0.5 LSB 约等于多少 ppm（百万分之一）？（允许误差 ±3）",
+      "answer": 122,
+      "tolerance": 3,
+      "unit": "ppm",
+      "explanation": "$0.5 / 2^{12} = 1 / 8192 \\approx 122\\text{ ppm}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "基准电压 $V_{\\text{ref}}$ 随温度整体漂移 0.1%，在理想 ADC 输出特性上表现为哪一种误差？",
+      "options": ["纯随机热噪声", "满量程增益误差（Gain Error）", "偶次谐波爆炸", "采样混叠"],
+      "answer": 1,
+      "explanation": "满量程码值直接由 $V_{\\text{ref}}$ 定义，其比例漂移等比例缩放转换斜率，即增益误差。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "高位数 DAC（如 12–16 bit）中为什么常把高位拆成分段温度计码（Segmentation）？",
+      "options": ["增加跳码概率", "改善单调性与 DNL、减轻 MSB 跳变毛刺并降低严苛的二进制匹配压力", "不需要开关", "增大参考电压"],
+      "answer": 1,
+      "explanation": "温度计码每次仅增减一个等权单元，从结构上保证了良好单调性与低毛刺。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.calibration-dnl-inl"]
+}

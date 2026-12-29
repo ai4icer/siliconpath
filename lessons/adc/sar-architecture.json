@@ -1,0 +1,94 @@
+{
+  "id": "adc.sar-architecture",
+  "domain": "adc",
+  "stage": 10,
+  "title_zh": "SAR ADC 架构",
+  "title_en": "SAR ADC Architecture",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.capacitor-array-dac",
+    "foundations.finite-state-machine",
+    "foundations.quantization-noise-floor"
+  ],
+  "symbols": [
+    { "symbol": "N", "meaning": "分辨率位数", "unit": "bit" },
+    { "symbol": "C", "meaning": "单位阵列电容", "unit": "F" },
+    { "symbol": "f_s", "meaning": "转换采样率", "unit": "Hz" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 用“猜数字对半砍”的智慧，省掉 254 个比较器",
+      "body": [
+        "8 bit Flash 要 255 个比较器同时喊话；而 **SAR（逐次逼近寄存器）ADC** 只用 **1 个比较器**玩“二十个问题”：先猜中间值 $V_{\\text{ref}}/2$，比较一次就把范围砍半；$N$ 次试探确定 $N$ 位，**几乎零静态功耗**，成为低功耗传感与现代混合架构的绝对主角！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 二进制电容阵列（CDAC）电荷重分配",
+      "body": [
+        "SAR 核心由采样保持开关、1 个比较器、**二进制权重电容阵列**（$2^{N-1}C, \\dots, 2C, C, C$）与数字 SAR 状态机组成。第 $k$ 拍试探权值 $V_{\\text{ref}} / 2^k$，由比较器判决保留（1）或清零（0）该比特。"
+      ],
+      "worked_example": {
+        "title": "例题 · 4-bit SAR 逐次试探轨迹",
+        "problem": "4 bit SAR，$V_{\\text{ref}} = 1.6\\text{ V}$，输入 $V_{\\text{in}} = 1.0\\text{ V}$。写出 4 拍的试探电压与最终码字。",
+        "solution": "第 1 拍试 $0.8\\text{ V} < 1.0$ → 置 `1`；第 2 拍试 $0.8+0.4 = 1.2\\text{ V} > 1.0$ → 置 `0`；第 3 拍试 $0.8+0.2 = 1.0\\text{ V}$ → 置 `1`（视相等规则）；第 4 拍试 $1.1\\text{ V} > 1.0$ → 置 `0`。最终码字 **`1010`**（精确代表 $1.0\\text{ V}$）。",
+        "remark": "算法本身完全精确；限制真实 SAR 性能的是电容失配、比较器热噪声以及每拍内 CDAC 与基准电压的建立速度。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：以为 SAR 不需要精确参考",
+      "items": [
+        {
+          "bait": "“SAR 只有电容和开关，没有运放，所以对工艺失配和参考噪声完全免疫！”",
+          "truth": "错！高位（MSB）电容的失配必须优于 $0.5\\text{ LSB}$，且每一拍翻转时参考电压必须在半个周期内重新建立到 0.5 LSB 精度。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "一个 $N$ 位 SAR ADC 完成一次采样转换，需要几个比较器核心和几次逐次二分判决（无冗余位）？",
+      "options": ["$2^N - 1$ 个比较器，1 次", "1 个比较器，$N$ 次", "$N$ 个比较器，$N$ 次", "2 个比较器，1 次"],
+      "answer": 1,
+      "explanation": "SAR 复用单个动态比较器依次执行 $N$ 次二分试探。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "4 bit SAR，$V_{\\text{ref}} = 1.6\\text{ V}$，第一拍（MSB）试探电压是多少 V？",
+      "answer": 0.8,
+      "tolerance": 0.02,
+      "unit": "V",
+      "explanation": "第一拍始终试探半满量程 $V_{\\text{ref}}/2 = 0.8\\text{ V}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "为什么 SAR ADC 成为物联网和电池供电传感器芯片的默认首选？",
+      "options": [
+        "因为它的速度比 Flash 快",
+        "因为电容阵列与动态比较器几乎不消耗静态直流电流，非常适合突发/低占空比工作",
+        "因为不需要时钟",
+        "因为位数可以无限高"
+      ],
+      "answer": 1,
+      "explanation": "SAR 仅在开关翻转瞬间消耗动态电荷转移能量，空闲时几乎零功耗。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在二进制权重电容阵列（CDAC）中，哪一位电容对失配最为敏感、最容易造成跳码（Missing Codes）？",
+      "options": ["最低位 LSB 电容", "最高位 MSB 电容（须匹配全部低位之和到 0.5 LSB 内）", "电源去耦电容", "焊盘电容"],
+      "answer": 1,
+      "explanation": "MSB 权重占满量程的一半，其微小比例失配就会直接导致超过 0.5 LSB 的巨大跳变误差。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.dac-and-reference", "adc.hybrid-architectures", "adc.low-power-iot"]
+}

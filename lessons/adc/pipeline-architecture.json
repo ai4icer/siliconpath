@@ -1,0 +1,103 @@
+{
+  "id": "adc.pipeline-architecture",
+  "domain": "adc",
+  "stage": 10,
+  "title_zh": "流水线 ADC 架构",
+  "title_en": "Pipeline ADC Architecture",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.cascode-output-resistance"
+  ],
+  "symbols": [
+    { "symbol": "G", "meaning": "级间余差放大倍数", "unit": "V/V" },
+    { "symbol": "V_res", "meaning": "余差输出电压", "unit": "V" },
+    { "symbol": "V_ref", "meaning": "参考电压", "unit": "V" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 把转换变成工厂流水线：每个时钟吐出一个结果",
+      "body": [
+        "Flash 太费电、SAR 要串行等 $N$ 拍。**Pipeline（流水线）ADC** 把 $N$ 位拆成一串粗量化级：每级只判 1–3 位，把猜错的**余差（Residue）**放大后交给下一级继续细量。就像汽车装配线，每辆车都要经过所有工位（有流水延迟），但**每个时钟周期都能下线一辆完整结果**！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 1.5-bit/级冗余纠错魔法",
+      "body": [
+        "经典的 **1.5-bit/级**（输入范围 $\\pm V_{\\text{ref}}/2$）只放 2 个比较器，阈值设在 $\\pm V_{\\text{ref}}/4$，输出三态码 $d \\in \\{-1, 0, +1\\}$ 并计算余差：$$V_{\\text{res}} = 2 V_{\\text{in}} - d \\cdot \\frac{V_{\\text{ref}}}{2}$$由于多了“冗余区间”，即便比较器存在高达约 $V_{\\text{ref}}/8$ 的大失调，余差仍稳稳落在 $\\pm V_{\\text{ref}}/2$ 内，**后端数字加法器可直接无损纠错！**"
+      ],
+      "worked_example": {
+        "title": "例题 · 1.5-bit 流水线余差计算",
+        "problem": "$V_{\\text{ref}} = 1.0\\text{ V}$（阈值 $\\pm 0.25\\text{ V}$）。分别计算 $V_{\\text{in}} = +0.30\\text{ V}$ 和 $V_{\\text{in}} = -0.40\\text{ V}$ 时的判决 $d$ 与余差 $V_{\\text{res}}$。",
+        "solution": "(a) $+0.30 > +0.25 \\implies d = +1$，$V_{\\text{res}} = 0.60 - 0.50 = \\mathbf{+0.10\\text{ V}}$（稳在 $[-0.5, +0.5]$ 内）。(b) $-0.40 < -0.25 \\implies d = -1$，$V_{\\text{res}} = -0.80 + 0.50 = \\mathbf{-0.30\\text{ V}}$（同样安全）。",
+        "remark": "流水线真正吞噬功耗与制约线性度的不是比较器，而是负责精确 $2\\times$ 放大的**余差放大器（MDAC/RA）**！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：延迟 ≠ 吞吐率",
+      "items": [
+        {
+          "bait": "“10 级流水线要 10 个周期才出结果，所以采样率比 SAR 还慢！”",
+          "truth": "错！10 个周期是**首样本延迟（Latency）**；稳态下 10 个工位同时并行干活，**每个时钟周期都能输出一个新样本**，吞吐率极高！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "1.5-bit 流水线级，$V_{\\text{ref}} = 1.0\\text{ V}$（阈值 $\\pm 0.25\\text{ V}$），输入 $V_{\\text{in}} = -0.40\\text{ V}$（判决 $d = -1$），余差输出 $V_{\\text{res}}$ 是多少 V？",
+      "answer": -0.3,
+      "tolerance": 0.02,
+      "unit": "V",
+      "explanation": "$V_{\\text{res}} = 2(-0.40) - (-1)(0.50) = -0.80 + 0.50 = -0.30\\text{ V}$。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "1.5-bit/级架构相比理想 1-bit/级架构，刻意引入冗余码 $d \\in \\{-1, 0, +1\\}$ 的最大工程好处是？",
+      "options": [
+        "让总功耗直接归零",
+        "容忍较大的子比较器失调（约 $V_{\\text{ref}}/8$）而不发生余差溢出，并可由数字域无损纠错",
+        "取消全部电容",
+        "去掉余差放大器"
+      ],
+      "answer": 1,
+      "explanation": "冗余设计极大放宽了子比较器的失调要求，只需确保余差不超出下一级满量程即可数字修复。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "在高速 Pipeline ADC 中，通常哪一个模块主导了绝大部分功耗与精度误差？",
+      "options": [
+        "数字加法纠错逻辑",
+        "级间余差放大器（MDAC 闭环运放 / RA）",
+        "时钟缓冲器",
+        "焊盘保护二极管"
+      ],
+      "answer": 1,
+      "explanation": "前级余差放大器必须在半个周期内同时满足高增益精度、高摆幅、低噪声与快速建立。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "10 级流水线 ADC 拥有 10 个周期的延迟，那么在稳态工作时它的输出速率（吞吐率）是多少？",
+      "options": [
+        "每 10 个时钟输出 1 个样本",
+        "每 1 个时钟输出 1 个样本",
+        "每 20 个时钟输出 1 个样本",
+        "取决于输入电压高低"
+      ],
+      "answer": 1,
+      "explanation": "各级同时处理不同时刻的采样样本，因此稳态吞吐率等于采样时钟频率。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.interleaving"]
+}

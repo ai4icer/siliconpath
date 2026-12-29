@@ -1,0 +1,92 @@
+{
+  "id": "adc.landscape",
+  "domain": "adc",
+  "stage": 0,
+  "title_zh": "ADC 全景与分类",
+  "title_en": "ADC Landscape and Converter Taxonomy",
+  "reading_minutes": 8,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.adc-dac-basics",
+    "foundations.sampling-aliasing-fold",
+    "foundations.quantization-noise-floor"
+  ],
+  "symbols": [
+    { "symbol": "N", "meaning": "标称量化位数", "unit": "bit" },
+    { "symbol": "f_s", "meaning": "采样率", "unit": "Hz" },
+    { "symbol": "P", "meaning": "总功耗", "unit": "W" },
+    { "symbol": "FoM_W", "meaning": "Walden 能量优值", "unit": "J/step" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 没有哪一种 ADC 能赢下所有角落",
+      "body": [
+        "模数转换器（ADC）把连续电压变成数字码。音频麦克风需要 20 bit 超高精度但只需几十 kS/s；5G 射频直采和光通信需要数十 GS/s 极速却只要 6–8 bit；物联网传感器则只给微瓦级电池预算。不同约束催生出完全不同的架构家族。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 两大阵营与 Walden 能量优值",
+      "body": [
+        "- **奈奎斯特率 ADC（采样率约 $2B$）**：Flash（并行比较器最快但费电）、SAR（二分搜索极省电）、Pipeline（流水线逐级放大，兼顾中高速与中高分辨率）。",
+        "- **过采样 ADC（采样率 $\\gg 2B$）**：$\\Sigma\\Delta$（用速度与噪声整形换超高精度）、噪声整形 SAR（混合省电与整形优势）。",
+        "横向比较不同速率/位数芯片的能效时，常用 **Walden 优值**（越小越优）：$$\\text{FoM}_W = \\frac{P}{2^{\\text{ENOB}} \\cdot f_s} \\quad (\\text{J/conversion-step})$$"
+      ],
+      "worked_example": {
+        "title": "例题 · 对比两颗定位迥异的 ADC 能效",
+        "problem": "芯片 A：10 bit、100 MS/s、10 mW（假设 ENOB = 10）；芯片 B：16 bit、1 MS/s、10 mW（假设 ENOB = 16）。分别估算两者的 Walden FoM。",
+        "solution": "A：$\\text{FoM}_W = 0.01 / (1024 \\times 10^8) \\approx \\mathbf{97.7\\text{ fJ/step}}$；B：$\\text{FoM}_W = 0.01 / (65536 \\times 10^6) \\approx \\mathbf{152.6\\text{ fJ/step}}$。",
+        "remark": "两者能效同属百飞焦量级，却服务于完全相反的应用场景。只报“多少位”而不报速率、功耗与输入频率，没有任何工程意义。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：选型常见误区",
+      "items": [
+        {
+          "bait": "“位数越高的 ADC 一定越好，直接买 24-bit 芯片装到雷达里就行！”",
+          "truth": "错！分辨率、速度、功耗、延迟彼此强制约，必须按目标带宽与动态范围选对架构角落。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "以下哪一类 ADC 架构使用 $2^N - 1$ 个并行比较器，速度最快但高位数功耗面积爆炸？",
+      "options": ["SAR ADC", "Flash ADC", "Sigma-Delta ADC", "Pipeline ADC"],
+      "answer": 1,
+      "explanation": "Flash ADC 单周期并行比较全部阈值，需要 $2^N - 1$ 个比较器。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "哪一类 ADC 专门通过远高于信号带宽的采样率与反馈噪声整形，用速度换取超高精度？",
+      "options": ["Flash ADC", "单级采样保持", "Sigma-Delta (ΣΔ) ADC", "Resistor Ladder"],
+      "answer": 2,
+      "explanation": "过采样 ΣΔ 调制器将量化噪声推向高频带外，经数字抽取滤波换取超高带内 ENOB。"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "prompt": "一颗 ADC 有效位数 $\\text{ENOB} = 10$、采样率 $f_s = 100\\text{ MS/s}$、功耗 $P = 10\\text{ mW}$，其 Walden FoM 约为多少 fJ/step？（允许误差 ±2）",
+      "answer": 97.7,
+      "tolerance": 2,
+      "unit": "fJ/step",
+      "explanation": "$10\\text{ mW} / (1024 \\times 10^8) \\approx 97.7\\text{ fJ/step}$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "Walden 优值 $\\text{FoM}_W$ 数值越低，代表转换器的什么表现越好？",
+      "options": ["封装体积越大", "每次有效转换消耗的能量越少（能效越高）", "芯片温度越高", "输入阻抗越低"],
+      "answer": 1,
+      "explanation": "单位为 J/conversion-step，数值越小表示每完成一次等效量化 step 消耗的能量越低。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.what-is-an-adc"]
+}

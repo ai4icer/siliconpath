@@ -1,0 +1,89 @@
+{
+  "id": "adc.what-is-an-adc",
+  "domain": "adc",
+  "stage": 1,
+  "title_zh": "ADC 到底在做什么",
+  "title_en": "What an ADC Does",
+  "reading_minutes": 8,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.adc-dac-basics",
+    "foundations.quantization-noise-floor"
+  ],
+  "symbols": [
+    { "symbol": "V_in", "meaning": "输入模拟电压", "unit": "V" },
+    { "symbol": "D", "meaning": "输出数字码字", "unit": "无量纲" },
+    { "symbol": "V_ref", "meaning": "满量程参考电压", "unit": "V" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 用一把固定刻度的尺子量水位",
+      "body": [
+        "想象每 1 cm 刻一条线的直尺：你在某一瞬间盯住水面（**采样**），读出最近的刻度编号（**量化**），再报出一个整数。ADC 对电压做的就是完全相同的事。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 码字、LSB 与两类可控损失",
+      "body": [
+        "把参考范围 $[0, V_{\\text{ref}}]$ 均分为 $2^N$ 个区间，每格宽度为：$$\\text{LSB} = \\frac{V_{\\text{ref}}}{2^N}$$理想向下取整量化器输出码字 $D = \\lfloor V_{\\text{in}} / \\text{LSB} \\rfloor$，代表电压 $D\\cdot\\text{LSB}$（误差小于 1 LSB；加入半 LSB 偏置四舍五入后误差收紧至 $\\pm 0.5\\text{ LSB}$）。"
+      ],
+      "worked_example": {
+        "title": "例题 · 8-bit ADC 的编码还原",
+        "problem": "8 bit、$V_{\\text{ref}} = 2.5\\text{ V}$，输入 $V_{\\text{in}} = 1.234\\text{ V}$。求 LSB、输出码字 $D$ 及量化误差。",
+        "solution": "$\\text{LSB} = 2.5 / 256 \\approx \\mathbf{9.77\\text{ mV}}$；$1.234 / 0.009766 \\approx 126.4$，向下取整 $D = \\mathbf{126}$，代表电压 $126 \\times 9.766\\text{ mV} \\approx \\mathbf{1.231\\text{ V}}$，量化误差约 $3.5\\text{ mV}$。",
+        "remark": "记住码字只是无量纲整数编号，必须乘以 $\\text{LSB}$ 才能还原出真实电压。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：码字与位数的误解",
+      "items": [
+        {
+          "bait": "“把 ADC 从 8 bit 升到 16 bit，采样时钟抖动要求就可以放松了！”",
+          "truth": "错！增加位数只是把幅度轴的刻度切得更细；时间轴精度由采样时钟抖动决定，位数越高对抖动反而越苛刻。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "4 bit 理想向下取整 ADC，$V_{\\text{ref}} = 1.0\\text{ V}$，输入 $V_{\\text{in}} = 0.7\\text{ V}$，输出十进制码字 $D = \\lfloor V_{\\text{in}} / \\text{LSB} \\rfloor$ 是多少？",
+      "answer": 11,
+      "tolerance": 0.05,
+      "unit": "码字",
+      "explanation": "$\\text{LSB} = 1.0/16 = 0.0625\\text{ V}$，$0.7 / 0.0625 = 11.2$，向下取整得 $D = 11$（代表 $0.6875\\text{ V}$）。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "8 bit ADC 在 $V_{\\text{ref}} = 2.5\\text{ V}$ 下的 1 LSB 约为多少 mV？（允许误差 ±0.1）",
+      "answer": 9.77,
+      "tolerance": 0.1,
+      "unit": "mV",
+      "explanation": "$2500\\text{ mV} / 256 \\approx 9.77\\text{ mV}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "将无偏置向下取整量化器改成加 $+0.5\\text{ LSB}$ 偏置的四舍五入量化器，最大量化误差幅度从多少收紧到多少？",
+      "options": ["从 1 LSB 收紧到 0.5 LSB", "从 0.5 LSB 放大到 2 LSB", "不变", "直接变成 0"],
+      "answer": 0,
+      "explanation": "加半个 LSB 偏置把量化误差从 $[0, 1\\text{ LSB})$ 居中为 $[-0.5, +0.5\\text{ LSB})$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "提高 ADC 的分辨率位数 $N$，主要改善哪一个维度的量化精度？",
+      "options": ["采样时钟抖动", "幅度轴刻度精细度（LSB 更小）", "模拟输入带宽", "电源纹波"],
+      "answer": 1,
+      "explanation": "位数 $N$ 仅细化幅度量化格宽，时间精度仍由采样率与时钟抖动决定。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.sampling-quantization"]
+}

@@ -40,7 +40,7 @@ const SILICONPATH_DATA = {
     "q": "DNL = +0.4 LSB after prior INL sum -0.3 LSB: new INL?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -78,7 +78,7 @@ const SILICONPATH_DATA = {
     "q": "tau = 0.5 ns, 10 mV to 1 V: decision time?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -116,7 +116,7 @@ const SILICONPATH_DATA = {
     "q": "10 bit, V_ref = 2.5 V: LSB and half-LSB settling target?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -154,7 +154,7 @@ const SILICONPATH_DATA = {
     "q": "6-bit flash: comparator count, and LSB at V_ref = 2.4 V?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -196,7 +196,7 @@ const SILICONPATH_DATA = {
     "q": "A: SNDR 65 dB, BW 10 MHz, P 100 uW. B: SNDR 65 dB, BW 1 MHz, P 5 uW. Schreier FoMs?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -238,7 +238,7 @@ const SILICONPATH_DATA = {
     "q": "t_j = 100 fs: at what f_in does jitter limit SNR to 62 dB?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -280,7 +280,7 @@ const SILICONPATH_DATA = {
     "q": "OSR = 8, first-order shaping: expected SNR gain over Nyquist operation?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -322,7 +322,7 @@ const SILICONPATH_DATA = {
     "q": "M = 4 at 2.5 GS/s: f_s,eff? Skew error for 50 fs, 2 GHz, A = 0.5 V?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -355,7 +355,7 @@ const SILICONPATH_DATA = {
     "q": "Which family uses 2^N - 1 comparators, and which trades oversampling for resolution?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -397,7 +397,7 @@ const SILICONPATH_DATA = {
     "q": "ENOB 10, 1 MS/s, FoM 5 fJ/step: power?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -439,7 +439,7 @@ const SILICONPATH_DATA = {
     "q": "SNDR 61.9 dB: ENOB? SNDR needed for true 12 bit?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -477,7 +477,7 @@ const SILICONPATH_DATA = {
     "q": "V_in = -0.40 V, V_ref = 1 V: d and V_res for a 1.5-bit stage?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -515,7 +515,7 @@ const SILICONPATH_DATA = {
     "q": "C = 4 pF at 300 K: rms kT/C noise?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -591,7 +591,7 @@ const SILICONPATH_DATA = {
     "q": "4-bit SAR, V_ref = 1.6 V, V_in = 1.0 V: list the trial voltages.",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -633,7 +633,7 @@ const SILICONPATH_DATA = {
     "q": "First-order modulator, OSR = 256: approximate shaping gain in dB?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -671,7 +671,7 @@ const SILICONPATH_DATA = {
     "q": "SNDR = 68 dB: ENOB, and how does it compare to an 11-bit rating?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -704,7 +704,7 @@ const SILICONPATH_DATA = {
     "q": "4 bit, V_ref = 1.0 V, V_in = 0.7 V: code and represented voltage?",
     "a": null
    },
-   "has_full_lesson": false,
+   "has_full_lesson": true,
    "book_anchor": null
   },
   {
@@ -2993,7 +2993,7 @@ const SILICONPATH_DATA = {
  "meta_stats": {
   "concept_count": 48,
   "micro_count": 52,
-  "full_lesson_count": 31,
+  "full_lesson_count": 48,
   "zh_micro_count": 52,
   "pll_pdf_pages": 29,
   "vol1_pdf_pages": 24,

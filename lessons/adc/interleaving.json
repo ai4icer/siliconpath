@@ -1,0 +1,93 @@
+{
+  "id": "adc.interleaving",
+  "domain": "adc",
+  "stage": 50,
+  "title_zh": "时间交织",
+  "title_en": "Time Interleaving",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.clock-skew",
+    "foundations.stochastic-averaging-spur",
+    "foundations.counter-divider"
+  ],
+  "symbols": [
+    { "symbol": "M", "meaning": "并行交织通道数", "unit": "无量纲" },
+    { "symbol": "f_s,ch", "meaning": "单通道采样率", "unit": "Hz" },
+    { "symbol": "delta_t", "meaning": "通道间采样时钟偏斜", "unit": "s" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 一支接力赛队伍，把 8 颗 1 GS/s 变成 8 GS/s",
+      "body": [
+        "单通道 ADC 速度碰到晶体管极限怎么办？**时间交织（Time Interleaving）**让 $M$ 颗子 ADC 轮流上场、相位错开 $T_s/M$ 交替采样，拼出的总数据率飙升到 $f_{s,\\text{eff}} = M \\cdot f_{s,\\text{ch}}$！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 三大通道失配杂散与高频 Skew 杀手",
+      "body": [
+        "只要 $M$ 条通道不完全相同，就会在频谱里长出刺耳的交织杂散：",
+        "- **失调（Offset）失配**：在 $k\\cdot f_{s,\\text{eff}}/M$ 处出现固定音调；",
+        "- **增益（Gain）失配**：在 $k\\cdot f_{s,\\text{eff}}/M \\pm f_{\\text{in}}$ 处出现信号镜像；",
+        "- **时钟偏斜（Timing Skew）**：误差幅度约 $A \\cdot 2\\pi f_{\\text{in}} \\Delta t$——**输入频率越高越致命！**"
+      ],
+      "worked_example": {
+        "title": "例题 · 100 fs 的微小偏斜有多可怕？",
+        "problem": "8 通道 × 1 GS/s = 8 GS/s 交织 ADC。若通道间存在 $\\Delta t = 100\\text{ fs}$ 时钟偏斜，输入 $f_{\\text{in}} = 1\\text{ GHz}, A = 1\\text{ V}$。估算最大采样电压误差与相对幅度。",
+        "solution": "$\\Delta V \\approx 1\\text{ V} \\times 2\\pi \\times 10^9 \\times 10^{-13} \\approx \\mathbf{0.628\\text{ mV}}$，约 **$-64\\text{ dBFS}$**——足以直接毁掉一颗 10 bit（62 dB）系统的无杂散动态范围！",
+        "remark": "交织倍增的是**总采样率**，但每一颗子通道仍须独立满足完整输入带宽与精度要求，且必须加后台时钟偏斜校准。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：以为交织能放宽带宽",
+      "items": [
+        {
+          "bait": "“用 8 颗慢速低带宽子 ADC 交织起来，就能轻松采 4 GHz 射频信号！”",
+          "truth": "错！每颗子通道的采样开关仍需直接跟踪 4 GHz 高频输入并在瞬间锁定电压，否则衰减与偏斜杂散直接爆表。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "$M = 4$ 颗子 ADC 并行交织，单通道采样率 $2.5\\text{ GS/s}$，等效总采样率是多少 GS/s？",
+      "answer": 10,
+      "tolerance": 0.05,
+      "unit": "GS/s",
+      "explanation": "$f_{s,\\text{eff}} = M \\cdot f_{s,\\text{ch}} = 4 \\times 2.5 = 10\\text{ GS/s}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "若输入幅度 $A = 0.5\\text{ V}$、频率 $f_{\\text{in}} = 2.0\\text{ GHz}$，通道间时钟偏斜 $\\Delta t = 50\\text{ fs}$，估算最大偏斜误差电压是多少 mV？（允许误差 ±0.05）",
+      "answer": 0.314,
+      "tolerance": 0.05,
+      "unit": "mV",
+      "explanation": "$0.5 \\times 2\\pi \\times 2\\times 10^9 \\times 50\\times 10^{-15} \\approx 0.314\\text{ mV}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "交织 ADC 的哪一类通道失配会随输入频率 $f_{\\text{in}}$ 升高而线性恶化？",
+      "options": ["静态直流失调（Offset）", "采样时钟偏斜（Timing Skew）", "封装厚度", "电源引脚数"],
+      "answer": 1,
+      "explanation": "偏斜误差正比于信号斜率 $2\\pi f_{\\text{in}} A \\Delta t$，在高频直采中最为致命。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "通道间的静态直流失调（Offset）失配，会在交织输出频谱的哪些位置制造杂散？",
+      "options": ["仅在 DC 处", "$k \\cdot f_{s,\\text{eff}}/M$ 固定频率倍频处（与 $f_{\\text{in}}$ 无关）", "仅在 $f_{\\text{in}}$ 附近", "不会产生杂散"],
+      "answer": 1,
+      "explanation": "周期性轮转的直流偏置阶梯相当于在采样率 $f_{s,\\text{eff}}/M$ 处叠加周期序列，形成与输入无关的固定位置杂散。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["adc.high-speed-gsps"]
+}
