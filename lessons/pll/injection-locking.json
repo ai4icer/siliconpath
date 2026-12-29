@@ -50,7 +50,7 @@
       "worked_example": {
         "title": "例题 6.1 · 20 GHz 注入锁定二分频器（ILFD）",
         "problem": "$f_0 = 20\\text{ GHz}, Q = 8, I_{\\text{osc}} = 2.5\\text{ mA}, I_{\\text{inj}} = 250\\ \\mu\\text{A}$。求：(a) 单边锁定带宽 $f_L$；(b) 二分频目标落在 $20.08\\text{ GHz}$ 时的稳态相位差 $\\theta_{\\text{ss}}$。",
-        "solution": "(a) $f_L = \\frac{20\\text{ GHz}}{2\\times 8}\\times 0.1 = \\mathbf{125\\text{ MHz}}$（双边 19.875–20.125 GHz）。\n(b) 失谐 $f_0 - f_{\\text{inj}} = -80\\text{ MHz}$，故 $\\sin\\theta_{\\text{ss}} = -80/125 = -0.64 \\implies \\theta_{\\text{ss}} \\approx \\mathbf{-39.8^\\circ\\ (-0.694\\text{ rad})}$。",
+        "solution": "(a) $f_L = \\frac{20\\text{ GHz}}{2\\times 8}\\times 0.1 = \\mathbf{125\\text{ MHz}}$（双边 19.875–20.125 GHz）；(b) 失谐 $f_0 - f_{\\text{inj}} = -80\\text{ MHz}$，故 $\\sin\\theta_{\\text{ss}} = -80/125 = -0.64 \\implies \\theta_{\\text{ss}} \\approx \\mathbf{-39.8^\\circ\\ (-0.694\\text{ rad})}$。",
         "remark": "ILFD 在毫米波频段省下了高速 D 触发器的巨额功耗，但失谐量直接变成随 PVT 漂移的静态相位误差（多相时钟中表现为 Skew）。"
       }
     },

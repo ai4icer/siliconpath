@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="源极电感退化 LNA 架构与阻抗匹配方程" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff;border-radius:10px">
+<defs>
+  <marker id="arrB" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#0b6bcb"/></marker>
+  <marker id="arrO" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="arrG" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="arrK" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#33415f"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="759" height="319" rx="10" fill="#fbfaf7" stroke="#cfc9ba"/>
+<text x="22" y="28" text-anchor="start" font-size="14.5" font-weight="700" fill="#17203a">源极电感退化共源共栅 LNA：无物理电阻生成 50 Ω 实部</text>
+<text x="22" y="46" text-anchor="start" font-size="11" font-weight="400" fill="#5b6a8c">Z_in(s) = s(L_g + L_s) + 1/(sC_gs) + (g_m/C_gs)·L_s；谐振处 Re(Z_in) = ω_T·L_s = 50 Ω</text>
+<rect x="20" y="64" width="380" height="236" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
+<text x="36" y="86" text-anchor="start" font-size="11.5" font-weight="700" fill="#0b6bcb">Cascode LNA 原理示意（忽略 C_gd）</text>
+<line x1="240" y1="96" x2="336" y2="96" stroke="#c2410c" stroke-width="2.2"/>
+<text x="288" y="90" text-anchor="middle" font-size="10" font-weight="700" fill="#c2410c">V_DD</text>
+<path d="M 288.0 96.0 A 6.0 5.2 0 0 1 288.0 106.5 A 6.0 5.2 0 0 1 288.0 117.0 A 6.0 5.2 0 0 1 288.0 127.5 A 6.0 5.2 0 0 1 288.0 138.0" fill="none" stroke="#17203a" stroke-width="1.9"/>
+<text x="302" y="120" text-anchor="start" font-size="9.6" font-weight="400" fill="#33415f">L_d 负载谐振</text>
+<line x1="288" y1="138" x2="288" y2="152" stroke="#17203a" stroke-width="1.7"/>
+<line x1="288" y1="144" x2="344" y2="144" stroke="#15803d" stroke-width="1.9" marker-end="url(#arrG)"/>
+<text x="350" y="148" text-anchor="start" font-size="10.5" font-weight="700" fill="#15803d">V_out</text>
+<line x1="268" y1="152" x2="268" y2="184" stroke="#17203a" stroke-width="2.0"/>
+<line x1="273" y1="152" x2="273" y2="184" stroke="#17203a" stroke-width="2.2"/>
+<line x1="273" y1="156" x2="288" y2="156" stroke="#17203a" stroke-width="1.7"/>
+<line x1="273" y1="180" x2="288" y2="180" stroke="#17203a" stroke-width="1.7"/>
+<line x1="288" y1="152" x2="288" y2="156" stroke="#17203a" stroke-width="1.7"/>
+<line x1="232" y1="168" x2="268" y2="168" stroke="#33415f" stroke-width="1.6"/>
+<text x="228" y="172" text-anchor="end" font-size="9.5" font-weight="600" fill="#5b6a8c">V_b2</text>
+<text x="296" y="172" text-anchor="start" font-size="9.6" font-weight="400" fill="#33415f">M₂ (共栅隔离)</text>
+<line x1="288" y1="180" x2="288" y2="198" stroke="#17203a" stroke-width="1.7"/>
+<line x1="268" y1="198" x2="268" y2="230" stroke="#0b6bcb" stroke-width="2.2"/>
+<line x1="273" y1="198" x2="273" y2="230" stroke="#0b6bcb" stroke-width="2.4"/>
+<line x1="273" y1="202" x2="288" y2="202" stroke="#17203a" stroke-width="1.7"/>
+<line x1="273" y1="226" x2="288" y2="226" stroke="#17203a" stroke-width="1.7"/>
+<line x1="288" y1="198" x2="288" y2="202" stroke="#17203a" stroke-width="1.7"/>
+<text x="296" y="218" text-anchor="start" font-size="9.8" font-weight="700" fill="#0b6bcb">M₁ (g_m, C_gs)</text>
+<line x1="242" y1="214" x2="242" y2="242" stroke="#0b6bcb" stroke-width="1.1" stroke-dasharray="3 2"/>
+<line x1="242" y1="242" x2="288" y2="242" stroke="#0b6bcb" stroke-width="1.1" stroke-dasharray="3 2"/>
+<rect x="247" y="226" width="26" height="12" rx="2" fill="#ffffff"/>
+<text x="260" y="235" text-anchor="middle" font-size="9.0" font-weight="700" fill="#0b6bcb">C_gs</text>
+<line x1="288" y1="226" x2="288" y2="238" stroke="#17203a" stroke-width="1.7"/>
+<path d="M 288.0 238.0 A 6.0 4.8 0 0 1 288.0 247.5 A 6.0 4.8 0 0 1 288.0 257.0 A 6.0 4.8 0 0 1 288.0 266.5 A 6.0 4.8 0 0 1 288.0 276.0" fill="none" stroke="#c2410c" stroke-width="1.9"/>
+<text x="302" y="261" text-anchor="start" font-size="9.8" font-weight="700" fill="#c2410c">L_s (0.40 nH)</text>
+<line x1="288" y1="276" x2="288" y2="284" stroke="#17203a" stroke-width="1.7"/>
+<line x1="278" y1="284" x2="298" y2="284" stroke="#33415f" stroke-width="1.8"/>
+<line x1="282" y1="288.5" x2="294" y2="288.5" stroke="#33415f" stroke-width="1.5"/>
+<line x1="285.5" y1="293" x2="290.5" y2="293" stroke="#33415f" stroke-width="1.2"/>
+<text x="44" y="218" text-anchor="end" font-size="10.2" font-weight="700" fill="#0b6bcb">V_in</text>
+<rect x="52" y="206" width="44" height="16" rx="3" fill="#fff7ed" stroke="#c2410c" stroke-width="1.4"/>
+<text x="74" y="218" text-anchor="middle" font-size="9.2" font-weight="700" fill="#c2410c">50Ω</text>
+<line x1="46" y1="214" x2="52" y2="214" stroke="#0b6bcb" stroke-width="1.7"/>
+<line x1="96" y1="214" x2="134" y2="214" stroke="#17203a" stroke-width="1.7"/>
+<path d="M 134.0 214.0 A 10.5 7.0 0 0 1 155.0 214.0 A 10.5 7.0 0 0 1 176.0 214.0 A 10.5 7.0 0 0 1 197.0 214.0 A 10.5 7.0 0 0 1 218.0 214.0" fill="none" stroke="#0b6bcb" stroke-width="1.9"/>
+<text x="176" y="198" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0b6bcb">L_g (4.67 nH)</text>
+<line x1="218" y1="214" x2="268" y2="214" stroke="#17203a" stroke-width="1.7"/>
+<rect x="420" y="64" width="320" height="236" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
+<text x="436" y="88" text-anchor="start" font-size="11.8" font-weight="700" fill="#c2410c">5.0 GHz 设计速算（无损理想模型）</text>
+<rect x="436" y="102" width="288" height="42" rx="8" fill="#eaf3fd" stroke="#0b6bcb" stroke-width="1.3"/>
+<text x="580.0" y="119.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b6bcb">1. 实部匹配：Re(Z_in) = g_m·L_s / C_gs</text>
+<text x="580.0" y="136.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">无物理热噪声电阻，避免 NF 直接恶化 ≥ 3 dB</text>
+<rect x="436" y="154" width="288" height="42" rx="8" fill="#edf9f1" stroke="#15803d" stroke-width="1.3"/>
+<text x="580.0" y="171.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">2. 谐振抵消：ω₀ = 1 / √[(L_g+L_s)C_gs]</text>
+<text x="580.0" y="188.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">令输入虚部归零，并借串联谐振被动抬高跨导电流</text>
+<rect x="436" y="206" width="288" height="42" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/>
+<text x="580.0" y="223.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">3. 参数示例（g_m=25 mS, C_gs=200 fF）</text>
+<text x="580.0" y="240.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">L_s = 0.40 nH（可用键合线提供），L_g = 4.67 nH</text>
+<text x="436" y="272" text-anchor="start" font-size="10.2" font-weight="400" fill="#33415f">工程提醒：M₂ 共栅级屏蔽 C_gd 密勒反馈，否则</text>
+<text x="436" y="289" text-anchor="start" font-size="10.2" font-weight="600" fill="#c2410c">不仅破坏 S₁₁/S₁₂ 隔离度，还极易引发输入端自激！</text>
+</svg>

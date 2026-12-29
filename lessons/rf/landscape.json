@@ -1,0 +1,96 @@
+{
+  "id": "rf.landscape",
+  "domain": "rf",
+  "stage": 0,
+  "title_zh": "RF 前端全景与收发机指标地图",
+  "title_en": "RF Front-End Landscape and Transceiver Metrics",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.db-voltage-power",
+    "foundations.thermal-noise-ktc"
+  ],
+  "symbols": [
+    { "symbol": "f_c", "meaning": "射频载波频率", "unit": "Hz" },
+    { "symbol": "NF", "meaning": "接收机噪声系数", "unit": "dB" },
+    { "symbol": "IIP3", "meaning": "输入三阶截距点", "unit": "dBm" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 天线门口的极致耳力：在雷鸣隔壁听清耳语",
+      "body": [
+        "射频前端（RF Front-End）是芯片面对自由空间的第一扇门：天线同时灌进来几公里外的皮瓦级（$10^{-12}\\text{ W}$）微弱有用信号，以及隔壁频段毫瓦级的强干扰（阻塞信号）。它既要**安静**（低噪声系数 $NF$），又要**扛揍**（高线性度 $IIP3$），还要用标准 $50\\ \\Omega$ 端口把能量无反射地接进来！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 接收机灵敏度公式与动态范围上下界",
+      "body": [
+        "与高阻电压驱动的基带模拟不同，RF 各级按功率匹配（常用 $Z_0 = 50\\ \\Omega$）串联。室温 $T = 290\\text{ K}$ 下匹配电阻的可用热噪声功率谱密度是恒定常数 **$-174.0\\text{ dBm/Hz}$**，由此得到接收机灵敏度下界：",
+        "$$P_{\\text{sens}} = -174.0 + 10\\log_{10}(\\text{BW}) + \\text{NF} + \\text{SNR}_{\\min}\\quad [\\text{dBm}]$$",
+        "下界由热噪声与 $\\text{NF}$ 卡住，上界则由三阶交调（$\\text{IIP3}$）、压缩点（$P_{1\\text{dB}}$）以及本振倒易混频相位噪声共同限定。"
+      ],
+      "worked_example": {
+        "title": "例题 · 20 MHz 无线信道的理论灵敏度预算",
+        "problem": "某接收机工作在 $T = 290\\text{ K}$、等效带宽 $\\text{BW} = 20\\text{ MHz}$、级联总噪声系数 $\\text{NF} = 5.0\\text{ dB}$，解调门限 $\\text{SNR}_{\\min} = 15.0\\text{ dB}$。估算理想灵敏度 $P_{\\text{sens}}$（模型预算，不含实现损耗）。",
+        "solution": "带宽因子 $10\\log_{10}(20\\times 10^6) \\approx 73.0\\text{ dB-Hz}$，热噪底为 $-174.0 + 73.0 = -101.0\\text{ dBm}$；加上 $\\text{NF} = 5.0\\text{ dB}$ 得输入等效噪声 $-96.0\\text{ dBm}$；再加 $\\text{SNR}_{\\min} = 15.0\\text{ dB}$ 得 $P_{\\text{sens}} = \\mathbf{-81.0\\text{ dBm}}$。",
+        "remark": "若能将 $\\text{NF}$ 降低 $2\\text{ dB}$，灵敏度直接改善 $2\\text{ dB}$，自由空间通信距离理论上约可延长 $26\\%$。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：RF 不是“更快的运放”",
+      "items": [
+        {
+          "bait": "“只要把低频运放做快一点、NF 压到 1 dB，就一定是个好射频接收机！”",
+          "truth": "错！一旦相邻信道存在强阻塞干扰，低线性度会把有用信号直接压死，嘈杂的本振相噪裙边也会把干扰搬进带内（倒易混频）。射频设计是匹配、噪声、线性、功耗与阻塞抑制的整体平衡。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "室温 $T = 290\\text{ K}$ 下，若接收机带宽 $\\text{BW} = 1\\text{ MHz}$、$\\text{NF} = 6.0\\text{ dB}$、解调要求 $\\text{SNR}_{\\min} = 12.0\\text{ dB}$，其理论灵敏度 $P_{\\text{sens}}$ 是多少 dBm？",
+      "answer": -96.0,
+      "tolerance": 0.3,
+      "unit": "dBm",
+      "explanation": "$-174 + 10\\log_{10}(10^6) + 6 + 12 = -174 + 60 + 6 + 12 = -96.0\\text{ dBm}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "如果带宽 $\\text{BW}$ 从 $10\\text{ MHz}$ 放宽到 $40\\text{ MHz}$（翻 4 倍），其他条件不变，接收机灵敏度门限会恶化（升高）多少 dB？",
+      "answer": 6.02,
+      "tolerance": 0.2,
+      "unit": "dB",
+      "explanation": "$10\\log_{10}(4) \\approx 6.02\\text{ dB}$，带宽变宽导致积分进来的热噪声功率增加 4 倍。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "室温 $T = 290\\text{ K}$ 下，一个匹配电阻的可用热噪声功率谱密度约为多少？",
+      "options": ["-114 dBm/Hz", "-144 dBm/Hz", "-174 dBm/Hz", "-204 dBm/Hz"],
+      "answer": 2,
+      "explanation": "$kT = 1.38\\times 10^{-23} \\times 290 \\approx 4.0\\times 10^{-21}\\text{ W/Hz} \\approx -174.0\\text{ dBm/Hz}$。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "下面哪一项最能刻画射频接收机面对“邻道强干扰”时的动态范围瓶颈？",
+      "options": [
+        "只看直流静态增益",
+        "三阶交调截距点 IIP3、压缩点 P1dB 与本振倒易混频相噪",
+        "芯片丝印字体大小",
+        "输入电阻的直流阻值是否小于 1 Ω"
+      ],
+      "answer": 1,
+      "explanation": "弱信号由 NF 与灵敏度决定，强干扰共存能力由线性度（IIP3/P1dB）与本振相噪决定。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["rf.impedance-matching-smith"]
+}

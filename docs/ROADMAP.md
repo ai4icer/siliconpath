@@ -78,9 +78,30 @@ micro-slices without introducing new micro-nodes.
 | analog.gmid-methodology | 100 | The gm/Id Design Methodology | analog.single-stage-amplifiers, analog.ota-and-opamp (soft) | draft |
 | analog.layout-matching-pvt | 100 | Analog Layout Matching, Parasitics, and PVT Sign-Off | analog.differential-pairs, analog.ota-and-opamp, analog.gmid-methodology (soft) | draft |
 
+## Domain 4: RF Front-Ends (live — draft)
+
+12 nodes, stage 0 → 100, drafted in M6 (`status: draft`, pending
+cross-model and human domain review). Reuses 18 existing `foundations`
+micro-slices without introducing new micro-nodes.
+
+| id | stage | title | prereqs | status |
+|---|---|---|---|---|
+| rf.landscape | 0 | RF Front-End Landscape and Transceiver Metrics | — | draft |
+| rf.impedance-matching-smith | 1 | Impedance Matching, S-Parameters, and the Smith Chart | rf.landscape (soft), analog.single-stage-amplifiers (soft) | draft |
+| rf.noise-figure-friis | 10 | Noise Figure and Friis Cascade Budget | rf.impedance-matching-smith, analog.noise-in-analog (soft) | draft |
+| rf.linearity-hd-iip3 | 10 | Nonlinearity, P1dB, and IIP3 | rf.impedance-matching-smith, analog.single-stage-amplifiers (soft) | draft |
+| rf.passive-rlc-onchip | 10 | On-Chip Spiral Inductors, Transformers, and Q | rf.impedance-matching-smith | draft |
+| rf.lna-design | 10 | Low-Noise Amplifiers and Inductive Source Degeneration | rf.noise-figure-friis, rf.passive-rlc-onchip, analog.single-stage-amplifiers (soft) | draft |
+| rf.mixers-downconversion | 50 | Mixers, Image Problem, and LO Drive | rf.lna-design, rf.linearity-hd-iip3, analog.differential-pairs (soft) | draft |
+| rf.lo-phase-noise-mixing | 50 | Reciprocal Mixing, Blockers, and LO Phase Noise Budget | rf.mixers-downconversion, pll.vco-phase-noise (soft), pll.loop-bandwidth-tradeoff (soft) | draft |
+| rf.power-amplifiers | 50 | RF Power Amplifiers: Classes, Efficiency, and Load-Pull | rf.linearity-hd-iip3, rf.passive-rlc-onchip | draft |
+| rf.transceiver-architectures | 50 | Transceiver Architectures: Direct-Conversion, Low-IF, and Direct-RF | rf.mixers-downconversion, rf.lo-phase-noise-mixing, adc.snr-enob-metrics (soft) | draft |
+| rf.link-budget-system | 100 | RF Link Budget, EVM, and End-to-End Co-Design | rf.transceiver-architectures, rf.power-amplifiers | draft |
+| rf.frontier-mmwave | 100 | Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF | rf.link-budget-system, pll.frontier-clocking (soft), adc.high-speed-gsps (soft) | draft |
+
 ## Next domains
 
-Candidates: RF front-ends, digital timing closure. One domain to depth 100
+Candidates: digital timing closure / SoC & SerDes (M7). One domain to depth 100
 before widening — schema first, breadth second.
 
 ## Platform milestones

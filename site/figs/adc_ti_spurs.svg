@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="4 通道时间交织 ADC 架构与杂散频谱" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff;border-radius:10px">
+<defs>
+  <marker id="arrB" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#0b6bcb"/></marker>
+  <marker id="arrO" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="arrG" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="arrK" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#33415f"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="759" height="319" rx="10" fill="#fbfaf7" stroke="#cfc9ba"/>
+<text x="22" y="28" text-anchor="start" font-size="14.5" font-weight="700" fill="#17203a">4 通道时间交织（TI-ADC）时钟相位与失配杂散频谱</text>
+<text x="22" y="46" text-anchor="start" font-size="11" font-weight="400" fill="#5b6a8c">等效采样率 f_s,eff = M · f_s,ch；通道失配产生固定偏移杂散与输入镜像杂散</text>
+<rect x="20" y="64" width="290" height="236" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
+<text x="36" y="86" text-anchor="start" font-size="11.5" font-weight="700" fill="#0b6bcb">4 路轮询交替采样（相位差 T_s/4）</text>
+<line x1="36" y1="119" x2="76" y2="119" stroke="#0b6bcb" stroke-width="1.6" marker-end="url(#arrB)"/>
+<rect x="78" y="104" width="118" height="30" rx="8" fill="#eaf3fd" stroke="#0b6bcb" stroke-width="1.3"/>
+<text x="137.0" y="115.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17203a">CH1 · f_s/4</text>
+<text x="137.0" y="132.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">φ = 0°</text>
+<line x1="196" y1="119" x2="232" y2="119" stroke="#33415f" stroke-width="1.4" marker-end="url(#arrK)"/>
+<line x1="36" y1="163" x2="76" y2="163" stroke="#0b6bcb" stroke-width="1.6" marker-end="url(#arrB)"/>
+<rect x="78" y="148" width="118" height="30" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/>
+<text x="137.0" y="159.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17203a">CH2 · f_s/4</text>
+<text x="137.0" y="176.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">φ = 90°</text>
+<line x1="196" y1="163" x2="232" y2="163" stroke="#33415f" stroke-width="1.4" marker-end="url(#arrK)"/>
+<line x1="36" y1="207" x2="76" y2="207" stroke="#0b6bcb" stroke-width="1.6" marker-end="url(#arrB)"/>
+<rect x="78" y="192" width="118" height="30" rx="8" fill="#eaf3fd" stroke="#0b6bcb" stroke-width="1.3"/>
+<text x="137.0" y="203.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17203a">CH3 · f_s/4</text>
+<text x="137.0" y="220.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">φ = 180°</text>
+<line x1="196" y1="207" x2="232" y2="207" stroke="#33415f" stroke-width="1.4" marker-end="url(#arrK)"/>
+<line x1="36" y1="251" x2="76" y2="251" stroke="#0b6bcb" stroke-width="1.6" marker-end="url(#arrB)"/>
+<rect x="78" y="236" width="118" height="30" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/>
+<text x="137.0" y="247.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17203a">CH4 · f_s/4</text>
+<text x="137.0" y="264.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">φ = 270°</text>
+<line x1="196" y1="251" x2="232" y2="251" stroke="#33415f" stroke-width="1.4" marker-end="url(#arrK)"/>
+<text x="34" y="100" text-anchor="start" font-size="9.6" font-weight="700" fill="#0b6bcb">V_in</text>
+<rect x="234" y="128" width="60" height="116" rx="8" fill="#edf9f1" stroke="#15803d" stroke-width="1.6"/>
+<text x="264.0" y="182.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">MUX</text>
+<text x="264.0" y="199.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">拼合</text>
+<text x="165" y="288" text-anchor="middle" font-size="9.6" font-weight="400" fill="#5b6a8c">注：每路开关仍须覆盖全输入带宽 f_in</text>
+<rect x="330" y="64" width="410" height="236" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
+<text x="346" y="86" text-anchor="start" font-size="11" font-weight="700" fill="#c2410c">交织失配杂散位置示意（M=4, f_s=10 GS/s, f_in=0.8 GHz）</text>
+<line x1="368" y1="256" x2="720" y2="256" stroke="#33415f" stroke-width="1.3"/>
+<line x1="368" y1="108" x2="368" y2="256" stroke="#33415f" stroke-width="1.3"/>
+<line x1="368" y1="240" x2="720" y2="240" stroke="#ebe7dc" stroke-width="1.5"/>
+<line x1="424.32" y1="256" x2="424.32" y2="132" stroke="#0b6bcb" stroke-width="3.4"/>
+<text x="424.32" y="125" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0b6bcb">信号 f_in</text>
+<line x1="544.0" y1="256" x2="544.0" y2="170" stroke="#c2410c" stroke-width="2.8"/>
+<text x="544.0" y="162" text-anchor="middle" font-size="9.2" font-weight="700" fill="#c2410c">Offset 失配</text>
+<text x="544.0" y="150" text-anchor="middle" font-size="9.0" font-weight="600" fill="#c2410c">f_s / M</text>
+<line x1="487.68" y1="256" x2="487.68" y2="190" stroke="#15803d" stroke-width="2.6"/>
+<text x="487.68" y="182" text-anchor="middle" font-size="8.5" font-weight="700" fill="#15803d">Gain/Skew</text>
+<text x="487.68" y="284" text-anchor="middle" font-size="8.3" font-weight="600" fill="#15803d">f_s/M−f_in</text>
+<line x1="600.3199999999999" y1="256" x2="600.3199999999999" y2="190" stroke="#15803d" stroke-width="2.6"/>
+<text x="600.3199999999999" y="182" text-anchor="middle" font-size="8.5" font-weight="700" fill="#15803d">Gain/Skew</text>
+<text x="600.3199999999999" y="284" text-anchor="middle" font-size="8.3" font-weight="600" fill="#15803d">f_s/M+f_in</text>
+<line x1="663.6800000000001" y1="256" x2="663.6800000000001" y2="190" stroke="#15803d" stroke-width="2.6"/>
+<text x="663.6800000000001" y="182" text-anchor="middle" font-size="8.5" font-weight="700" fill="#15803d">Gain/Skew</text>
+<text x="663.6800000000001" y="284" text-anchor="middle" font-size="8.3" font-weight="600" fill="#15803d">f_s/2−f_in</text>
+<text x="368.0" y="270" text-anchor="middle" font-size="8.8" font-weight="400" fill="#5b6a8c">0.0G</text>
+<text x="438.4" y="270" text-anchor="middle" font-size="8.8" font-weight="400" fill="#5b6a8c">1.0G</text>
+<text x="544.0" y="270" text-anchor="middle" font-size="8.8" font-weight="400" fill="#5b6a8c">2.5G</text>
+<text x="649.6" y="270" text-anchor="middle" font-size="8.8" font-weight="400" fill="#5b6a8c">4.0G</text>
+<text x="720.0" y="270" text-anchor="middle" font-size="8.8" font-weight="400" fill="#5b6a8c">5.0G</text>
+<text x="544.0" y="300" text-anchor="middle" font-size="9.8" font-weight="600" fill="#33415f">频率（第一奈奎斯特区 0 ~ f_s/2）</text>
+</svg>

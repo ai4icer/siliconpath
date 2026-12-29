@@ -1,0 +1,103 @@
+{
+  "id": "rf.power-amplifiers",
+  "domain": "rf",
+  "stage": 50,
+  "title_zh": "射频功率放大器（PA）：类别、效率与负载牵引",
+  "title_en": "RF Power Amplifiers: Classes, Efficiency, and Load-Pull",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.lc-tank-resonance-q"
+  ],
+  "symbols": [
+    { "symbol": "eta_D", "meaning": "漏极效率", "unit": "%" },
+    { "symbol": "PAE", "meaning": "功率附加效率", "unit": "%" },
+    { "symbol": "R_opt", "meaning": "最佳负载线电阻", "unit": "Ω" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 既要把几百毫瓦推上天线，又不能把手机电池烧成暖手宝",
+      "body": [
+        "LNA 像钟表匠一样精雕细琢皮瓦微信号；**功率放大器（PA）**则像大力士要把几百毫瓦甚至数瓦射频功率泵向天线。想提高效率，核心只有一句话：**尽量别让漏极电压和电流同时很大！** 从 Class-A 缩导通角到 Class-B/C，再到把晶体管当纯开关用的 Class-D/E/F，本质全都在减少交叠发热。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 效率指标、最佳负载线 R_opt 与回退效率挑战",
+      "body": [
+        "PA 常用**漏极效率** $\\eta_D = P_{\\text{out}}/P_{\\text{DC}}$ 与扣除驱动功耗的**功率附加效率** $\\text{PAE} = (P_{\\text{out}} - P_{\\text{in}})/P_{\\text{DC}}$ 衡量。在供电 $V_{\\text{DD}}$ 与拐点电压 $V_k$（可用摆幅 $V_{\\max} = V_{\\text{DD}} - V_k$）下，输出功率 $P_{\\text{out}}$ 要求最佳负载电阻：",
+        "$$R_{\\text{opt}} = \\frac{V_{\\max}^2}{2 P_{\\text{out}}}$$",
+        "理想无损谐振条件下：Class-A 峰值 $\\eta_D = 50\\%$，Class-B 峰值 $\\pi/4 \\approx 78.5\\%$，且随输出电压包络线性下跌——在 **6 dB 功率回退（OBO）**处 Class-B 跌至 $39.3\\%$！"
+      ],
+      "figures": [
+        { "src": "site/figs/rf_pa_classes.svg", "caption": "图：Class-A/B 漏极电流电压波形交叠对比，以及 Class-A/B 与 Doherty 双峰结构在 0–12 dB 输出功率回退下的效率曲线。" }
+      ],
+      "worked_example": {
+        "title": "例题 · +23 dBm CMOS PA 的负载线与 PAE 速算",
+        "problem": "单端 CMOS PA 工作于 $V_{\\text{DD}} = 1.8\\text{ V}, V_k = 0.2\\text{ V}$（$V_{\\max} = 1.6\\text{ V}$），输出 $P_{\\text{out}} = +23.0\\text{ dBm}$（$200\\text{ mW}$），输入驱动 $P_{\\text{in}} = 10\\text{ mW}$（$G=13\\text{ dB}$），直流耗散 $P_{\\text{DC}} = 480\\text{ mW}$。求 $R_{\\text{opt}}$、$\\eta_D$ 与 PAE。",
+        "solution": "$R_{\\text{opt}} = 1.6^2 / (2\\times 0.200) = \\mathbf{6.4\\ \\Omega}$（必须通过巴伦/匹配网络把 $50\\ \\Omega$ 天线向下变换约 $7.8:1$）；$\\eta_D = 200/480 = \\mathbf{41.7\\%}$；$\\text{PAE} = (200 - 10)/480 = \\mathbf{39.6\\%}$。",
+        "remark": "现代 5G/Wi-Fi OFDM 波形峰均比（PAPR）高达 $6\\text{–}10\\text{ dB}$，PA 大部分时间都在回退区工作——**平均回退效率**而非饱和峰值才真正决定续航！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：按小信号 S22* 匹配做不出大功率",
+      "items": [
+        {
+          "bait": "“做 PA 输出匹配只要按小信号最大增益共轭匹配 S22* 就行了！”",
+          "truth": "错！大信号下 PA 同时受到供电摆幅与最大电流限制，必须做**大信号负载牵引（Load-Pull）**匹配至 $R_{\\text{opt}}$；照小信号匹配会在远低于额定功率时就提前削顶失真。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "理想 Class-B 功率放大器满摆幅峰值漏极效率约为 $78.5\\%$，在 $6\\text{ dB}$ 功率回退（输出电压摆幅减半）处效率降为多少 %？（保留 1 位小数）",
+      "answer": 39.3,
+      "tolerance": 0.5,
+      "unit": "%",
+      "explanation": "Class-B 效率正比于电压摆幅 $\\eta_B = (\\pi/4)(V_{\\text{out}}/V_{\\text{DD}})$，减半即 $78.5\\% / 2 \\approx 39.3\\%$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "某 PA 输出 $P_{\\text{out}} = 200\\text{ mW}$，输入 $P_{\\text{in}} = 20\\text{ mW}$，直流功耗 $P_{\\text{DC}} = 450\\text{ mW}$，其功率附加效率 PAE 是多少 %？",
+      "answer": 40.0,
+      "tolerance": 0.3,
+      "unit": "%",
+      "explanation": "$\\text{PAE} = (200 - 20) / 450 = 180 / 450 = 40.0\\%$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "在低电压先进 CMOS 工艺中，想输出 $+23\\text{ dBm}$（$200\\text{ mW}$）功率，通常面临什么棘手的阻抗匹配问题？",
+      "options": [
+        "最佳负载线 $R_{\\text{opt}}$ 飙升到 50 kΩ",
+        "最佳负载线 $R_{\\text{opt}}$ 骤降至几 Ω，需要高变比阻抗变换网络将 $50\\ \\Omega$ 天线向下变换，匹配损耗上升",
+        "不再需要直流电源",
+        "频率会变成直流"
+      ],
+      "answer": 1,
+      "explanation": "$R_{\\text{opt}} = V_{\\max}^2/(2P_{\\text{out}})$ 随供电电压平方急剧缩水，是低压 CMOS PA 设计的头号难题。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "为什么 Doherty 有源负载调制 PA 在现代 5G/Wi-Fi 发射机中广受欢迎？",
+      "options": [
+        "因为它完全不用电感",
+        "它通过主辅放大器协作在 6 dB 等功率回退点造出第二个效率峰值，显著提升高 PAPR 信号平均效率",
+        "因为它能消除天线损耗",
+        "因为增益无限大"
+      ],
+      "answer": 1,
+      "explanation": "Doherty 在回退区抬高主功放等效负载阻抗，使其提前进入电压饱和高效率状态。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["rf.link-budget-system"]
+}

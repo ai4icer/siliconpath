@@ -1,0 +1,103 @@
+{
+  "id": "rf.link-budget-system",
+  "domain": "rf",
+  "stage": 100,
+  "title_zh": "射频链路预算、EVM 与端到端收发协同",
+  "title_en": "RF Link Budget, EVM, and End-to-End Co-Design",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.supply-noise-coupling"
+  ],
+  "symbols": [
+    { "symbol": "FSPL", "meaning": "自由空间路径损耗", "unit": "dB" },
+    { "symbol": "EVM", "meaning": "误差矢量幅度", "unit": "%" },
+    { "symbol": "IIP3_tot", "meaning": "级联输入三阶截距点", "unit": "dBm" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 系统总师眼里的全局账本：把天线、RF、PLL、ADC 拧成一根绳",
+      "body": [
+        "只盯单个模块刷极限指标，往往会让相邻模块叫苦连天：把 LNA 增益猛拉高，混频器噪声系数确实压下去了，**级联 IIP3 却瞬间腰斩**；把 PLL 抖动省掉一半，PA 与 I/Q 失配的 EVM 预算就立刻紧绷。**链路预算（Link Budget）**与 **EVM 分解**就是全系统的总账本。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 级联 IIP3 与误差矢量幅度（EVM）正交叠加",
+      "body": [
+        "无相关功率近似下，多级级联输入 IIP3 满足（功率均用线性单位 mW）：",
+        "$$\\frac{1}{P_{\\text{IIP3,tot}}} = \\frac{1}{P_{\\text{IIP3},1}} + \\frac{G_1}{P_{\\text{IIP3},2}} + \\frac{G_1 G_2}{P_{\\text{IIP3},3}} + \\cdots$$",
+        "而发射/接收调制质量 **EVM**（无相关误差源按均方根 RSS 叠加）：",
+        "$$\\text{EVM}_{\\text{tot}}^2 = \\text{EVM}_{\\text{SNR}}^2 + \\text{EVM}_{\\text{PN}}^2 + \\text{EVM}_{\\text{IQ}}^2 + \\text{EVM}_{\\text{PA}}^2$$",
+        "其中 $\\text{EVM}_{\\text{SNR}} = 10^{-\\text{SNR}/20}$，本振积分均方根相噪 $\\phi_{\\text{rms}}$（弧度）近似贡献 $\\text{EVM}_{\\text{PN}} \\approx \\phi_{\\text{rms}}$。"
+      ],
+      "anim_slot": {
+        "id": "rf-link-linearity",
+        "milestone": "M6",
+        "title": "交互物理仿真：端到端级联 NF、IIP3 与 SFDR 动态平衡",
+        "description": "切换“高增益低噪”与“低增益高线性”预设，亲手找到既不淹没于噪底、又不被强双音挤爆的最佳工作点。"
+      },
+      "worked_example": {
+        "title": "例题 · 级联 IIP3 计算与 64-QAM EVM 指标分解",
+        "problem": "(a) LNA（$G_1=15\\text{ dB}\\to 31.62,\\ \\text{IIP3}_1=0\\text{ dBm}\\to 1.0\\text{ mW}$）后接混频器（$\\text{IIP3}_2=+10\\text{ dBm}\\to 10.0\\text{ mW}$），求总 $\\text{IIP3}_{\\text{tot}}$；(b) 64-QAM 要求总 $\\text{EVM} \\le 5.62\\%$（$-25\\text{ dB}$），若 PLL 均方根相位误差为 $1.5^\\circ$（积分带 $10\\text{ kHz–}20\\text{ MHz}$）且信道 $\\text{SNR}=30\\text{ dB}$，留给 PA+I/Q 的 EVM 预算是多少？（模型分配估算）",
+        "solution": "(a) $1/P_{\\text{IIP3,tot}} = 1/1.0 + 31.62/10.0 = 4.162\\text{ mW}^{-1} \\implies \\text{IIP3}_{\\text{tot}} = 10\\log_{10}(1/4.162) = \\mathbf{-6.19\\text{ dBm}}$（混频器主导）；(b) $\\text{EVM}_{\\text{PN}} = 1.5^\\circ = 0.02618\\text{ rad} = 2.62\\%$，$\\text{EVM}_{\\text{SNR}} = 10^{-30/20} = 3.16\\%$，剩余 $\\sqrt{5.62^2 - 2.62^2 - 3.16^2} = \\mathbf{3.84\\%}$（$-28.3\\text{ dB}$）。",
+        "remark": "切记：在系统级 EVM 预算里，把各项当百分比直接相加会严重高估恶化程度；无相关误差必须按**平方和开根号**分配！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：只看后级本身 IIP3 高，以为级联也高",
+      "items": [
+        {
+          "bait": "“混频器单独测有 +10 dBm IIP3，前级 LNA 是 0 dBm，那整条链至少也有 0 dBm 吧？”",
+          "truth": "错！LNA 提供的 $15\\text{ dB}$ 增益把混频器的折算输入 IIP3 直接打回 $+10 - 15 = -5\\text{ dBm}$，比 LNA 自己还差 $5\\text{ dB}$，最终整链只有 $-6.19\\text{ dBm}$！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "若信道 $\\text{SNR} = 20\\text{ dB}$，仅考虑噪声贡献的 $\\text{EVM}_{\\text{SNR}} = 10^{-\\text{SNR}/20}$ 是多少 %？",
+      "answer": 10.0,
+      "tolerance": 0.2,
+      "unit": "%",
+      "explanation": "$10^{-20/20} = 0.1 = 10.0\\%$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "两个无相关误差源各自的 EVM 为 $3.0\\%$ 和 $4.0\\%$，合成的总 EVM 是多少 %？",
+      "answer": 5.0,
+      "tolerance": 0.1,
+      "unit": "%",
+      "explanation": "按均方根 RSS 叠加：$\\sqrt{3^2 + 4^2} = 5.0\\%$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "两级级联：LNA（$G_1 = 10\\text{ dB}, \\text{IIP3}_1 = +5\\text{ dBm}$）后接混频器（$\\text{IIP3}_2 = +5\\text{ dBm}$），谁主导了总 IIP3 瓶颈？",
+      "options": ["LNA", "混频器（折算至输入端为 +5 − 10 = −5 dBm，比 LNA 低 10 dB）", "两者完全相同", "输出焊盘"],
+      "answer": 1,
+      "explanation": "前级增益将后级非线性按比例放大，因此混频器成为绝对瓶颈。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "把本振积分相位误差（均方根弧度）转化为无线通信星座图上的相位 EVM 贡献时，下列哪种关系正确？",
+      "options": [
+        "$\\text{EVM}_{\\text{PN}} \\approx \\phi_{\\text{rms}}$（弧度，如 1.5° ≈ 2.62%）",
+        "与积分相噪无关",
+        "等于载波频率除以带宽",
+        "总是固定为 50%"
+      ],
+      "answer": 0,
+      "explanation": "小角度下切向误差矢量长度为 $r \\cdot \\phi_{\\text{rms}}$，归一化幅度即 $\\phi_{\\text{rms}}$（rad）。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["rf.frontier-mmwave"]
+}

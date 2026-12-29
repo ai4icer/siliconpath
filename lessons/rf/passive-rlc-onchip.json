@@ -1,0 +1,97 @@
+{
+  "id": "rf.passive-rlc-onchip",
+  "domain": "rf",
+  "stage": 10,
+  "title_zh": "片上螺旋电感、变压器与无源品质因数 Q",
+  "title_en": "On-Chip Spiral Inductors, Transformers, and Q",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.lc-tank-resonance-q",
+    "foundations.varactor-tuning-cv",
+    "foundations.layout-parasitics-intuition"
+  ],
+  "symbols": [
+    { "symbol": "Q_L", "meaning": "电感品质因数", "unit": "无量纲" },
+    { "symbol": "R_p", "meaning": "等效并联谐振损耗电阻", "unit": "Ω" },
+    { "symbol": "f_SR", "meaning": "自谐振频率", "unit": "Hz" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 为什么芯片里一圈铜线死活做不到空气线圈的 Q = 100？",
+      "body": [
+        "在印刷电路板上绕几圈粗铜线，品质因数轻松上 100。可一旦把它拍扁到几微米厚、紧贴着导电硅衬底的片上螺旋线圈，高频趋肤效应与衬底涡流立刻拼命散热——**CMOS 片上电感的典型 $Q_L$ 往往只有 8–20**，面积却大得像一座足球场！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 串并联损耗转换与自谐振频率 f_SR",
+      "body": [
+        "在工作角频率 $\\omega_0$ 下，含串联等效电阻 $R_s$ 的电感品质因数为 $Q_L = \\omega_0 L / R_s$，换算为并联谐振槽等效电阻（$Q_L \\ge 5$ 时近似）：",
+        "$$R_p = R_s (1 + Q_L^2) \\approx Q_L \\omega_0 L,\\qquad f_{\\text{SR}} = \\frac{1}{2\\pi\\sqrt{L C_p}}$$",
+        "一旦超过自谐振频率 $f_{\\text{SR}}$，匝间及对地寄生电容 $C_p$ 反客为主——电感不再呈感性，直接变成了一只电容！"
+      ],
+      "worked_example": {
+        "title": "例题 · 2.4 GHz 片上 2 nH 螺旋电感的 Q、Rp 与 f_SR",
+        "problem": "片上螺旋电感 $L = 2.0\\text{ nH}$，在 $2.4\\text{ GHz}$ 下等效串联损耗 $R_s = 3.0\\ \\Omega$，寄生总电容 $C_p = 125\\text{ fF}$（EM 模型估算）。求 $Q_L$、$R_p$ 与 $f_{\\text{SR}}$。",
+        "solution": "$\\omega_0 L = 2\\pi \\times 2.4\\times 10^9 \\times 2\\times 10^{-9} = 30.16\\ \\Omega$，故 $Q_L = 30.16 / 3.0 = \\mathbf{10.05}$；$R_p = 3.0\\times (1 + 10.05^2) \\approx \\mathbf{306\\ \\Omega}$；$f_{\\text{SR}} = \\frac{1}{2\\pi\\sqrt{2\\times 10^{-9}\\times 125\\times 10^{-15}}} = \\mathbf{10.07\\text{ GHz}}$。",
+        "remark": "$R_p$ 直接决定 LC 谐振负载增益与 VCO 相位噪声：$Q_L$ 每翻倍，$R_p$ 翻倍，振荡器相位噪声理论改善约 $6\\text{ dB}$。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：线越宽 Q 一定越高吗？",
+      "items": [
+        {
+          "bait": "“为了降低串联电阻，把螺旋电感的金属线宽无限加粗，Q 就能飙到 50！”",
+          "truth": "错！高频下电流被**趋肤效应**挤在表面，加宽线宽不仅直流收益递减，还会大幅增大对地寄生电容 $C_p$ 与衬底涡流，拉低 $f_{\\text{SR}}$ 并使高频峰值 $Q$ 掉头向下。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "电感 $L = 1.0\\text{ nH}$，$R_s = 2.0\\ \\Omega$，在 $f_0 = 5.0\\text{ GHz}$ 下的品质因数 $Q_L$ 约为多少？（保留 1 位小数）",
+      "answer": 15.7,
+      "tolerance": 0.4,
+      "unit": "无量纲",
+      "explanation": "$\\omega_0 L = 2\\pi \\times 5\\times 10^9 \\times 10^{-9} \\approx 31.42\\ \\Omega$，$Q_L = 31.42/2.0 \\approx 15.7$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "接上题，该电感在 $5.0\\text{ GHz}$ 下换算成等效并联电阻 $R_p = R_s(1 + Q_L^2)$ 约为多少 Ω？（允许误差 ±10）",
+      "answer": 495,
+      "tolerance": 10,
+      "unit": "Ω",
+      "explanation": "$2.0 \\times (1 + 15.7^2) \\approx 2.0 \\times 247.5 \\approx 495\\ \\Omega$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "当工作频率超过片上螺旋电感的自谐振频率 $f_{\\text{SR}}$ 时，它对外部电路呈现什么性质？",
+      "options": ["理想短路", "理想大电感", "以寄生电容为主导的容性阻抗", "无穷大纯电阻"],
+      "answer": 2,
+      "explanation": "超过 $f_{\\text{SR}}$ 后寄生电容电抗低于电感电抗，器件失效不再呈感性。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "为什么不能在片上螺旋电感正下方随意穿行敏感模拟或数字信号线？",
+      "options": [
+        "因为会让金属线变色",
+        "因为交变磁场会跨越衬底引发强烈的磁耦合与涡流损耗，既串扰信号又压低电感 Q",
+        "因为 DRC 不允许画直线",
+        "因为电阻会归零"
+      ],
+      "answer": 1,
+      "explanation": "片上电感必须留足禁布区（Keep-out Ring），必要时使用开槽接地屏蔽层（Patterned Ground Shield）压制衬底电耦合。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["rf.lna-design", "rf.power-amplifiers"]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "rf.frontier-mmwave",
+  "domain": "rf",
+  "stage": 100,
+  "title_zh": "毫米波相控阵、Doherty 与数字辅助射频前沿",
+  "title_en": "Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF",
+  "reading_minutes": 10,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.pvt-variation"
+  ],
+  "symbols": [
+    { "symbol": "N_elem", "meaning": "相控阵天线单元数", "unit": "无量纲" },
+    { "symbol": "EIRP", "meaning": "等效全向辐射功率", "unit": "dBm" },
+    { "symbol": "G_array", "meaning": "接收阵列信噪比增益", "unit": "dB" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 一颗 CMOS 功放喊不远，那就让 16 颗整齐排好“齐声合唱”！",
+      "body": [
+        "到了 $28\\text{ GHz}$、$60\\text{ GHz}$ 毫米波频段，自由空间损耗暴涨，单颗低压晶体管又挤不出几瓦功率。**相控阵（Phased Array）**的破局思路既优雅又暴力：让 $N$ 颗小天线单元排成阵列，给每一路微调相移，把能量像手电筒光束一样**空间相干聚拢**打向目标！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 发射 EIRP 的 +20 log10(N) 与接收 SNR 的 +10 log10(N)",
+      "body": [
+        "理想均匀 $N$ 单元相控阵（忽略馈线损耗、互耦与移相量化误差）拥有两组黄金规律：",
+        "- **发射端**：$N$ 颗功放功率相加贡献 $+10\\log_{10}N$，波束聚焦方向性再贡献 $+10\\log_{10}N$，合计：",
+        "$$\\text{EIRP} = P_{\\text{elem}} + G_{\\text{ant}} + 20\\log_{10}(N)\\quad [\\text{dBm}]$$",
+        "- **接收端**：信号电压相干叠加（$+20\\log_{10}N$），但各通道 LNA 独立热噪声按功率叠加（$+10\\log_{10}N$），净信噪比增益为 **$G_{\\text{array}} = +10\\log_{10}(N)\\text{ dB}$**。"
+      ],
+      "worked_example": {
+        "title": "例题 · 28 GHz、16 单元 CMOS 相控阵的 EIRP 与接收增益",
+        "problem": "一个 $16$ 单元理想相控阵，每路单元 PA 输出 $P_{\\text{elem}} = +12.0\\text{ dBm}$（约 $16\\text{ mW}$），单个贴片天线增益 $G_{\\text{ant}} = +5.0\\text{ dBi}$。求发射峰值 EIRP 与接收理想阵列 SNR 增益（无损模型估算）。",
+        "solution": "发射相干合成：$20\\log_{10}(16) = +24.08\\text{ dB} \\implies \\text{EIRP} = 12.0 + 5.0 + 24.08 = \\mathbf{+41.1\\text{ dBm}}$（等效超过 $12\\text{ W}$ 全向辐射！）；接收理想 SNR 增益：$10\\log_{10}(16) = \\mathbf{+12.0\\text{ dB}}$。",
+        "remark": "随着带宽拉宽到数 GHz，单纯移相器会导致边缘频点波束偏斜（Beam Squint），前沿宽带阵列正转向**真延时（True-Time-Delay, TTD）**与混合数字波束赋形。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：别把发射 EIRP 规律套到接收 SNR 上",
+      "items": [
+        {
+          "bait": "“16 单元相控阵发射 EIRP 赚了 24 dB，那接收端 SNR 也白赚 24 dB 吧？”",
+          "truth": "错！发射端是单份功率多倍聚焦；接收端每一颗独立 LNA 都自带一份不相关热噪声，噪声功率同样翻了 $N$ 倍（$+10\\log_{10}N$），所以净接收 SNR 增益只有 **$+10\\log_{10}(16) = +12\\text{ dB}$**！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "把相控阵从 16 单元翻倍扩展到 32 单元（每单元 $P_{\\text{elem}}$ 与 $G_{\\text{ant}}$ 不变），理想发射 EIRP 会提高多少 dB？（保留 1 位小数）",
+      "answer": 6.0,
+      "tolerance": 0.2,
+      "unit": "dB",
+      "explanation": "$20\\log_{10}(32/16) = 20\\log_{10}(2) \\approx +6.0\\text{ dB}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "接上题，阵列从 16 单元翻倍到 32 单元，理想接收端信噪比（SNR）增益提高多少 dB？（保留 1 位小数）",
+      "answer": 3.0,
+      "tolerance": 0.2,
+      "unit": "dB",
+      "explanation": "$10\\log_{10}(32/16) = 10\\log_{10}(2) \\approx +3.0\\text{ dB}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "在超宽带毫米波相控阵中，使用固定恒相移器替代真延时（TTD）单元会引发什么现象？",
+      "options": [
+        "波束方向随信号频率发生偏斜（Beam Squint），限制瞬时工作带宽",
+        "直流功耗归零",
+        "噪声系数变为负数",
+        "芯片面积缩小 100 倍"
+      ],
+      "answer": 0,
+      "explanation": "不同频率下相同相移对应不同时间延迟，使宽带信号的不同频率分量指向略微不同的空间角度。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "现代 6G/卫星/车载雷达毫米波收发芯片的主流工程演进方向是什么？",
+      "options": [
+        "退回分立真空管",
+        "CMOS/SiGe 多单元相控阵 + 变压器耦合 Doherty 功放 + 后台数字自校准与混合波束赋形",
+        "完全取消天线匹配",
+        "只靠增大供电电压到 100 V"
+      ],
+      "answer": 1,
+      "explanation": "用高度集成的阵列合成、负载调制与数字校准弥补先进工艺器件击穿电压低与失配问题。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": []
+}

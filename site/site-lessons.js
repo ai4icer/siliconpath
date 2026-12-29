@@ -869,6 +869,12 @@ const SILICONPATH_LESSONS = {
       "- **增益（Gain）失配**：在 $k\\cdot f_{s,\\text{eff}}/M \\pm f_{\\text{in}}$ 处出现信号镜像；",
       "- **时钟偏斜（Timing Skew）**：误差幅度约 $A \\cdot 2\\pi f_{\\text{in}} \\Delta t$——**输入频率越高越致命！**"
      ],
+     "figures": [
+      {
+       "src": "site/figs/adc_ti_spurs.svg",
+       "caption": "图：4 通道时间交织（TI-ADC）轮询架构与失调/增益/偏斜失配杂散频谱分布示意。"
+      }
+     ],
      "worked_example": {
       "title": "例题 · 100 fs 的微小偏斜有多可怕？",
       "problem": "8 通道 × 1 GS/s = 8 GS/s 交织 ADC。若通道间存在 $\\Delta t = 100\\text{ fs}$ 时钟偏斜，输入 $f_{\\text{in}} = 1\\text{ GHz}, A = 1\\text{ V}$。估算最大采样电压误差与相对幅度。",
@@ -1337,6 +1343,12 @@ const SILICONPATH_LESSONS = {
      "body": [
       "经典的 **1.5-bit/级**（输入范围 $\\pm V_{\\text{ref}}/2$）只放 2 个比较器，阈值设在 $\\pm V_{\\text{ref}}/4$，输出三态码 $d \\in \\{-1, 0, +1\\}$ 并计算余差：$$V_{\\text{res}} = 2 V_{\\text{in}} - d \\cdot \\frac{V_{\\text{ref}}}{2}$$由于多了“冗余区间”，即便比较器存在高达约 $V_{\\text{ref}}/8$ 的大失调，余差仍稳稳落在 $\\pm V_{\\text{ref}}/2$ 内，**后端数字加法器可直接无损纠错！**"
      ],
+     "figures": [
+      {
+       "src": "site/figs/adc_pipeline_stage.svg",
+       "caption": "图：1.5-bit/级流水线 MDAC 结构与余差传输曲线（标注 $\\pm V_{\\text{ref}}/8$ 子比较器失调冗余窗口）。"
+      }
+     ],
      "worked_example": {
       "title": "例题 · 1.5-bit 流水线余差计算",
       "problem": "$V_{\\text{ref}} = 1.0\\text{ V}$（阈值 $\\pm 0.25\\text{ V}$）。分别计算 $V_{\\text{in}} = +0.30\\text{ V}$ 和 $V_{\\text{in}} = -0.40\\text{ V}$ 时的判决 $d$ 与余差 $V_{\\text{res}}$。",
@@ -1731,6 +1743,12 @@ const SILICONPATH_LESSONS = {
      "body": [
       "SAR 核心由采样保持开关、1 个比较器、**二进制权重电容阵列**（$2^{N-1}C, \\dots, 2C, C, C$）与数字 SAR 状态机组成。第 $k$ 拍试探权值 $V_{\\text{ref}} / 2^k$，由比较器判决保留（1）或清零（0）该比特。"
      ],
+     "figures": [
+      {
+       "src": "site/figs/adc_sar_cdac.svg",
+       "caption": "图：4-bit 二进制权重电容阵列（CDAC）电荷重分配架构与 $V_{\\text{in}} = 1.0\\text{ V}$ 逐拍二分试探波形（理想模型示意）。"
+      }
+     ],
      "worked_example": {
       "title": "例题 · 4-bit SAR 逐次试探轨迹",
       "problem": "4 bit SAR，$V_{\\text{ref}} = 1.6\\text{ V}$，输入 $V_{\\text{in}} = 1.0\\text{ V}$。写出 4 拍的试探电压与最终码字。",
@@ -1856,6 +1874,12 @@ const SILICONPATH_LESSONS = {
       "- $L=0$（纯过采样）：$+3\\text{ dB/oct}$（0.5 bit）；",
       "- $L=1$（一阶整形）：$+9\\text{ dB/oct}$（1.5 bit）；",
       "- $L=2$（二阶整形）：$+15\\text{ dB/oct}$（2.5 bit）！"
+     ],
+     "figures": [
+      {
+       "src": "site/figs/adc_sdm_loop.svg",
+       "caption": "图：Sigma-Delta 调制器环路结构（前向积分 + 1-bit 量化 + 反馈 DAC + 数字抽取）及 $L=0/1/2$ 噪声整形概念频谱。"
+      }
      ],
      "anim_slot": {
       "id": "sigma-delta-shaping",
@@ -4911,7 +4935,7 @@ const SILICONPATH_LESSONS = {
      "worked_example": {
       "title": "例题 6.1 · 20 GHz 注入锁定二分频器（ILFD）",
       "problem": "$f_0 = 20\\text{ GHz}, Q = 8, I_{\\text{osc}} = 2.5\\text{ mA}, I_{\\text{inj}} = 250\\ \\mu\\text{A}$。求：(a) 单边锁定带宽 $f_L$；(b) 二分频目标落在 $20.08\\text{ GHz}$ 时的稳态相位差 $\\theta_{\\text{ss}}$。",
-      "solution": "(a) $f_L = \\frac{20\\text{ GHz}}{2\\times 8}\\times 0.1 = \\mathbf{125\\text{ MHz}}$（双边 19.875–20.125 GHz）。\n(b) 失谐 $f_0 - f_{\\text{inj}} = -80\\text{ MHz}$，故 $\\sin\\theta_{\\text{ss}} = -80/125 = -0.64 \\implies \\theta_{\\text{ss}} \\approx \\mathbf{-39.8^\\circ\\ (-0.694\\text{ rad})}$。",
+      "solution": "(a) $f_L = \\frac{20\\text{ GHz}}{2\\times 8}\\times 0.1 = \\mathbf{125\\text{ MHz}}$（双边 19.875–20.125 GHz）；(b) 失谐 $f_0 - f_{\\text{inj}} = -80\\text{ MHz}$，故 $\\sin\\theta_{\\text{ss}} = -80/125 = -0.64 \\implies \\theta_{\\text{ss}} \\approx \\mathbf{-39.8^\\circ\\ (-0.694\\text{ rad})}$。",
       "remark": "ILFD 在毫米波频段省下了高速 D 触发器的巨额功耗，但失谐量直接变成随 PVT 漂移的静态相位误差（多相时钟中表现为 Skew）。"
      }
     },
@@ -6340,6 +6364,1444 @@ const SILICONPATH_LESSONS = {
    "next_ids": [
     "pll.phase-noise-and-jitter",
     "pll.divider-and-pfd"
+   ]
+  },
+  "rf.frontier-mmwave": {
+   "id": "rf.frontier-mmwave",
+   "domain": "rf",
+   "stage": 100,
+   "title_zh": "毫米波相控阵、Doherty 与数字辅助射频前沿",
+   "title_en": "Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF",
+   "reading_minutes": 10,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.pvt-variation"
+   ],
+   "symbols": [
+    {
+     "symbol": "N_elem",
+     "meaning": "相控阵天线单元数",
+     "unit": "无量纲"
+    },
+    {
+     "symbol": "EIRP",
+     "meaning": "等效全向辐射功率",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "G_array",
+     "meaning": "接收阵列信噪比增益",
+     "unit": "dB"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 一颗 CMOS 功放喊不远，那就让 16 颗整齐排好“齐声合唱”！",
+     "body": [
+      "到了 $28\\text{ GHz}$、$60\\text{ GHz}$ 毫米波频段，自由空间损耗暴涨，单颗低压晶体管又挤不出几瓦功率。**相控阵（Phased Array）**的破局思路既优雅又暴力：让 $N$ 颗小天线单元排成阵列，给每一路微调相移，把能量像手电筒光束一样**空间相干聚拢**打向目标！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 发射 EIRP 的 +20 log10(N) 与接收 SNR 的 +10 log10(N)",
+     "body": [
+      "理想均匀 $N$ 单元相控阵（忽略馈线损耗、互耦与移相量化误差）拥有两组黄金规律：",
+      "- **发射端**：$N$ 颗功放功率相加贡献 $+10\\log_{10}N$，波束聚焦方向性再贡献 $+10\\log_{10}N$，合计：",
+      "$$\\text{EIRP} = P_{\\text{elem}} + G_{\\text{ant}} + 20\\log_{10}(N)\\quad [\\text{dBm}]$$",
+      "- **接收端**：信号电压相干叠加（$+20\\log_{10}N$），但各通道 LNA 独立热噪声按功率叠加（$+10\\log_{10}N$），净信噪比增益为 **$G_{\\text{array}} = +10\\log_{10}(N)\\text{ dB}$**。"
+     ],
+     "worked_example": {
+      "title": "例题 · 28 GHz、16 单元 CMOS 相控阵的 EIRP 与接收增益",
+      "problem": "一个 $16$ 单元理想相控阵，每路单元 PA 输出 $P_{\\text{elem}} = +12.0\\text{ dBm}$（约 $16\\text{ mW}$），单个贴片天线增益 $G_{\\text{ant}} = +5.0\\text{ dBi}$。求发射峰值 EIRP 与接收理想阵列 SNR 增益（无损模型估算）。",
+      "solution": "发射相干合成：$20\\log_{10}(16) = +24.08\\text{ dB} \\implies \\text{EIRP} = 12.0 + 5.0 + 24.08 = \\mathbf{+41.1\\text{ dBm}}$（等效超过 $12\\text{ W}$ 全向辐射！）；接收理想 SNR 增益：$10\\log_{10}(16) = \\mathbf{+12.0\\text{ dB}}$。",
+      "remark": "随着带宽拉宽到数 GHz，单纯移相器会导致边缘频点波束偏斜（Beam Squint），前沿宽带阵列正转向**真延时（True-Time-Delay, TTD）**与混合数字波束赋形。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：别把发射 EIRP 规律套到接收 SNR 上",
+     "items": [
+      {
+       "bait": "“16 单元相控阵发射 EIRP 赚了 24 dB，那接收端 SNR 也白赚 24 dB 吧？”",
+       "truth": "错！发射端是单份功率多倍聚焦；接收端每一颗独立 LNA 都自带一份不相关热噪声，噪声功率同样翻了 $N$ 倍（$+10\\log_{10}N$），所以净接收 SNR 增益只有 **$+10\\log_{10}(16) = +12\\text{ dB}$**！"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "把相控阵从 16 单元翻倍扩展到 32 单元（每单元 $P_{\\text{elem}}$ 与 $G_{\\text{ant}}$ 不变），理想发射 EIRP 会提高多少 dB？（保留 1 位小数）",
+     "answer": 6.0,
+     "tolerance": 0.2,
+     "unit": "dB",
+     "explanation": "$20\\log_{10}(32/16) = 20\\log_{10}(2) \\approx +6.0\\text{ dB}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "接上题，阵列从 16 单元翻倍到 32 单元，理想接收端信噪比（SNR）增益提高多少 dB？（保留 1 位小数）",
+     "answer": 3.0,
+     "tolerance": 0.2,
+     "unit": "dB",
+     "explanation": "$10\\log_{10}(32/16) = 10\\log_{10}(2) \\approx +3.0\\text{ dB}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "在超宽带毫米波相控阵中，使用固定恒相移器替代真延时（TTD）单元会引发什么现象？",
+     "options": [
+      "波束方向随信号频率发生偏斜（Beam Squint），限制瞬时工作带宽",
+      "直流功耗归零",
+      "噪声系数变为负数",
+      "芯片面积缩小 100 倍"
+     ],
+     "answer": 0,
+     "explanation": "不同频率下相同相移对应不同时间延迟，使宽带信号的不同频率分量指向略微不同的空间角度。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "现代 6G/卫星/车载雷达毫米波收发芯片的主流工程演进方向是什么？",
+     "options": [
+      "退回分立真空管",
+      "CMOS/SiGe 多单元相控阵 + 变压器耦合 Doherty 功放 + 后台数字自校准与混合波束赋形",
+      "完全取消天线匹配",
+      "只靠增大供电电压到 100 V"
+     ],
+     "answer": 1,
+     "explanation": "用高度集成的阵列合成、负载调制与数字校准弥补先进工艺器件击穿电压低与失配问题。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": []
+  },
+  "rf.impedance-matching-smith": {
+   "id": "rf.impedance-matching-smith",
+   "domain": "rf",
+   "stage": 1,
+   "title_zh": "阻抗匹配、S 参数与史密斯圆图",
+   "title_en": "Impedance Matching, S-Parameters, and the Smith Chart",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.thevenin-equivalent",
+    "foundations.lc-tank-resonance-q"
+   ],
+   "symbols": [
+    {
+     "symbol": "Gamma",
+     "meaning": "电压反射系数",
+     "unit": "无量纲"
+    },
+    {
+     "symbol": "S_11",
+     "meaning": "输入回波损耗 / 反射",
+     "unit": "dB"
+    },
+    {
+     "symbol": "Q_m",
+     "meaning": "匹配网络品质因数",
+     "unit": "无量纲"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 对着峡谷石壁喊话会弹回回声：高频端口为什么要匹配？",
+     "body": [
+      "信号频率一上 GHz，走线波长缩小到厘米级。如果天线或传输线与放大器输入阻抗不匹配，一部分入射电磁波会直接**反射回去**，就像喊声撞上岩壁。用无源电感电容搭出的匹配网络就像“声学号角”，在几乎不发热的前提下把高阻和低阻平滑对接。"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 反射系数 Γ、回波损耗 S11 与 L 型无损匹配",
+     "body": [
+      "相对于参考阻抗 $Z_0$（通常 $50\\ \\Omega$），反射系数为 $\\Gamma = (Z_{\\text{in}} - Z_0)/(Z_{\\text{in}} + Z_0)$，输入回波损耗 $|S_{11}|_{\\text{dB}} = 20\\log_{10}|\\Gamma|$。**史密斯圆图**把整个右半复阻抗平面（$\\text{Re}(Z) \\ge 0$）压缩进单位圆 $|\\Gamma| \\le 1$ 内：串联元件沿等电阻圆走，并联元件沿等电导圆走。",
+      "用两元件 **L 型匹配**把大电阻 $R_{\\text{high}}$ 变换到小电阻 $R_{\\text{low}}$ 时：",
+      "$$Q_m = \\sqrt{\\frac{R_{\\text{high}}}{R_{\\text{low}}} - 1},\\quad |X_s| = Q_m R_{\\text{low}},\\quad |X_p| = \\frac{R_{\\text{high}}}{Q_m}$$"
+     ],
+     "worked_example": {
+      "title": "例题 · 2.4 GHz 下把 250 Ω 匹配到 50 Ω",
+      "problem": "在 $f_0 = 2.4\\text{ GHz}$（$\\omega_0 = 1.508\\times 10^{10}\\text{ rad/s}$）用理想无损低通 L 型网络将 $R_L = 250\\ \\Omega$ 匹配到 $R_S = 50\\ \\Omega$。求 $Q_m$、串联电感 $L$ 与并联电容 $C$。",
+      "solution": "$Q_m = \\sqrt{250/50 - 1} = \\mathbf{2.0}$；靠近 $50\\ \\Omega$ 侧串联感抗 $X_s = 2.0\\times 50 = 100\\ \\Omega \\implies L = 100/\\omega_0 = \\mathbf{6.63\\text{ nH}}$；并联在 $250\\ \\Omega$ 侧容抗 $X_p = 250/2.0 = 125\\ \\Omega \\implies C = 1/(\\omega_0 \\times 125) = \\mathbf{530.5\\text{ fF}}$。",
+      "remark": "变阻比越大，$Q_m$ 越高，匹配带宽越窄（约 $1/Q_m$），且电感有限品质因数带来的插入损耗会急剧恶化！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：S11 = −10 dB 到底丢了多少功率？",
+     "items": [
+      {
+       "bait": "“端口测得 |S11| = −10 dB，意味着 10 dB（90%）的信号全浪费掉了！”",
+       "truth": "错！$|S_{11}| = -10\\text{ dB}$ 对应功率反射率 $|\\Gamma|^2 = 10\\%$，也就是说**高达 90%（仅损 −0.46 dB）的功率已经成功进入了端口**；片上电感的欧姆损耗往往比这一点点反射更大。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "若输入阻抗 $Z_{\\text{in}} = 75\\ \\Omega$ 接到 $50\\ \\Omega$ 传输线上，电压反射系数 $|\\Gamma|$ 是多少？（保留 2 位小数）",
+     "answer": 0.2,
+     "tolerance": 0.02,
+     "unit": "无量纲",
+     "explanation": "$\\Gamma = (75 - 50) / (75 + 50) = 25 / 125 = 0.20$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "接上题，$|\\Gamma| = 0.20$ 对应的回波损耗 $|S_{11}|$ 是多少 dB？（保留 1 位小数）",
+     "answer": -14.0,
+     "tolerance": 0.3,
+     "unit": "dB",
+     "explanation": "$20\\log_{10}(0.20) \\approx -13.98 \\approx -14.0\\text{ dB}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "当无损 L 型匹配网络的阻抗变换比 $R_{\\text{high}}/R_{\\text{low}}$ 增大时，匹配网络品质因数 $Q_m$ 和相对带宽怎么变？",
+     "options": [
+      "$Q_m$ 变小，带宽变宽",
+      "$Q_m$ 增大，匹配带宽变窄且对电感损耗更敏感",
+      "$Q_m$ 不变，带宽不变",
+      "会自发变成全通滤波器"
+     ],
+     "answer": 1,
+     "explanation": "$Q_m = \\sqrt{R_{\\text{high}}/R_{\\text{low}} - 1}$，变阻比越高网络越尖锐、插损越重。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "无源端口测得 $|S_{11}| = -10\\text{ dB}$（假设无内部电阻损耗），实际有多少比例的入射功率成功进入端口？",
+     "options": [
+      "10%",
+      "50%",
+      "90%（反射仅 10%，约 −0.46 dB）",
+      "0%"
+     ],
+     "answer": 2,
+     "explanation": "反射功率比为 $|\\Gamma|^2 = 10^{-10/10} = 0.1$，其余 $90\\%$ 能量进入端口。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "rf.noise-figure-friis",
+    "rf.linearity-hd-iip3",
+    "rf.passive-rlc-onchip"
+   ]
+  },
+  "rf.landscape": {
+   "id": "rf.landscape",
+   "domain": "rf",
+   "stage": 0,
+   "title_zh": "RF 前端全景与收发机指标地图",
+   "title_en": "RF Front-End Landscape and Transceiver Metrics",
+   "reading_minutes": 10,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.db-voltage-power",
+    "foundations.thermal-noise-ktc"
+   ],
+   "symbols": [
+    {
+     "symbol": "f_c",
+     "meaning": "射频载波频率",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "NF",
+     "meaning": "接收机噪声系数",
+     "unit": "dB"
+    },
+    {
+     "symbol": "IIP3",
+     "meaning": "输入三阶截距点",
+     "unit": "dBm"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 天线门口的极致耳力：在雷鸣隔壁听清耳语",
+     "body": [
+      "射频前端（RF Front-End）是芯片面对自由空间的第一扇门：天线同时灌进来几公里外的皮瓦级（$10^{-12}\\text{ W}$）微弱有用信号，以及隔壁频段毫瓦级的强干扰（阻塞信号）。它既要**安静**（低噪声系数 $NF$），又要**扛揍**（高线性度 $IIP3$），还要用标准 $50\\ \\Omega$ 端口把能量无反射地接进来！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 接收机灵敏度公式与动态范围上下界",
+     "body": [
+      "与高阻电压驱动的基带模拟不同，RF 各级按功率匹配（常用 $Z_0 = 50\\ \\Omega$）串联。室温 $T = 290\\text{ K}$ 下匹配电阻的可用热噪声功率谱密度是恒定常数 **$-174.0\\text{ dBm/Hz}$**，由此得到接收机灵敏度下界：",
+      "$$P_{\\text{sens}} = -174.0 + 10\\log_{10}(\\text{BW}) + \\text{NF} + \\text{SNR}_{\\min}\\quad [\\text{dBm}]$$",
+      "下界由热噪声与 $\\text{NF}$ 卡住，上界则由三阶交调（$\\text{IIP3}$）、压缩点（$P_{1\\text{dB}}$）以及本振倒易混频相位噪声共同限定。"
+     ],
+     "worked_example": {
+      "title": "例题 · 20 MHz 无线信道的理论灵敏度预算",
+      "problem": "某接收机工作在 $T = 290\\text{ K}$、等效带宽 $\\text{BW} = 20\\text{ MHz}$、级联总噪声系数 $\\text{NF} = 5.0\\text{ dB}$，解调门限 $\\text{SNR}_{\\min} = 15.0\\text{ dB}$。估算理想灵敏度 $P_{\\text{sens}}$（模型预算，不含实现损耗）。",
+      "solution": "带宽因子 $10\\log_{10}(20\\times 10^6) \\approx 73.0\\text{ dB-Hz}$，热噪底为 $-174.0 + 73.0 = -101.0\\text{ dBm}$；加上 $\\text{NF} = 5.0\\text{ dB}$ 得输入等效噪声 $-96.0\\text{ dBm}$；再加 $\\text{SNR}_{\\min} = 15.0\\text{ dB}$ 得 $P_{\\text{sens}} = \\mathbf{-81.0\\text{ dBm}}$。",
+      "remark": "若能将 $\\text{NF}$ 降低 $2\\text{ dB}$，灵敏度直接改善 $2\\text{ dB}$，自由空间通信距离理论上约可延长 $26\\%$。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：RF 不是“更快的运放”",
+     "items": [
+      {
+       "bait": "“只要把低频运放做快一点、NF 压到 1 dB，就一定是个好射频接收机！”",
+       "truth": "错！一旦相邻信道存在强阻塞干扰，低线性度会把有用信号直接压死，嘈杂的本振相噪裙边也会把干扰搬进带内（倒易混频）。射频设计是匹配、噪声、线性、功耗与阻塞抑制的整体平衡。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "室温 $T = 290\\text{ K}$ 下，若接收机带宽 $\\text{BW} = 1\\text{ MHz}$、$\\text{NF} = 6.0\\text{ dB}$、解调要求 $\\text{SNR}_{\\min} = 12.0\\text{ dB}$，其理论灵敏度 $P_{\\text{sens}}$ 是多少 dBm？",
+     "answer": -96.0,
+     "tolerance": 0.3,
+     "unit": "dBm",
+     "explanation": "$-174 + 10\\log_{10}(10^6) + 6 + 12 = -174 + 60 + 6 + 12 = -96.0\\text{ dBm}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "如果带宽 $\\text{BW}$ 从 $10\\text{ MHz}$ 放宽到 $40\\text{ MHz}$（翻 4 倍），其他条件不变，接收机灵敏度门限会恶化（升高）多少 dB？",
+     "answer": 6.02,
+     "tolerance": 0.2,
+     "unit": "dB",
+     "explanation": "$10\\log_{10}(4) \\approx 6.02\\text{ dB}$，带宽变宽导致积分进来的热噪声功率增加 4 倍。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "室温 $T = 290\\text{ K}$ 下，一个匹配电阻的可用热噪声功率谱密度约为多少？",
+     "options": [
+      "-114 dBm/Hz",
+      "-144 dBm/Hz",
+      "-174 dBm/Hz",
+      "-204 dBm/Hz"
+     ],
+     "answer": 2,
+     "explanation": "$kT = 1.38\\times 10^{-23} \\times 290 \\approx 4.0\\times 10^{-21}\\text{ W/Hz} \\approx -174.0\\text{ dBm/Hz}$。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "下面哪一项最能刻画射频接收机面对“邻道强干扰”时的动态范围瓶颈？",
+     "options": [
+      "只看直流静态增益",
+      "三阶交调截距点 IIP3、压缩点 P1dB 与本振倒易混频相噪",
+      "芯片丝印字体大小",
+      "输入电阻的直流阻值是否小于 1 Ω"
+     ],
+     "answer": 1,
+     "explanation": "弱信号由 NF 与灵敏度决定，强干扰共存能力由线性度（IIP3/P1dB）与本振相噪决定。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "rf.impedance-matching-smith"
+   ]
+  },
+  "rf.linearity-hd-iip3": {
+   "id": "rf.linearity-hd-iip3",
+   "domain": "rf",
+   "stage": 10,
+   "title_zh": "非线性、1 dB 压缩点与三阶交调 IIP3",
+   "title_en": "Nonlinearity, P1dB, and IIP3",
+   "reading_minutes": 12,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.db-voltage-power",
+    "foundations.fourier-spectrum-tones",
+    "foundations.small-signal-linearization"
+   ],
+   "symbols": [
+    {
+     "symbol": "P_1dB",
+     "meaning": "输入 1 dB 压缩点",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "IIP3",
+     "meaning": "输入三阶截距点",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "SFDR",
+     "meaning": "无杂散动态范围",
+     "unit": "dB"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 两个强邻居同时吵架，怎么就在你房间里冒出了“幽灵信号”？",
+     "body": [
+      "放大器微弱非线性产生的二次、三次谐波（$2f_1, 3f_1$）远在带外，滤波器轻松切掉；但相邻两个干扰音 $f_1, f_2$ 经过三次项 $a_3 x^3$ 拍打产生的**三阶交调分量 $2f_1 - f_2$ 与 $2f_2 - f_1$**，却能不偏不倚地**空降进你的接收信道**，和真信号一模一样！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 1:1 vs 3:1 斜率、IIP3 外推与 SFDR 动态范围",
+     "body": [
+      "对弱非线性无记忆系统 $y(t) = a_1 x + a_2 x^2 + a_3 x^3$，输入双音功率 $P_{\\text{in}}$（每音，dBm）每升高 $1\\text{ dB}$：基波输出涨 **$1\\text{ dB}$**，IM3 杂散却暴涨 **$3\\text{ dB}$**（相对间隔 $\\Delta P = P_{\\text{fund}} - P_{\\text{IM3}}$ 收缩 $2\\text{ dB}$）！",
+      "$$\\text{IIP3} = P_{\\text{in}} + \\frac{\\Delta P}{2},\\quad \\text{IIP3} - P_{1\\text{dB}} \\approx 9.6\\text{ dB},\\quad \\text{SFDR} = \\frac{2}{3}(\\text{IIP3} - \\text{MDS})$$"
+     ],
+     "anim_slot": {
+      "id": "rf-link-linearity",
+      "milestone": "M6",
+      "title": "交互物理仿真：双音 IM3 3:1 增长与 IIP3 外推交点",
+      "description": "拖动双音输入功率 P_in，观察左侧频谱 IM3 杂散以 3 倍速度追赶基波，以及右侧 1:1 / 3:1 外推交点。"
+     },
+     "worked_example": {
+      "title": "例题 · 双音测得 IIP3、估算 P1dB 与 SFDR",
+      "problem": "双音输入 $P_{\\text{in}} = -25.0\\text{ dBm/tone}$，测得输出基波高出 IM3 杂散 $\\Delta P = 54.0\\text{ dBc}$。按三次非线性模型估算 $\\text{IIP3}$、$P_{1\\text{dB}}$，以及在 $\\text{MDS} = -100.0\\text{ dBm}$ 时的 $\\text{SFDR}$。",
+      "solution": "$\\text{IIP3} = -25.0 + 54.0/2 = \\mathbf{+2.0\\text{ dBm}}$；$P_{1\\text{dB}} \\approx +2.0 - 9.6 = \\mathbf{-7.6\\text{ dBm}}$；$\\text{SFDR} = \\frac{2}{3}(2.0 - (-100.0)) = \\mathbf{68.0\\text{ dB}}$。",
+      "remark": "记住：真实芯片永远无法在输入 $+2\\text{ dBm}$ 下直接测到 IIP3，它早在 $-7.6\\text{ dBm}$ 附近就已开始明显压缩——IIP3 是小信号区域的**外推虚拟交点**。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：差分电路能消灭 IM3 吗？",
+     "items": [
+      {
+       "bait": "“我把单端放大器改成全差分结构，偶数次和奇数次失真都会抵消！”",
+       "truth": "错！完美差分对称只能抵消**偶次非线性**（$a_2$、HD2、IM2），**奇次非线性 $a_3$（IM3 与 $P_{1\\text{dB}}$ 压缩）原封不动穿过差分对**！"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "小信号区把双音输入功率同时提高 $+3\\text{ dB}$，IM3 杂散输出功率会升高多少 dB？",
+     "answer": 9,
+     "tolerance": 0.2,
+     "unit": "dB",
+     "explanation": "三阶交调遵循 3:1 斜率：$3 \\times 3 = +9\\text{ dB}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "双音测试输入 $P_{\\text{in}} = -20\\text{ dBm/tone}$，测得 $\\Delta P = P_{\\text{fund}} - P_{\\text{IM3}} = 48\\text{ dBc}$，则 IIP3 是多少 dBm？",
+     "answer": 4,
+     "tolerance": 0.2,
+     "unit": "dBm",
+     "explanation": "$\\text{IIP3} = -20 + 48/2 = +4.0\\text{ dBm}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "在理想三次无记忆弱非线性模型下，IIP3 与输入 1 dB 压缩点 $P_{1\\text{dB}}$ 之间通常相差约多少 dB？",
+     "options": [
+      "相差 0 dB",
+      "IIP3 比 $P_{1\\text{dB}}$ 高约 9.6 dB",
+      "IIP3 比 $P_{1\\text{dB}}$ 低约 9.6 dB",
+      "相差 40 dB"
+     ],
+     "answer": 1,
+     "explanation": "由 $a_1 x + a_3 x^3$ 推导得出 $\\text{IIP3} - P_{1\\text{dB}} \\approx 9.6\\text{ dB}$（实测因高阶与记忆效应会有偏差）。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "完美对称的全差分 RF 放大器可以消除以下哪种失真？",
+     "options": [
+      "仅消除偶次非线性（HD2 / IM2），不能消除 IM3",
+      "同时消除 HD2 和 IM3",
+      "仅消除热噪声",
+      "什么失真都消不掉"
+     ],
+     "answer": 0,
+     "explanation": "奇对称传输函数去掉了所有偶次幂项，但奇次幂 $x^3$ 依然保留。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "rf.mixers-downconversion",
+    "rf.power-amplifiers"
+   ]
+  },
+  "rf.link-budget-system": {
+   "id": "rf.link-budget-system",
+   "domain": "rf",
+   "stage": 100,
+   "title_zh": "射频链路预算、EVM 与端到端收发协同",
+   "title_en": "RF Link Budget, EVM, and End-to-End Co-Design",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.supply-noise-coupling"
+   ],
+   "symbols": [
+    {
+     "symbol": "FSPL",
+     "meaning": "自由空间路径损耗",
+     "unit": "dB"
+    },
+    {
+     "symbol": "EVM",
+     "meaning": "误差矢量幅度",
+     "unit": "%"
+    },
+    {
+     "symbol": "IIP3_tot",
+     "meaning": "级联输入三阶截距点",
+     "unit": "dBm"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 系统总师眼里的全局账本：把天线、RF、PLL、ADC 拧成一根绳",
+     "body": [
+      "只盯单个模块刷极限指标，往往会让相邻模块叫苦连天：把 LNA 增益猛拉高，混频器噪声系数确实压下去了，**级联 IIP3 却瞬间腰斩**；把 PLL 抖动省掉一半，PA 与 I/Q 失配的 EVM 预算就立刻紧绷。**链路预算（Link Budget）**与 **EVM 分解**就是全系统的总账本。"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 级联 IIP3 与误差矢量幅度（EVM）正交叠加",
+     "body": [
+      "无相关功率近似下，多级级联输入 IIP3 满足（功率均用线性单位 mW）：",
+      "$$\\frac{1}{P_{\\text{IIP3,tot}}} = \\frac{1}{P_{\\text{IIP3},1}} + \\frac{G_1}{P_{\\text{IIP3},2}} + \\frac{G_1 G_2}{P_{\\text{IIP3},3}} + \\cdots$$",
+      "而发射/接收调制质量 **EVM**（无相关误差源按均方根 RSS 叠加）：",
+      "$$\\text{EVM}_{\\text{tot}}^2 = \\text{EVM}_{\\text{SNR}}^2 + \\text{EVM}_{\\text{PN}}^2 + \\text{EVM}_{\\text{IQ}}^2 + \\text{EVM}_{\\text{PA}}^2$$",
+      "其中 $\\text{EVM}_{\\text{SNR}} = 10^{-\\text{SNR}/20}$，本振积分均方根相噪 $\\phi_{\\text{rms}}$（弧度）近似贡献 $\\text{EVM}_{\\text{PN}} \\approx \\phi_{\\text{rms}}$。"
+     ],
+     "anim_slot": {
+      "id": "rf-link-linearity",
+      "milestone": "M6",
+      "title": "交互物理仿真：端到端级联 NF、IIP3 与 SFDR 动态平衡",
+      "description": "切换“高增益低噪”与“低增益高线性”预设，亲手找到既不淹没于噪底、又不被强双音挤爆的最佳工作点。"
+     },
+     "worked_example": {
+      "title": "例题 · 级联 IIP3 计算与 64-QAM EVM 指标分解",
+      "problem": "(a) LNA（$G_1=15\\text{ dB}\\to 31.62,\\ \\text{IIP3}_1=0\\text{ dBm}\\to 1.0\\text{ mW}$）后接混频器（$\\text{IIP3}_2=+10\\text{ dBm}\\to 10.0\\text{ mW}$），求总 $\\text{IIP3}_{\\text{tot}}$；(b) 64-QAM 要求总 $\\text{EVM} \\le 5.62\\%$（$-25\\text{ dB}$），若 PLL 均方根相位误差为 $1.5^\\circ$（积分带 $10\\text{ kHz–}20\\text{ MHz}$）且信道 $\\text{SNR}=30\\text{ dB}$，留给 PA+I/Q 的 EVM 预算是多少？（模型分配估算）",
+      "solution": "(a) $1/P_{\\text{IIP3,tot}} = 1/1.0 + 31.62/10.0 = 4.162\\text{ mW}^{-1} \\implies \\text{IIP3}_{\\text{tot}} = 10\\log_{10}(1/4.162) = \\mathbf{-6.19\\text{ dBm}}$（混频器主导）；(b) $\\text{EVM}_{\\text{PN}} = 1.5^\\circ = 0.02618\\text{ rad} = 2.62\\%$，$\\text{EVM}_{\\text{SNR}} = 10^{-30/20} = 3.16\\%$，剩余 $\\sqrt{5.62^2 - 2.62^2 - 3.16^2} = \\mathbf{3.84\\%}$（$-28.3\\text{ dB}$）。",
+      "remark": "切记：在系统级 EVM 预算里，把各项当百分比直接相加会严重高估恶化程度；无相关误差必须按**平方和开根号**分配！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：只看后级本身 IIP3 高，以为级联也高",
+     "items": [
+      {
+       "bait": "“混频器单独测有 +10 dBm IIP3，前级 LNA 是 0 dBm，那整条链至少也有 0 dBm 吧？”",
+       "truth": "错！LNA 提供的 $15\\text{ dB}$ 增益把混频器的折算输入 IIP3 直接打回 $+10 - 15 = -5\\text{ dBm}$，比 LNA 自己还差 $5\\text{ dB}$，最终整链只有 $-6.19\\text{ dBm}$！"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "若信道 $\\text{SNR} = 20\\text{ dB}$，仅考虑噪声贡献的 $\\text{EVM}_{\\text{SNR}} = 10^{-\\text{SNR}/20}$ 是多少 %？",
+     "answer": 10.0,
+     "tolerance": 0.2,
+     "unit": "%",
+     "explanation": "$10^{-20/20} = 0.1 = 10.0\\%$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "两个无相关误差源各自的 EVM 为 $3.0\\%$ 和 $4.0\\%$，合成的总 EVM 是多少 %？",
+     "answer": 5.0,
+     "tolerance": 0.1,
+     "unit": "%",
+     "explanation": "按均方根 RSS 叠加：$\\sqrt{3^2 + 4^2} = 5.0\\%$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "两级级联：LNA（$G_1 = 10\\text{ dB}, \\text{IIP3}_1 = +5\\text{ dBm}$）后接混频器（$\\text{IIP3}_2 = +5\\text{ dBm}$），谁主导了总 IIP3 瓶颈？",
+     "options": [
+      "LNA",
+      "混频器（折算至输入端为 +5 − 10 = −5 dBm，比 LNA 低 10 dB）",
+      "两者完全相同",
+      "输出焊盘"
+     ],
+     "answer": 1,
+     "explanation": "前级增益将后级非线性按比例放大，因此混频器成为绝对瓶颈。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "把本振积分相位误差（均方根弧度）转化为无线通信星座图上的相位 EVM 贡献时，下列哪种关系正确？",
+     "options": [
+      "$\\text{EVM}_{\\text{PN}} \\approx \\phi_{\\text{rms}}$（弧度，如 1.5° ≈ 2.62%）",
+      "与积分相噪无关",
+      "等于载波频率除以带宽",
+      "总是固定为 50%"
+     ],
+     "answer": 0,
+     "explanation": "小角度下切向误差矢量长度为 $r \\cdot \\phi_{\\text{rms}}$，归一化幅度即 $\\phi_{\\text{rms}}$（rad）。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "rf.frontier-mmwave"
+   ]
+  },
+  "rf.lna-design": {
+   "id": "rf.lna-design",
+   "domain": "rf",
+   "stage": 10,
+   "title_zh": "低噪声放大器（LNA）与源极电感退化",
+   "title_en": "Low-Noise Amplifiers and Inductive Source Degeneration",
+   "reading_minutes": 12,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.cascode-output-resistance",
+    "foundations.lc-tank-resonance-q",
+    "foundations.thermal-noise-ktc",
+    "foundations.layout-parasitics-intuition"
+   ],
+   "symbols": [
+    {
+     "symbol": "L_s",
+     "meaning": "源极退化电感",
+     "unit": "H"
+    },
+    {
+     "symbol": "L_g",
+     "meaning": "栅极串联谐振电感",
+     "unit": "H"
+    },
+    {
+     "symbol": "Z_in",
+     "meaning": "输入阻抗",
+     "unit": "Ω"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 不用物理电阻，怎么凭空变出一个“不发烧、不嘶嘶叫”的 50 Ω？",
+     "body": [
+      "新手做 RF 输入匹配最直觉的做法是在 MOS 管栅极并联一只 $50\\ \\Omega$ 电阻——结果它自己的热噪声直接让噪声系数从 $3\\text{ dB}$ 起跳！**源极电感退化 LNA** 玩的是一手绝妙的无源戏法：在源极垫一只小电感 $L_s$，它就在栅极端“变魔术”般反射出一个**零热噪声的等效实部电阻 $50\\ \\Omega$**！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 输入阻抗公式与同时噪声/功率匹配",
+     "body": [
+      "借助共栅管（Cascode）屏蔽 $C_{gd}$ 密勒效应后，从输入管栅极看进去的阻抗为：",
+      "$$Z_{\\text{in}}(s) = s(L_g + L_s) + \\frac{1}{s C_{gs}} + \\frac{g_m}{C_{gs}} L_s$$",
+      "调谐 $L_g$ 令谐振频率 $\\omega_0 = 1/\\sqrt{(L_g + L_s)C_{gs}}$ 抵消虚部，再选 $L_s$ 使实部 $\\omega_T L_s = (g_m/C_{gs})L_s = 50\\ \\Omega$，同时利用串联谐振被动抬高栅源电压，压低沟道热噪声对总 NF 的贡献！"
+     ],
+     "figures": [
+      {
+       "src": "site/figs/rf_lna_degen.svg",
+       "caption": "图：源极电感退化共源共栅（Cascode）LNA 拓扑与 5.0 GHz 阻抗匹配速算。"
+      }
+     ],
+     "worked_example": {
+      "title": "例题 · 5.0 GHz 源极退化 LNA 电感速算",
+      "problem": "设计 $5.0\\text{ GHz}$ 的 $50\\ \\Omega$ 匹配 LNA（无损理想模型，$\\omega_0 = 3.142\\times 10^{10}\\text{ rad/s}$），输入管 $g_m = 25.0\\text{ mS}$、$C_{gs} = 200\\text{ fF}$（$f_T \\approx 19.9\\text{ GHz}$）。求 $L_s$ 与 $L_g$。",
+      "solution": "实部匹配：$L_s = \\dfrac{R_S C_{gs}}{g_m} = \\dfrac{50\\times 200\\times 10^{-15}}{0.025} = \\mathbf{0.40\\text{ nH}}$；谐振条件：$L_g + L_s = \\dfrac{1}{\\omega_0^2 C_{gs}} = 5.07\\text{ nH} \\implies L_g = \\mathbf{4.67\\text{ nH}}$。",
+      "remark": "实际版图里，$0.40\\text{ nH}$ 常常可以直接由封装键合线（Bond-wire）提供；但 $L_g$ 的有限 $Q$ 值和栅极多晶硅电阻会直接叠加进总噪声系数！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：省掉 Cascode 管省压降？小心自激振荡",
+     "items": [
+      {
+       "bait": "“1.0 V 供电太挤了，把上面的 Cascode 管 M2 删掉能省净空又省噪声！”",
+       "truth": "错！失去 M2 屏蔽后，$C_{gd}$ 的密勒反馈会直接破坏输入输出隔离度（$S_{12}$），让输出谐振槽反过来把负阻反射到输入端，极易在工作频点**自激起振**！"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "在 $50\\ \\Omega$ 源极电感退化 LNA 中，若 $g_m = 20\\text{ mS}$、$C_{gs} = 160\\text{ fF}$，所需源极电感 $L_s$ 是多少 nH？（保留 2 位小数）",
+     "answer": 0.4,
+     "tolerance": 0.03,
+     "unit": "nH",
+     "explanation": "$L_s = R_S C_{gs} / g_m = 50\\times 160\\times 10^{-15} / 0.020 = 0.40\\text{ nH}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "接上题，该输入管的本征特征频率 $f_T = g_m / (2\\pi C_{gs})$ 约为多少 GHz？（保留 1 位小数）",
+     "answer": 19.9,
+     "tolerance": 0.5,
+     "unit": "GHz",
+     "explanation": "$0.020 / (2\\pi \\times 160\\times 10^{-15}) \\approx 19.89\\text{ GHz}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "相比直接在栅极并联 $50\\ \\Omega$ 物理电阻，源极电感退化生成 $\\text{Re}(Z_{\\text{in}}) = g_m L_s / C_{gs}$ 的核心优势是什么？",
+     "options": [
+      "电感不占芯片面积",
+      "该等效实部电阻本身不产生电阻热噪声，可同时实现低 NF 与良好输入匹配",
+      "可以免掉直流供电",
+      "把带宽拓宽到 DC"
+     ],
+     "answer": 1,
+     "explanation": "纯无源电感反射出的实部电阻不附加 $4kTR_S$ 物理热噪声，因此 LNA 可轻松做到 1.5–2.5 dB NF。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "在窄带 LNA 中叠放共栅级（Cascode）晶体管 M2 的最主要作用是什么？",
+     "options": [
+      "提高输入直流偏置",
+      "屏蔽 M1 的 $C_{gd}$ 密勒反馈，改善反向隔离度 $S_{12}$ 并防止输入阻抗畸变和自激",
+      "替代源极电感 $L_s$",
+      "降低工作频率"
+     ],
+     "answer": 1,
+     "explanation": "没有共栅隔离时，输入输出谐振槽通过 $C_{gd}$ 强烈耦合，极易产生不稳定与匹配漂移。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "rf.mixers-downconversion"
+   ]
+  },
+  "rf.lo-phase-noise-mixing": {
+   "id": "rf.lo-phase-noise-mixing",
+   "domain": "rf",
+   "stage": 50,
+   "title_zh": "倒易混频、阻塞与本振相位噪声预算",
+   "title_en": "Reciprocal Mixing, Blockers, and LO Phase Noise Budget",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.dbc-hz-psd",
+    "foundations.noise-psd-filtering",
+    "foundations.oscillation-barkhausen-startup"
+   ],
+   "symbols": [
+    {
+     "symbol": "L(Delta f)",
+     "meaning": "本振单边带相位噪声谱密度",
+     "unit": "dBc/Hz"
+    },
+    {
+     "symbol": "P_blk",
+     "meaning": "邻道强阻塞功率",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "P_sig",
+     "meaning": "期望微弱信号功率",
+     "unit": "dBm"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 铜管乐队在隔壁狂吹，你的本振“毛边”把鼓声全溅到了耳朵里",
+     "body": [
+      "哪怕邻道干扰 $P_{\\text{blk}}$ 乖乖站在偏离你 $\\Delta f = 3\\text{ MHz}$ 的频点上，只要本地振荡器（LO）不是一根无限细的数学谱线、而带着相位噪声裙边，**混频（频域卷积）就会把干扰的能量乘着本振毛边直接泼进你的有用信道**！这就是串联 RF 接收机与 PLL/VCO 的核心桥梁——**倒易混频（Reciprocal Mixing）**。"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 倒易混频噪底与定点相噪反推公式",
+     "body": [
+      "阻塞干扰经倒易混频落入信道带宽 $\\text{BW}$ 内的等效噪声功率为：",
+      "$$P_{\\text{noise,rm}} = P_{\\text{blk}} + \\mathcal{L}(\\Delta f) + 10\\log_{10}(\\text{BW})$$",
+      "为守住最低解调信噪比 $\\text{SNR}_{\\text{req}}$（单算倒易混频项，工程上还须再留 $3\\text{–}6\\text{ dB}$ 热噪声裕量），LO 在频偏 $\\Delta f$ 处的单边带相噪必须满足：",
+      "$$\\mathcal{L}(\\Delta f) \\le P_{\\text{sig}} - P_{\\text{blk}} - \\text{SNR}_{\\text{req}} - 10\\log_{10}(\\text{BW})$$"
+     ],
+     "worked_example": {
+      "title": "例题 · 从阻塞指标反推 VCO 3 MHz 相噪门限",
+      "problem": "信道带宽 $\\text{BW} = 200\\text{ kHz}$（$10\\log_{10}\\text{BW} = 53.0\\text{ dB-Hz}$），弱信号 $P_{\\text{sig}} = -85.0\\text{ dBm}$，要求 $\\text{SNR}_{\\text{req}} = 12.0\\text{ dB}$，偏频 $3.0\\text{ MHz}$ 处有强阻塞 $P_{\\text{blk}} = -25.0\\text{ dBm}$。反推 $\\mathcal{L}(3\\text{ MHz})$。",
+      "solution": "$\\mathcal{L}(3\\text{ MHz}) \\le -85.0 - (-25.0) - 12.0 - 53.0 = \\mathbf{-125.0\\text{ dBc/Hz}}$。",
+      "remark": "由于 $3\\text{ MHz}$ 远超常规 $100\\text{–}500\\text{ kHz}$ 锁相环带宽，该指标几乎全部由 **PLL 卷里的自由运行 LC-VCO 谐振槽 $Q$ 值与功耗**独自扛起！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：只给 PLL 提“积分抖动”指标就够了吗？",
+     "items": [
+      {
+       "bait": "“我给 PLL 签了总积分抖动 < 200 fs（10 kHz–20 MHz），射频阻塞测试肯定能过！”",
+       "truth": "错！积分抖动主要决定带内调制 EVM，而**特定阻塞频偏处的定点单边带相噪 $\\mathcal{L}(\\Delta f)$**（例如 1 MHz / 3 MHz / 20 MHz）才决定倒易混频能不能顶住强邻道干扰；而且一旦泼进带内，数字滤波器永远无法把它再剔除。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "若期望信号 $P_{\\text{sig}} = -85\\text{ dBm}$、邻道阻塞 $P_{\\text{blk}} = -19\\text{ dBm}$（比上例强了 6 dB），其余条件不变（$\\text{BW}=200\\text{ kHz}, \\text{SNR}=12\\text{ dB}$），所需 LO 相噪门限是多少 dBc/Hz？",
+     "answer": -131,
+     "tolerance": 0.4,
+     "unit": "dBc/Hz",
+     "explanation": "阻塞升高 $+6\\text{ dB}$，本振相噪必须同步压低 $6\\text{ dB}$：$-125 - 6 = -131\\text{ dBc/Hz}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "在例题条件（$\\text{BW} = 200\\text{ kHz}$）下，若本振在 $3\\text{ MHz}$ 处 $\\mathcal{L} = -125\\text{ dBc/Hz}$ 且阻塞 $P_{\\text{blk}} = -25\\text{ dBm}$，落入带内的倒易混频噪声总功率是多少 dBm？",
+     "answer": -97,
+     "tolerance": 0.4,
+     "unit": "dBm",
+     "explanation": "$-25 + (-125) + 53 = -97\\text{ dBm}$，恰好比 $-85\\text{ dBm}$ 有用信号低 $12\\text{ dB}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "为什么后端的超高阶数字低通滤波器无法消除已经发生的倒易混频噪声？",
+     "options": [
+      "因为数字滤波器太慢",
+      "因为在混频卷积阶段，阻塞能量已经乘着本振相噪裙边落到了与有用信号完全重叠的频带内部",
+      "因为数字滤波器只滤奇数频点",
+      "因为会增大电源压降"
+     ],
+     "answer": 1,
+     "explanation": "一旦噪声进入有用信号通带内部，就与期望信号在频域彻底不可区分。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "当邻道阻塞位于频偏 $3\\text{ MHz}$ 而 PLL 环路带宽仅为 $200\\text{ kHz}$ 时，主要由哪部分电路决定 $\\mathcal{L}(3\\text{ MHz})$？",
+     "options": [
+      "参考晶体本身",
+      "自由运行 VCO 及其谐振槽品质因数 $Q$ 与功耗",
+      "数字抽取滤波器",
+      "ESD 保护管"
+     ],
+     "answer": 1,
+     "explanation": "远超环路带宽处 PLL 无法抑制 VCO 相噪，全靠 VCO 本身及干净电源支撑。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "rf.transceiver-architectures"
+   ]
+  },
+  "rf.mixers-downconversion": {
+   "id": "rf.mixers-downconversion",
+   "domain": "rf",
+   "stage": 50,
+   "title_zh": "混频器、镜像干扰与本振驱动",
+   "title_en": "Mixers, Image Problem, and LO Drive",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.fourier-spectrum-tones",
+    "foundations.differential-pair-gain"
+   ],
+   "symbols": [
+    {
+     "symbol": "A_c",
+     "meaning": "电压变频增益",
+     "unit": "dB"
+    },
+    {
+     "symbol": "f_IM",
+     "meaning": "镜像频率",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "f_IF",
+     "meaning": "中频频率",
+     "unit": "Hz"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 按本振节拍正反翻转信号，怎么把“镜像幽灵”也搬进了房间？",
+     "body": [
+      "混频器的本质是把高频射频信号乘以一个 $\\pm 1$ 方波本振（LO），瞬间搬移到 $|f_{\\text{RF}} - f_{\\text{LO}}|$ 的低频处。但实数乘法天生“分不清正负”——在 $f_{\\text{LO}}$ 另一侧等距离坐着的**镜像干扰（Image）**，也会分毫不差地叠在同一个中频 $f_{\\text{IF}}$ 上！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 2/π 变频系数：有源吉尔伯特 vs 无源开关混频",
+     "body": [
+      "理想方波的基波幅值为 $4/\\pi$，与输入正弦相乘后差频分量幅值各占一半，因此基波变频因子为 **$2/\\pi \\approx 0.637$**：",
+      "- **无源电压开关混频器**：电压变频增益 $A_c = 2/\\pi$（**$-3.92\\text{ dB}$**），没有直流偏置电流，因此几乎无 $1/f$ 噪声且线性度极高；",
+      "- **有源双平衡 Gilbert 单元**：电压变频增益 **$A_c = \\frac{2}{\\pi} g_m R_L$**，可提供增益压低后级噪声，代价是净空与噪声系数略吃紧。",
+      "低边本振注入（$f_{\\text{LO}} = f_{\\text{RF}} - f_{\\text{IF}}$）时镜像位于 $f_{\\text{IM}} = f_{\\text{LO}} - f_{\\text{IF}} = f_{\\text{RF}} - 2 f_{\\text{IF}}$；高边注入则翻转为 $f_{\\text{IM}} = f_{\\text{RF}} + 2 f_{\\text{IF}}$。"
+     ],
+     "worked_example": {
+      "title": "例题 · Gilbert 混频器增益与镜像频率计算",
+      "problem": "理想方波 LO 驱动下，有源 Gilbert 单元 $g_m = 10.0\\text{ mS}$、负载 $R_L = 500\\ \\Omega$。求其电压变频增益（dB）；若 $f_{\\text{RF}} = 2.45\\text{ GHz}$ 且低边 $f_{\\text{LO}} = 2.40\\text{ GHz}$，求 $f_{\\text{IF}}$ 与 $f_{\\text{IM}}$。",
+      "solution": "$A_c = \\frac{2}{\\pi} \\times 0.010 \\times 500 \\approx 3.18$，折合 $\\mathbf{+10.06\\text{ dB}}$（比理想无源混频器 $-3.92\\text{ dB}$ 高约 $14\\text{ dB}$）。中频 $f_{\\text{IF}} = 50\\text{ MHz}$，镜像频点 $f_{\\text{IM}} = 2.40 - 0.05 = \\mathbf{2.35\\text{ GHz}}$。",
+      "remark": "陡峭的方波 LO 沿可以尽量缩短差分开关“同时导通”的交叠窗口，显著压低开关噪声注入和 $1/f$ 噪声搬移！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：双平衡混频器能消灭镜像吗？",
+     "items": [
+      {
+       "bait": "“把单平衡混频器升级成双平衡 Gilbert 单元，镜像干扰就自动抵消了！”",
+       "truth": "错！双平衡结构抑制的是 **LO/RF 端口泄漏（Feedthrough）**，对实信号下变频的镜像 $f_{\\text{LO}} \\pm f_{\\text{IF}}$ **毫无分辨力**！抑制镜像必须靠前端滤波器或 I/Q 正交复数抵消。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "超外差接收机调谐在 $f_{\\text{RF}} = 5.20\\text{ GHz}$，采用高边注入 $f_{\\text{LO}} = 5.50\\text{ GHz}$，则镜像频率 $f_{\\text{IM}}$ 是多少 GHz？（保留 2 位小数）",
+     "answer": 5.8,
+     "tolerance": 0.02,
+     "unit": "GHz",
+     "explanation": "$f_{\\text{IF}} = 5.50 - 5.20 = 0.30\\text{ GHz}$，高边注入镜像在 $f_{\\text{IM}} = 5.50 + 0.30 = 5.80\\text{ GHz}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "理想方波 LO 驱动的无源电压开关混频器，理论电压变频增益 $2/\\pi$ 折合多少 dB？（保留 2 位小数）",
+     "answer": -3.92,
+     "tolerance": 0.1,
+     "unit": "dB",
+     "explanation": "$20\\log_{10}(2/\\pi) = 20\\log_{10}(0.6366) \\approx -3.92\\text{ dB}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "相较于有源 Gilbert 单元，无源开关混频器最突出的两项优势是什么？",
+     "options": [
+      "拥有 +30 dB 电压增益与超大直流功耗",
+      "无直流静态电流，因此近端 $1/f$ 噪声极低且线性度（IIP3）通常很高",
+      "自带片外 SAW 镜像抑制能力",
+      "无需本振信号"
+     ],
+     "answer": 1,
+     "explanation": "无源开关不承载直流电流，极大抑制闪烁噪声与失真，非常适合现代先进工艺低压高线性接收机。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "为什么工程上偏好用陡峭沿的方波（而非微弱小正弦波）去驱动混频器的 LO 开关对？",
+     "options": [
+      "为了降低中频频率",
+      "缩短上下开关同时导通的交叠时间，从而改善变频损耗、降低开关噪声并提升线性度",
+      "为了把镜像移走",
+      "为了增大寄生电容"
+     ],
+     "answer": 1,
+     "explanation": "开关交叠期越短，开关管作为高噪声跨导放大器的时间就越少。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "rf.lo-phase-noise-mixing",
+    "rf.transceiver-architectures"
+   ]
+  },
+  "rf.noise-figure-friis": {
+   "id": "rf.noise-figure-friis",
+   "domain": "rf",
+   "stage": 10,
+   "title_zh": "噪声系数与 Friis 级联预算",
+   "title_en": "Noise Figure and Friis Cascade Budget",
+   "reading_minutes": 12,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.db-voltage-power",
+    "foundations.noise-psd-filtering",
+    "foundations.thermal-noise-ktc"
+   ],
+   "symbols": [
+    {
+     "symbol": "F",
+     "meaning": "线性噪声因子",
+     "unit": "无量纲"
+    },
+    {
+     "symbol": "NF",
+     "meaning": "噪声系数（dB）",
+     "unit": "dB"
+    },
+    {
+     "symbol": "G_1",
+     "meaning": "第一级可用功率增益",
+     "unit": "dB"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 麦克风前面的那块海绵垫，后面接多贵的话放都救不回来",
+     "body": [
+      "在信号链里，第一级电路拥有绝对的“生杀大权”：只要前级先用高增益把微弱信号托起来，后级再吵也会被前级增益压扁；反过来，如果你在 LNA 前面塞了一只损耗 $1.5\\text{ dB}$ 的滤波器或开关，它不但自己加噪声，还会把后面所有级的噪声一起放大！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. Friis 级联公式与无源损耗铁律",
+     "body": [
+      "线性噪声因子 $F = \\text{SNR}_{\\text{in}} / \\text{SNR}_{\\text{out}} \\ge 1$，噪声系数 $\\text{NF} = 10\\log_{10}F$。多级匹配系统（同参考温度 $T_0 = 290\\text{ K}$）满足 **Friis 级联公式**：",
+      "$$F_{\\text{tot}} = F_1 + \\frac{F_2 - 1}{G_1} + \\frac{F_3 - 1}{G_1 G_2} + \\cdots$$",
+      "室温无源损耗元件（滤波器、开关、巴伦、电缆）的损耗倍数为 $L > 1$（$G_1 = 1/L$），其自身噪声因子恰为 $F_1 = L$，即 **$\\text{NF}_1 = \\text{Loss (dB)}$**。"
+     ],
+     "figures": [
+      {
+       "src": "site/figs/rf_friis_chain.svg",
+       "caption": "图：典型 RF 接收链（SAW 滤波器 → LNA → 混频器 → 基带/ADC）及各模块在线性噪声因子 $F_{\\text{tot}} = 2.650$ 中的贡献占比。"
+      }
+     ],
+     "anim_slot": {
+      "id": "rf-link-linearity",
+      "milestone": "M6",
+      "title": "交互物理仿真：Friis 级联 NF 与 IIP3 跷跷板",
+      "description": "拖动 LNA 增益 G₁，实时观察级联总 NF 下降的同时，混频器被提前推向非线性导致的 IIP3 暴跌。"
+     },
+     "worked_example": {
+      "title": "例题 · 滤波器 + LNA + 混频器三级级联 NF 精确计算",
+      "problem": "前级 SAW 滤波器插损 $1.5\\text{ dB}$（$F_1=1.413, G_1=0.708$），LNA $\\text{NF}_2 = 2.0\\text{ dB}$（$F_2=1.585$）、增益 $16.0\\text{ dB}$（$G_2=39.81$），混频器 $\\text{NF}_3 = 11.0\\text{ dB}$（$F_3=12.59$）。求级联总 $\\text{NF}_{\\text{tot}}$。",
+      "solution": "$F_{\\text{tot}} = 1.413 + \\dfrac{1.585 - 1}{0.708} + \\dfrac{12.59 - 1}{0.708 \\times 39.81} = 1.413 + 0.826 + 0.411 = \\mathbf{2.650}$，折合 $\\text{NF}_{\\text{tot}} = 10\\log_{10}(2.650) = \\mathbf{4.23\\text{ dB}}$。",
+      "remark": "对照上方实时仿真默认值：你可以直接把 `G₁` 从 16 dB 拉到 24 dB，看看 NF 改善了多少、IIP3 又牺牲了多少！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：分贝数不能直接相加",
+     "items": [
+      {
+       "bait": "“1.5 dB 滤波器 + 2 dB LNA + 11 dB 混频器，总 NF 就是 14.5 dB 呗！”",
+       "truth": "错！Friis 公式必须全部换算成**线性功率比**计算；只有在最前端放纯无源衰减器 $L$ 时，整个接收机后续 NF 才会刚好直接加上 $L\\text{ (dB)}$。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "一个室温 $2.0\\text{ dB}$ 损耗的无源开关直接接在一颗 $3.0\\text{ dB}$ LNA 前面（无其他级），二者级联总噪声系数是多少 dB？",
+     "answer": 5.0,
+     "tolerance": 0.1,
+     "unit": "dB",
+     "explanation": "$F_{\\text{tot}} = L + (F_2 - 1)/(1/L) = L \\cdot F_2$，取对数即 $2.0 + 3.0 = 5.0\\text{ dB}$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "若 LNA 的 $\\text{NF}_1 = 2.0\\text{ dB}$（$F_1 = 1.585$）、增益 $G_1 = 20\\text{ dB}$（线性 $100$），后面接 $\\text{NF}_2 = 10\\text{ dB}$（$F_2 = 10$）的混频器，总 $\\text{NF}$ 约为多少 dB？（保留 2 位小数）",
+     "answer": 2.24,
+     "tolerance": 0.08,
+     "unit": "dB",
+     "explanation": "$F_{\\text{tot}} = 1.585 + (10 - 1)/100 = 1.675$，$10\\log_{10}(1.675) \\approx 2.24\\text{ dB}$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "使用 Friis 公式计算级联噪声系数时，必须遵循哪条数学规则？",
+     "options": [
+      "所有增益与 NF 均以 dB 直接相加",
+      "所有增益与噪声因子 $F$ 必须先换算为线性功率比，求得 $F_{\\text{tot}}$ 后再转回 dB",
+      "只需要看最后一级混频器的 NF",
+      "无源器件没有噪声贡献"
+     ],
+     "answer": 1,
+     "explanation": "Friis 是线性功率噪声叠加关系，误用 dB 直接相加会得出完全错误的预算。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "为什么不能盲目把 LNA 增益做得无限高（例如 35 dB）去彻底抹平后级混频器的噪声贡献？",
+     "options": [
+      "因为高增益会放大电阻值",
+      "因为过高的 LNA 增益会同时放大邻道强阻塞信号，迅速把后级混频器推入饱和并拉垮级联 IIP3",
+      "因为 LNA 增益越高 NF 一定越高",
+      "因为混频器怕微弱信号"
+     ],
+     "answer": 1,
+     "explanation": "增益在压低后级 NF 的同时按比例恶化后级折算到输入端的 IIP3，必须折中设计。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "rf.lna-design",
+    "rf.link-budget-system"
+   ]
+  },
+  "rf.passive-rlc-onchip": {
+   "id": "rf.passive-rlc-onchip",
+   "domain": "rf",
+   "stage": 10,
+   "title_zh": "片上螺旋电感、变压器与无源品质因数 Q",
+   "title_en": "On-Chip Spiral Inductors, Transformers, and Q",
+   "reading_minutes": 10,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.lc-tank-resonance-q",
+    "foundations.varactor-tuning-cv",
+    "foundations.layout-parasitics-intuition"
+   ],
+   "symbols": [
+    {
+     "symbol": "Q_L",
+     "meaning": "电感品质因数",
+     "unit": "无量纲"
+    },
+    {
+     "symbol": "R_p",
+     "meaning": "等效并联谐振损耗电阻",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "f_SR",
+     "meaning": "自谐振频率",
+     "unit": "Hz"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 为什么芯片里一圈铜线死活做不到空气线圈的 Q = 100？",
+     "body": [
+      "在印刷电路板上绕几圈粗铜线，品质因数轻松上 100。可一旦把它拍扁到几微米厚、紧贴着导电硅衬底的片上螺旋线圈，高频趋肤效应与衬底涡流立刻拼命散热——**CMOS 片上电感的典型 $Q_L$ 往往只有 8–20**，面积却大得像一座足球场！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 串并联损耗转换与自谐振频率 f_SR",
+     "body": [
+      "在工作角频率 $\\omega_0$ 下，含串联等效电阻 $R_s$ 的电感品质因数为 $Q_L = \\omega_0 L / R_s$，换算为并联谐振槽等效电阻（$Q_L \\ge 5$ 时近似）：",
+      "$$R_p = R_s (1 + Q_L^2) \\approx Q_L \\omega_0 L,\\qquad f_{\\text{SR}} = \\frac{1}{2\\pi\\sqrt{L C_p}}$$",
+      "一旦超过自谐振频率 $f_{\\text{SR}}$，匝间及对地寄生电容 $C_p$ 反客为主——电感不再呈感性，直接变成了一只电容！"
+     ],
+     "worked_example": {
+      "title": "例题 · 2.4 GHz 片上 2 nH 螺旋电感的 Q、Rp 与 f_SR",
+      "problem": "片上螺旋电感 $L = 2.0\\text{ nH}$，在 $2.4\\text{ GHz}$ 下等效串联损耗 $R_s = 3.0\\ \\Omega$，寄生总电容 $C_p = 125\\text{ fF}$（EM 模型估算）。求 $Q_L$、$R_p$ 与 $f_{\\text{SR}}$。",
+      "solution": "$\\omega_0 L = 2\\pi \\times 2.4\\times 10^9 \\times 2\\times 10^{-9} = 30.16\\ \\Omega$，故 $Q_L = 30.16 / 3.0 = \\mathbf{10.05}$；$R_p = 3.0\\times (1 + 10.05^2) \\approx \\mathbf{306\\ \\Omega}$；$f_{\\text{SR}} = \\frac{1}{2\\pi\\sqrt{2\\times 10^{-9}\\times 125\\times 10^{-15}}} = \\mathbf{10.07\\text{ GHz}}$。",
+      "remark": "$R_p$ 直接决定 LC 谐振负载增益与 VCO 相位噪声：$Q_L$ 每翻倍，$R_p$ 翻倍，振荡器相位噪声理论改善约 $6\\text{ dB}$。"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：线越宽 Q 一定越高吗？",
+     "items": [
+      {
+       "bait": "“为了降低串联电阻，把螺旋电感的金属线宽无限加粗，Q 就能飙到 50！”",
+       "truth": "错！高频下电流被**趋肤效应**挤在表面，加宽线宽不仅直流收益递减，还会大幅增大对地寄生电容 $C_p$ 与衬底涡流，拉低 $f_{\\text{SR}}$ 并使高频峰值 $Q$ 掉头向下。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "电感 $L = 1.0\\text{ nH}$，$R_s = 2.0\\ \\Omega$，在 $f_0 = 5.0\\text{ GHz}$ 下的品质因数 $Q_L$ 约为多少？（保留 1 位小数）",
+     "answer": 15.7,
+     "tolerance": 0.4,
+     "unit": "无量纲",
+     "explanation": "$\\omega_0 L = 2\\pi \\times 5\\times 10^9 \\times 10^{-9} \\approx 31.42\\ \\Omega$，$Q_L = 31.42/2.0 \\approx 15.7$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "接上题，该电感在 $5.0\\text{ GHz}$ 下换算成等效并联电阻 $R_p = R_s(1 + Q_L^2)$ 约为多少 Ω？（允许误差 ±10）",
+     "answer": 495,
+     "tolerance": 10,
+     "unit": "Ω",
+     "explanation": "$2.0 \\times (1 + 15.7^2) \\approx 2.0 \\times 247.5 \\approx 495\\ \\Omega$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "当工作频率超过片上螺旋电感的自谐振频率 $f_{\\text{SR}}$ 时，它对外部电路呈现什么性质？",
+     "options": [
+      "理想短路",
+      "理想大电感",
+      "以寄生电容为主导的容性阻抗",
+      "无穷大纯电阻"
+     ],
+     "answer": 2,
+     "explanation": "超过 $f_{\\text{SR}}$ 后寄生电容电抗低于电感电抗，器件失效不再呈感性。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "为什么不能在片上螺旋电感正下方随意穿行敏感模拟或数字信号线？",
+     "options": [
+      "因为会让金属线变色",
+      "因为交变磁场会跨越衬底引发强烈的磁耦合与涡流损耗，既串扰信号又压低电感 Q",
+      "因为 DRC 不允许画直线",
+      "因为电阻会归零"
+     ],
+     "answer": 1,
+     "explanation": "片上电感必须留足禁布区（Keep-out Ring），必要时使用开槽接地屏蔽层（Patterned Ground Shield）压制衬底电耦合。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "rf.lna-design",
+    "rf.power-amplifiers"
+   ]
+  },
+  "rf.power-amplifiers": {
+   "id": "rf.power-amplifiers",
+   "domain": "rf",
+   "stage": 50,
+   "title_zh": "射频功率放大器（PA）：类别、效率与负载牵引",
+   "title_en": "RF Power Amplifiers: Classes, Efficiency, and Load-Pull",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.lc-tank-resonance-q"
+   ],
+   "symbols": [
+    {
+     "symbol": "eta_D",
+     "meaning": "漏极效率",
+     "unit": "%"
+    },
+    {
+     "symbol": "PAE",
+     "meaning": "功率附加效率",
+     "unit": "%"
+    },
+    {
+     "symbol": "R_opt",
+     "meaning": "最佳负载线电阻",
+     "unit": "Ω"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 既要把几百毫瓦推上天线，又不能把手机电池烧成暖手宝",
+     "body": [
+      "LNA 像钟表匠一样精雕细琢皮瓦微信号；**功率放大器（PA）**则像大力士要把几百毫瓦甚至数瓦射频功率泵向天线。想提高效率，核心只有一句话：**尽量别让漏极电压和电流同时很大！** 从 Class-A 缩导通角到 Class-B/C，再到把晶体管当纯开关用的 Class-D/E/F，本质全都在减少交叠发热。"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. 效率指标、最佳负载线 R_opt 与回退效率挑战",
+     "body": [
+      "PA 常用**漏极效率** $\\eta_D = P_{\\text{out}}/P_{\\text{DC}}$ 与扣除驱动功耗的**功率附加效率** $\\text{PAE} = (P_{\\text{out}} - P_{\\text{in}})/P_{\\text{DC}}$ 衡量。在供电 $V_{\\text{DD}}$ 与拐点电压 $V_k$（可用摆幅 $V_{\\max} = V_{\\text{DD}} - V_k$）下，输出功率 $P_{\\text{out}}$ 要求最佳负载电阻：",
+      "$$R_{\\text{opt}} = \\frac{V_{\\max}^2}{2 P_{\\text{out}}}$$",
+      "理想无损谐振条件下：Class-A 峰值 $\\eta_D = 50\\%$，Class-B 峰值 $\\pi/4 \\approx 78.5\\%$，且随输出电压包络线性下跌——在 **6 dB 功率回退（OBO）**处 Class-B 跌至 $39.3\\%$！"
+     ],
+     "figures": [
+      {
+       "src": "site/figs/rf_pa_classes.svg",
+       "caption": "图：Class-A/B 漏极电流电压波形交叠对比，以及 Class-A/B 与 Doherty 双峰结构在 0–12 dB 输出功率回退下的效率曲线。"
+      }
+     ],
+     "worked_example": {
+      "title": "例题 · +23 dBm CMOS PA 的负载线与 PAE 速算",
+      "problem": "单端 CMOS PA 工作于 $V_{\\text{DD}} = 1.8\\text{ V}, V_k = 0.2\\text{ V}$（$V_{\\max} = 1.6\\text{ V}$），输出 $P_{\\text{out}} = +23.0\\text{ dBm}$（$200\\text{ mW}$），输入驱动 $P_{\\text{in}} = 10\\text{ mW}$（$G=13\\text{ dB}$），直流耗散 $P_{\\text{DC}} = 480\\text{ mW}$。求 $R_{\\text{opt}}$、$\\eta_D$ 与 PAE。",
+      "solution": "$R_{\\text{opt}} = 1.6^2 / (2\\times 0.200) = \\mathbf{6.4\\ \\Omega}$（必须通过巴伦/匹配网络把 $50\\ \\Omega$ 天线向下变换约 $7.8:1$）；$\\eta_D = 200/480 = \\mathbf{41.7\\%}$；$\\text{PAE} = (200 - 10)/480 = \\mathbf{39.6\\%}$。",
+      "remark": "现代 5G/Wi-Fi OFDM 波形峰均比（PAPR）高达 $6\\text{–}10\\text{ dB}$，PA 大部分时间都在回退区工作——**平均回退效率**而非饱和峰值才真正决定续航！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：按小信号 S22* 匹配做不出大功率",
+     "items": [
+      {
+       "bait": "“做 PA 输出匹配只要按小信号最大增益共轭匹配 S22* 就行了！”",
+       "truth": "错！大信号下 PA 同时受到供电摆幅与最大电流限制，必须做**大信号负载牵引（Load-Pull）**匹配至 $R_{\\text{opt}}$；照小信号匹配会在远低于额定功率时就提前削顶失真。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "理想 Class-B 功率放大器满摆幅峰值漏极效率约为 $78.5\\%$，在 $6\\text{ dB}$ 功率回退（输出电压摆幅减半）处效率降为多少 %？（保留 1 位小数）",
+     "answer": 39.3,
+     "tolerance": 0.5,
+     "unit": "%",
+     "explanation": "Class-B 效率正比于电压摆幅 $\\eta_B = (\\pi/4)(V_{\\text{out}}/V_{\\text{DD}})$，减半即 $78.5\\% / 2 \\approx 39.3\\%$。"
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "某 PA 输出 $P_{\\text{out}} = 200\\text{ mW}$，输入 $P_{\\text{in}} = 20\\text{ mW}$，直流功耗 $P_{\\text{DC}} = 450\\text{ mW}$，其功率附加效率 PAE 是多少 %？",
+     "answer": 40.0,
+     "tolerance": 0.3,
+     "unit": "%",
+     "explanation": "$\\text{PAE} = (200 - 20) / 450 = 180 / 450 = 40.0\\%$。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "在低电压先进 CMOS 工艺中，想输出 $+23\\text{ dBm}$（$200\\text{ mW}$）功率，通常面临什么棘手的阻抗匹配问题？",
+     "options": [
+      "最佳负载线 $R_{\\text{opt}}$ 飙升到 50 kΩ",
+      "最佳负载线 $R_{\\text{opt}}$ 骤降至几 Ω，需要高变比阻抗变换网络将 $50\\ \\Omega$ 天线向下变换，匹配损耗上升",
+      "不再需要直流电源",
+      "频率会变成直流"
+     ],
+     "answer": 1,
+     "explanation": "$R_{\\text{opt}} = V_{\\max}^2/(2P_{\\text{out}})$ 随供电电压平方急剧缩水，是低压 CMOS PA 设计的头号难题。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "为什么 Doherty 有源负载调制 PA 在现代 5G/Wi-Fi 发射机中广受欢迎？",
+     "options": [
+      "因为它完全不用电感",
+      "它通过主辅放大器协作在 6 dB 等功率回退点造出第二个效率峰值，显著提升高 PAPR 信号平均效率",
+      "因为它能消除天线损耗",
+      "因为增益无限大"
+     ],
+     "answer": 1,
+     "explanation": "Doherty 在回退区抬高主功放等效负载阻抗，使其提前进入电压饱和高效率状态。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "rf.link-budget-system"
+   ]
+  },
+  "rf.transceiver-architectures": {
+   "id": "rf.transceiver-architectures",
+   "domain": "rf",
+   "stage": 50,
+   "title_zh": "收发机系统架构：零中频、低中频与直接射频采样",
+   "title_en": "Transceiver Architectures: Direct-Conversion, Low-IF, and Direct-RF",
+   "reading_minutes": 11,
+   "status": "draft",
+   "book_anchor": null,
+   "micro_ids": [
+    "foundations.flicker-noise-corner",
+    "foundations.device-mismatch"
+   ],
+   "symbols": [
+    {
+     "symbol": "IIP2",
+     "meaning": "输入二阶截距点",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "IRR",
+     "meaning": "镜像抑制比",
+     "unit": "dB"
+    },
+    {
+     "symbol": "epsilon",
+     "meaning": "I/Q 相对幅度失配",
+     "unit": "无量纲"
+    }
+   ],
+   "sections": [
+    {
+     "kind": "opening",
+     "heading": "1. 每种收发架构都在决定：复杂度的账单究竟付在哪里？",
+     "body": [
+      "传统超外差靠笨重的片外 SAW/IF 滤波器换高选择性；**零中频（Zero-IF）**直接让 $f_{\\text{LO}} = f_{\\text{RF}}$ 把信号自身当镜像，彻底省掉片外镜像滤波器；**低中频（Low-IF）**把 $f_{\\text{IF}}$ 略微挪离零点躲开 DC 失调与 $1/f$ 噪声；而**直接射频采样（Direct-RF）**干脆跳过模拟混频，直接用 GS/s ADC 吞掉射频波形！"
+     ]
+    },
+    {
+     "kind": "section",
+     "heading": "2. I/Q 正交失配与镜像抑制比（IRR）公式",
+     "body": [
+      "任何 I/Q 正交接收机只要两路存在相对增益失配 $\\epsilon = \\Delta A/A$ 或正交相位误差 $\\Delta\\theta$（**必须用弧度 rad！**），镜像信号就会漏回有用信道。小误差近似下：",
+      "$$\\text{IRR} \\approx -10\\log_{10}\\!\\left(\\frac{\\epsilon^2 + \\Delta\\theta^2}{4}\\right)\\quad [\\text{dB}]$$",
+      "此外零中频还必须严控 **DC 失调**（LO 自混频）、基带 **$1/f$ 噪声** 与混频器失配导致的偶次截距 **$IIP2$**（强 AM 干扰自检波掉进基带）。"
+     ],
+     "figures": [
+      {
+       "src": "site/figs/rf_zero_low_if.svg",
+       "caption": "图：传统超外差镜像折叠难题 vs 零中频/低中频 I/Q 正交接收架构对比。"
+      }
+     ],
+     "worked_example": {
+      "title": "例题 · 2% 幅度失配 + 1.5° 相位误差时的 IRR 上限",
+      "problem": "某正交接收机未经数字校准，幅度失配 $\\epsilon = 0.02$（$2\\%$），本振正交相位误差 $\\Delta\\theta = 1.5^\\circ$。计算其理论镜像抑制比 $\\text{IRR}$。",
+      "solution": "先把角度换算为弧度：$\\Delta\\theta = 1.5\\times \\pi/180 = 0.02618\\text{ rad}$。代入 $(\\epsilon^2 + \\Delta\\theta^2)/4 = (0.000400 + 0.000685)/4 = 2.713\\times 10^{-4}$，故 $\\text{IRR} = -10\\log_{10}(2.713\\times 10^{-4}) = \\mathbf{35.7\\text{ dB}}$。",
+      "remark": "若想不靠校准硬做到 $50\\text{ dB}$ IRR，需要幅度匹配 $< 0.45\\%$ 且相位误差 $< 0.25^\\circ$——现代 CMOS 几乎一律依赖**后台数字 I/Q 校准**把 IRR 拉到 $> 60\\text{ dB}$！"
+     }
+    },
+    {
+     "kind": "callout_warning",
+     "heading": "3. 钓鱼时刻：公式里的 Δθ 忘换算弧度",
+     "items": [
+      {
+       "bait": "“把 Δθ = 1.5 直接平方代进 IRR 公式算出负值，肯定是公式错了！”",
+       "truth": "错！$\\Delta\\theta$ **必须是弧度（rad）**，不是角度（deg）！$1^\\circ \\approx 0.01745\\text{ rad}$；此外千万别因为电路是“全差分”就忽略零中频的 **IIP2**，开关管微小失配足以让带外强阻塞自混频污染直流附近。"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "正交接收机若幅度完全理想（$\\epsilon = 0$），仅存在 $\\Delta\\theta = 1.0^\\circ$（$0.01745\\text{ rad}$）的 LO 正交相位误差，其理论 IRR 约为多少 dB？（保留 1 位小数）",
+     "answer": 41.2,
+     "tolerance": 0.4,
+     "unit": "dB",
+     "explanation": "$-10\\log_{10}(0.01745^2 / 4) = -10\\log_{10}(7.615\\times 10^{-5}) \\approx 41.2\\text{ dB}$。"
+    },
+    {
+     "id": "q2",
+     "type": "mcq",
+     "prompt": "零中频（Direct-Conversion / Zero-IF）接收机相比传统超外差最主要的系统收益与新增痛点分别是？",
+     "options": [
+      "收益：省掉片外镜像滤波器且降低基带 ADC 速率；痛点：DC 失调、1/f 噪声与 IIP2 要求严苛",
+      "收益：不需要本振；痛点：面积变大十倍",
+      "收益：完全免疫相位噪声；痛点：增益为零",
+      "收益：不需要电源；痛点：无法接收正弦波"
+     ],
+     "answer": 0,
+     "explanation": "零中频以最低硬件复杂度实现了单芯片集成，并通过数字校准攻克 DC 失调、I/Q 失配与 IIP2。"
+    },
+    {
+     "id": "q3",
+     "type": "mcq",
+     "prompt": "低中频（Low-IF）架构特意把 $f_{\\text{IF}}$ 设为略高于零的小频率，主要想避开什么？",
+     "options": [
+      "避开天线辐射",
+      "避开直流附近的 DC 失调与 MOS 管 $1/f$ 闪烁噪声",
+      "避开电源电压",
+      "避开热噪声"
+     ],
+     "answer": 1,
+     "explanation": "窄带系统（如蓝牙/BLE）常选 Low-IF，用少量复数滤波代价彻底绕开 DC 失调与 $1/f$ 抬升。"
+    },
+    {
+     "id": "q4",
+     "type": "mcq",
+     "prompt": "为什么全差分零中频接收机依然必须严格考核并校准偶次线性度指标 **IIP2**？",
+     "options": [
+      "因为差分电路不能放大信号",
+      "因为真实版图失配会破坏完美对称，令强带外调幅阻塞经二阶非线性直接产生直流/基带干扰",
+      "因为 IIP2 就是增益",
+      "因为 IIP2 决定功耗"
+     ],
+     "answer": 1,
+     "explanation": "二阶互调差频项正落于 DC 与低频基带，在零中频中极具破坏力。"
+    }
+   ],
+   "pass_score": 3,
+   "next_ids": [
+    "rf.link-budget-system"
    ]
   }
  },
@@ -10419,6 +11881,794 @@ const SILICONPATH_LESSONS = {
     "used": true,
     "disclosure": "Drafted by AI assistant, pending human domain review."
    }
+  },
+  "rf.frontier-mmwave": {
+   "id": "rf.frontier-mmwave",
+   "domain": "rf",
+   "stage": 100,
+   "title_en": "Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF",
+   "title_zh": "毫米波相控阵、Doherty 与数字辅助射频前沿",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "rf.link-budget-system",
+     "type": "hard"
+    },
+    {
+     "id": "pll.frontier-clocking",
+     "type": "soft"
+    },
+    {
+     "id": "adc.high-speed-gsps",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "N_elem",
+     "meaning": "Number of array elements",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "EIRP",
+     "meaning": "Equivalent isotropically radiated power",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "G_array",
+     "meaning": "Receive array SNR gain",
+     "unit": "dB"
+    }
+   ],
+   "claims": [
+    {
+     "text": "An N-element coherent TX phased array boosts EIRP by 20*log10(N) relative to a single element (10*log10(N) power sum plus 10*log10(N) spatial beam directivity).",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    },
+    {
+     "text": "An N-element RX phased array improves ideal SNR by 10*log10(N) while steering spatial nulls against directional interferers.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "At `28 GHz` or `60 GHz`, free-space path loss is brutal and a single tiny CMOS transistor can only emit a handful of milliwatts. So instead of shouting louder from one speaker, **phased arrays line up `16` or `64` tiny antennas in unison** — tuning each element's phase shift so waves add constructively straight toward the target like a focused flashlight beam!",
+    "model": "For an ideal `N_elem`-element uniform phased array (ignoring feedline losses, mutual coupling, and phase-shifter quantization):\n\n- **TX total radiated power** rises by `+10*log10(N_elem)` (summing `N_elem` PAs).\n- **TX array directivity (beamforming gain)** adds another `+10*log10(N_elem)`.\n- **`EIRP = P_elem + G_ant + 20*log10(N_elem)`** (in `dBm`).\n- **RX array SNR gain**: signals add coherently (`+20*log10(N_elem)`), uncorrelated element noise adds in power (`+10*log10(N_elem)`), giving net **`G_array = +10*log10(N_elem)`**.\n\nPhase shifting can sit at RF, IF, LO, or digitally per element (hybrid beamforming balances power vs multi-beam flexibility).",
+    "worked_example": "Consider a `28 GHz`, `N_elem = 16`-element phased-array front end (ideal lossless array model) where each PA outputs `P_elem = +12.0 dBm` into a `G_ant = +5.0 dBi` patch antenna element:\n\n- Spatial coherent combining term: `20 * log10(16) = +24.08 dB`\n- Peak **`EIRP = 12.0 + 5.0 + 24.08 = +41.1 dBm`** (over `12 W` equivalent isotropic power from sixteen `16 mW` CMOS PAs!)\n- Receive mode ideal array SNR improvement: **`G_array = 10 * log10(16) = +12.0 dB`**.",
+    "misconceptions": "- Believing a `16`-element RX array improves noise figure by `24 dB` like TX EIRP. Receiver noise across independent LNAs adds in power (`10*log10(N)`), so net RX SNR gain is **`12 dB`**, not `24 dB`.\n- Neglecting beam squint in ultra-wideband arrays. Simple constant-phase shifters tilt the beam slightly across frequency when fractional bandwidth grows large; true-time-delay (TTD) elements prevent squint.",
+    "checkpoint": "If you double a phased array from `16` to `32` identical elements (same `P_elem` and `G_ant`), by how many `dB` do ideal TX `EIRP` and ideal RX SNR gain increase? (Answer: TX `EIRP` increases by `+6.0 dB`; RX SNR gain increases by `+3.0 dB`.)",
+    "frontier": "Sub-THz (`100–300 GHz`) CMOS/SiGe phased arrays, stacked transformer Doherty PAs, and hybrid digital-beamforming arrays with per-element auto-calibration power 6G backhaul, satellite terminals, and automotive imaging radar."
+   },
+   "checkpoint": {
+    "q": "If you double a phased array from `16` to `32` identical elements (same `P_elem` and `G_ant`), by how many `dB` do ideal TX `EIRP` and ideal RX SNR gain increase?",
+    "a": "TX `EIRP` increases by `+6.0 dB`; RX SNR gain increases by `+3.0 dB`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "rf.impedance-matching-smith": {
+   "id": "rf.impedance-matching-smith",
+   "domain": "rf",
+   "stage": 1,
+   "title_en": "Impedance Matching, S-Parameters, and the Smith Chart",
+   "title_zh": "阻抗匹配、S 参数与史密斯圆图",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "rf.landscape",
+     "type": "soft"
+    },
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "Gamma",
+     "meaning": "Voltage reflection coefficient",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "S_11",
+     "meaning": "Input return loss / reflection",
+     "unit": "dB"
+    },
+    {
+     "symbol": "Q_m",
+     "meaning": "Matching network quality factor",
+     "unit": "dimensionless"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Maximum power transfer and zero reflection occur when load impedance equals the complex conjugate of source impedance (Z_L = Z_S*).",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    },
+    {
+     "text": "L-section reactive networks transform real resistances by Q_m = sqrt(R_high / R_low - 1) over a finite bandwidth around f_0.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Shouting across a canyon into a closed rock wall bounces most of your voice straight back as an echo. On a high-frequency line or antenna interface, an impedance mismatch bounces incident signal power back toward the source instead of delivering it into the amplifier. Reactive matching networks act like acoustic horns, smoothly transforming one impedance into another with minimal resistive loss.",
+    "model": "Relative to reference impedance `Z_0` (commonly `50 Ohm`), the reflection coefficient is `Gamma = (Z_in - Z_0) / (Z_in + Z_0)` and return loss is `|S_11|_dB = 20*log10(|Gamma|)`. The Smith chart maps the entire right-half complex impedance plane (`Re(Z) >= 0`) inside the unit circle `|Gamma| <= 1`: series inductors/capacitors slide along constant-resistance circles, while shunt elements slide along constant-conductance circles.\n\nFor transforming a higher resistance `R_high` down to `R_low` at `omega_0` using a lossless L-match:\n\n- `Q_m = sqrt(R_high / R_low - 1)`\n- Series reactance (next to `R_low`): `|X_s| = Q_m * R_low`\n- Shunt reactance (across `R_high`): `|X_p| = R_high / Q_m`\n\nwhere `X_s` and `X_p` have opposite signs (one inductive, one capacitive).",
+    "worked_example": "Match `R_L = 250 Ohm` to `R_S = 50 Ohm` at `f_0 = 2.4 GHz` (lossless ideal elements, `omega_0 = 1.508e10 rad/s`). First `Q_m = sqrt(250/50 - 1) = 2.0`. Choosing a low-pass L-match puts series inductor `X_s = 2.0 * 50 = 100 Ohm` (`L = 100 / omega_0 = 6.63 nH`) and shunt capacitor `X_p = 250 / 2.0 = 125 Ohm` (`C = 1 / (omega_0 * 125) = 530.5 fF`). By contrast, an unmatched `Z_in = 75 Ohm` load on `50 Ohm` gives `Gamma = 25 / 125 = 0.20`, i.e. `|S_11| = -14.0 dB` (4% reflected power).",
+    "misconceptions": "- Believing `|S_11| < -10 dB` means a lossless match throws away power. `|S_11| = -10 dB` corresponds to `|Gamma|^2 = 10%` reflected power — meaning `90%` (`-0.46 dB`) still enters the port; resistive insertion loss inside finite-`Q` inductors is often worse!\n- Ignoring bandwidth tradeoff: higher impedance transformation ratio gives larger `Q_m`, which narrows the matched fractional bandwidth (`~1/Q_m`) and amplifies inductor loss sensitivity.",
+    "checkpoint": "An antenna presents `Z_in = 75 Ohm` to a `50 Ohm` feedline. What is the reflection coefficient `Gamma` and return loss `|S_11|` in `dB`? (Answer: `Gamma = (75-50)/(75+50) = 0.20`, `|S_11| = 20*log10(0.20) = -14.0 dB`.)",
+    "frontier": "Broadband multi-section transformer baluns and reconfigurable switched-capacitor matching networks support multi-band 5G/Wi-Fi front ends and load-modulated power amplifiers across octaves of spectrum."
+   },
+   "checkpoint": {
+    "q": "An antenna presents `Z_in = 75 Ohm` to a `50 Ohm` feedline. What is the reflection coefficient `Gamma` and return loss `|S_11|` in `dB`?",
+    "a": "`Gamma = (75-50)/(75+50) = 0.20`, `|S_11| = 20*log10(0.20) = -14.0 dB`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "rf.landscape": {
+   "id": "rf.landscape",
+   "domain": "rf",
+   "stage": 0,
+   "title_en": "RF Front-End Landscape and Transceiver Metrics",
+   "title_zh": "RF 前端全景与收发机指标地图",
+   "status": "draft",
+   "prereqs": [],
+   "symbols": [
+    {
+     "symbol": "f_c",
+     "meaning": "Carrier frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "NF",
+     "meaning": "Noise figure",
+     "unit": "dB"
+    },
+    {
+     "symbol": "IIP3",
+     "meaning": "Input-referred third-order intercept point",
+     "unit": "dBm"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Receiver sensitivity is bounded by the thermal noise floor (-174 dBm/Hz at 290 K), channel bandwidth, receiver noise figure, and minimum required SNR.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    },
+    {
+     "text": "RF front-end design simultaneously optimizes impedance matching, noise figure, linearity, gain, power, and adjacent-channel blocker resilience.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "An antenna intercepts microwatt-to-picowatt whispers from kilometers away right next to milliwatt interferers screaming on adjacent channels. The RF front end acts as a selective, ultra-quiet doorway: it matches energy cleanly from the antenna, lifts faint signals above internal electronic hiss, shifts them to a comfortable frequency for filtering and digitization, and transmits modulated energy back out efficiently.",
+    "model": "Unlike baseband analog blocks driven by high-impedance voltages, RF stages exchange power across standardized reference impedances (typically `50 Ohm`). Thermal noise power spectral density available from a matched resistor at `T = 290 K` is `kT = -174.0 dBm/Hz`. Thus the receiver sensitivity floor is:\n\n`P_sens = -174 dBm/Hz + 10*log10(BW) + NF + SNR_min`\n\nwhere `BW` is the effective noise bandwidth in `Hz`, `NF` is total cascaded noise figure in `dB`, and `SNR_min` is the demodulator threshold in `dB`. At the upper end of dynamic range, nonlinearity (`IIP3`, `P_1dB`) and LO phase noise (reciprocal mixing) determine how large an interferer the front end can tolerate before blocking the weak desired channel.",
+    "worked_example": "Consider a `20 MHz` wireless channel at `T = 290 K` with receiver `NF = 5.0 dB` and demodulator requirement `SNR_min = 15.0 dB` (model budget, excluding implementation loss). Noise bandwidth factor is `10*log10(20e6) = 73.0 dB-Hz`, giving noise floor `-101.0 dBm`, receiver input-referred noise `-96.0 dBm`, and minimum sensitivity `P_sens = -96.0 + 15.0 = -81.0 dBm`. Improving `NF` by `2 dB` lowers the sensitivity floor directly by `2 dB` (roughly `+26%` free-space range).",
+    "misconceptions": "- Treating RF design as just \"faster op-amps\". Voltage gain without power matching, S-parameters, and blocker linearity breaks down once wavelengths approach package/trace dimensions or front-end losses dominate.\n- Assuming lower `NF` alone guarantees a good receiver. If a nearby strong blocker saturates the LNA or mixes with noisy LO skirts, weak signals vanish despite a textbook `1 dB` noise figure.",
+    "checkpoint": "At `T = 290 K`, if a receiver has `BW = 1 MHz`, `NF = 6.0 dB`, and requires `SNR_min = 12.0 dB`, what is its theoretical sensitivity `P_sens` in `dBm`? (Answer: `-174 + 60 + 6 + 12 = -96.0 dBm`.)",
+    "frontier": "Modern wireless and radar SoCs unify RF CMOS front ends with PLL synthesizers, high-speed ADCs, and digital pre-distortion/calibration across sub-6 GHz Wi-Fi/5G and 28–140 GHz phased-array millimeter-wave links."
+   },
+   "checkpoint": {
+    "q": "At `T = 290 K`, if a receiver has `BW = 1 MHz`, `NF = 6.0 dB`, and requires `SNR_min = 12.0 dB`, what is its theoretical sensitivity `P_sens` in `dBm`?",
+    "a": "`-174 + 60 + 6 + 12 = -96.0 dBm`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "rf.linearity-hd-iip3": {
+   "id": "rf.linearity-hd-iip3",
+   "domain": "rf",
+   "stage": 10,
+   "title_en": "Nonlinearity, P1dB, and IIP3",
+   "title_zh": "非线性、1 dB 压缩点与三阶交调 IIP3",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "rf.impedance-matching-smith",
+     "type": "hard"
+    },
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "P_1dB",
+     "meaning": "Input 1-dB compression point",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "IIP3",
+     "meaning": "Input third-order intercept point",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "SFDR",
+     "meaning": "Spurious-free dynamic range",
+     "unit": "dB"
+    }
+   ],
+   "claims": [
+    {
+     "text": "For a weakly nonlinear cubic memoryless system, third-order intermodulation products grow at 3 dB per dB of input power and IIP3 lies approximately 9.6 dB above P_1dB.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    },
+    {
+     "text": "Spurious-free dynamic range links noise floor (MDS) and third-order linearity via SFDR = (2/3)*(IIP3 - MDS).",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Push a loudspeaker gently and the music sounds clean; crank it up and the peaks flatten while eerie sum-and-difference ghost tones appear between chords. In a narrowband RF receiver, harmonics (`2f_1, 3f_1`) fall far outside the channel filter and vanish — **two-tone third-order intermodulation (`2f_1 - f_2`, `2f_2 - f_1`) lands right inside your desired band** and masquerades as a real signal.",
+    "model": "A memoryless weakly nonlinear stage follows `y(t) = a_1 x(t) + a_2 x^2(t) + a_3 x^3(t)` (with compressive `a_3 < 0` in most amplifiers). For two equal tones at `f_1, f_2` with input power `P_in` (per tone, `dBm`):\n\n- Fundamental output grows `1:1` (`+1 dB/dB`).\n- Third-order intermodulation (`IM3`) grows `3:1` (`+3 dB/dB`), so relative distortion `Delta P = P_fund - P_IM3` shrinks by `2 dB` per `1 dB` rise in `P_in`.\n- `IIP3 = P_in + Delta P / 2` (in `dBm`), and `OIP3 = IIP3 + G`.\n- Cubic model relationship: `IIP3 - P_1dB = 9.6 dB` (`sqrt(4/3)` vs `sqrt(0.145 * 4/3)`).\n- **SFDR** (where IM3 equals the noise floor `MDS`): `SFDR = (2/3) * (IIP3 - MDS)`.",
+    "worked_example": "In a two-tone test (`50 Ohm` system, model cubic behavior), applying `P_in = -25.0 dBm/tone` yields output fundamentals `54.0 dB` above the `IM3` spurs (`Delta P = 54.0 dBc`). Then **`IIP3 = -25.0 + 54.0/2 = +2.0 dBm`**, and the expected input compression point is **`P_1dB ≈ +2.0 - 9.6 = -7.6 dBm`**. If the channel noise floor is `MDS = -100.0 dBm`, the spurious-free dynamic range is **`SFDR = (2/3)*(2.0 - (-100.0)) = 68.0 dB`**.",
+    "misconceptions": "- Expecting to actually measure `IIP3` by injecting `+2 dBm` into a real amplifier. `IIP3` is an **extrapolated small-signal intercept**; real amplifiers compress and clip well before reaching it!\n- Believing differential circuits eliminate `IM3`. Differential symmetry cancels *even-order* terms (`a_2`, `HD2`, `IM2`), while **odd-order `a_3` (`IM3`, `P_1dB`) passes right through**.",
+    "checkpoint": "If raising both input tones by `+3 dB` keeps an RF amplifier well below compression, by how many `dB` does the `IM3` output power rise, and by how many `dB` does the relative margin `P_fund - P_IM3` shrink? (Answer: `IM3` rises by `+9 dB`; relative margin shrinks by `9 - 3 = 6 dB`.)",
+    "frontier": "Volterra-series modeling and derivative-superposition / digital pre-distortion (DPD) linearize scaled CMOS LNAs, passive mixers, and wideband PAs where memory effects bend simple cubic `9.6 dB` rules."
+   },
+   "checkpoint": {
+    "q": "If raising both input tones by `+3 dB` keeps an RF amplifier well below compression, by how many `dB` does the `IM3` output power rise, and by how many `dB` does the relative margin `P_fund - P_IM3` shrink?",
+    "a": "`IM3` rises by `+9 dB`; relative margin shrinks by `9 - 3 = 6 dB`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "rf.link-budget-system": {
+   "id": "rf.link-budget-system",
+   "domain": "rf",
+   "stage": 100,
+   "title_en": "RF Link Budget, EVM, and End-to-End Co-Design",
+   "title_zh": "射频链路预算、EVM 与端到端收发协同",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "rf.transceiver-architectures",
+     "type": "hard"
+    },
+    {
+     "id": "rf.power-amplifiers",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "FSPL",
+     "meaning": "Free-space path loss",
+     "unit": "dB"
+    },
+    {
+     "symbol": "EVM",
+     "meaning": "Error vector magnitude",
+     "unit": "%"
+    },
+    {
+     "symbol": "IIP3_tot",
+     "meaning": "Cascaded input IIP3",
+     "unit": "dBm"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Cascaded IIP3 degrades sharply with preceding gain via 1/P_IIP3,tot = 1/P_IIP3,1 + G_1/P_IIP3,2 (uncorrelated worst-case power sum).",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    },
+    {
+     "text": "System EVM sums uncorrelated impairments in power: SNR, integrated LO phase error, PA nonlinearity, and I/Q imbalance.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Every RF spec sits on a seesaw. Turning up LNA gain crushes the mixer's noise figure (Friis wins!) — **at the exact cost of driving the mixer into third-order distortion (`IIP3` crashes!)**. A system architect balances the entire budget end-to-end: antenna → path loss → RX sensitivity/linearity → PLL phase error → ADC quantization → TX PA EVM.",
+    "model": "1. **Cascaded IIP3** (uncorrelated linear-power approximation, all `P_IIP3` in `mW` and gain `G_1` linear):\n   `1 / P_IIP3,tot = 1 / P_IIP3,1 + G_1 / P_IIP3,2 + (G_1 * G_2) / P_IIP3,3 + ...`\n   (Coherent worst-case uses voltage amplitudes `1/A^2`; power sum above is standard uncorrelated budget shorthand.)\n2. **Free-space path loss**: `FSPL = 20*log10(d) + 20*log10(f) - 147.55` (`d` in meters, `f` in `Hz`).\n3. **EVM budget** (RMS sum of uncorrelated sources):\n   `EVM_tot^2 = EVM_SNR^2 + EVM_PN^2 + EVM_IQ^2 + EVM_PA^2`\n   where `EVM_SNR = 10^(-SNR/20)` and integrated LO phase error `phi_rms` (radians) contributes `EVM_PN ≈ phi_rms`.",
+    "worked_example": "First compute cascaded `IIP3` for an LNA (`G_1 = 15.0 dB → 31.62`, `IIP3_1 = 0 dBm → 1.0 mW`) driving a Mixer (`IIP3_2 = +10.0 dBm → 10.0 mW`):\n\n`1 / P_IIP3,tot = 1/1.0 + 31.62/10.0 = 4.162 mW^-1` → **`IIP3_tot = 10*log10(1/4.162) = -6.19 dBm`**. Even though the mixer alone is `+10 dBm`, the `15 dB` LNA gain makes the mixer dominate the cascade!\n\nNow check a **64-QAM** EVM budget (`EVM_tot <= 5.62%`, i.e. `-25 dB`, model allocation): if PLL integrated rms phase error is `1.5 deg` (`0.02618 rad → 2.62%`, integration band e.g. `10 kHz–20 MHz`) and channel `SNR = 30 dB` (`3.16%`), the remaining PA + I/Q budget is `sqrt(5.62^2 - 2.62^2 - 3.16^2) = 3.84%` (`-28.3 dB`).",
+    "misconceptions": "- Optimizing LNA `NF`, PLL jitter, and PA `PAE` in isolated silos. Saving `1 dB` on the LNA while forcing `+6 dB` harder linearity on the mixer often hurts total system power and chip area.\n- Treating `EVM` terms as linearly additive percentages instead of root-sum-square (RSS) uncorrelated power errors.",
+    "checkpoint": "In a two-stage cascade (LNA `G_1 = 10 dB`, `IIP3_1 = +5 dBm`; Mixer `IIP3_2 = +5 dBm`), which stage dominates the total `IIP3`? (Answer: The mixer! Its input-referred intercept is `5 - 10 = -5 dBm`, `10 dB` lower than the LNA.)",
+    "frontier": "Full-chain behavioral co-simulation (Python / SystemVerilog-RNM / Envelope simulation) links RF front-ends, fractional-N PLLs, and DSP calibration loops before committing a single millimeter-wave mask."
+   },
+   "checkpoint": {
+    "q": "In a two-stage cascade (LNA `G_1 = 10 dB`, `IIP3_1 = +5 dBm`; Mixer `IIP3_2 = +5 dBm`), which stage dominates the total `IIP3`?",
+    "a": "The mixer! Its input-referred intercept is `5 - 10 = -5 dBm`, `10 dB` lower than the LNA."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "rf.lna-design": {
+   "id": "rf.lna-design",
+   "domain": "rf",
+   "stage": 10,
+   "title_en": "Low-Noise Amplifiers and Inductive Source Degeneration",
+   "title_zh": "低噪声放大器（LNA）与源极电感退化",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "rf.noise-figure-friis",
+     "type": "hard"
+    },
+    {
+     "id": "rf.passive-rlc-onchip",
+     "type": "hard"
+    },
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "L_s",
+     "meaning": "Source degeneration inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "L_g",
+     "meaning": "Gate matching inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "Z_in",
+     "meaning": "Input impedance",
+     "unit": "Ohm"
+    }
+   ],
+   "claims": [
+    {
+     "text": "An inductively degenerated common-source LNA creates a real resistive input impedance (g_m * L_s / C_gs) without adding a noisy physical resistor.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    },
+    {
+     "text": "Simultaneous noise and power matching requires choosing L_s for Re(Z_in) = R_S and L_g to resonate C_gs at the operating frequency.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "If you just slap a physical `50 Ohm` resistor across the input of a MOSFET to match the antenna, you instantly add a screaming noise source right at the front door (`NF >= 3 dB` before the transistor even starts!). Inductive source degeneration performs a neat impedance alchemy trick: a tiny lossless inductor under the source reflects a **noiseless virtual `50 Ohm`** back into the gate.",
+    "model": "Neglecting `C_gd` (suppressed by a cascode transistor above the input device), looking into the gate of a CS transistor with source inductor `L_s` and gate inductor `L_g` yields:\n\n`Z_in(s) = s*(L_g + L_s) + 1/(s*C_gs) + (g_m / C_gs) * L_s`\n\nAt resonance `omega_0 = 1 / sqrt((L_g + L_s) * C_gs)`, the reactive terms cancel completely, leaving a pure noiseless real resistance `Re(Z_in) = (g_m / C_gs) * L_s = omega_T * L_s`. Meanwhile the input tank passively boosts the gate-source signal voltage by `Q_in = 1 / (omega_0 * C_gs * 2 * R_S)`, suppressing channel thermal noise referred back to the input (`F_min` typically `1–2.5 dB` at low GHz).",
+    "worked_example": "Design a `5.0 GHz` inductively degenerated cascode LNA (`R_S = 50 Ohm`, simplified lossless model, `omega_0 = 3.142e10 rad/s`). Suppose the input NMOS is biased with `g_m = 25.0 mS` and `C_gs = 200 fF` (intrinsic `f_T = g_m / (2*pi*C_gs) = 19.9 GHz`).\n\n1. Set real part: `L_s = R_S * C_gs / g_m = 50 * 200e-15 / 0.025 = 0.40 nH`.\n2. Resonate at `5.0 GHz`: `L_g + L_s = 1 / (omega_0^2 * C_gs) = 5.07 nH` → **`L_g = 4.67 nH`**.\n\nIn real silicon, bond-wire inductance often supplies part or all of `L_s`, while finite `Q` of `L_g` and gate resistance add directly to noise figure.",
+    "misconceptions": "- Skipping the cascode transistor to save headroom without checking `C_gd`. Without cascode isolation, Miller feedback through `C_gd` shifts `Z_in`, hurts reverse isolation (`S_12`), and risks input oscillation!\n- Assuming the `g_m L_s / C_gs` resistance dissipates thermal noise like a resistor. It does not — it transfers reactive power into the transistor channel, though the transistor itself still generates channel noise `4 kT gamma g_m`.",
+    "checkpoint": "In a `50 Ohm` inductively degenerated LNA, if `g_m = 20 mS` and `C_gs = 160 fF`, what source inductance `L_s` is needed to hit `Re(Z_in) = 50 Ohm`? (Answer: `L_s = 50 * 160e-15 / 0.020 = 0.40 nH`.)",
+    "frontier": "Noise-canceling common-gate/common-source hybrids and transformer-feedback LNAs achieve wideband sub-2 dB NF across multi-GHz bandwidths with reduced inductor area and improved reverse isolation."
+   },
+   "checkpoint": {
+    "q": "In a `50 Ohm` inductively degenerated LNA, if `g_m = 20 mS` and `C_gs = 160 fF`, what source inductance `L_s` is needed to hit `Re(Z_in) = 50 Ohm`?",
+    "a": "`L_s = 50 * 160e-15 / 0.020 = 0.40 nH`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "rf.lo-phase-noise-mixing": {
+   "id": "rf.lo-phase-noise-mixing",
+   "domain": "rf",
+   "stage": 50,
+   "title_en": "Reciprocal Mixing, Blockers, and LO Phase Noise Budget",
+   "title_zh": "倒易混频、阻塞与本振相位噪声预算",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "rf.mixers-downconversion",
+     "type": "hard"
+    },
+    {
+     "id": "pll.vco-phase-noise",
+     "type": "soft"
+    },
+    {
+     "id": "pll.loop-bandwidth-tradeoff",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "L(Delta f)",
+     "meaning": "SSB LO phase noise density",
+     "unit": "dBc/Hz"
+    },
+    {
+     "symbol": "P_blk",
+     "meaning": "Adjacent blocker power",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "P_sig",
+     "meaning": "Desired weak signal power",
+     "unit": "dBm"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Reciprocal mixing convolves a strong adjacent blocker with the LO phase-noise skirt, lifting the in-band noise floor by P_blk + L(Delta f) + 10*log10(BW).",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics",
+      "book:razavi-design-of-cmos-plls"
+     ]
+    },
+    {
+     "text": "Blocker offsets beyond the PLL loop bandwidth fall directly on the free-running VCO phase-noise requirement.",
+     "evidence_refs": [
+      "book:razavi-design-of-cmos-plls"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Imagine trying to listen to a quiet friend while a brass band blasts three meters away — even if the band sits on a different channel, any \"fuzzy halo\" (phase noise skirt) on your local oscillator splatters the brass band's energy straight on top of your friend's voice! That is **reciprocal mixing**, and it directly links the RF receiver spec sheet to the PLL/VCO phase-noise design target.",
+    "model": "In the frequency domain, mixing multiplies signals in time — meaning it **convolves** the RF spectrum with the LO spectrum. If a strong unmodulated or narrowband blocker of power `P_blk` sits at offset `Delta f` from the desired weak signal `P_sig` (channel bandwidth `BW`), the blocker transfers the LO's phase-noise skirt directly into the channel:\n\n`P_noise,rm = P_blk + L(Delta f) + 10*log10(BW)`\n\nTo keep demodulated `SNR >= SNR_req` (considering reciprocal mixing alone before adding thermal noise headroom), the LO SSB phase noise at offset `Delta f` must satisfy:\n\n`L(Delta f) <= P_sig - P_blk - SNR_req - 10*log10(BW)`",
+    "worked_example": "Consider a narrowband wireless standard (`BW = 200 kHz`, `10*log10(BW) = 53.0 dB-Hz`, model budget): desired signal `P_sig = -85.0 dBm`, required `SNR_req = 12.0 dB`, and an adjacent blocker `P_blk = -25.0 dBm` (`60 dB` stronger!) sitting at offset `Delta f = 3.0 MHz`.\n\nMaximum allowed LO phase noise at `3.0 MHz` offset:\n\n`L(3 MHz) <= -85.0 - (-25.0) - 12.0 - 53.0 = -125.0 dBc/Hz`\n\nBecause `3.0 MHz` is typically outside a `100–500 kHz` fractional-N PLL loop bandwidth, **the free-running LC-VCO tank `Q` and power must meet `-125 dBc/Hz` (plus `3–6 dB` margin for thermal noise!)**.",
+    "misconceptions": "- Believing a sharper baseband digital filter can fix reciprocal mixing. Once the noisy LO skirt drags blocker energy *inside* the desired channel during mixing, it overlaps `P_sig` permanently and no downstream filter can remove it.\n- Specifying only integrated PLL jitter for a blocker-heavy RF receiver. Integrated jitter controls modulation EVM, while **spot phase noise `L(Delta f)` at specific blocker offsets** governs reciprocal mixing!",
+    "checkpoint": "If the blocker power `P_blk` increases by `+6 dB` while `P_sig`, `BW`, and `SNR_req` stay fixed, how must the required LO phase noise `L(Delta f)` change? (Answer: It must become `6 dB` lower / cleaner, e.g. from `-125` to `-131 dBc/Hz`.)",
+    "frontier": "Multi-core LC-VCO arrays and Class-F / harmonic-shaped tanks push CMOS oscillator FoM past `190 dBc/Hz`, meeting demanding 5G/cellular blocker masks without external resonators."
+   },
+   "checkpoint": {
+    "q": "If the blocker power `P_blk` increases by `+6 dB` while `P_sig`, `BW`, and `SNR_req` stay fixed, how must the required LO phase noise `L(Delta f)` change?",
+    "a": "It must become `6 dB` lower / cleaner, e.g. from `-125` to `-131 dBc/Hz`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "rf.mixers-downconversion": {
+   "id": "rf.mixers-downconversion",
+   "domain": "rf",
+   "stage": 50,
+   "title_en": "Mixers, Image Problem, and LO Drive",
+   "title_zh": "混频器、镜像干扰与本振驱动",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "rf.lna-design",
+     "type": "hard"
+    },
+    {
+     "id": "rf.linearity-hd-iip3",
+     "type": "hard"
+    },
+    {
+     "id": "analog.differential-pairs",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "A_c",
+     "meaning": "Voltage conversion gain",
+     "unit": "dB"
+    },
+    {
+     "symbol": "f_IM",
+     "meaning": "Image frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "f_IF",
+     "meaning": "Intermediate frequency",
+     "unit": "Hz"
+    }
+   ],
+   "claims": [
+    {
+     "text": "An ideal square-wave switching mixer produces a fundamental conversion factor of 2/pi (-3.92 dB passive voltage gain, or (2/pi)*g_m*R_L for an active Gilbert cell).",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    },
+    {
+     "text": "Any real downconversion to nonzero IF aliases the symmetric image frequency onto the same IF unless rejected beforehand.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Flipping the polarity of an incoming radio wave back and forth at the LO rhythm acts like multiplying it by a `±1` square wave. Every frequency `f_RF` slides down to `|f_RF - f_LO|` — which makes baseband filtering easy, *except* that an unwanted mirror station sitting equally far on the opposite side of `f_LO` slides down onto the exact same spot!",
+    "model": "Multiplying a sinusoid by an ideal symmetric square wave `s(t)` (fundamental amplitude `4/pi` times `cos(omega_LO t)`) splits half the energy to the sum and half to the difference, giving a **conversion amplitude factor of `2/pi ≈ 0.637`**.\n\n- **Passive voltage-switching mixer**: conversion gain `A_c = 2/pi` (**`-3.92 dB`**), very high linearity (`IIP3`) and near-zero flicker noise (no DC bias current).\n- **Active double-balanced Gilbert cell**: input transconductor `g_m`, switching quad, load `R_L` → conversion gain `A_c = (2/pi) * g_m * R_L`.\n- **Image frequency** for low-side injection (`f_LO = f_RF - f_IF`): `f_IM = f_LO - f_IF = f_RF - 2 * f_IF` (high-side injection flips the sign: `f_IM = f_RF + 2 * f_IF`).\n\nAbrupt LO switching edges minimize the duration when both differential switches are simultaneously on, slashing both noise injection and flicker-noise upconversion/downconversion.",
+    "worked_example": "Compare an active Gilbert mixer (`g_m = 10.0 mS`, `R_L = 500 Ohm`) with an ideal passive mixer (hard square-wave LO switching model):\n\n- Active Gilbert voltage conversion gain: `A_c = (2/pi) * 0.010 * 500 = 3.18` → **`+10.06 dB`**.\n- Ideal passive voltage mixer: `A_c = 2/pi = 0.637` → **`-3.92 dB`**.\n\nWith desired signal `f_RF = 2.45 GHz` and low-side `f_LO = 2.40 GHz`, the intermediate frequency is `f_IF = 50 MHz`, and the unwanted image sits at **`f_IM = 2.40 - 0.05 = 2.35 GHz`**.",
+    "misconceptions": "- Assuming a single-balanced or double-balanced mixer eliminates the image frequency. Balancing suppresses LO/RF port feedthrough — it does **not** distinguish `f_LO + f_IF` from `f_LO - f_IF`! Only pre-filtering or I/Q complex image rejection handles the image.\n- Driving mixer switches with tiny sinusoidal LO swing to save clock power. Slow zero-crossings leave both switches partially conducting, worsening conversion loss, noise figure, and `IIP3`.",
+    "checkpoint": "A heterodyne receiver tunes to `f_RF = 5.20 GHz` with high-side LO injection `f_LO = 5.50 GHz`. What are `f_IF` and the image frequency `f_IM`? (Answer: `f_IF = 300 MHz`, `f_IM = 5.50 + 0.30 = 5.80 GHz`.)",
+    "frontier": "N-path current-mode passive mixers (`25%` duty-cycle non-overlapping clocks) drive modern cellular receivers by reflecting sharp high-`Q` baseband filtering impedances straight back to the RF port."
+   },
+   "checkpoint": {
+    "q": "A heterodyne receiver tunes to `f_RF = 5.20 GHz` with high-side LO injection `f_LO = 5.50 GHz`. What are `f_IF` and the image frequency `f_IM`?",
+    "a": "`f_IF = 300 MHz`, `f_IM = 5.50 + 0.30 = 5.80 GHz`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "rf.noise-figure-friis": {
+   "id": "rf.noise-figure-friis",
+   "domain": "rf",
+   "stage": 10,
+   "title_en": "Noise Figure and Friis Cascade Budget",
+   "title_zh": "噪声系数与 Friis 级联预算",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "rf.impedance-matching-smith",
+     "type": "hard"
+    },
+    {
+     "id": "analog.noise-in-analog",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "F",
+     "meaning": "Linear noise factor",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "NF",
+     "meaning": "Noise figure in decibels",
+     "unit": "dB"
+    },
+    {
+     "symbol": "G_1",
+     "meaning": "Stage 1 available power gain",
+     "unit": "dB"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Friis' formula shows that the first stage dominates cascaded noise figure while later-stage noise is divided by preceding power gain.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    },
+    {
+     "text": "A passive matched attenuator at physical temperature T_0 has noise factor equal to its power loss (NF = Loss in dB).",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "A quiet microphone followed by a clean preamp captures a whisper even if the downstream recorder is mildly noisy. Put a muffled pad or noisy mixer in front of the preamp, though, and no amount of downstream gain can ever separate the whisper from the added hiss.",
+    "model": "The noise factor `F` compares input SNR to output SNR (linear ratio, `F >= 1`), and `NF = 10*log10(F)`. For a cascade of matched blocks with linear noise factors `F_i` and available power gains `G_i` (all referenced to `T_0 = 290 K`):\n\n`F_tot = F_1 + (F_2 - 1) / G_1 + (F_3 - 1) / (G_1 * G_2) + ...`\n\nCrucially, any passive lossy element (filter, switch, balun, cable) at `T_0` with loss `L > 1` (`G_1 = 1/L`) adds `F_1 = L`, so `NF_1 = Loss_dB` **and** its attenuation directly multiplies the effective noise factor of every following stage.",
+    "worked_example": "Consider a typical RX chain (matched `50 Ohm`, `T = 290 K`): front-end passive filter loss `1.5 dB` (`F_1 = 1.413`, `G_1 = 0.708`), LNA (`NF_2 = 2.0 dB → F_2 = 1.585`, `G_2 = 16.0 dB → 39.81`), and Mixer (`NF_3 = 11.0 dB → F_3 = 12.59`). Applying Friis:\n\n- Stage 1 (filter): `1.413`\n- Stage 2 (LNA): `(1.585 - 1) / 0.708 = 0.826`\n- Stage 3 (Mixer): `(12.59 - 1) / (0.708 * 39.81) = 0.411`\n\nTotal `F_tot = 2.650` → **`NF_tot = 10*log10(2.650) = 4.23 dB`**. Notice that a `1.5 dB` filter in front of a `2.0 dB` LNA does not just add `1.5 dB` — it pushes the pair alone to `3.50 dB` (`10*log10(1.413 + 0.826)`), and the mixer adds another `0.73 dB`!",
+    "misconceptions": "- Adding decibel noise figures directly (`1.5 + 2.0 + 11.0 = 14.5 dB`). Friis works strictly in **linear power ratios**, never in `dB`.\n- Forgetting that excessive LNA gain to crush mixer `NF` simultaneously amplifies blockers hitting the mixer and ruins cascaded `IIP3`.",
+    "checkpoint": "If a `2.0 dB` passive switch precedes a `3.0 dB` LNA (with no other stages), what is the exact cascaded noise figure? (Answer: `NF_tot = 2.0 + 3.0 = 5.0 dB`, because `F_tot = L + (F_2 - 1)*L = L*F_2`, which adds in `dB`!)",
+    "frontier": "Noise-canceling wideband LNAs and mixer-first passive receivers break traditional narrowband Friis tradeoffs by pushing filtering closer to the antenna while managing blocker rejection without external SAW filters."
+   },
+   "checkpoint": {
+    "q": "If a `2.0 dB` passive switch precedes a `3.0 dB` LNA (with no other stages), what is the exact cascaded noise figure?",
+    "a": "`NF_tot = 2.0 + 3.0 = 5.0 dB`, because `F_tot = L + (F_2 - 1)*L = L*F_2`, which adds in `dB`!"
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "rf.passive-rlc-onchip": {
+   "id": "rf.passive-rlc-onchip",
+   "domain": "rf",
+   "stage": 10,
+   "title_en": "On-Chip Spiral Inductors, Transformers, and Q",
+   "title_zh": "片上螺旋电感、变压器与无源品质因数 Q",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "rf.impedance-matching-smith",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "Q_L",
+     "meaning": "Inductor quality factor",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "R_p",
+     "meaning": "Equivalent parallel tank resistance",
+     "unit": "Ohm"
+    },
+    {
+     "symbol": "f_SR",
+     "meaning": "Self-resonant frequency",
+     "unit": "Hz"
+    }
+   ],
+   "claims": [
+    {
+     "text": "On-chip spiral inductor Q is limited by metal ohmic/skin resistance at low frequencies and substrate eddy/capacitive losses approaching self-resonance.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    },
+    {
+     "text": "Converting series loss R_s to parallel tank resistance gives R_p = R_s*(1 + Q_L^2), directly governing resonator gain and VCO phase noise.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "A thick copper coil floating in air stores magnetic energy nearly losslessly (`Q > 100`). Shrink that coil down into a planar aluminum/copper spiral sitting micrometers above a conductive silicon wafer, and suddenly thin metal traces bleed heat while magnetic fields stir up swirling eddy currents in the substrate — keeping on-chip `Q` typically around `8–20`.",
+    "model": "At angular frequency `omega_0`, a practical inductor with inductance `L` and series resistance `R_s` has quality factor `Q_L = omega_0 * L / R_s` and transforms into a parallel equivalent:\n\n- `R_p = R_s * (1 + Q_L^2) ≈ Q_L * omega_0 * L` (for `Q_L >= 5`)\n- `L_p = L * (1 + 1/Q_L^2) ≈ L`\n\nParasitic inter-winding and oxide-to-substrate capacitance `C_p` sets the **self-resonant frequency** `f_SR = 1 / (2*pi*sqrt(L * C_p))`. Beyond `f_SR`, the coil stops acting like an inductor and turns capacitive! On-chip center-tapped transformers (`k` coupling `0.6–0.8`) combine differential balun conversion, DC biasing, and impedance scaling in one footprint.",
+    "worked_example": "Consider an on-chip spiral inductor `L = 2.0 nH` with total effective series loss `R_s = 3.0 Ohm` at `f_0 = 2.4 GHz` (EM-model estimate, `omega_0 = 1.508e10 rad/s`). Inductive reactance is `omega_0 L = 30.16 Ohm`, giving **`Q_L = 30.16 / 3.0 = 10.05`**. Its equivalent parallel tank resistance is **`R_p = 3.0 * (1 + 10.05^2) ≈ 306 Ohm`**. With parasitic capacitance `C_p = 125 fF`, self-resonance falls at **`f_SR = 1 / (2*pi*sqrt(2.0e-9 * 125e-15)) = 10.07 GHz`**, comfortably above `2.4 GHz`.",
+    "misconceptions": "- Making metal turns extra wide to shrink DC resistance forever. At GHz frequencies, skin effect restricts current to the surface while wider turns increase `C_p` and substrate coupling, lowering both `f_SR` and peak `Q`.\n- Placing unrelated signal lines underneath an unshielded spiral. Magnetic fields couple strongly across millimeters of silicon; keep wide keep-out rings and patterned ground shields where appropriate.",
+    "checkpoint": "An inductor has `L = 1.0 nH` and `R_s = 2.0 Ohm` at `f_0 = 5.0 GHz`. Estimate `Q_L` and `R_p`. (Answer: `omega_0 L = 2*pi*5e9*1e-9 = 31.42 Ohm`, `Q_L ≈ 15.7`, `R_p = 2*(1 + 15.7^2) ≈ 495 Ohm`.)",
+    "frontier": "Multi-metal stacked coils, patterned ground shields, and EM-extracted coupled inductors enable compact transformer-based matching networks and ultra-low-phase-noise millimeter-wave VCO tanks."
+   },
+   "checkpoint": {
+    "q": "An inductor has `L = 1.0 nH` and `R_s = 2.0 Ohm` at `f_0 = 5.0 GHz`. Estimate `Q_L` and `R_p`.",
+    "a": "`omega_0 L = 2*pi*5e9*1e-9 = 31.42 Ohm`, `Q_L ≈ 15.7`, `R_p = 2*(1 + 15.7^2) ≈ 495 Ohm`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "rf.power-amplifiers": {
+   "id": "rf.power-amplifiers",
+   "domain": "rf",
+   "stage": 50,
+   "title_en": "RF Power Amplifiers: Classes, Efficiency, and Load-Pull",
+   "title_zh": "射频功率放大器（PA）：类别、效率与负载牵引",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "rf.linearity-hd-iip3",
+     "type": "hard"
+    },
+    {
+     "id": "rf.passive-rlc-onchip",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "eta_D",
+     "meaning": "Drain efficiency",
+     "unit": "%"
+    },
+    {
+     "symbol": "PAE",
+     "meaning": "Power-added efficiency",
+     "unit": "%"
+    },
+    {
+     "symbol": "R_opt",
+     "meaning": "Optimal load-line resistance",
+     "unit": "Ohm"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Power-added efficiency accounts for input drive power via PAE = (P_out - P_in) / P_DC, penalizing low-gain stages.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    },
+    {
+     "text": "Ideal Class-A achieves 50% peak drain efficiency while Class-B reaches pi/4 (~78.5%), both dropping sharply under output power back-off.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "An LNA handles picowatts carefully like a jeweler; a Power Amplifier (PA) shoves hundreds of milliwatts to watts into an antenna while trying not to drain the battery or roast the die. Efficiency demands minimizing the overlap between drain voltage and drain current — either by shrinking conduction angle (Class-A → AB → B → C) or turning the transistor into a clean switch (Class-D/E/F).",
+    "model": "Two efficiency metrics govern every PA datasheet:\n\n- **Drain efficiency**: `eta_D = P_out / P_DC`\n- **Power-added efficiency**: `PAE = (P_out - P_in) / P_DC = eta_D * (1 - 1/G)`\n\nWith supply `V_DD` and knee voltage `V_k` (`V_max = V_DD - V_k`), delivering peak RF power `P_out` through a tuned load requires load-line resistance:\n\n`R_opt = V_max^2 / (2 * P_out)`\n\nNotice how low `R_opt` becomes on scaled low-voltage CMOS — requiring an impedance-transforming balun or matching network to step `50 Ohm` down to a few ohms! Under ideal conditions (zero knee, tuned harmonic short): Class-A peaks at `50%`, Class-B at `pi/4 ≈ 78.5%`, and falls linearly with voltage envelope (`eta_B = (pi/4) * (V_out / V_DD)`), so at `6 dB` power back-off (`V_out = V_DD / 2`) Class-B drops to `39.3%`.",
+    "worked_example": "A CMOS PA stage operates from `V_DD = 1.8 V` with knee voltage `V_k = 0.2 V` (`V_max = 1.6 V`), targeting `P_out = +23.0 dBm` (`200 mW`) (simplified single-ended load-line estimate):\n\n- Optimal load resistance: **`R_opt = 1.6^2 / (2 * 0.200) = 6.4 Ohm`** (must transform down from `50 Ohm` via a ~`7.8:1` network!).\n- If input drive `P_in = 10 mW` (`G = 13.0 dB`) and DC supply draws `P_DC = 480 mW`:\n  - **`eta_D = 200 / 480 = 41.7%`**\n  - **`PAE = (200 - 10) / 480 = 39.6%`**",
+    "misconceptions": "- Matching a PA for conjugate maximum *small-signal* gain (`S_22*`) instead of large-signal **load-pull `R_opt`**. Small-signal matching hits voltage swing or current limits far below rated output power!\n- Ignoring peak-to-average power ratio (PAPR). Modern OFDM/5G waveforms carry `6–10 dB` PAPR, meaning a PA runs at back-off most of the time — where **average efficiency**, not peak saturated efficiency, dictates battery life.",
+    "checkpoint": "An ideal Class-B PA peaks at `78.5%` efficiency at full swing. What is its efficiency at `6 dB` power back-off (half the output voltage swing)? (Answer: `78.5% / 2 = 39.3%`.)",
+    "frontier": "Doherty active load modulation, envelope tracking (ET), and outphasing/digital-polar transmitters flatten the efficiency curve across `6–12 dB` of OFDM back-off while meeting stringent EVM masks with DPD."
+   },
+   "checkpoint": {
+    "q": "An ideal Class-B PA peaks at `78.5%` efficiency at full swing. What is its efficiency at `6 dB` power back-off (half the output voltage swing)?",
+    "a": "`78.5% / 2 = 39.3%`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
+  },
+  "rf.transceiver-architectures": {
+   "id": "rf.transceiver-architectures",
+   "domain": "rf",
+   "stage": 50,
+   "title_en": "Transceiver Architectures: Direct-Conversion, Low-IF, and Direct-RF",
+   "title_zh": "收发机系统架构：零中频、低中频与直接射频采样",
+   "status": "draft",
+   "prereqs": [
+    {
+     "id": "rf.mixers-downconversion",
+     "type": "hard"
+    },
+    {
+     "id": "rf.lo-phase-noise-mixing",
+     "type": "hard"
+    },
+    {
+     "id": "adc.snr-enob-metrics",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "IIP2",
+     "meaning": "Input second-order intercept point",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "IRR",
+     "meaning": "Image rejection ratio",
+     "unit": "dB"
+    },
+    {
+     "symbol": "epsilon",
+     "meaning": "Relative I/Q gain mismatch",
+     "unit": "dimensionless"
+    }
+   ],
+   "claims": [
+    {
+     "text": "Direct-conversion (zero-IF) eliminates external image filters by mixing straight to baseband, shifting challenges to DC offset, flicker noise, LO leakage, and IIP2.",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    },
+    {
+     "text": "I/Q gain and phase imbalance limits image rejection ratio approximately to IRR = -10*log10((epsilon^2 + Delta_theta^2)/4).",
+     "evidence_refs": [
+      "book:razavi-rf-microelectronics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "Every receiver architecture chooses *where* to pay its complexity bill. Classic superheterodyne receivers pay in bulky off-chip SAW/IF filters to crush the image. **Zero-IF (direct-conversion)** puts `f_LO = f_RF` so the signal acts as its own image (saving the filter!), while **Low-IF** nudges `f_IF` slightly above zero to dodge DC offsets and `1/f` noise — and **Direct-RF** skips analog mixing altogether with GS/s ADCs!",
+    "model": "In any quadrature (I/Q) receiver, imperfect matching between the I and Q gain paths (`epsilon = Delta A / A`) and LO quadrature phase error (`Delta_theta` in **radians**) leaks the negative-frequency image back onto the signal:\n\n`IRR ≈ -10 * log10((epsilon^2 + Delta_theta^2) / 4)`  (small-error approximation, `dB`)\n\nSummary tradeoffs:\n\n- **Zero-IF**: zero external image filter, minimal baseband ADC rate (`BW/2`), vulnerable to DC offset (LO self-mixing), `1/f` noise, and even-order `IIP2` rectification of strong AM blockers.\n- **Low-IF**: dodges DC and `1/f` noise via small `f_IF`, needs complex bandpass filtering and high `IRR` (`35–50 dB` calibrated).\n- **Superheterodyne**: highest selectivity and dynamic range, highest area/BOM cost.\n- **Direct-RF sampling**: maximum software flexibility, heavy clock jitter & GS/s ADC power demand.",
+    "worked_example": "Evaluate quadrature image rejection (small-error analytical model) with `2%` amplitude mismatch (`epsilon = 0.02`) and `1.5 deg` LO phase error (`Delta_theta = 1.5 * pi / 180 = 0.02618 rad`):\n\n`(epsilon^2 + Delta_theta^2) / 4 = (0.000400 + 0.000685) / 4 = 2.713e-4`\n\n**`IRR = -10 * log10(2.713e-4) = 35.7 dB`**. Reaching `50 dB` IRR without digital calibration would demand `< 0.45%` gain matching and `< 0.25 deg` phase accuracy simultaneously — almost impossible in raw CMOS!",
+    "misconceptions": "- Ignoring `IIP2` in zero-IF receivers because the circuit is \"differential\". Device mismatch inside the mixer switches creates finite `IIP2`, letting strong modulated out-of-band blockers self-rectify directly into DC/baseband interference.\n- Mixing up degrees and radians inside the `IRR` formula. `Delta_theta` **must be in radians** (`1 deg = 0.01745 rad`).",
+    "checkpoint": "If a quadrature receiver has zero gain mismatch (`epsilon = 0`) and `1.0 deg` (`0.01745 rad`) LO phase error, what is its ideal `IRR` in `dB`? (Answer: `-10*log10(0.01745^2 / 4) = -10*log10(7.615e-5) ≈ 41.2 dB`.)",
+    "frontier": "Modern wireless transceivers combine zero-IF / low-IF analog front ends with real-time digital I/Q imbalance, DC-offset, and `IIP2` background calibration loops — achieving `> 60 dB` effective IRR across PVT corners."
+   },
+   "checkpoint": {
+    "q": "If a quadrature receiver has zero gain mismatch (`epsilon = 0`) and `1.0 deg` (`0.01745 rad`) LO phase error, what is its ideal `IRR` in `dB`?",
+    "a": "`-10*log10(0.01745^2 / 4) = -10*log10(7.615e-5) ≈ 41.2 dB`."
+   },
+   "ai_assisted": {
+    "used": true,
+    "disclosure": "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
+   }
   }
  },
  "microCards": {
@@ -10521,7 +12771,10 @@ const SILICONPATH_LESSONS = {
     "pll.reference-spurs",
     "adc.snr-enob-metrics",
     "analog.single-stage-amplifiers",
-    "analog.noise-in-analog"
+    "analog.noise-in-analog",
+    "rf.landscape",
+    "rf.noise-figure-friis",
+    "rf.linearity-hd-iip3"
    ],
    "status": "reviewed",
    "symbols": [
@@ -10565,7 +12818,8 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.phase-noise-and-jitter",
     "pll.vco-phase-noise",
-    "pll.loop-bandwidth-tradeoff"
+    "pll.loop-bandwidth-tradeoff",
+    "rf.lo-phase-noise-mixing"
    ],
    "status": "reviewed",
    "symbols": [
@@ -10611,7 +12865,9 @@ const SILICONPATH_LESSONS = {
     "pll.fractional-n-sigma-delta",
     "pll.phase-noise-and-jitter",
     "adc.snr-enob-metrics",
-    "adc.modeling-verification"
+    "adc.modeling-verification",
+    "rf.mixers-downconversion",
+    "rf.linearity-hd-iip3"
    ],
    "status": "reviewed",
    "symbols": [
@@ -10856,7 +13112,9 @@ const SILICONPATH_LESSONS = {
     "pll.loop-bandwidth-tradeoff",
     "pll.phase-noise-and-jitter",
     "adc.sigma-delta-architecture",
-    "analog.noise-in-analog"
+    "analog.noise-in-analog",
+    "rf.noise-figure-friis",
+    "rf.lo-phase-noise-mixing"
    ],
    "status": "reviewed",
    "symbols": [
@@ -11136,7 +13394,8 @@ const SILICONPATH_LESSONS = {
     "pll.dco-design",
     "pll.tdc-fundamentals",
     "analog.mos-physics-biasing",
-    "analog.single-stage-amplifiers"
+    "analog.single-stage-amplifiers",
+    "rf.linearity-hd-iip3"
    ],
    "status": "reviewed",
    "symbols": [
@@ -11404,7 +13663,8 @@ const SILICONPATH_LESSONS = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.reference-spurs",
-    "analog.single-stage-amplifiers"
+    "analog.single-stage-amplifiers",
+    "rf.impedance-matching-smith"
    ],
    "status": "reviewed",
    "symbols": [
@@ -11496,7 +13756,8 @@ const SILICONPATH_LESSONS = {
     "adc.pipeline-architecture",
     "analog.mos-physics-biasing",
     "analog.single-stage-amplifiers",
-    "analog.gmid-methodology"
+    "analog.gmid-methodology",
+    "rf.lna-design"
    ],
    "status": "reviewed",
    "symbols": [
@@ -11598,7 +13859,8 @@ const SILICONPATH_LESSONS = {
     "pll.tdc-fundamentals",
     "adc.comparator-design",
     "analog.differential-pairs",
-    "analog.ota-and-opamp"
+    "analog.ota-and-opamp",
+    "rf.mixers-downconversion"
    ],
    "status": "reviewed",
    "symbols": [
@@ -11649,7 +13911,8 @@ const SILICONPATH_LESSONS = {
     "pll.dco-design",
     "adc.pipeline-architecture",
     "analog.single-stage-amplifiers",
-    "analog.current-mirrors"
+    "analog.current-mirrors",
+    "rf.lna-design"
    ],
    "status": "reviewed",
    "symbols": [
@@ -11829,7 +14092,9 @@ const SILICONPATH_LESSONS = {
     "pll.vco-phase-noise",
     "adc.sample-and-hold",
     "adc.low-power-iot",
-    "analog.noise-in-analog"
+    "analog.noise-in-analog",
+    "rf.noise-figure-friis",
+    "rf.lna-design"
    ],
    "status": "reviewed",
    "symbols": [
@@ -11879,7 +14144,8 @@ const SILICONPATH_LESSONS = {
     "pll.vco-phase-noise",
     "pll.phase-noise-and-jitter",
     "adc.low-power-iot",
-    "analog.noise-in-analog"
+    "analog.noise-in-analog",
+    "rf.transceiver-architectures"
    ],
    "status": "reviewed",
    "symbols": [
@@ -11922,7 +14188,10 @@ const SILICONPATH_LESSONS = {
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
-    "pll.dco-design"
+    "pll.dco-design",
+    "rf.passive-rlc-onchip",
+    "rf.lna-design",
+    "rf.power-amplifiers"
    ],
    "status": "reviewed",
    "symbols": [
@@ -11970,7 +14239,8 @@ const SILICONPATH_LESSONS = {
    "minutes": 6,
    "serves": [
     "pll.injection-locking",
-    "pll.vco-phase-noise"
+    "pll.vco-phase-noise",
+    "rf.lo-phase-noise-mixing"
    ],
    "status": "reviewed",
    "symbols": [
@@ -12051,7 +14321,8 @@ const SILICONPATH_LESSONS = {
    "minutes": 5,
    "serves": [
     "pll.dco-design",
-    "pll.vco-phase-noise"
+    "pll.vco-phase-noise",
+    "rf.passive-rlc-onchip"
    ],
    "status": "reviewed",
    "symbols": [
@@ -12594,7 +14865,8 @@ const SILICONPATH_LESSONS = {
     "pll.frontier-clocking",
     "adc.dac-and-reference",
     "adc.high-speed-gsps",
-    "analog.ldo-regulator"
+    "analog.ldo-regulator",
+    "rf.link-budget-system"
    ],
    "status": "reviewed",
    "symbols": [
@@ -12640,7 +14912,8 @@ const SILICONPATH_LESSONS = {
     "pll.dco-design",
     "adc.calibration-dnl-inl",
     "adc.frontier-converters",
-    "analog.layout-matching-pvt"
+    "analog.layout-matching-pvt",
+    "rf.frontier-mmwave"
    ],
    "status": "reviewed",
    "symbols": [
@@ -12687,7 +14960,8 @@ const SILICONPATH_LESSONS = {
     "adc.calibration-dnl-inl",
     "adc.dac-and-reference",
     "analog.current-mirrors",
-    "analog.layout-matching-pvt"
+    "analog.layout-matching-pvt",
+    "rf.transceiver-architectures"
    ],
    "status": "reviewed",
    "symbols": [
@@ -12778,7 +15052,9 @@ const SILICONPATH_LESSONS = {
     "pll.vco-phase-noise",
     "pll.modeling-verification",
     "adc.high-speed-gsps",
-    "analog.layout-matching-pvt"
+    "analog.layout-matching-pvt",
+    "rf.passive-rlc-onchip",
+    "rf.lna-design"
    ],
    "status": "reviewed",
    "symbols": [

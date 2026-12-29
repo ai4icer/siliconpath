@@ -1,0 +1,98 @@
+{
+  "id": "rf.lo-phase-noise-mixing",
+  "domain": "rf",
+  "stage": 50,
+  "title_zh": "倒易混频、阻塞与本振相位噪声预算",
+  "title_en": "Reciprocal Mixing, Blockers, and LO Phase Noise Budget",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.dbc-hz-psd",
+    "foundations.noise-psd-filtering",
+    "foundations.oscillation-barkhausen-startup"
+  ],
+  "symbols": [
+    { "symbol": "L(Delta f)", "meaning": "本振单边带相位噪声谱密度", "unit": "dBc/Hz" },
+    { "symbol": "P_blk", "meaning": "邻道强阻塞功率", "unit": "dBm" },
+    { "symbol": "P_sig", "meaning": "期望微弱信号功率", "unit": "dBm" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 铜管乐队在隔壁狂吹，你的本振“毛边”把鼓声全溅到了耳朵里",
+      "body": [
+        "哪怕邻道干扰 $P_{\\text{blk}}$ 乖乖站在偏离你 $\\Delta f = 3\\text{ MHz}$ 的频点上，只要本地振荡器（LO）不是一根无限细的数学谱线、而带着相位噪声裙边，**混频（频域卷积）就会把干扰的能量乘着本振毛边直接泼进你的有用信道**！这就是串联 RF 接收机与 PLL/VCO 的核心桥梁——**倒易混频（Reciprocal Mixing）**。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 倒易混频噪底与定点相噪反推公式",
+      "body": [
+        "阻塞干扰经倒易混频落入信道带宽 $\\text{BW}$ 内的等效噪声功率为：",
+        "$$P_{\\text{noise,rm}} = P_{\\text{blk}} + \\mathcal{L}(\\Delta f) + 10\\log_{10}(\\text{BW})$$",
+        "为守住最低解调信噪比 $\\text{SNR}_{\\text{req}}$（单算倒易混频项，工程上还须再留 $3\\text{–}6\\text{ dB}$ 热噪声裕量），LO 在频偏 $\\Delta f$ 处的单边带相噪必须满足：",
+        "$$\\mathcal{L}(\\Delta f) \\le P_{\\text{sig}} - P_{\\text{blk}} - \\text{SNR}_{\\text{req}} - 10\\log_{10}(\\text{BW})$$"
+      ],
+      "worked_example": {
+        "title": "例题 · 从阻塞指标反推 VCO 3 MHz 相噪门限",
+        "problem": "信道带宽 $\\text{BW} = 200\\text{ kHz}$（$10\\log_{10}\\text{BW} = 53.0\\text{ dB-Hz}$），弱信号 $P_{\\text{sig}} = -85.0\\text{ dBm}$，要求 $\\text{SNR}_{\\text{req}} = 12.0\\text{ dB}$，偏频 $3.0\\text{ MHz}$ 处有强阻塞 $P_{\\text{blk}} = -25.0\\text{ dBm}$。反推 $\\mathcal{L}(3\\text{ MHz})$。",
+        "solution": "$\\mathcal{L}(3\\text{ MHz}) \\le -85.0 - (-25.0) - 12.0 - 53.0 = \\mathbf{-125.0\\text{ dBc/Hz}}$。",
+        "remark": "由于 $3\\text{ MHz}$ 远超常规 $100\\text{–}500\\text{ kHz}$ 锁相环带宽，该指标几乎全部由 **PLL 卷里的自由运行 LC-VCO 谐振槽 $Q$ 值与功耗**独自扛起！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：只给 PLL 提“积分抖动”指标就够了吗？",
+      "items": [
+        {
+          "bait": "“我给 PLL 签了总积分抖动 < 200 fs（10 kHz–20 MHz），射频阻塞测试肯定能过！”",
+          "truth": "错！积分抖动主要决定带内调制 EVM，而**特定阻塞频偏处的定点单边带相噪 $\\mathcal{L}(\\Delta f)$**（例如 1 MHz / 3 MHz / 20 MHz）才决定倒易混频能不能顶住强邻道干扰；而且一旦泼进带内，数字滤波器永远无法把它再剔除。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "若期望信号 $P_{\\text{sig}} = -85\\text{ dBm}$、邻道阻塞 $P_{\\text{blk}} = -19\\text{ dBm}$（比上例强了 6 dB），其余条件不变（$\\text{BW}=200\\text{ kHz}, \\text{SNR}=12\\text{ dB}$），所需 LO 相噪门限是多少 dBc/Hz？",
+      "answer": -131,
+      "tolerance": 0.4,
+      "unit": "dBc/Hz",
+      "explanation": "阻塞升高 $+6\\text{ dB}$，本振相噪必须同步压低 $6\\text{ dB}$：$-125 - 6 = -131\\text{ dBc/Hz}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "在例题条件（$\\text{BW} = 200\\text{ kHz}$）下，若本振在 $3\\text{ MHz}$ 处 $\\mathcal{L} = -125\\text{ dBc/Hz}$ 且阻塞 $P_{\\text{blk}} = -25\\text{ dBm}$，落入带内的倒易混频噪声总功率是多少 dBm？",
+      "answer": -97,
+      "tolerance": 0.4,
+      "unit": "dBm",
+      "explanation": "$-25 + (-125) + 53 = -97\\text{ dBm}$，恰好比 $-85\\text{ dBm}$ 有用信号低 $12\\text{ dB}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "为什么后端的超高阶数字低通滤波器无法消除已经发生的倒易混频噪声？",
+      "options": [
+        "因为数字滤波器太慢",
+        "因为在混频卷积阶段，阻塞能量已经乘着本振相噪裙边落到了与有用信号完全重叠的频带内部",
+        "因为数字滤波器只滤奇数频点",
+        "因为会增大电源压降"
+      ],
+      "answer": 1,
+      "explanation": "一旦噪声进入有用信号通带内部，就与期望信号在频域彻底不可区分。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "当邻道阻塞位于频偏 $3\\text{ MHz}$ 而 PLL 环路带宽仅为 $200\\text{ kHz}$ 时，主要由哪部分电路决定 $\\mathcal{L}(3\\text{ MHz})$？",
+      "options": ["参考晶体本身", "自由运行 VCO 及其谐振槽品质因数 $Q$ 与功耗", "数字抽取滤波器", "ESD 保护管"],
+      "answer": 1,
+      "explanation": "远超环路带宽处 PLL 无法抑制 VCO 相噪，全靠 VCO 本身及干净电源支撑。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["rf.transceiver-architectures"]
+}

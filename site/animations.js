@@ -44,6 +44,11 @@
       title: "Sigma-Delta 调制与噪声整形仿真",
       subtitle: "1-bit 脉冲密度流、NTF (1−z⁻¹)^L 推噪与 OSR/ENOB 实时权衡",
     },
+    {
+      id: "rf-link-linearity",
+      title: "RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）仿真",
+      subtitle: "Friis 噪声系数、级联 IIP3、双音 IM3 3:1 斜率与无杂散动态范围",
+    },
   ];
 
   const activeCleanups = [];
@@ -471,7 +476,67 @@
     };
   }
 
-  const physics = { pllLockModel, phaseNoiseModel, samplingModel, sigmaDeltaModel };
+  function rfCascadeModel(opts) {
+    const o = opts || {};
+    const preLossDb = o.preLossDb != null ? o.preLossDb : 1.5;
+    const lnaGainDb = o.lnaGainDb != null ? o.lnaGainDb : 16.0;
+    const lnaNfDb = o.lnaNfDb != null ? o.lnaNfDb : 2.0;
+    const lnaIip3Dbm = o.lnaIip3Dbm != null ? o.lnaIip3Dbm : -2.0;
+    const mixerNfDb = o.mixerNfDb != null ? o.mixerNfDb : 11.0;
+    const mixerGainDb = o.mixerGainDb != null ? o.mixerGainDb : 6.0;
+    const mixerIip3Dbm = o.mixerIip3Dbm != null ? o.mixerIip3Dbm : 10.0;
+    const pinDbm = o.pinDbm != null ? o.pinDbm : -28.0;
+    const bwMhz = o.bwMhz != null ? o.bwMhz : 20.0;
+
+    const dbToLin = d => Math.pow(10, d / 10);
+    const linToDb = x => 10 * Math.log10(Math.max(x, 1e-30));
+
+    // Passive matched pre-filter at T0=290K: F0 = L0, G0 = 1/L0
+    const f0 = dbToLin(preLossDb);
+    const g0 = 1 / f0;
+    const f1 = dbToLin(lnaNfDb);
+    const g1 = dbToLin(lnaGainDb);
+    const f2 = dbToLin(mixerNfDb);
+
+    const nfFilterTerm = f0;
+    const nfLnaTerm = (f1 - 1) / g0;
+    const nfMixerTerm = (f2 - 1) / (g0 * g1);
+    const fTot = nfFilterTerm + nfLnaTerm + nfMixerTerm;
+    const nfTotDb = linToDb(fTot);
+
+    // Uncorrelated power-referred cascaded IIP3
+    const pIip3LnaMw = dbToLin(lnaIip3Dbm);
+    const pIip3MixerMw = dbToLin(mixerIip3Dbm);
+    const invLna = g0 / pIip3LnaMw;
+    const invMixer = (g0 * g1) / pIip3MixerMw;
+    const pIip3TotMw = 1 / (invLna + invMixer);
+    const iip3TotDbm = linToDb(pIip3TotMw);
+    const gTotDb = -preLossDb + lnaGainDb + mixerGainDb;
+    const oip3TotDbm = iip3TotDbm + gTotDb;
+    const p1dbTotDbm = iip3TotDbm - 9.6;
+
+    // Sensitivity noise floor & SFDR
+    const mdsDbm = -174.0 + 10 * Math.log10(bwMhz * 1e6) + nfTotDb;
+    const sfdrDb = (2 / 3) * (iip3TotDbm - mdsDbm);
+
+    // Output tone powers at pinDbm (small-signal cubic + smooth saturation)
+    const poutFundLinDbm = pinDbm + gTotDb;
+    const poutIm3Dbm = 3 * poutFundLinDbm - 2 * oip3TotDbm;
+    const compDb = 10 * Math.log10(1 + dbToLin(pinDbm - (p1dbTotDbm + 6.0)));
+    const poutFundDbm = poutFundLinDbm - compDb;
+    const im3RelDbc = poutFundLinDbm - poutIm3Dbm; // exact 2*(IIP3 - Pin)
+    const mixerDominatesIip3 = invMixer >= invLna;
+
+    return {
+      preLossDb, lnaGainDb, lnaNfDb, lnaIip3Dbm, mixerNfDb, mixerGainDb, mixerIip3Dbm, pinDbm, bwMhz,
+      fTot, nfTotDb, nfFilterTerm, nfLnaTerm, nfMixerTerm,
+      gTotDb, iip3TotDbm, oip3TotDbm, p1dbTotDbm,
+      mdsDbm, sfdrDb,
+      poutFundLinDbm, poutFundDbm, poutIm3Dbm, compDb, im3RelDbc, mixerDominatesIip3,
+    };
+  }
+
+  const physics = { pllLockModel, phaseNoiseModel, samplingModel, sigmaDeltaModel, rfCascadeModel };
 
   // Expose immediately for Node unit tests
   if (typeof module !== "undefined" && module.exports) {
@@ -2046,6 +2111,312 @@
     addResizeListener(draw);
   }
 
+  function mountRfCascade(host, meta) {
+    const state = {
+      lnaGainDb: 16,
+      pinDbm: -28,
+      lnaNfDb: 2.0,
+      mixerIip3Dbm: 10,
+      model: null,
+      phase: 0,
+      rafId: null,
+      lastTs: 0,
+    };
+
+    host.innerHTML = `<div class="anim-card">
+      <div class="anim-head">
+        <div>
+          <div class="anim-head-meta">
+            <span class="anim-badge-live">● 实时物理仿真</span>
+            <span class="anim-badge-sub">Friis 噪声级联 · 1:1 / 3:1 双音交调 · T = 290 K, BW = 20 MHz</span>
+          </div>
+          <h3>${meta.title || "RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）仿真"}</h3>
+          <p class="anim-desc">${meta.description || "拖动 LNA 增益与输入功率，直观感受“拉高增益压低混频器噪声，却让混频器先饱和拉垮 IIP3”的射频核心跷跷板。"}</p>
+        </div>
+      </div>
+      <div class="anim-presets">
+        <span class="anim-preset-lbl">典型工况：</span>
+        <button type="button" class="anim-preset-btn active" data-preset="bal">均衡接收机 (G=16dB)</button>
+        <button type="button" class="anim-preset-btn" data-preset="hg">高增益低噪 (G=24dB)</button>
+        <button type="button" class="anim-preset-btn" data-preset="hl">低增益高线性 (G=8dB)</button>
+        <button type="button" class="anim-preset-btn" data-preset="ov">强双音过载 (−12dBm)</button>
+      </div>
+      <div class="anim-kpis" data-kpis></div>
+      <div class="anim-canvas-wrap" data-canvas-wrap>
+        <canvas data-canvas></canvas>
+      </div>
+      <div class="anim-controls">
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">LNA 增益 <i>G₁</i></span>
+          <input type="range" min="4" max="28" step="1" value="${state.lnaGainDb}" data-in="g1">
+          <span class="anim-ctrl-val" data-val="g1">${state.lnaGainDb} dB</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">双音输入 <i>P_in</i></span>
+          <input type="range" min="-60" max="-5" step="1" value="${state.pinDbm}" data-in="pin">
+          <span class="anim-ctrl-val" data-val="pin">${state.pinDbm} dBm</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">LNA 噪声 <i>NF₁</i></span>
+          <input type="range" min="0.8" max="6.0" step="0.2" value="${state.lnaNfDb}" data-in="nf1">
+          <span class="anim-ctrl-val" data-val="nf1">${state.lnaNfDb.toFixed(1)} dB</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">混频 IIP3 <i>IIP3₂</i></span>
+          <input type="range" min="0" max="22" step="1" value="${state.mixerIip3Dbm}" data-in="m3">
+          <span class="anim-ctrl-val" data-val="m3">${state.mixerIip3Dbm >= 0 ? "+" : ""}${state.mixerIip3Dbm} dBm</span>
+        </label>
+      </div>
+      <div class="anim-footnote">注：含 1.5 dB 前级滤波器损耗、LNA IIP3 = −2 dBm、混频器 G₂ = 6 dB / NF₂ = 11 dB，按无相关三次非线性功率级联模型估算（非硅测数据）。</div>
+    </div>`;
+
+    const wrap = host.querySelector("[data-canvas-wrap]");
+    const canvas = host.querySelector("[data-canvas]");
+    const kpiEl = host.querySelector("[data-kpis]");
+
+    function recompute() {
+      state.model = rfCascadeModel({
+        preLossDb: 1.5,
+        lnaGainDb: state.lnaGainDb,
+        lnaNfDb: state.lnaNfDb,
+        lnaIip3Dbm: -2.0,
+        mixerNfDb: 11.0,
+        mixerGainDb: 6.0,
+        mixerIip3Dbm: state.mixerIip3Dbm,
+        pinDbm: state.pinDbm,
+        bwMhz: 20.0,
+      });
+      const m = state.model;
+      kpiEl.innerHTML = [
+        ["级联总 NF", `${m.nfTotDb.toFixed(2)} dB`, m.nfTotDb <= 4.6 ? "ok" : (m.nfTotDb >= 6.5 ? "bad" : "warn")],
+        ["级联总 IIP3", `${m.iip3TotDbm >= 0 ? "+" : ""}${m.iip3TotDbm.toFixed(2)} dBm`, m.iip3TotDbm >= -6 ? "ok" : "warn"],
+        ["灵敏度底噪 MDS", `${m.mdsDbm.toFixed(1)} dBm`, ""],
+        ["SFDR 动态范围", `${m.sfdrDb.toFixed(1)} dB`, m.sfdrDb >= 62 ? "ok" : ""],
+        ["IM3 抑制比", `${m.im3RelDbc.toFixed(1)} dBc`, m.im3RelDbc >= 40 ? "ok" : (m.im3RelDbc < 20 ? "bad" : "warn")],
+      ].map(([k, v, cls]) => `<div class="anim-kpi ${cls}"><span>${k}</span><b>${v}</b></div>`).join("");
+    }
+
+    function draw() {
+      const m = state.model;
+      const cw = containerWidth(wrap, 740);
+      const compact = cw < 620;
+      const ch = compact ? 420 : 320;
+      const { ctx, w, h } = setupCanvas(canvas, cw, ch);
+      ctx.clearRect(0, 0, w, h);
+
+      const leftW = compact ? w : Math.round(w * 0.49);
+      const rightX = compact ? 0 : leftW + 10;
+      const rightW = compact ? w : w - rightX;
+
+      // --- Left Panel: Two-Tone RF/IF Output Spectrum ---
+      const lPadL = 46, lPadR = 14, lTop = 30, lH = compact ? 156 : 244;
+      const lPW = leftW - lPadL - lPadR;
+      const minD = m.mdsDbm + m.gTotDb - 14;
+      const maxD = Math.max(m.oip3TotDbm + 4, m.poutFundLinDbm + 10);
+      const toYs = db => lTop + lH - Math.max(0, Math.min(1, (db - minD) / (maxD - minD))) * lH;
+
+      drawBox(ctx, lPadL, lTop, lPW, lH, PAL.paper);
+      niceText(ctx, "输出双音交调频谱 (dBm)", lPadL, lTop - 10, {
+        font: "700 11.5px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      const outFloorDbm = m.mdsDbm + m.gTotDb;
+      const yFloor = toYs(outFloorDbm);
+      ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.fillRect(lPadL, yFloor, lPW, lTop + lH - yFloor);
+      // Shimmering noise floor
+      ctx.strokeStyle = PAL.slate;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const xx = lPadL + (i / 48) * lPW;
+        const jit = Math.sin(i * 1.9 + state.phase * 4) * 1.4 + Math.cos(i * 3.1 - state.phase * 2.5) * 1.1;
+        const yy = Math.min(lTop + lH - 2, Math.max(lTop + 2, yFloor + jit));
+        if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+      niceText(ctx, `输出噪底 ${outFloorDbm.toFixed(0)} dBm`, lPadL + 6, Math.max(lTop + 14, yFloor + 12), {
+        font: "600 9.1px sans-serif", color: PAL.muted,
+      });
+
+      // Y ticks
+      for (let i = 0; i <= 4; i++) {
+        const db = minD + ((maxD - minD) * i) / 4;
+        const yy = toYs(db);
+        ctx.strokeStyle = PAL.grid; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(lPadL, yy); ctx.lineTo(lPadL + lPW, yy); ctx.stroke();
+        niceText(ctx, db.toFixed(0), lPadL - 5, yy + 3.5, { align: "right", font: "9.8px sans-serif" });
+      }
+
+      // Draw 4 tones: 2f1-f2, f1, f2, 2f2-f1
+      const tones = [
+        { u: 0.22, db: m.poutIm3Dbm, col: PAL.accent2, lbl: "IM3\n2f₁−f₂", w: 4 },
+        { u: 0.41, db: m.poutFundDbm, col: PAL.accent, lbl: "f₁", w: 5.5 },
+        { u: 0.59, db: m.poutFundDbm, col: PAL.accent, lbl: "f₂", w: 5.5 },
+        { u: 0.78, db: m.poutIm3Dbm, col: PAL.accent2, lbl: "IM3\n2f₂−f₁", w: 4 },
+      ];
+      tones.forEach(t => {
+        const x = lPadL + t.u * lPW;
+        const y = toYs(Math.max(t.db, minD));
+        ctx.strokeStyle = t.col;
+        ctx.lineWidth = t.w;
+        ctx.beginPath(); ctx.moveTo(x, lTop + lH); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = t.col;
+        ctx.beginPath(); ctx.arc(x, y, t.w * 0.65, 0, Math.PI * 2); ctx.fill();
+        niceText(ctx, t.lbl.replace("\n", " "), x, lTop + lH + 15, { align: "center", font: "700 9.4px sans-serif", color: t.col });
+      });
+
+      // ΔP bracket between fund and IM3
+      const yF = toYs(m.poutFundDbm);
+      const yI = toYs(Math.max(m.poutIm3Dbm, minD + 2));
+      if (m.im3RelDbc > 3) {
+        const bx = lPadL + 0.89 * lPW;
+        ctx.strokeStyle = PAL.ok; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(bx, yF); ctx.lineTo(bx, yI); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx - 4, yF); ctx.lineTo(bx + 4, yF); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx - 4, yI); ctx.lineTo(bx + 4, yI); ctx.stroke();
+        niceText(ctx, `ΔP ${m.im3RelDbc.toFixed(0)}dB`, bx - 6, Math.max(lTop + 14, (yF + yI) / 2), {
+          align: "right", font: "700 9.4px sans-serif", color: PAL.ok,
+        });
+      }
+      niceText(ctx, `主导 IIP3 瓶颈：${m.mixerDominatesIip3 ? "混频器" : "LNA"}`, lPadL + lPW / 2, lTop + lH + 31, {
+        align: "center", font: "600 9.8px -apple-system, 'Noto Sans CJK SC', sans-serif", color: m.mixerDominatesIip3 ? PAL.accent2 : PAL.accent,
+      });
+
+      // --- Right Panel: 1:1 Fundamental vs 3:1 IM3 Intercept Plot ---
+      const rPadL = rightX + 46, rPadR = 16, rTop = compact ? 228 : 30, rH = compact ? 154 : 244;
+      const rPW = rightW - 62;
+      const xMin = -65, xMax = Math.max(15, Math.ceil(m.iip3TotDbm + 10));
+      const yMin = -80, yMax = Math.max(30, Math.ceil(m.oip3TotDbm + 12));
+      const toXr = p => rPadL + ((p - xMin) / (xMax - xMin)) * rPW;
+      const toYr = p => rTop + rH - ((p - yMin) / (yMax - yMin)) * rH;
+
+      drawBox(ctx, rPadL, rTop, rPW, rH, PAL.paper);
+      niceText(ctx, "P_out vs P_in：1:1 基波与 3:1 IM3 截距", rPadL, rTop - 10, {
+        font: "700 11.5px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      // Grid
+      for (let p = -60; p <= xMax; p += 20) {
+        const xx = toXr(p);
+        ctx.strokeStyle = PAL.grid; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(xx, rTop); ctx.lineTo(xx, rTop + rH); ctx.stroke();
+        niceText(ctx, `${p}`, xx, rTop + rH + 14, { align: "center", font: "9.4px sans-serif" });
+      }
+      for (let p = -60; p <= yMax; p += 30) {
+        const yy = toYr(p);
+        ctx.strokeStyle = PAL.grid; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(rPadL, yy); ctx.lineTo(rPadL + rPW, yy); ctx.stroke();
+        niceText(ctx, `${p}`, rPadL - 5, yy + 3.5, { align: "right", font: "9.4px sans-serif" });
+      }
+      niceText(ctx, "输入功率 P_in (dBm/tone)", rPadL + rPW / 2, rTop + rH + 31, {
+        align: "center", font: "600 9.8px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.inkSoft,
+      });
+
+      // Clip plotting area
+      ctx.save();
+      ctx.beginPath(); ctx.rect(rPadL, rTop, rPW, rH); ctx.clip();
+
+      // Linear 1:1 extrapolated fundamental (dashed blue)
+      ctx.strokeStyle = "rgba(11,107,203,0.45)"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(toXr(xMin), toYr(xMin + m.gTotDb)); ctx.lineTo(toXr(xMax), toYr(xMax + m.gTotDb)); ctx.stroke();
+      // Actual compressed fundamental (solid blue)
+      ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.3; ctx.setLineDash([]);
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const pi = xMin + ((xMax - xMin) * i) / 80;
+        const po = pi + m.gTotDb - 10 * Math.log10(1 + Math.pow(10, (pi - (m.p1dbTotDbm + 6.0)) / 10));
+        if (i === 0) ctx.moveTo(toXr(pi), toYr(po)); else ctx.lineTo(toXr(pi), toYr(po));
+      }
+      ctx.stroke();
+
+      // 3:1 IM3 line (orange)
+      ctx.strokeStyle = PAL.accent2; ctx.lineWidth = 2.0; ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      ctx.moveTo(toXr(xMin), toYr(3 * (xMin + m.gTotDb) - 2 * m.oip3TotDbm));
+      ctx.lineTo(toXr(xMax), toYr(3 * (xMax + m.gTotDb) - 2 * m.oip3TotDbm));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Operating point cursor
+      const cx = toXr(m.pinDbm);
+      ctx.strokeStyle = "rgba(21,128,61,0.45)"; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(cx, rTop); ctx.lineTo(cx, rTop + rH); ctx.stroke();
+      ctx.fillStyle = PAL.accent; ctx.beginPath(); ctx.arc(cx, toYr(m.poutFundDbm), 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = PAL.accent2; ctx.beginPath(); ctx.arc(cx, toYr(m.poutIm3Dbm), 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // IIP3/OIP3 intercept marker
+      const ix = toXr(m.iip3TotDbm), iy = toYr(m.oip3TotDbm);
+      ctx.fillStyle = PAL.ok; ctx.beginPath(); ctx.arc(ix, iy, 5, 0, Math.PI * 2); ctx.fill();
+      const lblX = Math.min(rPadL + rPW - 58, Math.max(rPadL + 6, ix - 22));
+      const lblY = Math.max(rTop + 16, iy - 10);
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.fillRect(lblX - 2, lblY - 9, 56, 12);
+      niceText(ctx, `IIP3 ${m.iip3TotDbm.toFixed(1)}`, lblX, lblY, {
+        font: "700 9.4px sans-serif", color: PAL.ok,
+      });
+
+      // MDS horizontal line
+      ctx.strokeStyle = PAL.slate; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+      const ym = toYr(outFloorDbm);
+      ctx.beginPath(); ctx.moveTo(rPadL, ym); ctx.lineTo(rPadL + rPW, ym); ctx.stroke();
+      ctx.restore();
+
+      niceText(ctx, "1:1 基波", rPadL + 8, rTop + 15, { font: "700 9.4px sans-serif", color: PAL.accent });
+      niceText(ctx, "3:1 IM3", rPadL + 60, rTop + 15, { font: "700 9.4px sans-serif", color: PAL.accent2 });
+    }
+
+    function tick(ts) {
+      if (!state.lastTs) state.lastTs = ts;
+      const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+      state.lastTs = ts;
+      state.phase += dt;
+      draw();
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function syncInputs() {
+      host.querySelector('[data-in="g1"]').value = state.lnaGainDb;
+      host.querySelector('[data-in="pin"]').value = state.pinDbm;
+      host.querySelector('[data-in="nf1"]').value = state.lnaNfDb;
+      host.querySelector('[data-in="m3"]').value = state.mixerIip3Dbm;
+      host.querySelector('[data-val="g1"]').textContent = `${state.lnaGainDb} dB`;
+      host.querySelector('[data-val="pin"]').textContent = `${state.pinDbm} dBm`;
+      host.querySelector('[data-val="nf1"]').textContent = `${state.lnaNfDb.toFixed(1)} dB`;
+      host.querySelector('[data-val="m3"]').textContent = `${state.mixerIip3Dbm >= 0 ? "+" : ""}${state.mixerIip3Dbm} dBm`;
+    }
+
+    [["g1", "lnaGainDb"], ["pin", "pinDbm"], ["nf1", "lnaNfDb"], ["m3", "mixerIip3Dbm"]].forEach(([k, prop]) => {
+      host.querySelector(`[data-in="${k}"]`).addEventListener("input", e => {
+        state[prop] = Number(e.target.value);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    const presets = {
+      bal: { lnaGainDb: 16, pinDbm: -28, lnaNfDb: 2.0, mixerIip3Dbm: 10 },
+      hg: { lnaGainDb: 24, pinDbm: -28, lnaNfDb: 1.4, mixerIip3Dbm: 10 },
+      hl: { lnaGainDb: 8, pinDbm: -28, lnaNfDb: 2.0, mixerIip3Dbm: 14 },
+      ov: { lnaGainDb: 16, pinDbm: -12, lnaNfDb: 2.0, mixerIip3Dbm: 10 },
+    };
+    host.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = presets[btn.getAttribute("data-preset")];
+        if (!p) return;
+        Object.assign(state, p);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b === btn));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    recompute();
+    draw();
+    state.rafId = requestAnimationFrame(tick);
+    activeCleanups.push(() => { if (state.rafId) cancelAnimationFrame(state.rafId); });
+    addResizeListener(draw);
+  }
+
   function mount(host, animId, opts) {
     if (!host) return false;
     const meta = opts || {};
@@ -2053,6 +2424,7 @@
     if (animId === "phase-noise-bw") { mountPhaseNoiseBw(host, meta); return true; }
     if (animId === "sampling-quantization") { mountSamplingQuant(host, meta); return true; }
     if (animId === "sigma-delta-shaping") { mountSigmaDelta(host, meta); return true; }
+    if (animId === "rf-link-linearity") { mountRfCascade(host, meta); return true; }
     return false;
   }
 

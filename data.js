@@ -1996,6 +1996,517 @@ const SILICONPATH_DATA = {
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 3
    }
+  },
+  {
+   "id": "rf.frontier-mmwave",
+   "domain": "rf",
+   "stage": 100,
+   "title_en": "Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF",
+   "title_zh": "毫米波相控阵、Doherty 与数字辅助射频前沿",
+   "status": "draft",
+   "file": "content/rf/frontier-mmwave.md",
+   "prereqs": [
+    {
+     "id": "rf.link-budget-system",
+     "type": "hard"
+    },
+    {
+     "id": "pll.frontier-clocking",
+     "type": "soft"
+    },
+    {
+     "id": "adc.high-speed-gsps",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "N_elem",
+     "meaning": "Number of array elements",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "EIRP",
+     "meaning": "Equivalent isotropically radiated power",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "G_array",
+     "meaning": "Receive array SNR gain",
+     "unit": "dB"
+    }
+   ],
+   "checkpoint": {
+    "q": "If you double a phased array from `16` to `32` identical elements (same `P_elem` and `G_ant`), by how many `dB` do ideal TX `EIRP` and ideal RX SNR gain increase?",
+    "a": "TX `EIRP` increases by `+6.0 dB`; RX SNR gain increases by `+3.0 dB`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "rf.impedance-matching-smith",
+   "domain": "rf",
+   "stage": 1,
+   "title_en": "Impedance Matching, S-Parameters, and the Smith Chart",
+   "title_zh": "阻抗匹配、S 参数与史密斯圆图",
+   "status": "draft",
+   "file": "content/rf/impedance-matching-smith.md",
+   "prereqs": [
+    {
+     "id": "rf.landscape",
+     "type": "soft"
+    },
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "Gamma",
+     "meaning": "Voltage reflection coefficient",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "S_11",
+     "meaning": "Input return loss / reflection",
+     "unit": "dB"
+    },
+    {
+     "symbol": "Q_m",
+     "meaning": "Matching network quality factor",
+     "unit": "dimensionless"
+    }
+   ],
+   "checkpoint": {
+    "q": "An antenna presents `Z_in = 75 Ohm` to a `50 Ohm` feedline. What is the reflection coefficient `Gamma` and return loss `|S_11|` in `dB`?",
+    "a": "`Gamma = (75-50)/(75+50) = 0.20`, `|S_11| = 20*log10(0.20) = -14.0 dB`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "rf.landscape",
+   "domain": "rf",
+   "stage": 0,
+   "title_en": "RF Front-End Landscape and Transceiver Metrics",
+   "title_zh": "RF 前端全景与收发机指标地图",
+   "status": "draft",
+   "file": "content/rf/landscape.md",
+   "prereqs": [],
+   "symbols": [
+    {
+     "symbol": "f_c",
+     "meaning": "Carrier frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "NF",
+     "meaning": "Noise figure",
+     "unit": "dB"
+    },
+    {
+     "symbol": "IIP3",
+     "meaning": "Input-referred third-order intercept point",
+     "unit": "dBm"
+    }
+   ],
+   "checkpoint": {
+    "q": "At `T = 290 K`, if a receiver has `BW = 1 MHz`, `NF = 6.0 dB`, and requires `SNR_min = 12.0 dB`, what is its theoretical sensitivity `P_sens` in `dBm`?",
+    "a": "`-174 + 60 + 6 + 12 = -96.0 dBm`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "rf.linearity-hd-iip3",
+   "domain": "rf",
+   "stage": 10,
+   "title_en": "Nonlinearity, P1dB, and IIP3",
+   "title_zh": "非线性、1 dB 压缩点与三阶交调 IIP3",
+   "status": "draft",
+   "file": "content/rf/linearity-hd-iip3.md",
+   "prereqs": [
+    {
+     "id": "rf.impedance-matching-smith",
+     "type": "hard"
+    },
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "P_1dB",
+     "meaning": "Input 1-dB compression point",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "IIP3",
+     "meaning": "Input third-order intercept point",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "SFDR",
+     "meaning": "Spurious-free dynamic range",
+     "unit": "dB"
+    }
+   ],
+   "checkpoint": {
+    "q": "If raising both input tones by `+3 dB` keeps an RF amplifier well below compression, by how many `dB` does the `IM3` output power rise, and by how many `dB` does the relative margin `P_fund - P_IM3` shrink?",
+    "a": "`IM3` rises by `+9 dB`; relative margin shrinks by `9 - 3 = 6 dB`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "rf.link-budget-system",
+   "domain": "rf",
+   "stage": 100,
+   "title_en": "RF Link Budget, EVM, and End-to-End Co-Design",
+   "title_zh": "射频链路预算、EVM 与端到端收发协同",
+   "status": "draft",
+   "file": "content/rf/link-budget-system.md",
+   "prereqs": [
+    {
+     "id": "rf.transceiver-architectures",
+     "type": "hard"
+    },
+    {
+     "id": "rf.power-amplifiers",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "FSPL",
+     "meaning": "Free-space path loss",
+     "unit": "dB"
+    },
+    {
+     "symbol": "EVM",
+     "meaning": "Error vector magnitude",
+     "unit": "%"
+    },
+    {
+     "symbol": "IIP3_tot",
+     "meaning": "Cascaded input IIP3",
+     "unit": "dBm"
+    }
+   ],
+   "checkpoint": {
+    "q": "In a two-stage cascade (LNA `G_1 = 10 dB`, `IIP3_1 = +5 dBm`; Mixer `IIP3_2 = +5 dBm`), which stage dominates the total `IIP3`?",
+    "a": "The mixer! Its input-referred intercept is `5 - 10 = -5 dBm`, `10 dB` lower than the LNA."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "rf.lna-design",
+   "domain": "rf",
+   "stage": 10,
+   "title_en": "Low-Noise Amplifiers and Inductive Source Degeneration",
+   "title_zh": "低噪声放大器（LNA）与源极电感退化",
+   "status": "draft",
+   "file": "content/rf/lna-design.md",
+   "prereqs": [
+    {
+     "id": "rf.noise-figure-friis",
+     "type": "hard"
+    },
+    {
+     "id": "rf.passive-rlc-onchip",
+     "type": "hard"
+    },
+    {
+     "id": "analog.single-stage-amplifiers",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "L_s",
+     "meaning": "Source degeneration inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "L_g",
+     "meaning": "Gate matching inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "Z_in",
+     "meaning": "Input impedance",
+     "unit": "Ohm"
+    }
+   ],
+   "checkpoint": {
+    "q": "In a `50 Ohm` inductively degenerated LNA, if `g_m = 20 mS` and `C_gs = 160 fF`, what source inductance `L_s` is needed to hit `Re(Z_in) = 50 Ohm`?",
+    "a": "`L_s = 50 * 160e-15 / 0.020 = 0.40 nH`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "rf.lo-phase-noise-mixing",
+   "domain": "rf",
+   "stage": 50,
+   "title_en": "Reciprocal Mixing, Blockers, and LO Phase Noise Budget",
+   "title_zh": "倒易混频、阻塞与本振相位噪声预算",
+   "status": "draft",
+   "file": "content/rf/lo-phase-noise-mixing.md",
+   "prereqs": [
+    {
+     "id": "rf.mixers-downconversion",
+     "type": "hard"
+    },
+    {
+     "id": "pll.vco-phase-noise",
+     "type": "soft"
+    },
+    {
+     "id": "pll.loop-bandwidth-tradeoff",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "L(Delta f)",
+     "meaning": "SSB LO phase noise density",
+     "unit": "dBc/Hz"
+    },
+    {
+     "symbol": "P_blk",
+     "meaning": "Adjacent blocker power",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "P_sig",
+     "meaning": "Desired weak signal power",
+     "unit": "dBm"
+    }
+   ],
+   "checkpoint": {
+    "q": "If the blocker power `P_blk` increases by `+6 dB` while `P_sig`, `BW`, and `SNR_req` stay fixed, how must the required LO phase noise `L(Delta f)` change?",
+    "a": "It must become `6 dB` lower / cleaner, e.g. from `-125` to `-131 dBc/Hz`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "rf.mixers-downconversion",
+   "domain": "rf",
+   "stage": 50,
+   "title_en": "Mixers, Image Problem, and LO Drive",
+   "title_zh": "混频器、镜像干扰与本振驱动",
+   "status": "draft",
+   "file": "content/rf/mixers-downconversion.md",
+   "prereqs": [
+    {
+     "id": "rf.lna-design",
+     "type": "hard"
+    },
+    {
+     "id": "rf.linearity-hd-iip3",
+     "type": "hard"
+    },
+    {
+     "id": "analog.differential-pairs",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "A_c",
+     "meaning": "Voltage conversion gain",
+     "unit": "dB"
+    },
+    {
+     "symbol": "f_IM",
+     "meaning": "Image frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "f_IF",
+     "meaning": "Intermediate frequency",
+     "unit": "Hz"
+    }
+   ],
+   "checkpoint": {
+    "q": "A heterodyne receiver tunes to `f_RF = 5.20 GHz` with high-side LO injection `f_LO = 5.50 GHz`. What are `f_IF` and the image frequency `f_IM`?",
+    "a": "`f_IF = 300 MHz`, `f_IM = 5.50 + 0.30 = 5.80 GHz`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "rf.noise-figure-friis",
+   "domain": "rf",
+   "stage": 10,
+   "title_en": "Noise Figure and Friis Cascade Budget",
+   "title_zh": "噪声系数与 Friis 级联预算",
+   "status": "draft",
+   "file": "content/rf/noise-figure-friis.md",
+   "prereqs": [
+    {
+     "id": "rf.impedance-matching-smith",
+     "type": "hard"
+    },
+    {
+     "id": "analog.noise-in-analog",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "F",
+     "meaning": "Linear noise factor",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "NF",
+     "meaning": "Noise figure in decibels",
+     "unit": "dB"
+    },
+    {
+     "symbol": "G_1",
+     "meaning": "Stage 1 available power gain",
+     "unit": "dB"
+    }
+   ],
+   "checkpoint": {
+    "q": "If a `2.0 dB` passive switch precedes a `3.0 dB` LNA (with no other stages), what is the exact cascaded noise figure?",
+    "a": "`NF_tot = 2.0 + 3.0 = 5.0 dB`, because `F_tot = L + (F_2 - 1)*L = L*F_2`, which adds in `dB`!"
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "rf.passive-rlc-onchip",
+   "domain": "rf",
+   "stage": 10,
+   "title_en": "On-Chip Spiral Inductors, Transformers, and Q",
+   "title_zh": "片上螺旋电感、变压器与无源品质因数 Q",
+   "status": "draft",
+   "file": "content/rf/passive-rlc-onchip.md",
+   "prereqs": [
+    {
+     "id": "rf.impedance-matching-smith",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "Q_L",
+     "meaning": "Inductor quality factor",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "R_p",
+     "meaning": "Equivalent parallel tank resistance",
+     "unit": "Ohm"
+    },
+    {
+     "symbol": "f_SR",
+     "meaning": "Self-resonant frequency",
+     "unit": "Hz"
+    }
+   ],
+   "checkpoint": {
+    "q": "An inductor has `L = 1.0 nH` and `R_s = 2.0 Ohm` at `f_0 = 5.0 GHz`. Estimate `Q_L` and `R_p`.",
+    "a": "`omega_0 L = 2*pi*5e9*1e-9 = 31.42 Ohm`, `Q_L ≈ 15.7`, `R_p = 2*(1 + 15.7^2) ≈ 495 Ohm`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "rf.power-amplifiers",
+   "domain": "rf",
+   "stage": 50,
+   "title_en": "RF Power Amplifiers: Classes, Efficiency, and Load-Pull",
+   "title_zh": "射频功率放大器（PA）：类别、效率与负载牵引",
+   "status": "draft",
+   "file": "content/rf/power-amplifiers.md",
+   "prereqs": [
+    {
+     "id": "rf.linearity-hd-iip3",
+     "type": "hard"
+    },
+    {
+     "id": "rf.passive-rlc-onchip",
+     "type": "hard"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "eta_D",
+     "meaning": "Drain efficiency",
+     "unit": "%"
+    },
+    {
+     "symbol": "PAE",
+     "meaning": "Power-added efficiency",
+     "unit": "%"
+    },
+    {
+     "symbol": "R_opt",
+     "meaning": "Optimal load-line resistance",
+     "unit": "Ohm"
+    }
+   ],
+   "checkpoint": {
+    "q": "An ideal Class-B PA peaks at `78.5%` efficiency at full swing. What is its efficiency at `6 dB` power back-off (half the output voltage swing)?",
+    "a": "`78.5% / 2 = 39.3%`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
+  },
+  {
+   "id": "rf.transceiver-architectures",
+   "domain": "rf",
+   "stage": 50,
+   "title_en": "Transceiver Architectures: Direct-Conversion, Low-IF, and Direct-RF",
+   "title_zh": "收发机系统架构：零中频、低中频与直接射频采样",
+   "status": "draft",
+   "file": "content/rf/transceiver-architectures.md",
+   "prereqs": [
+    {
+     "id": "rf.mixers-downconversion",
+     "type": "hard"
+    },
+    {
+     "id": "rf.lo-phase-noise-mixing",
+     "type": "hard"
+    },
+    {
+     "id": "adc.snr-enob-metrics",
+     "type": "soft"
+    }
+   ],
+   "symbols": [
+    {
+     "symbol": "IIP2",
+     "meaning": "Input second-order intercept point",
+     "unit": "dBm"
+    },
+    {
+     "symbol": "IRR",
+     "meaning": "Image rejection ratio",
+     "unit": "dB"
+    },
+    {
+     "symbol": "epsilon",
+     "meaning": "Relative I/Q gain mismatch",
+     "unit": "dimensionless"
+    }
+   ],
+   "checkpoint": {
+    "q": "If a quadrature receiver has zero gain mismatch (`epsilon = 0`) and `1.0 deg` (`0.01745 rad`) LO phase error, what is its ideal `IRR` in `dB`?",
+    "a": "`-10*log10(0.01745^2 / 4) = -10*log10(7.615e-5) ≈ 41.2 dB`."
+   },
+   "has_full_lesson": true,
+   "book_anchor": null
   }
  ],
  "micro": [
@@ -2048,7 +2559,10 @@ const SILICONPATH_DATA = {
     "pll.reference-spurs",
     "adc.snr-enob-metrics",
     "analog.single-stage-amplifiers",
-    "analog.noise-in-analog"
+    "analog.noise-in-analog",
+    "rf.landscape",
+    "rf.noise-figure-friis",
+    "rf.linearity-hd-iip3"
    ],
    "checkpoint": {
     "q": "Power drops 40 mW to 10 mW in a 50 ohm system. Change in dB?",
@@ -2066,7 +2580,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.phase-noise-and-jitter",
     "pll.vco-phase-noise",
-    "pll.loop-bandwidth-tradeoff"
+    "pll.loop-bandwidth-tradeoff",
+    "rf.lo-phase-noise-mixing"
    ],
    "checkpoint": {
     "q": "L = -90 dBc/Hz flat across 1 MHz. Integrated noise in dBc?",
@@ -2086,7 +2601,9 @@ const SILICONPATH_DATA = {
     "pll.fractional-n-sigma-delta",
     "pll.phase-noise-and-jitter",
     "adc.snr-enob-metrics",
-    "adc.modeling-verification"
+    "adc.modeling-verification",
+    "rf.mixers-downconversion",
+    "rf.linearity-hd-iip3"
    ],
    "checkpoint": {
     "q": "f_c = 50 MHz, f_m = 1 MHz. First sidebands?",
@@ -2186,7 +2703,9 @@ const SILICONPATH_DATA = {
     "pll.loop-bandwidth-tradeoff",
     "pll.phase-noise-and-jitter",
     "adc.sigma-delta-architecture",
-    "analog.noise-in-analog"
+    "analog.noise-in-analog",
+    "rf.noise-figure-friis",
+    "rf.lo-phase-noise-mixing"
    ],
    "checkpoint": {
     "q": "S_x = 8e-10 V^2/Hz, |H| = 2. S_y?",
@@ -2305,7 +2824,8 @@ const SILICONPATH_DATA = {
     "pll.dco-design",
     "pll.tdc-fundamentals",
     "analog.mos-physics-biasing",
-    "analog.single-stage-amplifiers"
+    "analog.single-stage-amplifiers",
+    "rf.linearity-hd-iip3"
    ],
    "checkpoint": {
     "q": "f(x) = x^3 + 2x at X_0 = 2: slope?",
@@ -2417,7 +2937,8 @@ const SILICONPATH_DATA = {
    "serves": [
     "pll.cp-pll-architecture",
     "pll.reference-spurs",
-    "analog.single-stage-amplifiers"
+    "analog.single-stage-amplifiers",
+    "rf.impedance-matching-smith"
    ],
    "checkpoint": {
     "q": "V_th = 3.0 V, R_th = 300 ohm, R_L = 300 ohm. V_L?",
@@ -2457,7 +2978,8 @@ const SILICONPATH_DATA = {
     "adc.pipeline-architecture",
     "analog.mos-physics-biasing",
     "analog.single-stage-amplifiers",
-    "analog.gmid-methodology"
+    "analog.gmid-methodology",
+    "rf.lna-design"
    ],
    "checkpoint": {
     "q": "I_D = 200 uA, V_OV = 0.25 V, lambda = 0.1 /V. g_m and r_o?",
@@ -2497,7 +3019,8 @@ const SILICONPATH_DATA = {
     "pll.tdc-fundamentals",
     "adc.comparator-design",
     "analog.differential-pairs",
-    "analog.ota-and-opamp"
+    "analog.ota-and-opamp",
+    "rf.mixers-downconversion"
    ],
    "checkpoint": {
     "q": "g_m = 2 mS, R_L = 5 kohm. A_d?",
@@ -2517,7 +3040,8 @@ const SILICONPATH_DATA = {
     "pll.dco-design",
     "adc.pipeline-architecture",
     "analog.single-stage-amplifiers",
-    "analog.current-mirrors"
+    "analog.current-mirrors",
+    "rf.lna-design"
    ],
    "checkpoint": {
     "q": "r_o = 20 kohm, g_m = 5 mS. R_out?",
@@ -2593,7 +3117,9 @@ const SILICONPATH_DATA = {
     "pll.vco-phase-noise",
     "adc.sample-and-hold",
     "adc.low-power-iot",
-    "analog.noise-in-analog"
+    "analog.noise-in-analog",
+    "rf.noise-figure-friis",
+    "rf.lna-design"
    ],
    "checkpoint": {
     "q": "k*T = 4e-21 J, C = 10 pF. v_n^2?",
@@ -2612,7 +3138,8 @@ const SILICONPATH_DATA = {
     "pll.vco-phase-noise",
     "pll.phase-noise-and-jitter",
     "adc.low-power-iot",
-    "analog.noise-in-analog"
+    "analog.noise-in-analog",
+    "rf.transceiver-architectures"
    ],
    "checkpoint": {
     "q": "Flicker 600 nV^2/Hz at 1 Hz, white 30 nV^2/Hz. f_c?",
@@ -2629,7 +3156,10 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.vco-phase-noise",
-    "pll.dco-design"
+    "pll.dco-design",
+    "rf.passive-rlc-onchip",
+    "rf.lna-design",
+    "rf.power-amplifiers"
    ],
    "checkpoint": {
     "q": "L = 1 nH, C = 4 pF, R_p = 500 ohm. omega_0 and Q?",
@@ -2646,7 +3176,8 @@ const SILICONPATH_DATA = {
    "minutes": 6,
    "serves": [
     "pll.injection-locking",
-    "pll.vco-phase-noise"
+    "pll.vco-phase-noise",
+    "rf.lo-phase-noise-mixing"
    ],
    "checkpoint": {
     "q": "Phase -360° at 50 MHz, loop gain 0.8. Starts?",
@@ -2680,7 +3211,8 @@ const SILICONPATH_DATA = {
    "minutes": 5,
    "serves": [
     "pll.dco-design",
-    "pll.vco-phase-noise"
+    "pll.vco-phase-noise",
+    "rf.passive-rlc-onchip"
    ],
    "checkpoint": {
     "q": "V_R increases: C_V up or down?",
@@ -2901,7 +3433,8 @@ const SILICONPATH_DATA = {
     "pll.frontier-clocking",
     "adc.dac-and-reference",
     "adc.high-speed-gsps",
-    "analog.ldo-regulator"
+    "analog.ldo-regulator",
+    "rf.link-budget-system"
    ],
    "checkpoint": {
     "q": "I_sw = 10 mA, Z_p = 3 ohm, alpha = 0.5. Coupled noise?",
@@ -2921,7 +3454,8 @@ const SILICONPATH_DATA = {
     "pll.dco-design",
     "adc.calibration-dnl-inl",
     "adc.frontier-converters",
-    "analog.layout-matching-pvt"
+    "analog.layout-matching-pvt",
+    "rf.frontier-mmwave"
    ],
    "checkpoint": {
     "q": "80 ps delay, PVT adds 15%: new delay?",
@@ -2942,7 +3476,8 @@ const SILICONPATH_DATA = {
     "adc.calibration-dnl-inl",
     "adc.dac-and-reference",
     "analog.current-mirrors",
-    "analog.layout-matching-pvt"
+    "analog.layout-matching-pvt",
+    "rf.transceiver-architectures"
    ],
    "checkpoint": {
     "q": "I_D = 100 uA, mismatch 3%: current difference?",
@@ -2981,7 +3516,9 @@ const SILICONPATH_DATA = {
     "pll.vco-phase-noise",
     "pll.modeling-verification",
     "adc.high-speed-gsps",
-    "analog.layout-matching-pvt"
+    "analog.layout-matching-pvt",
+    "rf.passive-rlc-onchip",
+    "rf.lna-design"
    ],
    "checkpoint": {
     "q": "R_w = 25 ohm, C_p = 400 fF. tau?",
@@ -2991,9 +3528,9 @@ const SILICONPATH_DATA = {
   }
  ],
  "meta_stats": {
-  "concept_count": 48,
+  "concept_count": 60,
   "micro_count": 52,
-  "full_lesson_count": 48,
+  "full_lesson_count": 60,
   "zh_micro_count": 52,
   "pll_pdf_pages": 29,
   "vol1_pdf_pages": 24,

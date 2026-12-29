@@ -34,6 +34,9 @@
         "- **增益（Gain）失配**：在 $k\\cdot f_{s,\\text{eff}}/M \\pm f_{\\text{in}}$ 处出现信号镜像；",
         "- **时钟偏斜（Timing Skew）**：误差幅度约 $A \\cdot 2\\pi f_{\\text{in}} \\Delta t$——**输入频率越高越致命！**"
       ],
+      "figures": [
+        { "src": "site/figs/adc_ti_spurs.svg", "caption": "图：4 通道时间交织（TI-ADC）轮询架构与失调/增益/偏斜失配杂散频谱分布示意。" }
+      ],
       "worked_example": {
         "title": "例题 · 100 fs 的微小偏斜有多可怕？",
         "problem": "8 通道 × 1 GS/s = 8 GS/s 交织 ADC。若通道间存在 $\\Delta t = 100\\text{ fs}$ 时钟偏斜，输入 $f_{\\text{in}} = 1\\text{ GHz}, A = 1\\text{ V}$。估算最大采样电压误差与相对幅度。",

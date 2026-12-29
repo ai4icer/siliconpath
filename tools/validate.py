@@ -216,6 +216,9 @@ def validate_full(repo_root, nodes):
 
     # 2. Figure & SVG Integrity Gate
     svg_files = sorted((repo_root / "book" / "figs").glob("*.svg"))
+    site_figs_dir = repo_root / "site" / "figs"
+    if site_figs_dir.exists():
+        svg_files += sorted(site_figs_dir.glob("*.svg"))
     stats["svgs"] = len(svg_files)
     for sf in svg_files:
         try:
@@ -236,6 +239,15 @@ def validate_full(repo_root, nodes):
                 errors.append(f"raw LaTeX/escape leak '{bad}' in book/{typ_name}")
 
     # 3. Lessons, Site Integrity & STATE.md Sync Gate
+    def _has_parsed_ctrl(val):
+        if isinstance(val, str):
+            return bool(re.search(r"[\x00-\x1f]", val))
+        if isinstance(val, list):
+            return any(_has_parsed_ctrl(v) for v in val)
+        if isinstance(val, dict):
+            return any(_has_parsed_ctrl(v) for v in val.values())
+        return False
+
     zh_micro_ids = set()
     fdir = repo_root / "lessons" / "foundations"
     if fdir.exists():
@@ -245,6 +257,8 @@ def validate_full(repo_root, nodes):
                 errors.append(f"control character in {jf}")
             try:
                 items = json.loads(raw)
+                if _has_parsed_ctrl(items):
+                    errors.append(f"parsed JSON control escape in {jf}")
                 for it in (items if isinstance(items, list) else [items]):
                     zh_micro_ids.add(it["id"])
             except Exception as e:
@@ -265,6 +279,8 @@ def validate_full(repo_root, nodes):
                 except Exception as e:
                     errors.append(f"JSON error in {jf}: {e}")
                     continue
+                if _has_parsed_ctrl(obj):
+                    errors.append(f"parsed JSON control escape in {jf}")
                 if obj.get("id") not in nodes:
                     errors.append(f"{jf}: lesson id '{obj.get('id')}' not found in content/")
                 for mid in obj.get("micro_ids") or []:

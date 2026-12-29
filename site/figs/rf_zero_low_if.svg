@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="超外差镜像与零中频/低中频 I/Q 收发架构" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff;border-radius:10px">
+<defs>
+  <marker id="arrB" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#0b6bcb"/></marker>
+  <marker id="arrO" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="arrG" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="arrK" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#33415f"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="759" height="319" rx="10" fill="#fbfaf7" stroke="#cfc9ba"/>
+<text x="22" y="28" text-anchor="start" font-size="14.5" font-weight="700" fill="#17203a">超外差镜像折叠 vs 零中频 / 低中频 I/Q 正交接收架构</text>
+<text x="22" y="46" text-anchor="start" font-size="11" font-weight="400" fill="#5b6a8c">零中频省掉昂贵片外镜像滤波器，代价转为 DC 失调、1/f 噪声与 IIP2；低中频绕开 DC 但需高 IRR</text>
+<rect x="20" y="64" width="720" height="104" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
+<text x="36" y="86" text-anchor="start" font-size="11.2" font-weight="700" fill="#c2410c">传统超外差：实混频无法区分 f_LO ± f_IF（必须先用片外滤波器打掉镜像）</text>
+<line x1="46" y1="144" x2="340" y2="144" stroke="#33415f" stroke-width="1.3"/>
+<line x1="110" y1="144" x2="110" y2="106" stroke="#c2410c" stroke-width="3.0"/>
+<text x="110" y="100" text-anchor="middle" font-size="9.4" font-weight="700" fill="#c2410c">镜像 f_IM</text>
+<line x1="186" y1="144" x2="186" y2="114" stroke="#5b6a8c" stroke-width="2.0" stroke-dasharray="4 3"/>
+<text x="186" y="108" text-anchor="middle" font-size="9.4" font-weight="700" fill="#5b6a8c">f_LO</text>
+<line x1="262" y1="144" x2="262" y2="100" stroke="#0b6bcb" stroke-width="3.2"/>
+<text x="262" y="95" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0b6bcb">有用信号 f_RF</text>
+<text x="186" y="158" text-anchor="middle" font-size="9.2" font-weight="600" fill="#5b6a8c">f_IF = f_RF − f_LO = f_LO − f_IM</text>
+<line x1="356" y1="120" x2="412" y2="120" stroke="#33415f" stroke-width="1.7" marker-end="url(#arrK)"/>
+<text x="384" y="112" text-anchor="middle" font-size="9.4" font-weight="600" fill="#33415f">实混频</text>
+<line x1="430" y1="144" x2="710" y2="144" stroke="#33415f" stroke-width="1.3"/>
+<line x1="520" y1="144" x2="520" y2="102" stroke="#0b6bcb" stroke-width="3.4"/>
+<line x1="528" y1="144" x2="528" y2="108" stroke="#c2410c" stroke-width="3.0"/>
+<text x="524" y="96" text-anchor="middle" font-size="9.6" font-weight="700" fill="#c2410c">f_IF 处信号与镜像彻底重叠！</text>
+<text x="570" y="158" text-anchor="middle" font-size="9.2" font-weight="400" fill="#5b6a8c">频率</text>
+<rect x="20" y="180" width="720" height="126" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
+<text x="36" y="202" text-anchor="start" font-size="11.2" font-weight="700" fill="#0b6bcb">正交 I/Q 架构（Zero-IF: f_LO=f_RF；Low-IF: f_IF 略大于 0 躲开 DC / 1/f）</text>
+<rect x="40" y="224" width="78" height="42" rx="8" fill="#eaf3fd" stroke="#0b6bcb" stroke-width="1.5"/>
+<text x="79.0" y="241.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b6bcb">LNA</text>
+<text x="79.0" y="258.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">射频放大</text>
+<line x1="118" y1="245" x2="148" y2="245" stroke="#0b6bcb" stroke-width="1.8"/>
+<polyline points="148,245 148,220 184,220" fill="none" stroke="#0b6bcb" stroke-width="1.7" marker-end="url(#arrB)"/>
+<polyline points="148,245 148,270 184,270" fill="none" stroke="#0b6bcb" stroke-width="1.7" marker-end="url(#arrB)"/>
+<rect x="186" y="206" width="94" height="28" rx="8" fill="#eaf3fd" stroke="#0b6bcb" stroke-width="1.4"/>
+<text x="233.0" y="224.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b6bcb">I 混频 ×cos</text>
+<rect x="186" y="256" width="94" height="28" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.4"/>
+<text x="233.0" y="274.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">Q 混频 ×sin</text>
+<line x1="280" y1="220" x2="316" y2="220" stroke="#0b6bcb" stroke-width="1.6" marker-end="url(#arrB)"/>
+<line x1="280" y1="270" x2="316" y2="270" stroke="#c2410c" stroke-width="1.6" marker-end="url(#arrO)"/>
+<rect x="318" y="206" width="98" height="28" rx="8" fill="#edf9f1" stroke="#15803d" stroke-width="1.4"/>
+<text x="367.0" y="224.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">LPF + ADC (I)</text>
+<rect x="318" y="256" width="98" height="28" rx="8" fill="#edf9f1" stroke="#15803d" stroke-width="1.4"/>
+<text x="367.0" y="274.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">LPF + ADC (Q)</text>
+<line x1="416" y1="220" x2="456" y2="220" stroke="#15803d" stroke-width="1.6" marker-end="url(#arrG)"/>
+<line x1="416" y1="270" x2="456" y2="270" stroke="#15803d" stroke-width="1.6" marker-end="url(#arrG)"/>
+<rect x="458" y="212" width="114" height="66" rx="8" fill="#ffffff" stroke="#33415f" stroke-width="1.5"/>
+<text x="515.0" y="241.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17203a">数字复数处理</text>
+<text x="515.0" y="258.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">镜像抑制 + 校准</text>
+<rect x="592" y="212" width="130" height="66" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.4"/>
+<text x="657.0" y="241.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">失配限制 IRR</text>
+<text x="657.0" y="258.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">ε=2%, Δθ=1.5° → 35.7 dB</text>
+<text x="36" y="297" text-anchor="start" font-size="9.9" font-weight="400" fill="#5b6a8c">工程权衡：直接射频采样（Direct-RF）跳过模拟混频器直连 GS/s ADC，灵活性最高但抖动与功耗压力转移给 PLL 与 ADC。</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="RF 接收机 Friis 级联噪声预算" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff;border-radius:10px">
+<defs>
+  <marker id="arrB" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#0b6bcb"/></marker>
+  <marker id="arrO" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="arrG" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="arrK" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#33415f"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="759" height="319" rx="10" fill="#fbfaf7" stroke="#cfc9ba"/>
+<text x="22" y="28" text-anchor="start" font-size="14.5" font-weight="700" fill="#17203a">RF 接收机 Friis 级联噪声系数与 IIP3 预算（例：T = 290 K）</text>
+<text x="22" y="46" text-anchor="start" font-size="11" font-weight="400" fill="#5b6a8c">前级损耗 1.5 dB 直接抬高后续全部噪声；LNA 增益压低混频器 NF，却同时放大阻塞考验 IIP3</text>
+<rect x="20" y="64" width="720" height="104" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
+<text x="36" y="121" text-anchor="start" font-size="11" font-weight="700" fill="#33415f">天线</text>
+<line x1="62" y1="117" x2="94" y2="117" stroke="#0b6bcb" stroke-width="2.0" marker-end="url(#arrB)"/>
+<rect x="96" y="86" width="126" height="62" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="159.0" y="113.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">SAW 滤波器</text>
+<text x="159.0" y="130.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">损耗 1.5 dB | F=1.41</text>
+<line x1="222" y1="117" x2="258" y2="117" stroke="#0b6bcb" stroke-width="2.0" marker-end="url(#arrB)"/>
+<rect x="260" y="86" width="138" height="62" rx="8" fill="#eaf3fd" stroke="#0b6bcb" stroke-width="1.7"/>
+<text x="329.0" y="113.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b6bcb">LNA 低噪放大</text>
+<text x="329.0" y="130.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">G=16 dB | NF=2.0 dB</text>
+<line x1="398" y1="117" x2="434" y2="117" stroke="#0b6bcb" stroke-width="2.0" marker-end="url(#arrB)"/>
+<rect x="436" y="86" width="136" height="62" rx="8" fill="#edf9f1" stroke="#15803d" stroke-width="1.5"/>
+<text x="504.0" y="113.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">下变频混频器</text>
+<text x="504.0" y="130.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">NF=11 dB | IIP3=+10</text>
+<line x1="572" y1="117" x2="608" y2="117" stroke="#0b6bcb" stroke-width="2.0" marker-end="url(#arrB)"/>
+<rect x="610" y="86" width="112" height="62" rx="8" fill="#ffffff" stroke="#33415f" stroke-width="1.4"/>
+<text x="666.0" y="113.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17203a">基带 / ADC</text>
+<text x="666.0" y="130.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">滤波与数字化</text>
+<rect x="20" y="180" width="720" height="126" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
+<text x="36" y="202" text-anchor="start" font-size="11.8" font-weight="700" fill="#17203a">线性噪声因子 F_tot = 1.413 + 0.826 + 0.411 = 2.650  →  级联总 NF = 4.23 dB</text>
+<rect x="36.0" y="218" width="366.8" height="36" fill="#c2410c" opacity="0.88" stroke="#ffffff" stroke-width="1.5"/>
+<text x="219.4233962264151" y="240" text-anchor="middle" font-size="9.8" font-weight="700" fill="#ffffff">滤波器贡献 F₁ = 1.413 (53.3%)</text>
+<rect x="402.8" y="218" width="214.4" height="36" fill="#0b6bcb" opacity="0.88" stroke="#ffffff" stroke-width="1.5"/>
+<text x="510.0709433962264" y="240" text-anchor="middle" font-size="9.8" font-weight="700" fill="#ffffff">LNA 贡献 (F₂−1)/G₁ = 0.826 (31.2%)</text>
+<rect x="617.3" y="218" width="106.7" height="36" fill="#15803d" opacity="0.88" stroke="#ffffff" stroke-width="1.5"/>
+<text x="670.6475471698113" y="240" text-anchor="middle" font-size="9.8" font-weight="700" fill="#ffffff">混频器 0.411 (15.5%)</text>
+<text x="36" y="278" text-anchor="start" font-size="10.5" font-weight="400" fill="#33415f">关键直觉：把 1.5 dB 损耗放在 LNA 前，等于同时恶化了 NF（直接+1.5 dB）并把 LNA 与混频器噪声除以 0.708。</text>
+<text x="36" y="295" text-anchor="start" font-size="10.2" font-weight="600" fill="#c2410c">反之：若盲目把 LNA 增益从 16 dB 拉到 24 dB，混频器噪声贡献降到 0.065，但级联 IIP3 会暴跌约 8 dB！</text>
+</svg>

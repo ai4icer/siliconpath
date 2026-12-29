@@ -86,9 +86,11 @@
     const pllCount = data.nodes.filter(n => n.domain === "pll").length;
     const adcCount = data.nodes.filter(n => n.domain === "adc").length;
     const analogCount = data.nodes.filter(n => n.domain === "analog").length;
+    const rfCount = data.nodes.filter(n => n.domain === "rf").length;
     const pllFullCount = data.nodes.filter(n => n.domain === "pll" && n.has_full_lesson).length;
     const adcFullCount = data.nodes.filter(n => n.domain === "adc" && n.has_full_lesson).length;
     const analogFullCount = data.nodes.filter(n => n.domain === "analog" && n.has_full_lesson).length;
+    const rfFullCount = data.nodes.filter(n => n.domain === "rf" && n.has_full_lesson).length;
     const animCount = window.SiliconAnimations ? window.SiliconAnimations.list().length : 0;
     const vol1Pages = stats.vol1_pdf_pages || 0;
     appEl.innerHTML = `<section class="hero">
@@ -112,10 +114,10 @@
             <a class="domain-pill live" href="#graph?domain=pll">PLL（${pllCount} 节点）</a>
             <a class="domain-pill live" href="#graph?domain=analog">模拟基础（${analogCount} 节点）</a>
             <a class="domain-pill live" href="#graph?domain=adc">ADC（${adcCount} 节点）</a>
-            <button type="button" class="domain-pill soon" data-soon="RF 前端（LNA/混频器/PA/收发机）：按路线图在核心模拟稳固后扩充。">RF</button>
-            <button type="button" class="domain-pill soon" data-soon="数字与系统（时序/时钟网络/SerDes/签核）：规划于卷五。">数字</button>
+            <a class="domain-pill live" href="#graph?domain=rf">RF 前端（${rfCount} 节点）</a>
+            <button type="button" class="domain-pill soon" data-soon="数字与系统（时序/时钟网络/SerDes/签核）：即将于 M7 点亮。">数字</button>
           </div>
-          <div class="domain-note" id="home-domain-note">点击 PLL、模拟基础或 ADC 直接打开对应图谱。</div>
+          <div class="domain-note" id="home-domain-note">点击 PLL、模拟基础、ADC 或 RF 前端直接打开对应图谱。</div>
         </div>
 
         <div class="entry-card">
@@ -130,13 +132,13 @@
       </div>
 
       <div class="honest-strip">
-        <span><b>当前进度（${stats.full_lesson_count >= data.nodes.length ? "M5 全量详课" : "M4 闭环完成"}）：</b>${pllFullCount + analogFullCount + adcFullCount}/${data.nodes.length} 节中文互动详课 · ${stats.zh_micro_count} 片微切片 · ${animCount} 个实时动画 · ${stats.anchored_node_count || 0} 处网页↔PDF 双向精确锚点</span>
+        <span><b>当前进度（M6 四领域全量详课）：</b>${pllFullCount + analogFullCount + adcFullCount + rfFullCount}/${data.nodes.length} 节中文互动详课 · ${stats.zh_micro_count} 片微切片 · ${animCount} 个实时动画 · ${stats.anchored_node_count || 0} 处网页↔PDF 双向精确锚点</span>
         <span>·</span>
         <span>诚实标注：草稿未经人工终审</span>
       </div>
 
       <div class="quick-links">
-        <a href="#graph?domain=all">三领域全景图谱（${data.nodes.length} 节点）</a>
+        <a href="#graph?domain=all">四领域全景图谱（${data.nodes.length} 节点）</a>
         <span>·</span>
         <a href="#animations">动画实验室（${animCount} 个仿真）</a>
         <span>·</span>
@@ -212,7 +214,8 @@
           <button class="tab-btn ${domain === "pll" ? "active" : ""}" data-dom="pll">PLL（${data.nodes.filter(n => n.domain === "pll").length}）</button>
           <button class="tab-btn ${domain === "analog" ? "active" : ""}" data-dom="analog">模拟基础（${data.nodes.filter(n => n.domain === "analog").length}）</button>
           <button class="tab-btn ${domain === "adc" ? "active" : ""}" data-dom="adc">ADC（${data.nodes.filter(n => n.domain === "adc").length}）</button>
-          <button class="tab-btn ${domain === "all" ? "active" : ""}" data-dom="all">三领域全景（${data.nodes.length}）</button>
+          <button class="tab-btn ${domain === "rf" ? "active" : ""}" data-dom="rf">RF 前端（${data.nodes.filter(n => n.domain === "rf").length}）</button>
+          <button class="tab-btn ${domain === "all" ? "active" : ""}" data-dom="all">四领域全景（${data.nodes.length}）</button>
         </div>
         <div class="zoom-group">
           <button class="zoom-btn" id="g-out">−</button>
@@ -422,15 +425,25 @@
           { href: "#lesson/adc.hybrid-architectures", label: "混合架构与噪声整形 SAR" },
         ],
       },
+      {
+        id: "rf-link-linearity",
+        title: "5. RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）",
+        description: "拖动 LNA 增益 G₁ 与输入功率 P_in，直观感受 Friis 噪声系数与混频器 IIP3 的跷跷板及 3:1 交调增长。",
+        links: [
+          { href: "#lesson/rf.noise-figure-friis", label: "噪声系数与 Friis 级联" },
+          { href: "#lesson/rf.linearity-hd-iip3", label: "非线性与 IIP3" },
+          { href: "#lesson/rf.link-budget-system", label: "射频链路预算" },
+        ],
+      },
     ];
 
     appEl.innerHTML = `
       <div class="view-header">
         <div>
           <h1>动画实验室</h1>
-          <p>4 个纯 Canvas 实时物理仿真（零视频文件、零外部库），所有公式与教材及互动课严格同源。</p>
+          <p>${items.length} 个纯 Canvas 实时物理仿真（零视频文件、零外部库），所有公式与教材及互动课严格同源。</p>
         </div>
-        <span class="badge badge-full" style="font-size:13px">M5 · 4 个交互仿真</span>
+        <span class="badge badge-full" style="font-size:13px">M6 · ${items.length} 个交互仿真</span>
       </div>
       <div class="anim-lab-list">
         ${items.map(it => `

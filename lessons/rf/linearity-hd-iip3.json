@@ -1,0 +1,102 @@
+{
+  "id": "rf.linearity-hd-iip3",
+  "domain": "rf",
+  "stage": 10,
+  "title_zh": "非线性、1 dB 压缩点与三阶交调 IIP3",
+  "title_en": "Nonlinearity, P1dB, and IIP3",
+  "reading_minutes": 12,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.db-voltage-power",
+    "foundations.fourier-spectrum-tones",
+    "foundations.small-signal-linearization"
+  ],
+  "symbols": [
+    { "symbol": "P_1dB", "meaning": "输入 1 dB 压缩点", "unit": "dBm" },
+    { "symbol": "IIP3", "meaning": "输入三阶截距点", "unit": "dBm" },
+    { "symbol": "SFDR", "meaning": "无杂散动态范围", "unit": "dB" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 两个强邻居同时吵架，怎么就在你房间里冒出了“幽灵信号”？",
+      "body": [
+        "放大器微弱非线性产生的二次、三次谐波（$2f_1, 3f_1$）远在带外，滤波器轻松切掉；但相邻两个干扰音 $f_1, f_2$ 经过三次项 $a_3 x^3$ 拍打产生的**三阶交调分量 $2f_1 - f_2$ 与 $2f_2 - f_1$**，却能不偏不倚地**空降进你的接收信道**，和真信号一模一样！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 1:1 vs 3:1 斜率、IIP3 外推与 SFDR 动态范围",
+      "body": [
+        "对弱非线性无记忆系统 $y(t) = a_1 x + a_2 x^2 + a_3 x^3$，输入双音功率 $P_{\\text{in}}$（每音，dBm）每升高 $1\\text{ dB}$：基波输出涨 **$1\\text{ dB}$**，IM3 杂散却暴涨 **$3\\text{ dB}$**（相对间隔 $\\Delta P = P_{\\text{fund}} - P_{\\text{IM3}}$ 收缩 $2\\text{ dB}$）！",
+        "$$\\text{IIP3} = P_{\\text{in}} + \\frac{\\Delta P}{2},\\quad \\text{IIP3} - P_{1\\text{dB}} \\approx 9.6\\text{ dB},\\quad \\text{SFDR} = \\frac{2}{3}(\\text{IIP3} - \\text{MDS})$$"
+      ],
+      "anim_slot": {
+        "id": "rf-link-linearity",
+        "milestone": "M6",
+        "title": "交互物理仿真：双音 IM3 3:1 增长与 IIP3 外推交点",
+        "description": "拖动双音输入功率 P_in，观察左侧频谱 IM3 杂散以 3 倍速度追赶基波，以及右侧 1:1 / 3:1 外推交点。"
+      },
+      "worked_example": {
+        "title": "例题 · 双音测得 IIP3、估算 P1dB 与 SFDR",
+        "problem": "双音输入 $P_{\\text{in}} = -25.0\\text{ dBm/tone}$，测得输出基波高出 IM3 杂散 $\\Delta P = 54.0\\text{ dBc}$。按三次非线性模型估算 $\\text{IIP3}$、$P_{1\\text{dB}}$，以及在 $\\text{MDS} = -100.0\\text{ dBm}$ 时的 $\\text{SFDR}$。",
+        "solution": "$\\text{IIP3} = -25.0 + 54.0/2 = \\mathbf{+2.0\\text{ dBm}}$；$P_{1\\text{dB}} \\approx +2.0 - 9.6 = \\mathbf{-7.6\\text{ dBm}}$；$\\text{SFDR} = \\frac{2}{3}(2.0 - (-100.0)) = \\mathbf{68.0\\text{ dB}}$。",
+        "remark": "记住：真实芯片永远无法在输入 $+2\\text{ dBm}$ 下直接测到 IIP3，它早在 $-7.6\\text{ dBm}$ 附近就已开始明显压缩——IIP3 是小信号区域的**外推虚拟交点**。"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：差分电路能消灭 IM3 吗？",
+      "items": [
+        {
+          "bait": "“我把单端放大器改成全差分结构，偶数次和奇数次失真都会抵消！”",
+          "truth": "错！完美差分对称只能抵消**偶次非线性**（$a_2$、HD2、IM2），**奇次非线性 $a_3$（IM3 与 $P_{1\\text{dB}}$ 压缩）原封不动穿过差分对**！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "小信号区把双音输入功率同时提高 $+3\\text{ dB}$，IM3 杂散输出功率会升高多少 dB？",
+      "answer": 9,
+      "tolerance": 0.2,
+      "unit": "dB",
+      "explanation": "三阶交调遵循 3:1 斜率：$3 \\times 3 = +9\\text{ dB}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "双音测试输入 $P_{\\text{in}} = -20\\text{ dBm/tone}$，测得 $\\Delta P = P_{\\text{fund}} - P_{\\text{IM3}} = 48\\text{ dBc}$，则 IIP3 是多少 dBm？",
+      "answer": 4,
+      "tolerance": 0.2,
+      "unit": "dBm",
+      "explanation": "$\\text{IIP3} = -20 + 48/2 = +4.0\\text{ dBm}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "在理想三次无记忆弱非线性模型下，IIP3 与输入 1 dB 压缩点 $P_{1\\text{dB}}$ 之间通常相差约多少 dB？",
+      "options": ["相差 0 dB", "IIP3 比 $P_{1\\text{dB}}$ 高约 9.6 dB", "IIP3 比 $P_{1\\text{dB}}$ 低约 9.6 dB", "相差 40 dB"],
+      "answer": 1,
+      "explanation": "由 $a_1 x + a_3 x^3$ 推导得出 $\\text{IIP3} - P_{1\\text{dB}} \\approx 9.6\\text{ dB}$（实测因高阶与记忆效应会有偏差）。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "完美对称的全差分 RF 放大器可以消除以下哪种失真？",
+      "options": [
+        "仅消除偶次非线性（HD2 / IM2），不能消除 IM3",
+        "同时消除 HD2 和 IM3",
+        "仅消除热噪声",
+        "什么失真都消不掉"
+      ],
+      "answer": 0,
+      "explanation": "奇对称传输函数去掉了所有偶次幂项，但奇次幂 $x^3$ 依然保留。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["rf.mixers-downconversion", "rf.power-amplifiers"]
+}

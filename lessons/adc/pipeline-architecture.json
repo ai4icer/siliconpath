@@ -30,6 +30,9 @@
       "body": [
         "经典的 **1.5-bit/级**（输入范围 $\\pm V_{\\text{ref}}/2$）只放 2 个比较器，阈值设在 $\\pm V_{\\text{ref}}/4$，输出三态码 $d \\in \\{-1, 0, +1\\}$ 并计算余差：$$V_{\\text{res}} = 2 V_{\\text{in}} - d \\cdot \\frac{V_{\\text{ref}}}{2}$$由于多了“冗余区间”，即便比较器存在高达约 $V_{\\text{ref}}/8$ 的大失调，余差仍稳稳落在 $\\pm V_{\\text{ref}}/2$ 内，**后端数字加法器可直接无损纠错！**"
       ],
+      "figures": [
+        { "src": "site/figs/adc_pipeline_stage.svg", "caption": "图：1.5-bit/级流水线 MDAC 结构与余差传输曲线（标注 $\\pm V_{\\text{ref}}/8$ 子比较器失调冗余窗口）。" }
+      ],
       "worked_example": {
         "title": "例题 · 1.5-bit 流水线余差计算",
         "problem": "$V_{\\text{ref}} = 1.0\\text{ V}$（阈值 $\\pm 0.25\\text{ V}$）。分别计算 $V_{\\text{in}} = +0.30\\text{ V}$ 和 $V_{\\text{in}} = -0.40\\text{ V}$ 时的判决 $d$ 与余差 $V_{\\text{res}}$。",

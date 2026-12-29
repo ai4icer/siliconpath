@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="4-bit SAR CDAC 架构与逐次逼近波形" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff;border-radius:10px">
+<defs>
+  <marker id="arrB" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#0b6bcb"/></marker>
+  <marker id="arrO" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="arrG" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="arrK" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#33415f"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="759" height="319" rx="10" fill="#fbfaf7" stroke="#cfc9ba"/>
+<text x="22" y="28" text-anchor="start" font-size="14.5" font-weight="700" fill="#17203a">4-bit 二进制权重电容阵列（CDAC）与逐次逼近轨迹</text>
+<text x="22" y="46" text-anchor="start" font-size="11" font-weight="400" fill="#5b6a8c">例：V_ref = 1.6 V, V_in = 1.0 V → 逐拍试探 0.8 / 1.2 / 1.0 / 1.1 V → 输出码字 1010</text>
+<rect x="20" y="64" width="380" height="236" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
+<text x="36" y="86" text-anchor="start" font-size="11.5" font-weight="700" fill="#0b6bcb">电荷再分配 SAR 核心（1 个比较器复用 N 拍）</text>
+<line x1="64" y1="134" x2="290" y2="134" stroke="#17203a" stroke-width="2.2"/>
+<text x="52" y="130" text-anchor="end" font-size="10.5" font-weight="700" fill="#0b6bcb">V_in</text>
+<line x1="54" y1="134" x2="72" y2="134" stroke="#0b6bcb" stroke-width="2.0"/>
+<circle cx="76" cy="134" r="3.5" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.8"/>
+<text x="76" y="118" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0b6bcb">S/H</text>
+<line x1="96" y1="134" x2="96" y2="162.5" stroke="#0b6bcb" stroke-width="1.8"/>
+<line x1="87.0" y1="162.5" x2="105.0" y2="162.5" stroke="#0b6bcb" stroke-width="2.2"/>
+<line x1="87.0" y1="169.5" x2="105.0" y2="169.5" stroke="#0b6bcb" stroke-width="2.2"/>
+<line x1="96" y1="169.5" x2="96" y2="198" stroke="#0b6bcb" stroke-width="1.8"/>
+<text x="96" y="214" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0b6bcb">8C</text>
+<text x="96" y="228" text-anchor="middle" font-size="9.2" font-weight="400" fill="#5b6a8c">MSB</text>
+<rect x="82" y="238" width="28" height="20" rx="4" fill="#fff7ed" stroke="#c2410c" stroke-width="1.1"/>
+<text x="96" y="252" text-anchor="middle" font-size="9.0" font-weight="700" fill="#c2410c">SW</text>
+<line x1="136" y1="134" x2="136" y2="162.5" stroke="#33415f" stroke-width="1.8"/>
+<line x1="127.0" y1="162.5" x2="145.0" y2="162.5" stroke="#33415f" stroke-width="2.2"/>
+<line x1="127.0" y1="169.5" x2="145.0" y2="169.5" stroke="#33415f" stroke-width="2.2"/>
+<line x1="136" y1="169.5" x2="136" y2="198" stroke="#33415f" stroke-width="1.8"/>
+<text x="136" y="214" text-anchor="middle" font-size="10.5" font-weight="700" fill="#33415f">4C</text>
+<text x="136" y="228" text-anchor="middle" font-size="9.2" font-weight="400" fill="#5b6a8c">B2</text>
+<rect x="122" y="238" width="28" height="20" rx="4" fill="#fff7ed" stroke="#c2410c" stroke-width="1.1"/>
+<text x="136" y="252" text-anchor="middle" font-size="9.0" font-weight="700" fill="#c2410c">SW</text>
+<line x1="176" y1="134" x2="176" y2="162.5" stroke="#33415f" stroke-width="1.8"/>
+<line x1="167.0" y1="162.5" x2="185.0" y2="162.5" stroke="#33415f" stroke-width="2.2"/>
+<line x1="167.0" y1="169.5" x2="185.0" y2="169.5" stroke="#33415f" stroke-width="2.2"/>
+<line x1="176" y1="169.5" x2="176" y2="198" stroke="#33415f" stroke-width="1.8"/>
+<text x="176" y="214" text-anchor="middle" font-size="10.5" font-weight="700" fill="#33415f">2C</text>
+<text x="176" y="228" text-anchor="middle" font-size="9.2" font-weight="400" fill="#5b6a8c">B1</text>
+<rect x="162" y="238" width="28" height="20" rx="4" fill="#fff7ed" stroke="#c2410c" stroke-width="1.1"/>
+<text x="176" y="252" text-anchor="middle" font-size="9.0" font-weight="700" fill="#c2410c">SW</text>
+<line x1="216" y1="134" x2="216" y2="162.5" stroke="#33415f" stroke-width="1.8"/>
+<line x1="207.0" y1="162.5" x2="225.0" y2="162.5" stroke="#33415f" stroke-width="2.2"/>
+<line x1="207.0" y1="169.5" x2="225.0" y2="169.5" stroke="#33415f" stroke-width="2.2"/>
+<line x1="216" y1="169.5" x2="216" y2="198" stroke="#33415f" stroke-width="1.8"/>
+<text x="216" y="214" text-anchor="middle" font-size="10.5" font-weight="700" fill="#33415f">C</text>
+<text x="216" y="228" text-anchor="middle" font-size="9.2" font-weight="400" fill="#5b6a8c">LSB</text>
+<rect x="202" y="238" width="28" height="20" rx="4" fill="#fff7ed" stroke="#c2410c" stroke-width="1.1"/>
+<text x="216" y="252" text-anchor="middle" font-size="9.0" font-weight="700" fill="#c2410c">SW</text>
+<line x1="254" y1="134" x2="254" y2="162.5" stroke="#5b6a8c" stroke-width="1.8"/>
+<line x1="245.0" y1="162.5" x2="263.0" y2="162.5" stroke="#5b6a8c" stroke-width="2.2"/>
+<line x1="245.0" y1="169.5" x2="263.0" y2="169.5" stroke="#5b6a8c" stroke-width="2.2"/>
+<line x1="254" y1="169.5" x2="254" y2="198" stroke="#5b6a8c" stroke-width="1.8"/>
+<text x="254" y="214" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b6a8c">C</text>
+<text x="254" y="228" text-anchor="middle" font-size="9.2" font-weight="400" fill="#5b6a8c">Dmy</text>
+<line x1="244" y1="238" x2="264" y2="238" stroke="#5b6a8c" stroke-width="1.8"/>
+<line x1="248" y1="242.5" x2="260" y2="242.5" stroke="#5b6a8c" stroke-width="1.5"/>
+<line x1="251.5" y1="247" x2="256.5" y2="247" stroke="#5b6a8c" stroke-width="1.2"/>
+<line x1="254" y1="232" x2="254" y2="238" stroke="#5b6a8c" stroke-width="1.4"/>
+<text x="162" y="278" text-anchor="middle" font-size="9.5" font-weight="400" fill="#5b6a8c">底板按判决切至 V_ref 或 GND（MSB 8C 失配最敏感）</text>
+<polygon points="300,114 300,174 352,144" fill="#eaf3fd" stroke="#0b6bcb" stroke-width="1.9"/>
+<text x="308" y="139" text-anchor="start" font-size="12" font-weight="700" fill="#0b6bcb">−</text>
+<text x="308" y="156" text-anchor="start" font-size="12" font-weight="700" fill="#0b6bcb">+</text>
+<line x1="290" y1="134" x2="300" y2="134" stroke="#17203a" stroke-width="1.8"/>
+<line x1="274" y1="154" x2="300" y2="154" stroke="#5b6a8c" stroke-width="1.5"/>
+<text x="272" y="158" text-anchor="end" font-size="8.8" font-weight="600" fill="#5b6a8c">V_cm</text>
+<line x1="352" y1="144" x2="384" y2="144" stroke="#0b6bcb" stroke-width="1.8" marker-end="url(#arrB)"/>
+<text x="374" y="136" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0b6bcb">判决</text>
+<rect x="296" y="206" width="90" height="44" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="341.0" y="224.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">SAR 逻辑</text>
+<text x="341.0" y="241.0" text-anchor="middle" font-size="10.2" fill="#5b6a8c">逐次逼近状态机</text>
+<polyline points="384,144 392,144 392,228 386,228" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#arrO)"/>
+<polyline points="296,248 232,248" fill="none" stroke="#c2410c" stroke-width="1.5" marker-end="url(#arrO)"/>
+<rect x="420" y="64" width="320" height="236" rx="10" fill="#ffffff" stroke="#ebe7dc" stroke-width="1.2"/>
+<text x="436" y="86" text-anchor="start" font-size="11.5" font-weight="700" fill="#c2410c">4 拍二分试探波形（码字 1010）</text>
+<line x1="466" y1="260.0" x2="720" y2="260.0" stroke="#ebe7dc" stroke-width="1.0"/>
+<text x="460" y="263.5" text-anchor="end" font-size="9.5" font-weight="400" fill="#5b6a8c">0.0V</text>
+<line x1="466" y1="222.0" x2="720" y2="222.0" stroke="#ebe7dc" stroke-width="1.0"/>
+<text x="460" y="225.5" text-anchor="end" font-size="9.5" font-weight="400" fill="#5b6a8c">0.4V</text>
+<line x1="466" y1="184.0" x2="720" y2="184.0" stroke="#ebe7dc" stroke-width="1.0"/>
+<text x="460" y="187.5" text-anchor="end" font-size="9.5" font-weight="400" fill="#5b6a8c">0.8V</text>
+<line x1="466" y1="146.0" x2="720" y2="146.0" stroke="#ebe7dc" stroke-width="1.0"/>
+<text x="460" y="149.5" text-anchor="end" font-size="9.5" font-weight="400" fill="#5b6a8c">1.2V</text>
+<line x1="466" y1="108.0" x2="720" y2="108.0" stroke="#ebe7dc" stroke-width="1.0"/>
+<text x="460" y="111.5" text-anchor="end" font-size="9.5" font-weight="400" fill="#5b6a8c">1.6V</text>
+<line x1="466" y1="165.0" x2="720" y2="165.0" stroke="#15803d" stroke-width="1.7" stroke-dasharray="5 4"/>
+<rect x="470" y="149.0" width="64" height="13" rx="3" fill="#ffffff" opacity="0.92"/>
+<text x="472" y="159.0" text-anchor="start" font-size="9.4" font-weight="700" fill="#15803d">V_in = 1.0 V</text>
+<circle cx="497.8" cy="184.0" r="4" fill="#c2410c"/>
+<text x="497.75" y="199.0" text-anchor="middle" font-size="9.4" font-weight="700" fill="#c2410c">0.8V</text>
+<text x="497.75" y="276" text-anchor="middle" font-size="9.6" font-weight="600" fill="#33415f">T1</text>
+<text x="497.75" y="290" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0b6bcb">B3=1</text>
+<circle cx="561.2" cy="146.0" r="4" fill="#c2410c"/>
+<text x="561.25" y="136.0" text-anchor="middle" font-size="9.4" font-weight="700" fill="#c2410c">1.2V</text>
+<text x="561.25" y="276" text-anchor="middle" font-size="9.6" font-weight="600" fill="#33415f">T2</text>
+<text x="561.25" y="290" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0b6bcb">B2=0</text>
+<circle cx="624.8" cy="165.0" r="4" fill="#c2410c"/>
+<text x="624.75" y="155.0" text-anchor="middle" font-size="9.4" font-weight="700" fill="#c2410c">1.0V</text>
+<text x="624.75" y="276" text-anchor="middle" font-size="9.6" font-weight="600" fill="#33415f">T3</text>
+<text x="624.75" y="290" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0b6bcb">B1=1</text>
+<circle cx="688.2" cy="155.5" r="4" fill="#c2410c"/>
+<text x="688.25" y="145.5" text-anchor="middle" font-size="9.4" font-weight="700" fill="#c2410c">1.1V</text>
+<text x="688.25" y="276" text-anchor="middle" font-size="9.6" font-weight="600" fill="#33415f">T4</text>
+<text x="688.25" y="290" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0b6bcb">B0=0</text>
+<polyline points="466.0,184.0 529.5,184.0 529.5,146.0 593.0,146.0 593.0,165.0 656.5,165.0 656.5,155.5 720.0,155.5" fill="none" stroke="#0b6bcb" stroke-width="2.3"/>
+<line x1="466" y1="108" x2="466" y2="260" stroke="#33415f" stroke-width="1.4"/>
+<line x1="466" y1="260" x2="720" y2="260" stroke="#33415f" stroke-width="1.4"/>
+</svg>

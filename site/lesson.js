@@ -323,9 +323,14 @@
 
     // Pull evidence anchors from machine layer nodeCards
     const nc = ctx.lessons.nodeCards[lesson.id];
-    const claimsHtml = (nc && nc.claims && nc.claims.length)
+    const hasClaims = Boolean(nc && nc.claims && nc.claims.length);
+    const baseNum = (lesson.sections || []).length + 1;
+    const symNum = baseNum;
+    const claimsNum = baseNum + 1;
+    const quizNum = baseNum + (hasClaims ? 2 : 1);
+    const claimsHtml = hasClaims
       ? `<section class="lesson-section">
-          <h2>证据锚点（Evidence Anchors）</h2>
+          <h2>${claimsNum}. 证据锚点（Evidence Anchors）</h2>
           <ul style="font-size:13.8px;color:var(--ink-soft)">${nc.claims.map(c =>
             `<li>${M.esc(c.text)} <span class="muted">${(c.evidence_refs || []).map(r => `<code>${M.esc(r)}</code>`).join(" ")}</span></li>`
           ).join("")}</ul>
@@ -352,12 +357,12 @@
       ${renderMicroPills(mergedMicroIds, ctx)}
       ${sectionsHtml}
       <section class="lesson-section">
-        <h2>6. 本课符号速查</h2>
+        <h2>${symNum}. 本课符号速查</h2>
         <table class="sym-table"><thead><tr><th>符号</th><th>含义</th><th>单位</th></tr></thead><tbody>${symRows}</tbody></table>
       </section>
       ${claimsHtml}
       <section class="lesson-section" id="quiz-section">
-        <h2>7. 即时判分过关测试（通过 ≥ ${lesson.pass_score}/${lesson.quiz.length} 题解锁掌握态）</h2>
+        <h2>${quizNum}. 即时判分过关测试（通过 ≥ ${lesson.pass_score}/${lesson.quiz.length} 题解锁掌握态）</h2>
         ${quizHtml}
         <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
           <button class="btn btn-primary" id="lesson-grade-btn">提交全部并判分</button>

@@ -1,0 +1,96 @@
+{
+  "id": "rf.impedance-matching-smith",
+  "domain": "rf",
+  "stage": 1,
+  "title_zh": "阻抗匹配、S 参数与史密斯圆图",
+  "title_en": "Impedance Matching, S-Parameters, and the Smith Chart",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.thevenin-equivalent",
+    "foundations.lc-tank-resonance-q"
+  ],
+  "symbols": [
+    { "symbol": "Gamma", "meaning": "电压反射系数", "unit": "无量纲" },
+    { "symbol": "S_11", "meaning": "输入回波损耗 / 反射", "unit": "dB" },
+    { "symbol": "Q_m", "meaning": "匹配网络品质因数", "unit": "无量纲" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 对着峡谷石壁喊话会弹回回声：高频端口为什么要匹配？",
+      "body": [
+        "信号频率一上 GHz，走线波长缩小到厘米级。如果天线或传输线与放大器输入阻抗不匹配，一部分入射电磁波会直接**反射回去**，就像喊声撞上岩壁。用无源电感电容搭出的匹配网络就像“声学号角”，在几乎不发热的前提下把高阻和低阻平滑对接。"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 反射系数 Γ、回波损耗 S11 与 L 型无损匹配",
+      "body": [
+        "相对于参考阻抗 $Z_0$（通常 $50\\ \\Omega$），反射系数为 $\\Gamma = (Z_{\\text{in}} - Z_0)/(Z_{\\text{in}} + Z_0)$，输入回波损耗 $|S_{11}|_{\\text{dB}} = 20\\log_{10}|\\Gamma|$。**史密斯圆图**把整个右半复阻抗平面（$\\text{Re}(Z) \\ge 0$）压缩进单位圆 $|\\Gamma| \\le 1$ 内：串联元件沿等电阻圆走，并联元件沿等电导圆走。",
+        "用两元件 **L 型匹配**把大电阻 $R_{\\text{high}}$ 变换到小电阻 $R_{\\text{low}}$ 时：",
+        "$$Q_m = \\sqrt{\\frac{R_{\\text{high}}}{R_{\\text{low}}} - 1},\\quad |X_s| = Q_m R_{\\text{low}},\\quad |X_p| = \\frac{R_{\\text{high}}}{Q_m}$$"
+      ],
+      "worked_example": {
+        "title": "例题 · 2.4 GHz 下把 250 Ω 匹配到 50 Ω",
+        "problem": "在 $f_0 = 2.4\\text{ GHz}$（$\\omega_0 = 1.508\\times 10^{10}\\text{ rad/s}$）用理想无损低通 L 型网络将 $R_L = 250\\ \\Omega$ 匹配到 $R_S = 50\\ \\Omega$。求 $Q_m$、串联电感 $L$ 与并联电容 $C$。",
+        "solution": "$Q_m = \\sqrt{250/50 - 1} = \\mathbf{2.0}$；靠近 $50\\ \\Omega$ 侧串联感抗 $X_s = 2.0\\times 50 = 100\\ \\Omega \\implies L = 100/\\omega_0 = \\mathbf{6.63\\text{ nH}}$；并联在 $250\\ \\Omega$ 侧容抗 $X_p = 250/2.0 = 125\\ \\Omega \\implies C = 1/(\\omega_0 \\times 125) = \\mathbf{530.5\\text{ fF}}$。",
+        "remark": "变阻比越大，$Q_m$ 越高，匹配带宽越窄（约 $1/Q_m$），且电感有限品质因数带来的插入损耗会急剧恶化！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：S11 = −10 dB 到底丢了多少功率？",
+      "items": [
+        {
+          "bait": "“端口测得 |S11| = −10 dB，意味着 10 dB（90%）的信号全浪费掉了！”",
+          "truth": "错！$|S_{11}| = -10\\text{ dB}$ 对应功率反射率 $|\\Gamma|^2 = 10\\%$，也就是说**高达 90%（仅损 −0.46 dB）的功率已经成功进入了端口**；片上电感的欧姆损耗往往比这一点点反射更大。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "若输入阻抗 $Z_{\\text{in}} = 75\\ \\Omega$ 接到 $50\\ \\Omega$ 传输线上，电压反射系数 $|\\Gamma|$ 是多少？（保留 2 位小数）",
+      "answer": 0.2,
+      "tolerance": 0.02,
+      "unit": "无量纲",
+      "explanation": "$\\Gamma = (75 - 50) / (75 + 50) = 25 / 125 = 0.20$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "接上题，$|\\Gamma| = 0.20$ 对应的回波损耗 $|S_{11}|$ 是多少 dB？（保留 1 位小数）",
+      "answer": -14.0,
+      "tolerance": 0.3,
+      "unit": "dB",
+      "explanation": "$20\\log_{10}(0.20) \\approx -13.98 \\approx -14.0\\text{ dB}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "当无损 L 型匹配网络的阻抗变换比 $R_{\\text{high}}/R_{\\text{low}}$ 增大时，匹配网络品质因数 $Q_m$ 和相对带宽怎么变？",
+      "options": [
+        "$Q_m$ 变小，带宽变宽",
+        "$Q_m$ 增大，匹配带宽变窄且对电感损耗更敏感",
+        "$Q_m$ 不变，带宽不变",
+        "会自发变成全通滤波器"
+      ],
+      "answer": 1,
+      "explanation": "$Q_m = \\sqrt{R_{\\text{high}}/R_{\\text{low}} - 1}$，变阻比越高网络越尖锐、插损越重。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "无源端口测得 $|S_{11}| = -10\\text{ dB}$（假设无内部电阻损耗），实际有多少比例的入射功率成功进入端口？",
+      "options": ["10%", "50%", "90%（反射仅 10%，约 −0.46 dB）", "0%"],
+      "answer": 2,
+      "explanation": "反射功率比为 $|\\Gamma|^2 = 10^{-10/10} = 0.1$，其余 $90\\%$ 能量进入端口。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["rf.noise-figure-friis", "rf.linearity-hd-iip3", "rf.passive-rlc-onchip"]
+}

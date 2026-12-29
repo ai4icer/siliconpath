@@ -1,0 +1,107 @@
+{
+  "id": "rf.lna-design",
+  "domain": "rf",
+  "stage": 10,
+  "title_zh": "低噪声放大器（LNA）与源极电感退化",
+  "title_en": "Low-Noise Amplifiers and Inductive Source Degeneration",
+  "reading_minutes": 12,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.mos-small-signal-gm-ro",
+    "foundations.cascode-output-resistance",
+    "foundations.lc-tank-resonance-q",
+    "foundations.thermal-noise-ktc",
+    "foundations.layout-parasitics-intuition"
+  ],
+  "symbols": [
+    { "symbol": "L_s", "meaning": "源极退化电感", "unit": "H" },
+    { "symbol": "L_g", "meaning": "栅极串联谐振电感", "unit": "H" },
+    { "symbol": "Z_in", "meaning": "输入阻抗", "unit": "Ω" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 不用物理电阻，怎么凭空变出一个“不发烧、不嘶嘶叫”的 50 Ω？",
+      "body": [
+        "新手做 RF 输入匹配最直觉的做法是在 MOS 管栅极并联一只 $50\\ \\Omega$ 电阻——结果它自己的热噪声直接让噪声系数从 $3\\text{ dB}$ 起跳！**源极电感退化 LNA** 玩的是一手绝妙的无源戏法：在源极垫一只小电感 $L_s$，它就在栅极端“变魔术”般反射出一个**零热噪声的等效实部电阻 $50\\ \\Omega$**！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. 输入阻抗公式与同时噪声/功率匹配",
+      "body": [
+        "借助共栅管（Cascode）屏蔽 $C_{gd}$ 密勒效应后，从输入管栅极看进去的阻抗为：",
+        "$$Z_{\\text{in}}(s) = s(L_g + L_s) + \\frac{1}{s C_{gs}} + \\frac{g_m}{C_{gs}} L_s$$",
+        "调谐 $L_g$ 令谐振频率 $\\omega_0 = 1/\\sqrt{(L_g + L_s)C_{gs}}$ 抵消虚部，再选 $L_s$ 使实部 $\\omega_T L_s = (g_m/C_{gs})L_s = 50\\ \\Omega$，同时利用串联谐振被动抬高栅源电压，压低沟道热噪声对总 NF 的贡献！"
+      ],
+      "figures": [
+        { "src": "site/figs/rf_lna_degen.svg", "caption": "图：源极电感退化共源共栅（Cascode）LNA 拓扑与 5.0 GHz 阻抗匹配速算。" }
+      ],
+      "worked_example": {
+        "title": "例题 · 5.0 GHz 源极退化 LNA 电感速算",
+        "problem": "设计 $5.0\\text{ GHz}$ 的 $50\\ \\Omega$ 匹配 LNA（无损理想模型，$\\omega_0 = 3.142\\times 10^{10}\\text{ rad/s}$），输入管 $g_m = 25.0\\text{ mS}$、$C_{gs} = 200\\text{ fF}$（$f_T \\approx 19.9\\text{ GHz}$）。求 $L_s$ 与 $L_g$。",
+        "solution": "实部匹配：$L_s = \\dfrac{R_S C_{gs}}{g_m} = \\dfrac{50\\times 200\\times 10^{-15}}{0.025} = \\mathbf{0.40\\text{ nH}}$；谐振条件：$L_g + L_s = \\dfrac{1}{\\omega_0^2 C_{gs}} = 5.07\\text{ nH} \\implies L_g = \\mathbf{4.67\\text{ nH}}$。",
+        "remark": "实际版图里，$0.40\\text{ nH}$ 常常可以直接由封装键合线（Bond-wire）提供；但 $L_g$ 的有限 $Q$ 值和栅极多晶硅电阻会直接叠加进总噪声系数！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：省掉 Cascode 管省压降？小心自激振荡",
+      "items": [
+        {
+          "bait": "“1.0 V 供电太挤了，把上面的 Cascode 管 M2 删掉能省净空又省噪声！”",
+          "truth": "错！失去 M2 屏蔽后，$C_{gd}$ 的密勒反馈会直接破坏输入输出隔离度（$S_{12}$），让输出谐振槽反过来把负阻反射到输入端，极易在工作频点**自激起振**！"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "在 $50\\ \\Omega$ 源极电感退化 LNA 中，若 $g_m = 20\\text{ mS}$、$C_{gs} = 160\\text{ fF}$，所需源极电感 $L_s$ 是多少 nH？（保留 2 位小数）",
+      "answer": 0.4,
+      "tolerance": 0.03,
+      "unit": "nH",
+      "explanation": "$L_s = R_S C_{gs} / g_m = 50\\times 160\\times 10^{-15} / 0.020 = 0.40\\text{ nH}$。"
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "接上题，该输入管的本征特征频率 $f_T = g_m / (2\\pi C_{gs})$ 约为多少 GHz？（保留 1 位小数）",
+      "answer": 19.9,
+      "tolerance": 0.5,
+      "unit": "GHz",
+      "explanation": "$0.020 / (2\\pi \\times 160\\times 10^{-15}) \\approx 19.89\\text{ GHz}$。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "相比直接在栅极并联 $50\\ \\Omega$ 物理电阻，源极电感退化生成 $\\text{Re}(Z_{\\text{in}}) = g_m L_s / C_{gs}$ 的核心优势是什么？",
+      "options": [
+        "电感不占芯片面积",
+        "该等效实部电阻本身不产生电阻热噪声，可同时实现低 NF 与良好输入匹配",
+        "可以免掉直流供电",
+        "把带宽拓宽到 DC"
+      ],
+      "answer": 1,
+      "explanation": "纯无源电感反射出的实部电阻不附加 $4kTR_S$ 物理热噪声，因此 LNA 可轻松做到 1.5–2.5 dB NF。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "在窄带 LNA 中叠放共栅级（Cascode）晶体管 M2 的最主要作用是什么？",
+      "options": [
+        "提高输入直流偏置",
+        "屏蔽 M1 的 $C_{gd}$ 密勒反馈，改善反向隔离度 $S_{12}$ 并防止输入阻抗畸变和自激",
+        "替代源极电感 $L_s$",
+        "降低工作频率"
+      ],
+      "answer": 1,
+      "explanation": "没有共栅隔离时，输入输出谐振槽通过 $C_{gd}$ 强烈耦合，极易产生不稳定与匹配漂移。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["rf.mixers-downconversion"]
+}

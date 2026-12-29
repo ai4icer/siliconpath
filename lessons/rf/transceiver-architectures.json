@@ -1,0 +1,108 @@
+{
+  "id": "rf.transceiver-architectures",
+  "domain": "rf",
+  "stage": 50,
+  "title_zh": "收发机系统架构：零中频、低中频与直接射频采样",
+  "title_en": "Transceiver Architectures: Direct-Conversion, Low-IF, and Direct-RF",
+  "reading_minutes": 11,
+  "status": "draft",
+  "book_anchor": null,
+  "micro_ids": [
+    "foundations.flicker-noise-corner",
+    "foundations.device-mismatch"
+  ],
+  "symbols": [
+    { "symbol": "IIP2", "meaning": "输入二阶截距点", "unit": "dBm" },
+    { "symbol": "IRR", "meaning": "镜像抑制比", "unit": "dB" },
+    { "symbol": "epsilon", "meaning": "I/Q 相对幅度失配", "unit": "无量纲" }
+  ],
+  "sections": [
+    {
+      "kind": "opening",
+      "heading": "1. 每种收发架构都在决定：复杂度的账单究竟付在哪里？",
+      "body": [
+        "传统超外差靠笨重的片外 SAW/IF 滤波器换高选择性；**零中频（Zero-IF）**直接让 $f_{\\text{LO}} = f_{\\text{RF}}$ 把信号自身当镜像，彻底省掉片外镜像滤波器；**低中频（Low-IF）**把 $f_{\\text{IF}}$ 略微挪离零点躲开 DC 失调与 $1/f$ 噪声；而**直接射频采样（Direct-RF）**干脆跳过模拟混频，直接用 GS/s ADC 吞掉射频波形！"
+      ]
+    },
+    {
+      "kind": "section",
+      "heading": "2. I/Q 正交失配与镜像抑制比（IRR）公式",
+      "body": [
+        "任何 I/Q 正交接收机只要两路存在相对增益失配 $\\epsilon = \\Delta A/A$ 或正交相位误差 $\\Delta\\theta$（**必须用弧度 rad！**），镜像信号就会漏回有用信道。小误差近似下：",
+        "$$\\text{IRR} \\approx -10\\log_{10}\\!\\left(\\frac{\\epsilon^2 + \\Delta\\theta^2}{4}\\right)\\quad [\\text{dB}]$$",
+        "此外零中频还必须严控 **DC 失调**（LO 自混频）、基带 **$1/f$ 噪声** 与混频器失配导致的偶次截距 **$IIP2$**（强 AM 干扰自检波掉进基带）。"
+      ],
+      "figures": [
+        { "src": "site/figs/rf_zero_low_if.svg", "caption": "图：传统超外差镜像折叠难题 vs 零中频/低中频 I/Q 正交接收架构对比。" }
+      ],
+      "worked_example": {
+        "title": "例题 · 2% 幅度失配 + 1.5° 相位误差时的 IRR 上限",
+        "problem": "某正交接收机未经数字校准，幅度失配 $\\epsilon = 0.02$（$2\\%$），本振正交相位误差 $\\Delta\\theta = 1.5^\\circ$。计算其理论镜像抑制比 $\\text{IRR}$。",
+        "solution": "先把角度换算为弧度：$\\Delta\\theta = 1.5\\times \\pi/180 = 0.02618\\text{ rad}$。代入 $(\\epsilon^2 + \\Delta\\theta^2)/4 = (0.000400 + 0.000685)/4 = 2.713\\times 10^{-4}$，故 $\\text{IRR} = -10\\log_{10}(2.713\\times 10^{-4}) = \\mathbf{35.7\\text{ dB}}$。",
+        "remark": "若想不靠校准硬做到 $50\\text{ dB}$ IRR，需要幅度匹配 $< 0.45\\%$ 且相位误差 $< 0.25^\\circ$——现代 CMOS 几乎一律依赖**后台数字 I/Q 校准**把 IRR 拉到 $> 60\\text{ dB}$！"
+      }
+    },
+    {
+      "kind": "callout_warning",
+      "heading": "3. 钓鱼时刻：公式里的 Δθ 忘换算弧度",
+      "items": [
+        {
+          "bait": "“把 Δθ = 1.5 直接平方代进 IRR 公式算出负值，肯定是公式错了！”",
+          "truth": "错！$\\Delta\\theta$ **必须是弧度（rad）**，不是角度（deg）！$1^\\circ \\approx 0.01745\\text{ rad}$；此外千万别因为电路是“全差分”就忽略零中频的 **IIP2**，开关管微小失配足以让带外强阻塞自混频污染直流附近。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "prompt": "正交接收机若幅度完全理想（$\\epsilon = 0$），仅存在 $\\Delta\\theta = 1.0^\\circ$（$0.01745\\text{ rad}$）的 LO 正交相位误差，其理论 IRR 约为多少 dB？（保留 1 位小数）",
+      "answer": 41.2,
+      "tolerance": 0.4,
+      "unit": "dB",
+      "explanation": "$-10\\log_{10}(0.01745^2 / 4) = -10\\log_{10}(7.615\\times 10^{-5}) \\approx 41.2\\text{ dB}$。"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "零中频（Direct-Conversion / Zero-IF）接收机相比传统超外差最主要的系统收益与新增痛点分别是？",
+      "options": [
+        "收益：省掉片外镜像滤波器且降低基带 ADC 速率；痛点：DC 失调、1/f 噪声与 IIP2 要求严苛",
+        "收益：不需要本振；痛点：面积变大十倍",
+        "收益：完全免疫相位噪声；痛点：增益为零",
+        "收益：不需要电源；痛点：无法接收正弦波"
+      ],
+      "answer": 0,
+      "explanation": "零中频以最低硬件复杂度实现了单芯片集成，并通过数字校准攻克 DC 失调、I/Q 失配与 IIP2。"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "prompt": "低中频（Low-IF）架构特意把 $f_{\\text{IF}}$ 设为略高于零的小频率，主要想避开什么？",
+      "options": [
+        "避开天线辐射",
+        "避开直流附近的 DC 失调与 MOS 管 $1/f$ 闪烁噪声",
+        "避开电源电压",
+        "避开热噪声"
+      ],
+      "answer": 1,
+      "explanation": "窄带系统（如蓝牙/BLE）常选 Low-IF，用少量复数滤波代价彻底绕开 DC 失调与 $1/f$ 抬升。"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "prompt": "为什么全差分零中频接收机依然必须严格考核并校准偶次线性度指标 **IIP2**？",
+      "options": [
+        "因为差分电路不能放大信号",
+        "因为真实版图失配会破坏完美对称，令强带外调幅阻塞经二阶非线性直接产生直流/基带干扰",
+        "因为 IIP2 就是增益",
+        "因为 IIP2 决定功耗"
+      ],
+      "answer": 1,
+      "explanation": "二阶互调差频项正落于 DC 与低频基带，在零中频中极具破坏力。"
+    }
+  ],
+  "pass_score": 3,
+  "next_ids": ["rf.link-budget-system"]
+}

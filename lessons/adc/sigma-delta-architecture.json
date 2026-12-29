@@ -37,6 +37,9 @@
         "- $L=1$（一阶整形）：$+9\\text{ dB/oct}$（1.5 bit）；",
         "- $L=2$（二阶整形）：$+15\\text{ dB/oct}$（2.5 bit）！"
       ],
+      "figures": [
+        { "src": "site/figs/adc_sdm_loop.svg", "caption": "图：Sigma-Delta 调制器环路结构（前向积分 + 1-bit 量化 + 反馈 DAC + 数字抽取）及 $L=0/1/2$ 噪声整形概念频谱。" }
+      ],
       "anim_slot": {
         "id": "sigma-delta-shaping",
         "milestone": "M5",

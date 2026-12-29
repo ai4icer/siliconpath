@@ -31,6 +31,9 @@
       "body": [
         "SAR 核心由采样保持开关、1 个比较器、**二进制权重电容阵列**（$2^{N-1}C, \\dots, 2C, C, C$）与数字 SAR 状态机组成。第 $k$ 拍试探权值 $V_{\\text{ref}} / 2^k$，由比较器判决保留（1）或清零（0）该比特。"
       ],
+      "figures": [
+        { "src": "site/figs/adc_sar_cdac.svg", "caption": "图：4-bit 二进制权重电容阵列（CDAC）电荷重分配架构与 $V_{\\text{in}} = 1.0\\text{ V}$ 逐拍二分试探波形（理想模型示意）。" }
+      ],
       "worked_example": {
         "title": "例题 · 4-bit SAR 逐次试探轨迹",
         "problem": "4 bit SAR，$V_{\\text{ref}} = 1.6\\text{ V}$，输入 $V_{\\text{in}} = 1.0\\text{ V}$。写出 4 拍的试探电压与最终码字。",
