@@ -3609,6 +3609,24 @@ const SILICONPATH_DATA = {
    "has_zh_micro": true
   },
   {
+   "id": "foundations.prediction-before-simulation-ai",
+   "file": "content/foundations/prediction-before-simulation-ai.md",
+   "title": "先预期、后仿真与 AI / Predict Before You Simulate or Ask AI",
+   "title_zh": "先预期、后仿真与 AI",
+   "title_en": "Predict Before You Simulate or Ask AI",
+   "minutes": 5,
+   "serves": [
+    "pll.modeling-verification",
+    "analog.ota-and-opamp",
+    "adc.modeling-verification"
+   ],
+   "checkpoint": {
+    "q": "The same OTA is scaled to gm = 0.5 mS and CL = 5 pF. Predict the GBW, and say what you do if an AI copilot claims 1.59 GHz.",
+    "a": "GBW = 0.5e-3 / (2*pi*5e-12) ≈ 15.9 MHz. The AI claim is 100x too high, so reject it and reconcile the units — picofarads misread as tens of femtofarads is the classic slip — then re-ask with explicit units and your 16 MHz baseline stated."
+   },
+   "has_zh_micro": true
+  },
+  {
    "id": "foundations.kcl-kvl-node-loop",
    "file": "content/foundations/kcl-kvl-node-loop.md",
    "title": "基尔霍夫定律与节点方程 / KCL and KVL",
@@ -4284,9 +4302,9 @@ const SILICONPATH_DATA = {
  ],
  "meta_stats": {
   "concept_count": 72,
-  "micro_count": 52,
+  "micro_count": 53,
   "full_lesson_count": 72,
-  "zh_micro_count": 52,
+  "zh_micro_count": 53,
   "experience_card_count": 20,
   "vol1_pdf_pages": 66,
   "pll_pdf_pages": 70,

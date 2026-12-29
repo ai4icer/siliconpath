@@ -6,14 +6,14 @@ a learner touches a PLL. SiliconPath instead slices prerequisites
 into **micro-nodes**: 3–8 minutes, one primitive, one checkpoint
 question, popped up just-in-time when a target node needs them.
 
-**52 micro-nodes, 268 minutes total** if taken end to end — and
+**53 micro-nodes, 273 minutes total** if taken end to end — and
 diagnostic placement lets learners skip what they already know.
 Every micro-node serves at least one of the 18 PLL concept nodes;
 every PLL node is covered.
 
 Format per row: id | title (中文 / English) | minutes | serves | checkpoint
 
-## A. Math & signals （高数 / 信号与系统切片） — 18 nodes, 88 min
+## A. Math & signals （高数 / 信号与系统切片） — 19 nodes, 93 min
 
 | id | title | min | serves | checkpoint |
 |---|---|---|---|---|
@@ -35,6 +35,7 @@ Format per row: id | title (中文 / English) | minutes | serves | checkpoint
 | foundations.small-signal-linearization | 小信号线性化 / Small-Signal Taylor Linearization | 5 | pll.cp-pll-architecture, pll.dco-design, pll.tdc-fundamentals, analog.mos-physics-biasing, analog.single-stage-amplifiers, rf.linearity-hd-iip3 | y=f(x) 在工作点一阶展开的小信号增益，大信号失真来源 |
 | foundations.phase-detector-characteristic | 鉴相特性与线性区 / Phase Detector Characteristic | 4 | pll.divider-and-pfd, pll.what-is-a-pll, pll.injection-locking | 正弦与线性鉴相曲线周期斜率对比，超出线性区的环路行为 |
 | foundations.stochastic-averaging-spur | 周期调制与离散杂散 / Periodic Averaging and Spurs | 4 | pll.reference-spurs, pll.fractional-n-sigma-delta, pll.background-calibration, adc.interleaving | 周期性相位误差在频谱上是连续底噪还是离散杂散 |
+| foundations.prediction-before-simulation-ai | 先预期、后仿真与 AI / Predict Before You Simulate or Ask AI | 5 | pll.modeling-verification, analog.ota-and-opamp, adc.modeling-verification | 手算 GBW 约 160 MHz 而仿真报 1.6 MHz，差 100 倍先查什么 |
 
 ## B. Circuits & analog （模电 / 模集切片） — 18 nodes, 92 min
 

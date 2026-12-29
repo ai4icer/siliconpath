@@ -11199,6 +11199,29 @@ const SILICONPATH_LESSONS = {
     "explanation": "$10\\log_{10}(10^5) = 50\\text{ dB}$，因此单边带积分功率为 $-100 + 50 = -50\\text{ dBc}$。若计入上下双边带总相位方差，还需再 $+3\\text{ dB}$。"
    }
   },
+  "foundations.prediction-before-simulation-ai": {
+   "id": "foundations.prediction-before-simulation-ai",
+   "title_zh": "先预期、后仿真与 AI",
+   "title_en": "Predict Before You Simulate or Ask AI",
+   "minutes": 5,
+   "intuition": "仿真和 AI 都只会对你给的输入做数学，不懂你心里想画的电路。跑之前先写下预期量级，跑完的数字才有对照：对得上是证据，对不上是线索；没有预期，任何数字看起来都像答案。",
+   "model": "四步闭环：①写预期——量级、变化方向、过关判据，先写后跑；②执行——跑仿真或向 AI 提问；③比差异——看符号和倍数，差 2 倍、10 倍还是 100 倍；④解释差异——单位、负载、工作点、寄生，找到物理原因后结果才能进设计结论。",
+   "example": "OTA 的 gm=1 mS、负载 CL=1 pF，手算 GBW=gm/(2π·CL)≈159 MHz，先把约 160 MHz 写在纸上。仿真若报 16 MHz，这是整整 10 倍差异，先查负载是不是误设成 10 pF、输入对是否还在饱和区，而不是直接改管子尺寸。",
+   "misconception": "以为预期必须算到三位小数才有用。其实量级加趋势就够抓大错：单位错、负载错、工作点错，露出的都是整倍数差异。提示词技巧和参数扫描也替代不了这一步，扫一个错的设置只会更快地得到错答案。",
+   "where_it_bites": "自动流程能对偏置全错的电路跑出成千上万行 DRC/LVS 通过，AI 能把 pF 读成几十 fF 给出差 100 倍的带宽。跑前三十秒的量级预期，是把笔误挡在流片之前的最后一道便宜关口。",
+   "quiz": {
+    "type": "mcq",
+    "prompt": "手算预期 GBW 约 160 MHz，仿真报 1.6 MHz，差 100 倍。第一步该做什么？",
+    "options": [
+     "直接把管子宽度加大 100 倍",
+     "先查单位、负载电容和工作点等设置",
+     "换一个更先进的 AI 模型再问",
+     "接受仿真结果，手算肯定错了"
+    ],
+    "answer": 1,
+    "explanation": "整倍数差异几乎总是设置问题：pF/nF 单位、负载误设、器件不在饱和区导致实际 gm 远低于预期。先解释差异，再谈改设计。"
+   }
+  },
   "foundations.flip-flops": {
    "id": "foundations.flip-flops",
    "title_zh": "Flip-Flop (DFF) 触发器",
@@ -16976,6 +16999,55 @@ const SILICONPATH_LESSONS = {
    "checkpoint": {
     "q": "Ripple period T = 0.05 us: fundamental frequency?",
     "a": "20 MHz."
+   }
+  },
+  "foundations.prediction-before-simulation-ai": {
+   "id": "foundations.prediction-before-simulation-ai",
+   "title_zh": "先预期、后仿真与 AI",
+   "title_en": "Predict Before You Simulate or Ask AI",
+   "minutes": 5,
+   "serves": [
+    "pll.modeling-verification",
+    "analog.ota-and-opamp",
+    "adc.modeling-verification"
+   ],
+   "status": "draft",
+   "symbols": [
+    {
+     "symbol": "gm",
+     "meaning": "Transconductance",
+     "unit": "S"
+    },
+    {
+     "symbol": "CL",
+     "meaning": "Load capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "GBW",
+     "meaning": "Gain-bandwidth product",
+     "unit": "Hz"
+    }
+   ],
+   "claims": [
+    {
+     "text": "A first-order hand prediction of magnitude, direction, and pass criterion, written before simulation or AI use, turns a discrepancy into a debuggable signal instead of an accepted result.",
+     "evidence_refs": [
+      "book:gray-analysis-and-design-of-analog-ics"
+     ]
+    }
+   ],
+   "sections": {
+    "intuition": "When starting out in hardware design, it is tempting to jump straight into running SPICE simulations or querying AI tools until something looks right. But if you do not know roughly what answer to expect before the experiment, you cannot distinguish a genuine result from a simulator setup error or an AI hallucination. Simulators and neural networks do not understand physics; they execute mathematics on the inputs you provide. Predicting first turns you from a passive spectator into an active debugger of your tools.",
+    "model": "Use a four-step closed loop before accepting any simulation or AI result:\n\n1. **Predict:** write down the expected order of magnitude, the direction of change (for example, bandwidth should drop as load increases), and a pass/fail criterion, before touching the tool.\n2. **Execute:** run the simulation, or submit a structured prompt to the AI.\n3. **Compare:** quantify the discrepancy by sign and factor: is it off by 2x, 10x, or 100x?\n4. **Reconcile:** find the physical reason for any mismatch — wrong bias point, hidden parasitics, a misread unit — before the result enters a design conclusion.",
+    "worked_example": "A single-stage OTA has gm = 1 mS driving CL = 1 pF. Before opening the simulator, the first-order gain-bandwidth product is GBW = gm / (2*pi*CL) = 1e-3 / (2*pi*1e-12) ≈ 159 MHz. Your mental benchmark is about 160 MHz.\n\nNow suppose the AC simulation reports a unity-gain bandwidth of only 16 MHz. With the anchor written down, this is immediately a 10x discrepancy to explain, not a number to accept or blindly tweak transistor sizes against. Reconciling usually finds something mundane: the load was set to 10 pF instead of 1 pF, or the input pair is not in saturation so the actual gm is far below the intended 1 mS.",
+    "misconceptions": "That SPICE or an AI model is inherently smarter than a hand calculation and should be treated as ground truth. That a prediction must be accurate to three decimal places to be useful; order of magnitude plus trend catches most major flaws. That prompt engineering or automated parameter sweeps can compensate for missing fundamentals; sweeping a flawed setup only consumes compute and hides the physics.",
+    "checkpoint": "The same OTA is scaled to gm = 0.5 mS and CL = 5 pF. Predict the GBW, and say what you do if an AI copilot claims 1.59 GHz. (Answer: GBW = 0.5e-3 / (2*pi*5e-12) ≈ 15.9 MHz. The AI claim is 100x too high, so reject it and reconcile the units — picofarads misread as tens of femtofarads is the classic slip — then re-ask with explicit units and your 16 MHz baseline stated.)",
+    "where_it_bites": "Simulators evaluate the netlist you provided, not the circuit you intended to draw, and AI tools answer the prompt you wrote, not the problem you meant. Automated flows can produce thousands of passing DRC/LVS lines on a circuit whose transistors sit in the triode region. A thirty-second magnitude check before the run is what separates a caught typo from months of debugging silicon that never had a chance."
+   },
+   "checkpoint": {
+    "q": "The same OTA is scaled to gm = 0.5 mS and CL = 5 pF. Predict the GBW, and say what you do if an AI copilot claims 1.59 GHz.",
+    "a": "GBW = 0.5e-3 / (2*pi*5e-12) ≈ 15.9 MHz. The AI claim is 100x too high, so reject it and reconcile the units — picofarads misread as tens of femtofarads is the classic slip — then re-ask with explicit units and your 16 MHz baseline stated."
    }
   },
   "foundations.kcl-kvl-node-loop": {
