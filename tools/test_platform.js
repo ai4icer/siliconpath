@@ -137,6 +137,9 @@ const pfdEx72 = P.pfdSpurModel({ fRefMHz: 40, icpUa: 200, tMinPs: 92.1, tRstPs: 
 assert.strictEqual(pfdEx72.hasDeadZone, false, "t_on=200ps must eliminate dead zone");
 assert(Math.abs(pfdEx72.dtStaticPs - 4.0) < 1e-6, `Ex 7.2 static offset must be 4.0 ps, got ${pfdEx72.dtStaticPs}`);
 assert(Math.abs(pfdEx72.dphiStaticDeg - 0.0576) < 0.001, `Ex 7.2 static phase error must be 0.0576 deg, got ${pfdEx72.dphiStaticDeg}`);
+assert(pfdEx72.pmLoopDeg >= 58, `nominal C2=5pF loop must maintain healthy PM >= 58 deg, got ${pfdEx72.pmLoopDeg}`);
+const pfdOverC2 = P.pfdSpurModel({ fRefMHz: 40, icpUa: 200, tMinPs: 92.1, tRstPs: 220, mismatchPct: 3.0, kvcoMHzPerV: 200, c2Pf: 24.0 });
+assert(pfdOverC2.pmLoopDeg < 40, `oversized C2=24pF must erode 3rd-order loop PM below 40 deg, got ${pfdOverC2.pmLoopDeg}`);
 const pfdEx74 = P.pfdSpurModel({ fRefMHz: 40, kvcoMHzPerV: 200, vmOverrideMv: 1.0 });
 assert(Math.abs(pfdEx74.spur1Dbc - (-52.0412)) < 0.02, `Ex 7.4(1) 1mV ripple @ 200MHz/V, 40MHz must give -52.04 dBc, got ${pfdEx74.spur1Dbc}`);
 assert(Math.abs(pfdEx74.vmMax70Uv - 126.49) < 0.15, `Ex 7.4(2) -70 dBc max ripple must be 126.5 uV, got ${pfdEx74.vmMax70Uv}`);

@@ -629,7 +629,7 @@
                 </button>
               `).join("")}
           </div>
-          <input type="search" class="search-input" id="exp-filter-input" style="max-width:290px;padding:7px 12px;font-size:13.5px" placeholder="${I.t("筛选故障词：死区、WPE、Hold、Kickback…", "Filter: Dead Zone, WPE, Hold, Kickback…")}" autocomplete="off">
+          <input type="search" class="search-input" id="exp-filter-input" style="max-width:290px;padding:7px 12px 7px 36px;font-size:13.5px" placeholder="${I.t("筛选故障词：死区、WPE、Hold、Kickback…", "Filter: Dead Zone, WPE, Hold, Kickback…")}" autocomplete="off">
         </div>
         <div id="exp-atlas-list" style="display:grid;gap:16px"></div>
       </section>` : ""}

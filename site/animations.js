@@ -1176,8 +1176,8 @@
     const mismatchPct = o.mismatchPct != null ? o.mismatchPct : 2.0;
     const kvcoMHzPerV = o.kvcoMHzPerV != null ? o.kvcoMHzPerV : 200;
     const c2Pf = o.c2Pf != null ? o.c2Pf : 5.0;
-    const r1Ohm = o.r1Ohm != null ? o.r1Ohm : 2200;
-    const c1Pf = o.c1Pf != null ? o.c1Pf : 120;
+    const r1Ohm = o.r1Ohm != null ? o.r1Ohm : 15000;
+    const c1Pf = o.c1Pf != null ? o.c1Pf : 220;
     const nDiv = o.nDiv != null ? o.nDiv : 125; // 5 GHz / 40 MHz WLAN LO (Ex 7.4)
     const qInjFc = o.qInjFc != null ? o.qInjFc : 1.45; // residual switch charge injection + clock feedthrough (fC)
 
@@ -4636,8 +4636,8 @@
         </label>
       </div>
       <div class="anim-footnote">${t(
-        "注：K_VCO = 2π·(MHz/V) rad/(s·V)；窄带调频 P_spur = 20·log₁₀(K_VCO,Hz·V_m / 2f_ref)，含 1.45 fC 开关电荷注入基底（R₁=2.2 kΩ, C₁=120 pF, N=125）。",
-        "Note: K_VCO = 2π·(MHz/V) rad/(s·V); narrowband FM P_spur = 20·log₁₀(K_VCO,Hz·V_m / 2f_ref) with 1.45 fC switch charge-injection floor (R₁=2.2 kΩ, C₁=120 pF, N=125)."
+        "注：K_VCO = 2π·(MHz/V) rad/(s·V)；窄带调频 P_spur = 20·log₁₀(K_VCO,Hz·V_m / 2f_ref)，含 1.45 fC 开关电荷注入基底（R₁=15 kΩ, C₁=220 pF, N=125）。",
+        "Note: K_VCO = 2π·(MHz/V) rad/(s·V); narrowband FM P_spur = 20·log₁₀(K_VCO,Hz·V_m / 2f_ref) with 1.45 fC switch charge-injection floor (R₁=15 kΩ, C₁=220 pF, N=125)."
       )}</div>
     </div>`;
 
@@ -4681,7 +4681,7 @@
       const m = state.model;
       const cw = containerWidth(wrap, 740);
       const compact = cw < 620;
-      const ch = compact ? 450 : 320;
+      const ch = compact ? 458 : 328;
       const { ctx, w, h } = setupCanvas(canvas, cw, ch);
       ctx.clearRect(0, 0, w, h);
 
@@ -4693,7 +4693,7 @@
       const lPadL = 48, lPadR = 12;
       const lPW = leftW - lPadL - lPadR;
       const topY = 25, topH = compact ? 92 : 114;
-      const botY = topY + topH + 28, botH = compact ? 84 : 108;
+      const botY = topY + topH + 36, botH = compact ? 84 : 108;
 
       drawBox(ctx, lPadL, topY, lPW, topH, PAL.paper);
       niceText(ctx, t("PFD+CP 平均输出电流 I_avg(Δt) [μA]", "PFD+CP Transfer Curve I_avg(Δt) [μA]"), lPadL, topY - 8, {
@@ -4880,7 +4880,7 @@
     const presets = {
       deadzone: { tRstPs: 40, mismatchPct: 2.0, kvcoMHzPerV: 200, c2Pf: 5.0 },
       mismatch: { tRstPs: 292, mismatchPct: 6.0, kvcoMHzPerV: 200, c2Pf: 5.0 },
-      clean: { tRstPs: 168, mismatchPct: 0.4, kvcoMHzPerV: 30, c2Pf: 8.0 },
+      clean: { tRstPs: 168, mismatchPct: 0.4, kvcoMHzPerV: 30, c2Pf: 6.0 },
       overc2: { tRstPs: 220, mismatchPct: 3.0, kvcoMHzPerV: 200, c2Pf: 24.0 },
     };
     host.querySelectorAll("[data-preset]").forEach(btn => {
@@ -4950,12 +4950,12 @@
           <span class="anim-ctrl-val" data-val="tclk">${state.tClkPs} ps</span>
         </label>
         <label class="anim-ctrl-row">
-          <span class="anim-ctrl-name">${t("最长组合逻辑", "Max Logic")} <i>t<sub>comb,max</sub></i></span>
+          <span class="anim-ctrl-name">${t("最长逻辑", "Max Logic")} <i>t<sub>comb,max</sub></i></span>
           <input type="range" min="300" max="1150" step="20" value="${state.tCombMaxPs}" data-in="cmax">
           <span class="anim-ctrl-val" data-val="cmax">${state.tCombMaxPs} ps</span>
         </label>
         <label class="anim-ctrl-row">
-          <span class="anim-ctrl-name">${t("最短组合逻辑", "Min Logic")} <i>t<sub>comb,min</sub></i></span>
+          <span class="anim-ctrl-name">${t("最短逻辑", "Min Logic")} <i>t<sub>comb,min</sub></i></span>
           <input type="range" min="10" max="180" step="5" value="${state.tCombMinPs}" data-in="cmin">
           <span class="anim-ctrl-val" data-val="cmin">${state.tCombMinPs} ps</span>
         </label>

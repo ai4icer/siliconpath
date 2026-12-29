@@ -4287,7 +4287,7 @@ const SILICONPATH_DATA = {
   "micro_count": 52,
   "full_lesson_count": 72,
   "zh_micro_count": 52,
-  "experience_card_count": 15,
+  "experience_card_count": 20,
   "vol1_pdf_pages": 66,
   "pll_pdf_pages": 70,
   "vol3_pdf_pages": 35,
