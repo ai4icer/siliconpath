@@ -20,7 +20,7 @@ claims:
     evidence_refs: ["book:razavi-design-of-analog-cmos-ics"]
   - text: Systematic gm/Id lookup tables decouple hand sizing from simplified long-channel square-law assumptions in modern CMOS nodes.
     evidence_refs: ["book:jespers-murmann-systematic-design-gmid"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."

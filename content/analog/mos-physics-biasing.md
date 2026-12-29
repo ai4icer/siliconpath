@@ -25,7 +25,7 @@ claims:
     evidence_refs: ["book:razavi-design-of-analog-cmos-ics"]
   - text: Channel-length modulation introduces finite output resistance r_o ≈ 1/(lambda * I_D) in the simplified model, bounding intrinsic gain g_m*r_o.
     evidence_refs: ["book:gray-analysis-and-design-of-analog-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."

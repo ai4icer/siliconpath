@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["paper:brokaw-1974-bandgap"]
   - text: Every self-biased bandgap loop possesses a zero-current degenerate state and requires an explicit startup circuit to guarantee reliable turn-on across PVT.
     evidence_refs: ["book:razavi-design-of-analog-cmos-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."

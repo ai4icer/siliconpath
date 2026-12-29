@@ -6898,9 +6898,9 @@ const SILICONPATH_LESSONS = {
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "2.1 从鉴相器到电荷泵",
+    "chapter": "7.1 理想模型的裂缝：锁定后控制电压为什么还在抖",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 13
+    "page": 53
    },
    "micro_ids": [
     "foundations.flip-flops",
@@ -8297,9 +8297,9 @@ const SILICONPATH_LESSONS = {
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "2.4 三阶环路与控制电压纹波",
+    "chapter": "7.5 控制电压纹波到参考杂散的定量链",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 17
+    "page": 62
    },
    "micro_ids": [
     "foundations.fourier-spectrum-tones",
@@ -12914,7 +12914,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_en": "Bandgap Voltage References",
    "title_zh": "Bandgap 基准源与温度补偿",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "analog.current-mirrors",
@@ -12975,7 +12975,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_en": "Current Mirrors and Biasing Networks",
    "title_zh": "Current Mirror 与偏置网络",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "analog.mos-physics-biasing",
@@ -13032,7 +13032,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_en": "Differential Pairs and Common-Mode Rejection",
    "title_zh": "差分对与 CMRR",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "analog.single-stage-amplifiers",
@@ -13093,7 +13093,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_en": "Negative Feedback, Compensation, and Stability",
    "title_zh": "负反馈、Phase Margin 与稳定性",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "analog.single-stage-amplifiers",
@@ -13150,7 +13150,7 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_en": "The gm/Id Design Methodology",
    "title_zh": "gm/Id 方法学与 Transistor Sizing",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "analog.single-stage-amplifiers",
@@ -13211,7 +13211,7 @@ const SILICONPATH_LESSONS = {
    "stage": 0,
    "title_en": "Analog IC Landscape and Design Methodology",
    "title_zh": "模拟 IC 全景与设计方法",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [],
    "symbols": [
     {
@@ -13263,7 +13263,7 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_en": "Analog Layout Matching, Parasitics, and PVT Sign-Off",
    "title_zh": "模拟 Layout 匹配、PEX 与 PVT Sign-Off",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "analog.differential-pairs",
@@ -13328,7 +13328,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_en": "Low-Dropout Regulators and PSRR",
    "title_zh": "LDO 稳压器与 PSRR",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "analog.ota-and-opamp",
@@ -13389,7 +13389,7 @@ const SILICONPATH_LESSONS = {
    "stage": 1,
    "title_en": "MOS Device Physics and Operating Regions",
    "title_zh": "MOS 器件物理与工作区",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "analog.landscape",
@@ -13451,7 +13451,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_en": "Noise Analysis and Input-Referred Noise",
    "title_zh": "模拟噪声分析与 Input-Referred Noise",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "analog.single-stage-amplifiers",
@@ -13508,7 +13508,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_en": "Operational Transconductance Amplifiers and Two-Stage Op-Amps",
    "title_zh": "OTA 与两级 Miller Op-Amp",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "analog.differential-pairs",
@@ -13569,7 +13569,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_en": "Single-Stage Amplifiers: CS, CG, and Source Follower",
    "title_zh": "单级放大器：CS、CG 与 Source Follower",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "analog.mos-physics-biasing",
@@ -18537,7 +18537,7 @@ const SILICONPATH_LESSONS = {
    "pll": {
     "label": "卷二 锁相环 PLL",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "pages": 52
+    "pages": 70
    },
    "vol1": {
     "label": "卷一 模拟基础",
@@ -18941,9 +18941,9 @@ const SILICONPATH_LESSONS = {
     "id": "pll.divider-and-pfd",
     "vol": "pll",
     "volume": "卷二 锁相环 PLL",
-    "chapter": "2.1 从鉴相器到电荷泵",
+    "chapter": "7.1 理想模型的裂缝：锁定后控制电压为什么还在抖",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 13
+    "page": 53
    },
    "pll.fractional-n-sigma-delta": {
     "id": "pll.fractional-n-sigma-delta",
@@ -19013,9 +19013,9 @@ const SILICONPATH_LESSONS = {
     "id": "pll.reference-spurs",
     "vol": "pll",
     "volume": "卷二 锁相环 PLL",
-    "chapter": "2.4 三阶环路与控制电压纹波",
+    "chapter": "7.5 控制电压纹波到参考杂散的定量链",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 17
+    "page": 62
    },
    "pll.tdc-fundamentals": {
     "id": "pll.tdc-fundamentals",

@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["book:jespers-murmann-systematic-design-gmid"]
   - text: Moderate inversion (typically gm/Id ≈ 10-15 V^-1) balances power efficiency, intrinsic gain, and speed for most low-voltage CMOS analog stages.
     evidence_refs: ["book:jespers-murmann-systematic-design-gmid"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."

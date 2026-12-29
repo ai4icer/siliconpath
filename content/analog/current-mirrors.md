@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["book:razavi-design-of-analog-cmos-ics"]
   - text: Random threshold mismatch scales inversely with the square root of gate area sigma(V_th) = A_VT / sqrt(W*L).
     evidence_refs: ["paper:pelgrom-1989-matching"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."

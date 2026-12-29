@@ -132,4 +132,4 @@ to stage 100 (72 concept nodes + 52 micro-nodes = 124 validated nodes).
 - [x] Bilingual node bodies & full ZH/EN UI (72/72 中文互动详课 + 52/52 中文微切片 + 72/72 英文同源概念导读页 + 9/9 双语交互仿真)
 - [x] Instant bilingual IC terminology search (`/` or `⌘K`) & offline-installable PWA (`manifest.webmanifest` + `sw.js`)
 - [x] Two-axis AI Collaboration & Planted-Fault Audit Lab (`#ai-lab`: L1–L5 same-task PLL walkthrough, readiness prescriptions, 10/10 machine-graded AI-IC durable-skill audits, and `.github/pull_request_template.md` context-pack workflow)
-- [x] Experience cards (`lessons/experience.json`: 15 schema-validated bilingual Symptom → Root Cause → Remedy → Evidence cards anchored across 32 nodes in all 5 volumes)
+- [x] Experience cards (`lessons/experience.json`: 15 schema-validated bilingual Symptom → Root Cause → Remedy → Evidence cards anchored across 33 nodes in all 5 volumes)

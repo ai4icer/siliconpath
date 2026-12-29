@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["book:razavi-design-of-analog-cmos-ics"]
   - text: Practical CMRR is bounded jointly by finite tail current-source impedance R_SS and resistor/transistor mismatch between the two halves.
     evidence_refs: ["book:gray-analysis-and-design-of-analog-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."

@@ -5,7 +5,7 @@
     "pll": {
       "label": "卷二 锁相环 PLL",
       "pdf": "book/siliconpath-pll-book.pdf",
-      "pages": 52
+      "pages": 70
     },
     "vol1": {
       "label": "卷一 模拟基础",
@@ -409,9 +409,9 @@
       "id": "pll.divider-and-pfd",
       "vol": "pll",
       "volume": "卷二 锁相环 PLL",
-      "chapter": "2.1 从鉴相器到电荷泵",
+      "chapter": "7.1 理想模型的裂缝：锁定后控制电压为什么还在抖",
       "pdf": "book/siliconpath-pll-book.pdf",
-      "page": 13
+      "page": 53
     },
     "pll.fractional-n-sigma-delta": {
       "id": "pll.fractional-n-sigma-delta",
@@ -481,9 +481,9 @@
       "id": "pll.reference-spurs",
       "vol": "pll",
       "volume": "卷二 锁相环 PLL",
-      "chapter": "2.4 三阶环路与控制电压纹波",
+      "chapter": "7.5 控制电压纹波到参考杂散的定量链",
       "pdf": "book/siliconpath-pll-book.pdf",
-      "page": 17
+      "page": 62
     },
     "pll.tdc-fundamentals": {
       "id": "pll.tdc-fundamentals",

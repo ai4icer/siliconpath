@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["book:razavi-design-of-analog-cmos-ics"]
   - text: Adding a cascode transistor raises output resistance from r_o to approximately g_m * r_o^2 at the cost of extra vertical headroom.
     evidence_refs: ["book:gray-analysis-and-design-of-analog-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."

@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["book:allen-holberg-cmos-analog-circuit-design"]
   - text: Two-stage Miller op-amps decouple DC gain and output swing by pairing a high-gain differential input stage with a rail-to-rail common-source output stage.
     evidence_refs: ["book:razavi-design-of-analog-cmos-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."

@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["book:razavi-design-of-analog-cmos-ics"]
   - text: Miller compensation splits the dominant and non-dominant poles via C_c multiplication while introducing a right-half-plane zero that can be cancelled with a series nulling resistor R_z ≈ 1/g_m2.
     evidence_refs: ["book:gray-analysis-and-design-of-analog-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."

@@ -803,7 +803,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Bandgap Voltage References",
    "title_zh": "Bandgap 基准源与温度补偿",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/analog/bandgap-reference.md",
    "prereqs": [
     {
@@ -850,7 +850,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Current Mirrors and Biasing Networks",
    "title_zh": "Current Mirror 与偏置网络",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/analog/current-mirrors.md",
    "prereqs": [
     {
@@ -893,7 +893,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Differential Pairs and Common-Mode Rejection",
    "title_zh": "差分对与 CMRR",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/analog/differential-pairs.md",
    "prereqs": [
     {
@@ -940,7 +940,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Negative Feedback, Compensation, and Stability",
    "title_zh": "负反馈、Phase Margin 与稳定性",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/analog/feedback-stability.md",
    "prereqs": [
     {
@@ -983,7 +983,7 @@ const SILICONPATH_DATA = {
    "stage": 100,
    "title_en": "The gm/Id Design Methodology",
    "title_zh": "gm/Id 方法学与 Transistor Sizing",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/analog/gmid-methodology.md",
    "prereqs": [
     {
@@ -1030,7 +1030,7 @@ const SILICONPATH_DATA = {
    "stage": 0,
    "title_en": "Analog IC Landscape and Design Methodology",
    "title_zh": "模拟 IC 全景与设计方法",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/analog/landscape.md",
    "prereqs": [],
    "symbols": [
@@ -1068,7 +1068,7 @@ const SILICONPATH_DATA = {
    "stage": 100,
    "title_en": "Analog Layout Matching, Parasitics, and PVT Sign-Off",
    "title_zh": "模拟 Layout 匹配、PEX 与 PVT Sign-Off",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/analog/layout-matching-pvt.md",
    "prereqs": [
     {
@@ -1119,7 +1119,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Low-Dropout Regulators and PSRR",
    "title_zh": "LDO 稳压器与 PSRR",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/analog/ldo-regulator.md",
    "prereqs": [
     {
@@ -1166,7 +1166,7 @@ const SILICONPATH_DATA = {
    "stage": 1,
    "title_en": "MOS Device Physics and Operating Regions",
    "title_zh": "MOS 器件物理与工作区",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/analog/mos-physics-biasing.md",
    "prereqs": [
     {
@@ -1214,7 +1214,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Noise Analysis and Input-Referred Noise",
    "title_zh": "模拟噪声分析与 Input-Referred Noise",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/analog/noise-in-analog.md",
    "prereqs": [
     {
@@ -1257,7 +1257,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Operational Transconductance Amplifiers and Two-Stage Op-Amps",
    "title_zh": "OTA 与两级 Miller Op-Amp",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/analog/ota-and-opamp.md",
    "prereqs": [
     {
@@ -1304,7 +1304,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Single-Stage Amplifiers: CS, CG, and Source Follower",
    "title_zh": "单级放大器：CS、CG 与 Source Follower",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/analog/single-stage-amplifiers.md",
    "prereqs": [
     {
@@ -2164,9 +2164,9 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "2.1 从鉴相器到电荷泵",
+    "chapter": "7.1 理想模型的裂缝：锁定后控制电压为什么还在抖",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 13
+    "page": 53
    }
   },
   {
@@ -2546,9 +2546,9 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "2.4 三阶环路与控制电压纹波",
+    "chapter": "7.5 控制电压纹波到参考杂散的定量链",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 17
+    "page": 62
    }
   },
   {
@@ -4289,17 +4289,17 @@ const SILICONPATH_DATA = {
   "zh_micro_count": 52,
   "experience_card_count": 15,
   "vol1_pdf_pages": 66,
-  "pll_pdf_pages": 52,
+  "pll_pdf_pages": 70,
   "vol3_pdf_pages": 35,
   "vol4_pdf_pages": 25,
   "vol5_pdf_pages": 27,
-  "total_pdf_pages": 205,
+  "total_pdf_pages": 223,
   "anchored_node_count": 72,
   "volumes": {
    "pll": {
     "label": "卷二 锁相环 PLL",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "pages": 52
+    "pages": 70
    },
    "vol1": {
     "label": "卷一 模拟基础",

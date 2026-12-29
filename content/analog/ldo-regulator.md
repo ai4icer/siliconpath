@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["book:gray-analysis-and-design-of-analog-ics"]
   - text: PSRR degrades near and beyond the LDO loop unity-gain bandwidth because the error amplifier can no longer suppress supply ripple.
     evidence_refs: ["book:razavi-design-of-analog-cmos-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."

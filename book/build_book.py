@@ -37,6 +37,9 @@ FIGS = {
     "18": ("fig18-loop-bw-opt", "带内参考/电荷泵噪声与带外 VCO 噪声交点决定最优环路带宽"),
     "19": ("fig19-tdc-vernier", "反相器链 TDC 与Vernier TDC 时间量化原理对比"),
     "20": ("fig20-pll-verify-hierarchy", "锁相环多层次建模与验证金字塔：相位域、事件驱动与晶体管级"),
+    "21": ("fig21-pfd-deadzone", "PFD 死区传输特性：相位差小于死区宽度时增益塌陷为零"),
+    "22": ("fig22-cp-mismatch-ripple", "电荷泵电流失配净脉冲与控制电压纹波"),
+    "23": ("fig23-ripple-fm-spur", "控制电压纹波经 FM 调制成为载波两侧参考杂散边带"),
 }
 
 FIGS_VOL1 = {
@@ -985,10 +988,10 @@ def main():
         )
 
     if args.vol in ("pll", "all"):
-        files = sorted(glob.glob(str(ROOT / "chapters/ch0[1-6]-*.md")))
+        files = sorted(glob.glob(str(ROOT / "chapters/ch0[1-9]-*.md")))
         files = [f for f in files if "v1" not in f]
-        if len(files) != 6:
-            raise RuntimeError(f"Expected 6 PLL chapters, found {len(files)}: {files}")
+        if len(files) < 6:
+            raise RuntimeError(f"Expected >=6 PLL chapters, found {len(files)}: {files}")
         build_volume(
             files=files,
             figs_map=FIGS,
@@ -998,7 +1001,7 @@ def main():
             header_title="从石英晶振到小数分频与 ADPLL",
             vol_tag="SILICONPATH TEXTBOOK · VOLUME II",
             title="锁相环与频率综合",
-            subtitle="从石英晶振到小数分频与 ADPLL · 全 6 章",
+            subtitle=f"从石英晶振到小数分频与 ADPLL · 全 {len(files)} 章",
             vol_key="pll",
             vol_label="卷二 锁相环 PLL",
         )

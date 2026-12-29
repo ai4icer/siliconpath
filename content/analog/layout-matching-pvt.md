@@ -26,7 +26,7 @@ claims:
     evidence_refs: ["paper:pelgrom-1989-matching"]
   - text: Post-layout DSPF parasitic extraction must be re-simulated across the full PVT corner matrix and Monte Carlo mismatch runs before claiming sign-off.
     evidence_refs: ["book:gray-analysis-and-design-of-analog-ics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath M3, pending cross-model and human domain review."

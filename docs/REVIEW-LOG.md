@@ -57,3 +57,12 @@ self-correction artifact, a garbled low-power formula).
 Cross-review: Kimi-class reviewer 6/6 pass; Gemini-class reviewer
 11 pass + 1 fix (pipeline threshold convention clarified: input
 range ±V_ref/2, thresholds ±V_ref/4). All 18 promoted to reviewed.
+
+## 2026-12-29 — analog domain, 12 nodes draft → reviewed
+
+Authoring: Antigravity (Gemini-class) M3 drafts. Cross-review: GLM-class
+model (different family) in 4 batches of 3, claims/model/worked
+example/checkpoint re-derived per node. Verdict: 12/12 pass, no fixes
+required. Maintainer spot-checked formulas. RF and digital domains
+(12 draft each) remain for the next batches. Human verification
+(reviewed → verified) remains pending.
