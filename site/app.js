@@ -75,77 +75,171 @@
     });
   }
 
-  function renderHome() {
-    const stats = data.meta_stats || {
-      concept_count: data.nodes.length,
-      micro_count: data.micro.length,
-      full_lesson_count: Object.keys(lessons.fullLessons).length,
-      zh_micro_count: Object.keys(lessons.zhMicro).length,
-      pll_pdf_pages: 28,
+  const DOMAINS = [
+    { key: "analog", vol: "卷一", name: "模拟基础", desc: "MOS 器件、单级放大、差分对、反馈稳定、带隙基准与 LDO", start: "analog.landscape" },
+    { key: "pll", vol: "卷二", name: "锁相环 PLL", desc: "相位噪声、环路动力学、小数分频与全数字 PLL", start: "pll.what-is-a-pll" },
+    { key: "adc", vol: "卷三", name: "数据转换器 ADC", desc: "采样量化、SAR / 流水线 / ΣΔ、交织与校准", start: "adc.landscape" },
+    { key: "rf", vol: "卷四", name: "RF 前端", desc: "阻抗匹配、噪声系数、LNA、混频器、PA 与收发架构", start: "rf.landscape" },
+    { key: "digital", vol: "卷五", name: "数字与系统", desc: "时序分析、时钟与跨时钟域、供电完整性、SerDes 与签核", start: "digital.landscape" },
+  ];
+
+  function heroArtSvg() {
+    const rows = [
+      ["analog", "模拟", ["MOS", "放大器", "反馈", "LDO"]],
+      ["pll", "PLL", ["鉴相器", "环路", "VCO", "ADPLL"]],
+      ["adc", "ADC", ["采样", "SAR", "ΣΔ", "校准"]],
+      ["rf", "RF", ["匹配", "LNA", "混频", "PA"]],
+      ["digital", "数字", ["STA", "CDC", "SerDes", "签核"]],
+    ];
+    const colors = { analog: "#d97706", pll: "#3b5bdb", adc: "#0d9488", rf: "#db2777", digital: "#7c3aed" };
+    const cx = [128, 228, 328, 428];
+    const ry = r => 64 + r * 50;
+    const W = 74, H = 28;
+    const edge = (r1, c1, r2, c2, flow) => {
+      const x1 = cx[c1] + W / 2, y1 = ry(r1), x2 = cx[c2] - W / 2, y2 = ry(r2);
+      if (c1 === c2) {
+        const xa = cx[c1], ya = ry(r1) + H / 2, yb = ry(r2) - H / 2;
+        return `<path d="M${xa} ${ya} L${xa} ${yb}" class="${flow ? "flow" : ""}" stroke="${flow ? "#3b5bdb" : "#cbd5e1"}" stroke-width="${flow ? 1.8 : 1.4}" fill="none"/>`;
+      }
+      const dx = (x2 - x1) * 0.5;
+      return `<path d="M${x1} ${y1} C${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}" class="${flow ? "flow" : ""}" stroke="${flow ? "#3b5bdb" : "#cbd5e1"}" stroke-width="${flow ? 1.8 : 1.4}" fill="none"/>`;
     };
-    const pllCount = data.nodes.filter(n => n.domain === "pll").length;
-    const adcCount = data.nodes.filter(n => n.domain === "adc").length;
-    const analogCount = data.nodes.filter(n => n.domain === "analog").length;
-    const rfCount = data.nodes.filter(n => n.domain === "rf").length;
-    const digitalCount = data.nodes.filter(n => n.domain === "digital").length;
-    const fullCount = data.nodes.filter(n => n.has_full_lesson).length;
+    let edges = "";
+    rows.forEach((_, r) => { for (let c = 0; c < 3; c++) edges += edge(r, c, r, c + 1, false); });
+    edges += edge(0, 1, 3, 2, false) + edge(0, 2, 1, 3, true) + edge(1, 2, 3, 3, false)
+      + edge(0, 0, 2, 1, true) + edge(2, 2, 4, 3, false) + edge(1, 1, 4, 2, true);
+    let nodes = "";
+    const lit = { "0-0": "m", "0-1": "m", "1-0": "m", "0-2": "l", "1-1": "l", "2-0": "l" };
+    rows.forEach(([d, label, items], r) => {
+      const col = colors[d];
+      nodes += `<text x="18" y="${ry(r) + 4}" font-size="12.5" font-weight="700" fill="${col}">${label}</text>`;
+      items.forEach((t, c) => {
+        const st = lit[`${r}-${c}`];
+        const fill = st === "m" ? "#f0fdf4" : (st === "l" ? "#fffbeb" : "#ffffff");
+        const stroke = st === "m" ? "#86efac" : (st === "l" ? "#fcd34d" : "#e2e8f0");
+        nodes += `<g><rect x="${cx[c] - W / 2}" y="${ry(r) - H / 2}" width="${W}" height="${H}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>
+          <rect x="${cx[c] - W / 2}" y="${ry(r) - 7}" width="3" height="14" rx="1.5" fill="${col}"/>
+          <text x="${cx[c] + 2}" y="${ry(r) + 4}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">${t}</text></g>`;
+      });
+    });
+    const heads = ["入门", "机制", "权衡", "前沿"].map((h, i) =>
+      `<text x="${cx[i]}" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#94a3b8" letter-spacing="1">${h}</text>`).join("");
+    return `<svg viewBox="0 0 480 300" role="img" aria-label="五个领域的知识图谱示意">${heads}${edges}${nodes}</svg>`;
+  }
+
+  function renderHome() {
+    const lessonQuiz = Object.values(lessons.fullLessons).reduce((sum, l) => sum + ((l.quiz || []).length), 0);
+    const microQuiz = Object.values(lessons.zhMicro).filter(m => m.quiz).length;
     const animCount = window.SiliconAnimations ? window.SiliconAnimations.list().length : 0;
+    const edgeCount = data.nodes.reduce((sum, n) => sum + (n.prereqs || []).length, 0);
+    const stats = data.meta_stats || {};
     const vol1Pages = stats.vol1_pdf_pages || 0;
-    appEl.innerHTML = `<section class="hero">
-      <div class="kicker">开源 · 机器校验 · 互动教科书 + 概念图谱</div>
-      <h1>把芯片设计学成一张图，<br>而不是一堆论文</h1>
-      <p class="hero-lead">高中数理起步，<b>直接从第一课开始</b>。每课自带直觉、公式、代码配图、课内 3–8 分钟微切片补齐与即时判分练习；知识图谱负责导航与掌握追踪，全程中文站内阅读。</p>
+    const icon = {
+      start: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>',
+      map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5l3.5 8.5M17 7.5l-3.5 8.5M7.5 6h9"/></svg>',
+      search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    };
 
-      <div class="entries-grid">
-        <div class="entry-card primary">
-          <div class="entry-num">入口 01 · ZERO TO ONE</div>
-          <h2>我是零基础，从头学</h2>
-          <p>不用先熬完高数大物模电。直接进入 PLL 第一课《为什么需要锁相环》，缺少前置数学或电路概念时，在课内抽屉顺手补齐。</p>
-          <a class="btn btn-primary" href="#lesson/pll.what-is-a-pll">直接开始第一课 →</a>
-        </div>
-
-        <div class="entry-card">
-          <div class="entry-num">入口 02 · CHOOSE DOMAIN</div>
-          <h2>我有目标，选领域</h2>
-          <p>按芯片核心领域切入可缩放、可点击的概念图谱，查看每个节点是未学、学习中还是已掌握。</p>
-          <div class="domain-pills">
-            <a class="domain-pill live" href="#graph?domain=analog">模拟基础（${analogCount}）</a>
-            <a class="domain-pill live" href="#graph?domain=pll">PLL（${pllCount}）</a>
-            <a class="domain-pill live" href="#graph?domain=adc">ADC（${adcCount}）</a>
-            <a class="domain-pill live" href="#graph?domain=rf">RF 前端（${rfCount}）</a>
-            <a class="domain-pill live" href="#graph?domain=digital">数字与系统（${digitalCount}）</a>
+    appEl.innerHTML = `
+      <section class="home-hero">
+        <div>
+          <div class="eyebrow"><i>开源</i> 零基础到前沿论文 · 全中文互动教材</div>
+          <h1>把芯片设计<br>学成<span class="hl">一张图</span></h1>
+          <p class="hero-lead">从高中数理出发，一节课讲透一个概念：问题开场、直觉、公式、能拖动的物理动画、例题，最后用判分题确认真的学会。缺什么前置知识，课里随手补，不用先啃完整门课。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#lesson/pll.what-is-a-pll">从第一课开始 →</a>
+            <a class="btn btn-ghost btn-lg" href="#graph?domain=all">浏览知识图谱</a>
           </div>
-          <div class="domain-note" id="home-domain-note">全部 5 大核心领域均已点亮，点击任意入口直开概念图谱。</div>
+          <div class="hero-stats">
+            <div class="stat"><b>${DOMAINS.length}</b><span>个领域</span></div>
+            <div class="stat"><b>${data.nodes.length}</b><span>节互动课</span></div>
+            <div class="stat"><b>${lessonQuiz + microQuiz}</b><span>道判分题</span></div>
+            <div class="stat"><b>${animCount}</b><span>个交互仿真</span></div>
+          </div>
         </div>
+        <a class="hero-art" href="#graph?domain=all" aria-label="打开五领域知识图谱">
+          ${heroArtSvg()}
+          <div class="hero-art-cap"><span>${data.nodes.length} 个概念 · ${edgeCount} 条先修关系</span><span style="color:var(--brand);font-weight:600">打开全景 →</span></div>
+        </a>
+      </section>
 
+      <section class="entries-grid">
+        <div class="entry-card primary">
+          <div class="entry-head"><div class="entry-icon">${icon.start}</div><div><div class="entry-num">零基础</div><h2>从头学起</h2></div></div>
+          <p>直接进入第一课《PLL 到底在做什么》。遇到没学过的数学或电路概念，点一下就在侧栏补上，学完接着读。</p>
+          <div class="entry-foot"><a class="btn btn-accent" href="#lesson/pll.what-is-a-pll">开始第一课</a></div>
+        </div>
         <div class="entry-card">
-          <div class="entry-num">入口 03 · QUICK LOOKUP</div>
-          <h2>我来查知识点</h2>
-          <p>直接搜索任意概念节点、微切片、中英文标题或符号（如 <code>LC</code>、<code>dBc/Hz</code>、<code>TDC</code>、<code>SAR</code>），秒开站内卡片。</p>
-          <div class="search-wrap">
-            <input type="search" class="search-input" id="home-search" placeholder="搜知识点，如 相位噪声 / LC / TDC…" autocomplete="off">
+          <div class="entry-head"><div class="entry-icon">${icon.map}</div><div><div class="entry-num">有目标</div><h2>按领域进入</h2></div></div>
+          <p>每个领域是一张可缩放的图谱，节点颜色告诉你哪些已经掌握、哪些学到一半。</p>
+          <div class="domain-pills entry-foot">
+            ${DOMAINS.map(d => `<a class="domain-pill" data-d="${d.key}" href="#graph?domain=${d.key}">${M.esc(d.name)} <small>${data.nodes.filter(n => n.domain === d.key).length}</small></a>`).join("")}
+          </div>
+        </div>
+        <div class="entry-card">
+          <div class="entry-head"><div class="entry-icon">${icon.search}</div><div><div class="entry-num">查资料</div><h2>搜一个知识点</h2></div></div>
+          <p>按中英文标题或符号搜索概念与微切片，结果直接打开。</p>
+          <div class="search-wrap entry-foot">
+            <input type="search" class="search-input" id="home-search" placeholder="例如：相位噪声、LNA、TDC…" autocomplete="off">
             <div class="search-results" id="home-search-results"></div>
           </div>
+          <div class="search-suggest">${["相位噪声", "SAR", "IIP3", "眼图", "gm/Id"].map(t => `<button type="button" data-suggest="${M.esc(t)}">${M.esc(t)}</button>`).join("")}</div>
         </div>
-      </div>
+      </section>
 
-      <div class="honest-strip">
-        <span><b>当前进度（M8 五卷闭环完成）：</b>${fullCount}/${data.nodes.length} 节中文互动详课 · ${stats.zh_micro_count} 片微切片 · ${animCount} 个实时动画 · ${stats.anchored_node_count || 0} 处网页↔PDF 双向精确锚点</span>
-        <span>·</span>
-        <span>诚实标注：草稿未经人工终审</span>
-      </div>
+      <section class="home-section">
+        <div class="section-head">
+          <div><h2>五卷内容</h2><p>每卷从入门一路讲到前沿架构，卷与卷之间用先修关系连起来。</p></div>
+          <a class="btn btn-ghost btn-sm" href="#planner">规划我的学习路径 →</a>
+        </div>
+        <div class="domain-grid">
+          ${DOMAINS.map(d => {
+            const nodes = data.nodes.filter(n => n.domain === d.key);
+            const done = nodes.filter(n => ctx.getNodeStatus(n.id) === "mastered").length;
+            const pct = nodes.length ? Math.round((done / nodes.length) * 100) : 0;
+            return `<div class="domain-card" data-d="${d.key}">
+              <div class="dc-vol">${d.vol}</div>
+              <h3>${M.esc(d.name)}</h3>
+              <p>${M.esc(d.desc)}</p>
+              <div class="dc-meta"><span>${nodes.length} 节课</span><span>已掌握 ${done}</span></div>
+              <div class="progress"><i style="width:${pct}%"></i></div>
+              <div class="dc-links"><a href="#lesson/${d.start}">第一课</a><a href="#graph?domain=${d.key}">图谱</a></div>
+            </div>`;
+          }).join("")}
+        </div>
+      </section>
 
-      <div class="quick-links">
-        <a href="#graph?domain=all">五领域全景图谱（${data.nodes.length} 节点）</a>
-        <span>·</span>
-        <a href="#animations">动画实验室（${animCount} 个仿真）</a>
-        <span>·</span>
-        <a href="#planner">路径与复习</a>
-        ${vol1Pages ? `<span>·</span><a href="book/siliconpath-vol1-analog.pdf" target="_blank" rel="noopener">卷一模拟基础 PDF（${vol1Pages} 页）</a>` : ""}
-        <span>·</span>
-        <a href="book/siliconpath-pll-book.pdf" target="_blank" rel="noopener">卷二 PLL PDF（${stats.pll_pdf_pages} 页）</a>
-      </div>
-    </section>`;
+      <section class="home-section">
+        <div class="section-head"><div><h2>怎么学</h2><p>掌握程度只看判分结果，不靠“感觉学会了”。</p></div></div>
+        <div class="how-grid">
+          <div class="how-step"><div class="n">1</div><h3>一课一个概念</h3><p>问题开场 → 直觉 → 公式 → 交互动画 → 例题与工程点评，配图全部由代码生成。</p></div>
+          <div class="how-step"><div class="n">2</div><h3>缺什么补什么</h3><p>${data.micro.length} 个 3–8 分钟的前置微切片嵌在课里，从侧栏打开，不必先学完整门高数或模电。</p></div>
+          <div class="how-step"><div class="n">3</div><h3>判分过关，按时复习</h3><p>答对过关题，图谱节点才变绿；之后按 1 / 3 / 7 / 21 天自动安排复习，每次换一道题。</p></div>
+        </div>
+      </section>
+
+      <div class="home-note">
+        <span>内容由 AI 协作起草、机器校验，尚未经人工终审；数字均注明假设条件，仿真结果不等同硅片实测。</span>
+        <span class="links">
+          <a href="#animations">动画实验室</a>
+          ${vol1Pages ? `<a href="book/siliconpath-vol1-analog.pdf" target="_blank" rel="noopener">卷一 PDF（${vol1Pages} 页）</a>` : ""}
+          <a href="book/siliconpath-pll-book.pdf" target="_blank" rel="noopener">卷二 PDF（${stats.pll_pdf_pages || ""} 页）</a>
+        </span>
+      </div>`;
+
+    appEl.querySelectorAll("[data-suggest]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const inp = appEl.querySelector("#home-search");
+        inp.value = btn.getAttribute("data-suggest");
+        inp.dispatchEvent(new Event("input"));
+        inp.focus();
+      });
+    });
+    document.addEventListener("click", ev => {
+      const wrap = appEl.querySelector(".search-wrap");
+      const res = appEl.querySelector("#home-search-results");
+      if (wrap && res && !wrap.contains(ev.target) && !ev.target.hasAttribute("data-suggest")) res.classList.remove("open");
+    });
 
     appEl.querySelectorAll("[data-soon]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -168,7 +262,7 @@
         if (hay.includes(q)) hits.push({ kind: "micro", item: m });
       });
       if (!hits.length) {
-        box.innerHTML = `<div style="padding:10px 12px;font-size:13px;color:var(--muted)">没有匹配“${M.esc(input.value)}”的节点。</div>`;
+        box.innerHTML = `<div style="padding:10px 12px;font-size:13px;color:var(--muted)">没有找到“${M.esc(input.value)}”，换个关键词试试。</div>`;
         box.classList.add("open");
         return;
       }
@@ -176,7 +270,7 @@
         if (h.kind === "node") {
           return `<button type="button" class="search-item" data-open-node="${M.esc(h.item.id)}">
             <span>${M.esc(h.item.title_zh)}</span>
-            <span class="search-meta">${h.item.domain.toUpperCase()} · Stage ${h.item.stage}${h.item.has_full_lesson ? " · 详课" : ""}</span>
+            <span class="search-meta">${h.item.domain.toUpperCase()} · Stage ${h.item.stage}</span>
           </button>`;
         }
         return `<button type="button" class="search-item" data-open-micro="${M.esc(h.item.id)}">
@@ -199,37 +293,35 @@
     const masteredCount = data.nodes.filter(n => (domain === "all" || n.domain === domain) && ctx.getNodeStatus(n.id) === "mastered").length;
     const totalCount = data.nodes.filter(n => domain === "all" || n.domain === domain).length;
 
+    const tabs = [["all", "全部领域"]].concat(DOMAINS.map(d => [d.key, d.name]));
     appEl.innerHTML = `
       <div class="view-header">
         <div>
-          <h1>概念图谱</h1>
-          <p>拖拽平移、滚轮缩放；悬停高亮上下游依赖，点击任意节点直接进入站内课程（零外跳 GitHub）。</p>
+          <h1>知识图谱</h1>
+          <p>每个方块是一节课，箭头表示“先学 → 后学”。拖动平移，滚轮或双指缩放，点击方块进入课程。</p>
         </div>
-        <span class="badge badge-ok" style="font-size:13px">已掌握 ${masteredCount} / ${totalCount}</span>
+        <span class="badge badge-ok" style="font-size:13px;padding:5px 12px">已掌握 ${masteredCount} / ${totalCount}</span>
       </div>
       <div class="graph-toolbar">
         <div class="filter-group">
-          <button class="tab-btn ${domain === "pll" ? "active" : ""}" data-dom="pll">PLL（${data.nodes.filter(n => n.domain === "pll").length}）</button>
-          <button class="tab-btn ${domain === "analog" ? "active" : ""}" data-dom="analog">模拟基础（${data.nodes.filter(n => n.domain === "analog").length}）</button>
-          <button class="tab-btn ${domain === "adc" ? "active" : ""}" data-dom="adc">ADC（${data.nodes.filter(n => n.domain === "adc").length}）</button>
-          <button class="tab-btn ${domain === "rf" ? "active" : ""}" data-dom="rf">RF 前端（${data.nodes.filter(n => n.domain === "rf").length}）</button>
-          <button class="tab-btn ${domain === "digital" ? "active" : ""}" data-dom="digital">数字与系统（${data.nodes.filter(n => n.domain === "digital").length}）</button>
-          <button class="tab-btn ${domain === "all" ? "active" : ""}" data-dom="all">五领域全景（${data.nodes.length}）</button>
+          ${tabs.map(([k, lbl]) => {
+            const cnt = k === "all" ? data.nodes.length : data.nodes.filter(n => n.domain === k).length;
+            return `<button class="tab-btn ${domain === k ? "active" : ""}" data-dom="${k}" ${k !== "all" ? `data-d="${k}"` : ""}>${M.esc(lbl)} <span style="opacity:.6">${cnt}</span></button>`;
+          }).join("")}
         </div>
         <div class="zoom-group">
-          <button class="zoom-btn" id="g-out">−</button>
+          <button class="zoom-btn" id="g-out" aria-label="缩小">−</button>
           <span class="zoom-pct" id="g-pct">100%</span>
-          <button class="zoom-btn" id="g-in">+</button>
-          <button class="zoom-btn" id="g-reset">复位</button>
+          <button class="zoom-btn" id="g-in" aria-label="放大">+</button>
+          <button class="zoom-btn" id="g-reset">适应</button>
         </div>
       </div>
       <div class="graph-shell" id="graph-shell"></div>
       <div class="graph-legend">
         <span class="legend-item"><span class="dot"></span>未学</span>
         <span class="legend-item"><span class="dot learning"></span>学习中</span>
-        <span class="legend-item"><span class="dot mastered"></span>已掌握（须过即时判分）</span>
-        <span class="legend-item"><span class="badge badge-full" style="font-size:10.5px;padding:1px 6px">详课</span>完整中文互动课</span>
-        <span class="legend-hint">实线 = 硬前置 · 虚线 = 软前置</span>
+        <span class="legend-item"><span class="dot mastered"></span>已掌握（判分通过）</span>
+        <span class="legend-hint">实线：必修前置 · 虚线：建议前置</span>
       </div>`;
 
     appEl.querySelectorAll("[data-dom]").forEach(btn => {
@@ -251,6 +343,10 @@
     document.getElementById("g-in").addEventListener("click", api.zoomIn);
     document.getElementById("g-out").addEventListener("click", api.zoomOut);
     document.getElementById("g-reset").addEventListener("click", api.reset);
+    const hint = document.createElement("div");
+    hint.className = "graph-hint";
+    hint.textContent = window.matchMedia("(pointer: coarse)").matches ? "单指拖动 · 双指缩放" : "拖动平移 · 滚轮缩放";
+    document.getElementById("graph-shell").appendChild(hint);
   }
 
   function renderPlanner() {
@@ -276,21 +372,23 @@
     appEl.innerHTML = `
       <div class="view-header">
         <div>
-          <h1>路径编译器 · 真判分诊断 · 间隔复习</h1>
-          <p>选择五卷 Capstone 或任意目标，掌握度一律由站内即时判分验证（零自报）；全部链接直开站内详课。</p>
+          <h1>学习路径</h1>
+          <p>选一个想达到的终点，自动排出要学的课和前置微切片。诊断与复习都用真题判分，不靠自我评估。</p>
         </div>
       </div>
       <div class="panel">
-        <div style="font-weight:700;font-size:14px;margin-bottom:8px">一键选择五卷 Capstone 终点</div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:10px">选择终点</div>
         <div class="filter-group" id="pl-capstones" style="flex-wrap:wrap;margin-bottom:12px">
           ${capstones.map(c => `<button type="button" class="tab-btn ${c.id === "digital.ams-soc-verification" ? "active" : ""}" data-cap="${M.esc(c.id)}">${M.esc(c.label)}</button>`).join("")}
         </div>
-        <label for="pl-target" style="display:block;font-weight:700;font-size:14px;margin-bottom:6px">或手动选择目标节点（共 ${sorted.length} 个）</label>
+        <label for="pl-target" style="display:block;font-size:13px;color:var(--muted);margin-bottom:6px">或者任选一节课作为终点</label>
         <select id="pl-target">${sorted.map(n =>
           `<option value="${M.esc(n.id)}">[${n.domain.toUpperCase()} · Stage ${n.stage}] ${M.esc(n.title_zh)} · ${M.esc(n.title_en)}</option>`
         ).join("")}</select>
-        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <span style="font-weight:700;font-size:14px">已掌握概念预演（过关自动勾选）</span>
+      </div>
+      <details class="panel">
+        <summary>我已经会的课（勾选后从路径中跳过）</summary>
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap">
           <div class="filter-group" id="pl-dom-filter" style="flex-wrap:wrap">
             ${domMeta.map(([k, lbl]) => {
               const cnt = k === "all" ? sorted.length : sorted.filter(n => n.domain === k).length;
@@ -301,17 +399,21 @@
         <div class="known-grid" id="pl-known">
           ${sorted.map(n => `<label data-ndom="${M.esc(n.domain)}"><input type="checkbox" value="${M.esc(n.id)}" ${knownSet.has(n.id) ? "checked" : ""}><span>${M.esc(n.title_zh)} <span class="muted" style="font-size:11px">${n.domain.toUpperCase()}</span></span></label>`).join("")}
         </div>
-      </div>
+      </details>
+      <div class="planner-grid">
       <div class="panel" id="pl-output"></div>
+      <div>
       <div class="panel">
-        <h2>诊断跳级（真判分抽测微切片 · 零自报）</h2>
-        <p class="muted" style="margin-top:0;font-size:14px">直接作答客观题/数值题，系统自动判分：答对才永久跳过该微切片，答错自动排入 1/3/7/21 天间隔复习队列。</p>
+        <h2>诊断跳级</h2>
+        <p class="muted" style="margin-top:0;font-size:14px">抽测本路径的前置微切片：答对就永久跳过，答错自动加入复习。</p>
         <div id="pl-diag"></div>
       </div>
       <div class="panel">
-        <h2>间隔复习队列（1 / 3 / 7 / 21 天 · 自动判分驱动）</h2>
-        <p class="muted" style="margin-top:0;font-size:14px">概念节点在多轮复习中自动轮换该课 4 道课后题，答对拉长间隔、答错重置为明天重温。</p>
+        <h2>间隔复习</h2>
+        <p class="muted" style="margin-top:0;font-size:14px">按 1 / 3 / 7 / 21 天安排，每轮换一道题；答对拉长间隔，答错明天再来。</p>
         <div id="pl-review"></div>
+      </div>
+      </div>
       </div>`;
 
     const sel = document.getElementById("pl-target");
@@ -380,10 +482,10 @@
           const dom = byId[n.id] ? (domLabel[byId[n.id].domain] || byId[n.id].domain.toUpperCase()) : "";
           return `<li><span class="dot ${st}" style="margin-right:6px"></span>
             <a href="#lesson/${M.esc(n.id)}"><b>${M.esc(n.title_zh)}</b></a>
-            <span class="badge badge-stage" style="font-size:10.5px;padding:1px 6px;margin-left:6px">${M.esc(dom)}</span>
-            <span class="muted" style="font-size:12.5px"> · Stage ${n.stage}${n.optional ? " · 跨卷软前置" : ""}</span></li>`;
+            <span class="domain-tag" data-d="${M.esc(byId[n.id] ? byId[n.id].domain : "")}" style="font-size:10.5px;padding:1px 8px 1px 6px;margin-left:6px">${M.esc(dom)}</span>
+            <span class="muted" style="font-size:12.5px"> · Stage ${n.stage}${n.optional ? " · 建议前置" : ""}</span></li>`;
         }).join("") + `</ol>`
-        + `<details><summary style="cursor:pointer;font-size:14px;color:var(--accent);font-weight:600">展开本路径前置微切片（${microLeft.length} 片，${mins} min）</summary>
+        + `<details><summary style="cursor:pointer;font-size:14px;color:var(--brand);font-weight:600">展开本路径前置微切片（${microLeft.length} 片，${mins} min）</summary>
           <ul class="micro-list">` + microLeft.map(m =>
           `<li><a href="javascript:void(0)" data-pl-micro="${M.esc(m.id)}">${M.esc(m.title_zh)}</a> — ${m.minutes} min</li>`
         ).join("") + `</ul></details>`;
@@ -611,21 +713,30 @@
       <div class="view-header">
         <div>
           <h1>动画实验室</h1>
-          <p>${items.length} 个纯 Canvas 实时物理仿真（零视频文件、零外部库），所有公式与教材及互动课严格同源。</p>
+          <p>${items.length} 个可以拖动参数的物理仿真，公式与课程、教材完全一致。改一个参数，看系统怎么变。</p>
         </div>
-        <span class="badge badge-full" style="font-size:13px">M7 · ${items.length} 个交互仿真</span>
+      </div>
+      <div class="anim-index">
+        ${items.map(it => `<button type="button" class="chip-link" data-jump="lab-sec-${M.esc(it.id)}">${M.esc(it.title.replace(/^\d+\.\s*/, ""))}</button>`).join("")}
       </div>
       <div class="anim-lab-list">
         ${items.map(it => `
-          <section class="anim-lab-section">
+          <section class="anim-lab-section" id="lab-sec-${M.esc(it.id)}">
             <div class="anim-host" id="lab-${M.esc(it.id)}"></div>
             <div class="anim-lab-links">
-              <span class="muted" style="font-size:13px">对应互动课：</span>
+              <span class="muted" style="font-size:13px">相关课程：</span>
               ${it.links.map(l => `<a class="chip-link" href="${M.esc(l.href)}">${M.esc(l.label)} →</a>`).join("")}
             </div>
           </section>
         `).join("")}
       </div>`;
+
+    appEl.querySelectorAll("[data-jump]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const el = document.getElementById(btn.getAttribute("data-jump"));
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
 
     if (window.SiliconAnimations) {
       items.forEach(it => {

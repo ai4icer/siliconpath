@@ -6,6 +6,35 @@
     return M.format(text);
   }
 
+  const DOMAIN_ZH = { analog: "模拟基础", pll: "锁相环 PLL", adc: "数据转换器 ADC", rf: "RF 前端", digital: "数字与系统" };
+  let tocObserver = null;
+
+  function bindToc(container) {
+    if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
+    const items = Array.from(container.querySelectorAll("[data-toc]"));
+    if (!items.length) return;
+    items.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.getAttribute("data-toc"));
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    if (!("IntersectionObserver" in window)) return;
+    const byId = {};
+    items.forEach(b => { byId[b.getAttribute("data-toc")] = b; });
+    tocObserver = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting && byId[en.target.id]) {
+          items.forEach(b => b.classList.toggle("active", b === byId[en.target.id]));
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    Object.keys(byId).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) tocObserver.observe(el);
+    });
+  }
+
   function renderBodyBlocks(lines) {
     let html = "";
     let listTag = null;
@@ -216,8 +245,8 @@
     }).join("");
     return `<div class="micro-strip">
       <div class="micro-strip-title">
-        本课内嵌前置微切片（点击直接侧栏补齐，不用跳去学整门课）
-        <span>共 ${microIds.length} 片 · 3–8 分钟/片</span>
+        前置知识补给站
+        <span>${microIds.length} 个微切片，每个 3–8 分钟 · 点击在侧栏打开，学完即回</span>
       </div>
       <div class="micro-pills">${pills}</div>
     </div>`;
@@ -233,25 +262,29 @@
       .filter(p => p.type === "hard" && ctx.getNodeStatus(p.id) !== "mastered");
     const prereqBanner = missingPrereqs.length
       ? `<div class="prereq-banner">
-          <b>提示（软解锁，可自由继续阅读）：</b>以下前置概念尚未通过判分验证，建议顺手点开补齐：
+          <b>建议先学</b>
           <div class="prereq-chips">${missingPrereqs.map(p => {
             const target = ctx.byId[p.id];
             return `<a class="chip-link" href="#lesson/${M.esc(p.id)}">${M.esc(target ? target.title_zh : p.id)}</a>`;
           }).join("")}</div>
+          <span class="muted">不强制，也可以直接往下读</span>
         </div>`
       : "";
 
     const ba = lesson.book_anchor;
     const anchorHtml = ba
       ? `<div class="book-anchor-bar">
-          <span>📖 同源教材锚点：<b>${M.esc(ba.volume)}</b> · ${M.esc(ba.chapter)}（第 ${ba.page} 页）</span>
-          <a class="btn btn-ghost btn-sm" href="${M.esc(ba.pdf)}#page=${ba.page}" target="_blank" rel="noopener">打开对应 PDF</a>
+          <span>教材对应章节：<b>${M.esc(ba.volume)}</b> · ${M.esc(ba.chapter)} · 第 ${ba.page} 页</span>
+          <a class="btn btn-ghost btn-sm" href="${M.esc(ba.pdf)}#page=${ba.page}" target="_blank" rel="noopener">打开 PDF ↗</a>
         </div>`
       : "";
 
     let sectionsHtml = "";
-    lesson.sections.forEach(sec => {
-      sectionsHtml += `<section class="lesson-section"><h2>${M.esc(sec.heading)}</h2>`;
+    const tocItems = [];
+    lesson.sections.forEach((sec, si) => {
+      const cleanHeading = String(sec.heading || "").replace(/^\s*\d+[.、]\s*/, "");
+      tocItems.push({ id: `sec-${si}`, label: cleanHeading });
+      sectionsHtml += `<section class="lesson-section" id="sec-${si}"><h2><span class="sec-num">${si + 1}</span><span>${M.esc(cleanHeading)}</span></h2>`;
       if (sec.body) sectionsHtml += renderBodyBlocks(sec.body);
       if (sec.figures && sec.figures.length) {
         sectionsHtml += `<div class="fig-grid">` + sec.figures.map(f =>
@@ -261,7 +294,7 @@
       if (sec.anim_slot) {
         sectionsHtml += `<div class="anim-host" id="anim-${M.esc(sec.anim_slot.id)}" data-anim-id="${M.esc(sec.anim_slot.id)}" data-anim-title="${M.esc(sec.anim_slot.title)}" data-anim-desc="${M.esc(sec.anim_slot.description)}">
           <div class="anim-slot">
-            <div class="anim-badge">${M.esc(sec.anim_slot.milestone)} 动画</div>
+            <div class="anim-badge">交互动画</div>
             <div><h3>${M.esc(sec.anim_slot.title)}</h3><p>${M.esc(sec.anim_slot.description)}</p></div>
           </div>
         </div>`;
@@ -280,7 +313,7 @@
       }
       if (sec.items && sec.items.length) {
         sectionsHtml += sec.items.map(it =>
-          `<div class="bait-item"><div class="bait-q">误区：${renderRichText(it.bait)}</div><div class="bait-a"><b>纠偏：</b>${renderRichText(it.truth)}</div></div>`
+          `<div class="bait-item"><div class="bait-q">${renderRichText(it.bait)}</div><div class="bait-a"><b>纠偏：</b>${renderRichText(it.truth)}</div></div>`
         ).join("");
       }
       sectionsHtml += `</section>`;
@@ -303,7 +336,7 @@
         </div>`;
       }
       return `<div class="quiz-card" id="lq-card-${qi}">
-        <p class="quiz-prompt">${qi + 1}. ${renderRichText(q.prompt)}</p>
+        <p class="quiz-prompt"><span class="muted" style="font-weight:700;margin-right:6px">Q${qi + 1}</span>${renderRichText(q.prompt)}</p>
         ${inputHtml}
         <div class="quiz-fb" id="lq-fb-${qi}"></div>
       </div>`;
@@ -311,7 +344,7 @@
 
     const nextLinks = (lesson.next_ids || []).map(nid => {
       const target = ctx.byId[nid];
-      return `<a class="btn btn-accent btn-sm" href="#lesson/${M.esc(nid)}">下一站：${M.esc(target ? target.title_zh : nid)} →</a>`;
+      return `<a class="btn btn-accent btn-sm" href="#lesson/${M.esc(nid)}">下一课：${M.esc(target ? target.title_zh : nid)} →</a>`;
     }).join("");
 
     // Merge declared micro_ids with serves-matched micro-nodes (preserving order & deduping)
@@ -329,44 +362,55 @@
     const claimsNum = baseNum + 1;
     const quizNum = baseNum + (hasClaims ? 2 : 1);
     const claimsHtml = hasClaims
-      ? `<section class="lesson-section">
-          <h2>${claimsNum}. 证据锚点（Evidence Anchors）</h2>
-          <ul style="font-size:13.8px;color:var(--ink-soft)">${nc.claims.map(c =>
-            `<li>${M.esc(c.text)} <span class="muted">${(c.evidence_refs || []).map(r => `<code>${M.esc(r)}</code>`).join(" ")}</span></li>`
+      ? `<section class="lesson-section" id="sec-claims">
+          <h2><span class="sec-num">${claimsNum}</span><span>参考出处</span></h2>
+          <ul class="claims-list">${nc.claims.map(c =>
+            `<li>${M.esc(c.text)} ${(c.evidence_refs || []).map(r => `<code>${M.esc(r)}</code>`).join(" ")}</li>`
           ).join("")}</ul>
         </section>`
       : "";
+    tocItems.push({ id: "sec-symbols", label: "符号速查" });
+    if (hasClaims) tocItems.push({ id: "sec-claims", label: "参考出处" });
+    const domZh = DOMAIN_ZH[lesson.domain] || lesson.domain.toUpperCase();
 
-    container.innerHTML = `<div class="lesson-wrap">
+    container.innerHTML = `<div class="lesson-layout">
+      <aside class="lesson-toc" aria-label="本课目录">
+        <div class="toc-title">本课目录</div>
+        ${tocItems.map(t => `<button type="button" class="toc-item" data-toc="${t.id}">${M.esc(t.label)}</button>`).join("")}
+        <button type="button" class="toc-item quiz" data-toc="quiz-section">✓ 过关测试</button>
+      </aside>
+      <article class="lesson-wrap">
       <div class="lesson-crumb">
-        <a href="#home">← 首页</a>
-        <span><a href="#graph?domain=${M.esc(lesson.domain)}">在图谱中查看</a> · <code>${M.esc(lesson.id)}</code></span>
+        <span><a href="#home">首页</a> / <a href="#graph?domain=${M.esc(lesson.domain)}">${M.esc(domZh)}</a></span>
+        <code>${M.esc(lesson.id)}</code>
       </div>
-      <div class="lesson-hero">
+      <header class="lesson-hero">
         <div class="lesson-tags">
-          <span class="badge badge-full">中文互动详课</span>
+          <span class="domain-tag" data-d="${M.esc(lesson.domain)}">${M.esc(domZh)}</span>
           <span class="badge badge-stage">Stage ${lesson.stage}</span>
           <span class="badge ${statusCls}" id="lesson-status-badge"><span class="dot ${status}"></span>${statusLabel}</span>
-          <span class="badge badge-draft">约 ${lesson.reading_minutes} min · 草稿待人工终审</span>
+          <span class="badge">约 ${lesson.reading_minutes} 分钟</span>
+          <span class="draft-note">AI 起草 · 待人工终审</span>
         </div>
         <h1>${M.esc(lesson.title_zh)}</h1>
         <p class="lesson-en">${M.esc(lesson.title_en)}</p>
         ${anchorHtml}
-      </div>
+      </header>
       ${prereqBanner}
       ${renderMicroPills(mergedMicroIds, ctx)}
       ${sectionsHtml}
-      <section class="lesson-section">
-        <h2>${symNum}. 本课符号速查</h2>
+      <section class="lesson-section" id="sec-symbols">
+        <h2><span class="sec-num">${symNum}</span><span>符号速查</span></h2>
         <table class="sym-table"><thead><tr><th>符号</th><th>含义</th><th>单位</th></tr></thead><tbody>${symRows}</tbody></table>
       </section>
       ${claimsHtml}
-      <section class="lesson-section" id="quiz-section">
-        <h2>${quizNum}. 即时判分过关测试（通过 ≥ ${lesson.pass_score}/${lesson.quiz.length} 题解锁掌握态）</h2>
+      <section class="lesson-section quiz-zone" id="quiz-section">
+        <h2><span class="sec-num">${quizNum}</span><span>过关测试</span></h2>
+        <p class="quiz-sub">答对 ${lesson.pass_score}/${lesson.quiz.length} 题即算掌握：图谱节点变绿，并自动安排 1 / 3 / 7 / 21 天后复习。</p>
         ${quizHtml}
-        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <button class="btn btn-primary" id="lesson-grade-btn">提交全部并判分</button>
-          <span class="muted" style="font-size:13px">不靠自报“学完了”，答对才点亮图谱绿色“已掌握”并入间隔复习队列。</span>
+        <div class="quiz-actions">
+          <button class="btn btn-accent" id="lesson-grade-btn">提交并判分</button>
+          <span class="muted" style="font-size:13px">掌握度只看判分结果，不靠自我感觉</span>
         </div>
         <div class="quiz-summary" id="lesson-quiz-summary"></div>
         <div class="next-steps" id="lesson-next-steps">
@@ -374,7 +418,10 @@
           ${status === "mastered" ? nextLinks : ""}
         </div>
       </section>
+      </article>
     </div>`;
+
+    bindToc(container);
 
     container.querySelectorAll("[data-micro]").forEach(btn => {
       btn.addEventListener("click", () => openMicroDrawer(btn.getAttribute("data-micro"), ctx));
@@ -421,7 +468,7 @@
       sumEl.className = "quiz-summary show " + (passed ? "pass" : "fail");
       if (passed) {
         ctx.markNodeMastered(lesson.id);
-        sumEl.innerHTML = `🎉 恭喜过关！得分 ${score}/${lesson.quiz.length}。本节点已点亮为「已掌握」并排入 1/3/7/21 天间隔复习队列。`;
+        sumEl.innerHTML = `过关！得分 ${score}/${lesson.quiz.length}。本课已标记为「已掌握」，并安排了 1 / 3 / 7 / 21 天后的复习。`;
         const badge = container.querySelector("#lesson-status-badge");
         badge.className = "badge badge-ok";
         badge.innerHTML = '<span class="dot mastered"></span>已掌握';
