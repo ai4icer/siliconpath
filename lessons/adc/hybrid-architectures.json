@@ -61,7 +61,7 @@
         "remark": "对照上方动画：把阶数从 $L=0$ 切到 $L=1$ 并把 OSR 拉到 4 或 8，可以直接看到绿色信号带内的噪声底明显下陷！"
       },
       "derivation": {
-        "title": "Pipelined-SAR（Pipelined-SAR）如何同时砍掉串行拍数与电容面积指数墙？",
+        "title": "Pipelined-SAR 如何同时砍掉串行拍数与电容面积指数墙？",
         "steps": [
           "若硬做单级 14-bit 二进制 SAR：每采样点需串行比较 $14$ 拍，单边电容总数高达 $2^{14}C = 16384\\,C$！",
           "拆成“第一级 7-bit 粗 SAR + 动态残差放大器（放大 $32\\sim 64$ 倍，留 1-bit 级间冗余）+ 第二级 8-bit 细 SAR”两级流水并发：",
@@ -72,7 +72,7 @@
       "figures": [
         {
           "src": "site/figs/adc_ns_sar_pipelined.svg",
-          "caption": "图：无静态运放的Noise-Shaping SAR (NS-SAR)（NS-SAR）与动态放大接力的Pipelined-SAR（Pipelined-SAR）混合架构。"
+          "caption": "图：无静态运放的 Noise-Shaping SAR (NS-SAR)（NS-SAR）与动态放大接力的 Pipelined-SAR 混合架构。"
         }
       ]
     },
@@ -81,7 +81,7 @@
       "heading": "3. 钓鱼时刻：纯数字滤波做不出噪声整形",
       "items": [
         {
-          "bait": "“给普通 SAR 后面接一个很强的数字低通滤波器，就等于Noise-Shaping SAR (NS-SAR) 了吧？”",
+          "bait": "“给普通 SAR 后面接一个很强的数字低通滤波器，就等于 Noise-Shaping SAR (NS-SAR) 了吧？”",
           "truth": "错！没有**模拟域的残差反馈路径**就没有高通 NTF，单纯数字滤波只能拿到纯过采样的 $+3\\text{ dB/oct}$ 收益。另外在极高分辨率（如 20+ bit 精密直流）场合，NS-SAR 仍不能完全替代高阶连续时间 Sigma-Delta 调制器。"
         }
       ]
@@ -91,7 +91,7 @@
     {
       "id": "q1",
       "type": "numeric",
-      "prompt": "对于一阶Noise-Shaping SAR (NS-SAR)，在 $\\text{OSR} = 8$ 时相对于奈奎斯特速率的理想带内 SNR 增益约为多少 dB？（按 $10\\log_{10}(3\\,\\text{OSR}^3/\\pi^2)$ 计算，保留 1 位小数）",
+      "prompt": "对于一阶 Noise-Shaping SAR (NS-SAR)，在 $\\text{OSR} = 8$ 时相对于奈奎斯特速率的理想带内 SNR 增益约为多少 dB？（按 $10\\log_{10}(3\\,\\text{OSR}^3/\\pi^2)$ 计算，保留 1 位小数）",
       "answer": 21.9,
       "tolerance": 0.4,
       "unit": "dB",

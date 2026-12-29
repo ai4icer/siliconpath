@@ -83,7 +83,7 @@
 
 唯有让负载阻抗精确等于传输线特征阻抗的共轭（$Z_L = Z_S^* = 50 Omega$，反射系数 $Gamma = 0$，回波损耗 $S_(11) = 20 log _(10)| Gamma | <= -10 tilde.op -15 "dB"$），电磁波才能像滑进深水区一样*零反射地把最大可用功率（Maximum Available Power，$P_( "avail" ) = frac(V_S^2, 8 R_S)$）悉数交给芯片*。至于为什么全地球约在 $50 Omega$，那是早年同轴电缆在“耐高击穿功率（约 $30 Omega$ 最优）”与“最低传输衰减（约 $77 Omega$ 最优）”之间取算术/几何折中留下的工业标准契约。
 
-== 1.1 L 型无损阻抗变换与Smith Chart直觉
+== 1.1 L 型无损阻抗变换与 Smith Chart 直觉
 
 芯片上的晶体管栅极输入阻抗往往是几百欧姆并联小电容，绝不会天生等于 $50 Omega$。要是傻乎乎直接在门口并一只 $50 Omega$ 物理电阻凑数，不仅吃掉一半信号功率，电阻自身沸腾的 $4 k T R$ 热噪声更会当场毁掉接收机灵敏度。射频工程师的第一项基本功，就是用*不耗散实功、不发高烧的纯电抗元件（电感 $L$ 与电容 $C$）*搭出图 1(a) 所示的 *L 型阻抗变换网络*。
 
@@ -246,7 +246,7 @@ $ "SFDR" = frac(2, 3) [-5.95 - (-96.76)] = frac(2, 3) (90.81) = bold(60.54 "dB" 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 1.4 本章小结与梯度练习
 
-- *阻抗匹配与Smith Chart*：高速射频走线与波长同级，共轭匹配 $Z_L = Z_S^* = 50 Omega$ 消除驻波反射并提取最大可用功率；L 型 LC 借 $Q = sqrt(R_P\/R_S - 1)$ 串并互化实现零热耗阻抗缩放。
+- *阻抗匹配与 Smith Chart*：高速射频走线与波长同级，共轭匹配 $Z_L = Z_S^* = 50 Omega$ 消除驻波反射并提取最大可用功率；L 型 LC 借 $Q = sqrt(R_P\/R_S - 1)$ 串并互化实现零热耗阻抗缩放。
 - *片上无源器件现实*：受趋肤效应与导电硅衬底涡流拖累，片上螺旋电感 $Q$ 仅约 $10 tilde.op 18$ 且存在自谐振上限 $f_( "SR" )$，占面积极大。
 - *噪声 vs 线性度博弈*：Friis 公式要求第一级高增益、零前置损耗以压低 $"NF" _( "tot" )$；双音 IM3 以 $3:1$ 陡坡增长（$"IIP3" = P_( "in" ) + Delta P\/2$），前级高增益反而压低级联 $"IIP3" _( "tot" )$。
 
@@ -293,10 +293,10 @@ $ "SFDR" = frac(2, 3) [-5.95 - (-96.76)] = frac(2, 3) (90.81) = bold(60.54 "dB" 
 
 #pagebreak()
 
-= 第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与LO Reciprocal Mixing
+= 第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与 LO Reciprocal Mixing
 
 
-#context [#metadata((id: "rf.lna-design", vol: "vol4", volume: "卷四 射频前端", chapter: "第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与LO Reciprocal Mixing", pdf: "book/siliconpath-vol4-rf.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "rf.lna-design", vol: "vol4", volume: "卷四 射频前端", chapter: "第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与 LO Reciprocal Mixing", pdf: "book/siliconpath-vol4-rf.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/rf.lna-design")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[rf.lna-design ↗]]]]
 第一章的 Friis 级联公式已经给接收机最前排的第一颗有源模块下达了近乎苛刻的军令状：*低噪声放大器（Low-Noise Amplifier, LNA）* 必须同时办成两件看似水火不容的大事——
@@ -374,13 +374,13 @@ $ G_(m, "eff" ) = frac(|i_( "out" )|, |v_S|) = g_m Q_( "in" ) = frac( omega _T, 
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 2.2 下变频混频器与Reciprocal Mixing：本振裙边如何害死接收机？
-#context [#metadata((id: "rf.mixers-downconversion", vol: "vol4", volume: "卷四 射频前端", chapter: "2.2 下变频混频器与Reciprocal Mixing：本振裙边如何害死接收机？", pdf: "book/siliconpath-vol4-rf.pdf", page: counter(page).get().first())) <sp-node>]
-#context [#metadata((id: "rf.lo-phase-noise-mixing", vol: "vol4", volume: "卷四 射频前端", chapter: "2.2 下变频混频器与Reciprocal Mixing：本振裙边如何害死接收机？", pdf: "book/siliconpath-vol4-rf.pdf", page: counter(page).get().first())) <sp-node>]
+== 2.2 下变频混频器与 Reciprocal Mixing：本振裙边如何害死接收机？
+#context [#metadata((id: "rf.mixers-downconversion", vol: "vol4", volume: "卷四 射频前端", chapter: "2.2 下变频混频器与 Reciprocal Mixing：本振裙边如何害死接收机？", pdf: "book/siliconpath-vol4-rf.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "rf.lo-phase-noise-mixing", vol: "vol4", volume: "卷四 射频前端", chapter: "2.2 下变频混频器与 Reciprocal Mixing：本振裙边如何害死接收机？", pdf: "book/siliconpath-vol4-rf.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/rf.mixers-downconversion")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[rf.mixers-downconversion ↗]]] #h(4pt) #link("https://ai4icer.github.io/siliconpath/#lesson/rf.lo-phase-noise-mixing")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[rf.lo-phase-noise-mixing ↗]]]]
 
-LNA 把微弱的 $2.4 "GHz"$ 或 $5 "GHz"$ 射频信号干净放大了 $16 "dB"$，但我们不能直接拿一颗 $10 "GS/s"$ 的超高功耗 ADC 去硬采几 GHz 的载波——真正承载有用语音和数据调制包络的信道带宽其实只有 $1 tilde.op 20 "MHz"$！我们需要把高频信号原封不动地*搬移（Frequency Translation）*到Low-IF或Zero-IF基带去滤波和量化。
+LNA 把微弱的 $2.4 "GHz"$ 或 $5 "GHz"$ 射频信号干净放大了 $16 "dB"$，但我们不能直接拿一颗 $10 "GS/s"$ 的超高功耗 ADC 去硬采几 GHz 的载波——真正承载有用语音和数据调制包络的信道带宽其实只有 $1 tilde.op 20 "MHz"$！我们需要把高频信号原封不动地*搬移（Frequency Translation）*到 Low-IF 或 Zero-IF 基带去滤波和量化。
 
 线性的电阻、电容、电感和线性放大器遵守“输入什么频率，输出就只能有什么频率”的铁律，永远搬不动频率。*要搬移频率，唯一数学途径是在时域做乘法（或利用大信号开关周期翻转极性）*：就是图 5(a) 所示的*混频器（Mixer）*！
 
@@ -400,7 +400,7 @@ LNA 把微弱的 $2.4 "GHz"$ 或 $5 "GHz"$ 射频信号干净放大了 $16 "dB"$
 $ cos ( omega _( "RF" ) t) times frac(4, pi ) cos ( omega _( "LO" ) t) = frac(2, pi ) cos [( omega _( "RF" ) - omega _( "LO" ))t] + frac(2, pi ) cos [( omega _( "RF" ) + omega _( "LO" ))t] $
 
 低通滤波器滤掉高频和频项 $( omega _( "RF" ) + omega _( "LO" ))$，就留下了干净的差频中频 $omega _( "IF" ) = | omega _( "RF" ) - omega _( "LO" )|$（理想到基带转换电压/电流系数含 $frac(2, pi ) approx -3.92 "dB"$ 开关折算因子）：
-- *有源吉尔伯特双平衡混频器（Active Gilbert Cell）*：底下是跨导输入管（把 $v_( "RF" )$ 转成电流），中间叠四只本振开关转向管，顶上挂负载。优点是自带转换增益，缺点是在低压下叠了 3 层管子线性度紧巴巴，且*直流偏置电流直接流过本振开关管*——开关管剧烈的低频 *$1\/f$ 闪烁噪声*会直接灌进Zero-IF基带！
+- *有源吉尔伯特双平衡混频器（Active Gilbert Cell）*：底下是跨导输入管（把 $v_( "RF" )$ 转成电流），中间叠四只本振开关转向管，顶上挂负载。优点是自带转换增益，缺点是在低压下叠了 3 层管子线性度紧巴巴，且*直流偏置电流直接流过本振开关管*——开关管剧烈的低频 *$1\/f$ 闪烁噪声*会直接灌进 Zero-IF 基带！
 - *无源开关混频器（Passive Current-Driven Mixer，当代低压无线芯片绝对主力！）*：四只 MOS 开关管里*不流任何直流偏置电流（$I_( "DC" ) = 0$）*！由前级跨导级经隔直电容把纯交流射频电流推进无源开关桥，后面紧接基带跨阻放大器（TIA）虚地吸走电流——*既彻底消灭了混频开关管的 $1\/f$ 闪烁噪声，又给出极高的带内/带外线性度（IIP3）*，代价是要求 LO 驱动摆幅陡峭（常采用 $25%$ 占空比无重叠四相本振防 I/Q 串扰）。
 
 === 2. Reciprocal Mixing：连通《卷二 PLL》与《卷四 RF》的生死桥
@@ -416,9 +416,9 @@ $ cos ( omega _( "RF" ) t) times frac(4, pi ) cos ( omega _( "LO" ) t) = frac(2,
 #block(below: 0.65em, sticky: true)[#box(fill: rgb("#2563eb"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[破障慢镜头]] #h(5pt) *一行算式从阻塞指标直接推导出锁相环 VCO 的相位噪声硬军令状！*]
 
 设目标微弱信号功率为 $P_( "sig" )$（dBm），频偏 $Delta f$ 处的强阻塞干扰功率为 $P_( "blk" )$（dBm），信道带宽为 $"BW"$（Hz），解调所需的最低信噪比为 $"SNR" _( min )$（dB）：
-1. 强干扰把本振在 $Delta f$ 处的单边带相噪 $cal(L) ( Delta f)$（$"dBc/Hz"$）搬移进目标信道带宽 $"BW"$ 内，生成的总Reciprocal Mixing干扰噪声功率（dBm）精确等于：
+1. 强干扰把本振在 $Delta f$ 处的单边带相噪 $cal(L) ( Delta f)$（$"dBc/Hz"$）搬移进目标信道带宽 $"BW"$ 内，生成的总 Reciprocal Mixing 干扰噪声功率（dBm）精确等于：
    $ P_(n, "recip" ) = P_( "blk" ) + cal(L) ( Delta f) + 10 log _(10)( "BW" ) $
-2. 要求有用信号比这团Reciprocal Mixing噪声至少高出 $"SNR" _( min )$：$P_( "sig" ) - P_(n, "recip" ) >= "SNR" _( min )$。
+2. 要求有用信号比这团 Reciprocal Mixing 噪声至少高出 $"SNR" _( min )$：$P_( "sig" ) - P_(n, "recip" ) >= "SNR" _( min )$。
 3. 移项立得无线通信标准定制 PLL 相位噪声的黄金母公式：
    $ cal(L) ( Delta f) <= P_( "sig" ) - P_( "blk" ) - "SNR" _( min ) - 10 log _(10)( "BW" ) quad ( "dBc/Hz" ) $
 - *量纲自检*：右边前两项 $( "dBm" - "dBm" )$ 消成无量纲 $"dBc"$，减去无量纲 $"dB"$，再除以 $"Hz"$（$-10 log _(10) "BW"$），单位分毫不差正是 *$"dBc/Hz"$*！
@@ -435,7 +435,7 @@ $ cos ( omega _( "RF" ) t) times frac(4, pi ) cos ( omega _( "LO" ) t) = frac(2,
 
 先算带宽项：$10 log _(10)(200 times 10^3 "Hz" ) = 53.01 "dB" dot "Hz"$。
 信号与强阻塞的悬殊功率差为 $P_( "sig" ) - P_( "blk" ) = -99.0 - (-26.0) = -73.0 "dB"$。
-代入Reciprocal Mixing母公式（并计入额外的 $-3.0 "dB"$ 余量）：
+代入 Reciprocal Mixing 母公式（并计入额外的 $-3.0 "dB"$ 余量）：
 
 $ cal(L) (3 "MHz" ) <= -73.0 - 9.0 - 53.01 - 3.0 = bold(-138.0 "dBc/Hz" ) $
 
@@ -447,8 +447,8 @@ $ cal(L) (3 "MHz" ) <= -73.0 - 9.0 - 53.01 - 3.0 = bold(-138.0 "dBc/Hz" ) $
 == 2.3 本章小结与梯度练习
 
 - *源极电感退化 LNA*：电容 $-90 degree$ 与源极电感 $+90 degree$ 借跨导电流相消频率，生成零物理热噪的等效实部 $"Re" (Z_( "in" )) = frac(g_m, C_("gs")) L_s = omega _T L_s = 50 Omega$，再由 $L_g$ 串联谐振归零虚部并被动抬升 $v_("gs")$，兼得低 NF 与功率匹配；必须保留 Cascode 管屏蔽 $C_("gd")$ 防自激。
-- *混频与无源开关潮流*：时域乘本振方波实现频域搬移 $|f_( "RF" ) - f_( "LO" )|$；无源开关混频器零直流电流，根除Zero-IF致命的开关管 $1\/f$ 闪烁噪声。
-- *Reciprocal Mixing铁律*：强邻道阻塞卷积本振相噪裙边直接抬高目标基带噪底，迫使本振满足 $cal(L) ( Delta f) <= P_( "sig" ) - P_( "blk" ) - "SNR" _( min ) - 10 log _(10) "BW"$。
+- *混频与无源开关潮流*：时域乘本振方波实现频域搬移 $|f_( "RF" ) - f_( "LO" )|$；无源开关混频器零直流电流，根除 Zero-IF 致命的开关管 $1\/f$ 闪烁噪声。
+- *Reciprocal Mixing 铁律*：强邻道阻塞卷积本振相噪裙边直接抬高目标基带噪底，迫使本振满足 $cal(L) ( Delta f) <= P_( "sig" ) - P_( "blk" ) - "SNR" _( min ) - 10 log _(10) "BW"$。
 
 === 练习
 
@@ -464,10 +464,10 @@ $ cal(L) (3 "MHz" ) <= -73.0 - 9.0 - 53.01 - 3.0 = bold(-138.0 "dBc/Hz" ) $
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 2.4]] #h(5pt) *（数值计算：$2.4 "GHz"$ LNA 键合线匹配）* 某 $2.40 "GHz"$ LNA 输入管在给定低功耗偏置下 $g_m = 18.0 "mS"$、$C_("gs") = 180 "fF"$。求匹配 $50 Omega$ 所需的源极电感 $L_s$（nH）与栅极串联总调谐电感 $L_g$（nH）。]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 2.5]] #h(5pt) *（数值计算：Reciprocal Mixing恶化噪底多少 dB？）* 某接收机信道带宽 $"BW" = 1.0 "MHz"$（原热噪底为 $-110.0 "dBm"$）。当偏离 $Delta f = 5 "MHz"$ 处出现一个 $P_( "blk" ) = -25.0 "dBm"$ 的强干扰时，本振在 $5 "MHz"$ 频偏处的相位噪声为 $cal(L) (5 "MHz" ) = -135.0 "dBc/Hz"$。求Reciprocal Mixing落入带内的噪声功率（dBm），以及叠加原热噪底后总有效噪底恶化了多少 dB？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 2.5]] #h(5pt) *（数值计算：Reciprocal Mixing 恶化噪底多少 dB？）* 某接收机信道带宽 $"BW" = 1.0 "MHz"$（原热噪底为 $-110.0 "dBm"$）。当偏离 $Delta f = 5 "MHz"$ 处出现一个 $P_( "blk" ) = -25.0 "dBm"$ 的强干扰时，本振在 $5 "MHz"$ 频偏处的相位噪声为 $cal(L) (5 "MHz" ) = -135.0 "dBc/Hz"$。求 Reciprocal Mixing 落入带内的噪声功率（dBm），以及叠加原热噪底后总有效噪底恶化了多少 dB？]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 2.6]] #h(5pt) *（排查：Zero-IF接收机被带外两个强台“联手暗算”——IP2 偶次失真）* Zero-IF接收机没有中频滤波器，两个远在 $+50 "MHz"$ 与 $+50.5 "MHz"$ 的强干扰台（本身三阶交调在 $49.5\/51 "MHz"$ 根本落不进基带！），居然在混频器输出端 $0.5 "MHz"$ 基带里炸出了强干扰！请写出这两个频率通过哪种非线性阶数生出了 $0.5 "MHz"$，以及为什么理想全差分混频器本不该怕它、流片却中了招？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 2.6]] #h(5pt) *（排查：Zero-IF 接收机被带外两个强台“联手暗算”——IP2 偶次失真）* Zero-IF 接收机没有中频滤波器，两个远在 $+50 "MHz"$ 与 $+50.5 "MHz"$ 的强干扰台（本身三阶交调在 $49.5\/51 "MHz"$ 根本落不进基带！），居然在混频器输出端 $0.5 "MHz"$ 基带里炸出了强干扰！请写出这两个频率通过哪种非线性阶数生出了 $0.5 "MHz"$，以及为什么理想全差分混频器本不该怕它、流片却中了招？]
 
 
 === 答案要点
@@ -475,7 +475,7 @@ $ cal(L) (3 "MHz" ) <= -73.0 - 9.0 - 53.01 - 3.0 = bold(-138.0 "dBc/Hz" ) $
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.1]] #h(5pt) 一是源极物理电阻自身会产生剧烈的 $4 k T R_S$ 焦耳热噪声直接注入栅源输入回路，彻底毁掉噪声系数 NF；二是物理电阻上会吃掉 $I_( "DC" ) R_S$ 直流压降挤占低压净空，而理想电感的直流电阻近似为零（零直流压降）且自身不产生电阻热噪声。]
 
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.2]] #h(5pt) 单平衡结构中 LO 开关电流直接流向单侧负载，含有极强的本振基波馈通分量（若漏回天线会造成超标电磁辐射，若漏进Zero-IF会自混频产生巨大直流失调）；双平衡结构用两对反相驱动的差分开关交叉并联在输出端，两支路的纯 LO 馈通分量大小相等、极性相反，在对称差分输出端代数相消归零。]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.2]] #h(5pt) 单平衡结构中 LO 开关电流直接流向单侧负载，含有极强的本振基波馈通分量（若漏回天线会造成超标电磁辐射，若漏进 Zero-IF 会自混频产生巨大直流失调）；双平衡结构用两对反相驱动的差分开关交叉并联在输出端，两支路的纯 LO 馈通分量大小相等、极性相反，在对称差分输出端代数相消归零。]
 
 
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.3]] #h(5pt) 如果无源开关出口接高阻抗节点，前级跨导级与开关节点会产生大幅射频/基带电压摆动，把前级和开关管顶入强非线性区（恶化 IIP3）；紧接低阻虚地 TIA 能让开关两端始终钉在安静的共模电位附近*纯走电流不摆电压*，从而榨出无源混频器极高的阻塞线性度！]
@@ -484,10 +484,10 @@ $ cal(L) (3 "MHz" ) <= -73.0 - 9.0 - 53.01 - 3.0 = bold(-138.0 "dBc/Hz" ) $
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.4]] #h(5pt) $omega _T = frac(0.018, 180 times 10^(-15)) = 1.00 times 10^(11) "rad/s"$，故 $L_s = frac(50, 1.00 times 10^(11)) = bold(0.500 "nH" )$；在 $omega _0 = 2 pi times 2.40 times 10^9 = 1.508 times 10^(10) "rad/s"$ 下，$L_g + L_s = frac(1, (1.508 times 10^(10))^2 times 180 times 10^(-15)) = 24.43 "nH" => L_g = bold(23.93 "nH" )$（工程提示：$24 "nH"$ 片上太大，实际 $2.4 "GHz"$ 低功耗 LNA 会在栅源两端额外并联一只几百飞法的 MIM 辅助电容 $C_( "ex" )$ 压低 $omega _T$，把 $L_g$ 优雅缩回 $3 tilde.op 5 "nH"$ 甜点区！）。]
 
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.5]] #h(5pt) $10 log _(10)(10^6) = 60.0 "dB" dot "Hz"$，故Reciprocal Mixing噪声功率 $P_(n, "recip" ) = -25.0 + (-135.0) + 60.0 = bold(-100.0 "dBm" )$（比原热噪底 $-110.0 "dBm"$ 整整高了 $10$ 倍！）。总噪底 $= 10 log _(10)(10^(-11.0) + 10^(-10.0)) = -99.59 "dBm"$，整机灵敏度当场*恶化了 $10.41 "dB"$*！]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.5]] #h(5pt) $10 log _(10)(10^6) = 60.0 "dB" dot "Hz"$，故 Reciprocal Mixing 噪声功率 $P_(n, "recip" ) = -25.0 + (-135.0) + 60.0 = bold(-100.0 "dBm" )$（比原热噪底 $-110.0 "dBm"$ 整整高了 $10$ 倍！）。总噪底 $= 10 log _(10)(10^(-11.0) + 10^(-10.0)) = -99.59 "dBm"$，整机灵敏度当场*恶化了 $10.41 "dB"$*！]
 
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.6]] #h(5pt) $50.5 "MHz" - 50.0 "MHz" = bold(0.5 "MHz" )$，这是典型的*二阶交调失真（IM2，由输入三极管/混频开关的平方项 $alpha _2 x^2$ 拍频直接生出差频并穿透混频器非对称泄漏到基带，用二阶截点 $"IIP2"$ 衡量）*！理想全差分电路虽然理论上偶次项完全抵消（$"IIP2" -> infinity$），但真实流片存在开关管阈值随机失配（Pelgrom 失配）与本振占空比偏差，打破对称性把差模包络整流漏进基带，故高端Zero-IF蜂窝接收机均配备片上数字辅助 IIP2 栅偏微调校准。]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 2.6]] #h(5pt) $50.5 "MHz" - 50.0 "MHz" = bold(0.5 "MHz" )$，这是典型的*二阶交调失真（IM2，由输入三极管/混频开关的平方项 $alpha _2 x^2$ 拍频直接生出差频并穿透混频器非对称泄漏到基带，用二阶截点 $"IIP2"$ 衡量）*！理想全差分电路虽然理论上偶次项完全抵消（$"IIP2" -> infinity$），但真实流片存在开关管阈值随机失配（Pelgrom 失配）与本振占空比偏差，打破对称性把差模包络整流漏进基带，故高端 Zero-IF 蜂窝接收机均配备片上数字辅助 IIP2 栅偏微调校准。]
 
 
 
@@ -513,7 +513,7 @@ $ P_( "direct" ) = frac(V_( max )^2, 2 R_( "ant" )) = frac(1.0^2, 2 times 50 Ome
 
 离蓝牙长距或 Wi-Fi 要求的 $+23 "dBm"$（$200 "mW"$）整整差了 *$20$ 倍*！
 
-*破局之道绝不是去共轭匹配功放的小信号输出内阻 $r_o$，而是采用“最佳大信号Load-Pull匹配（Load-Line / Load-Pull Match）”*！用片上或封装输出匹配变压器/LC 网络，把门外的 $50 Omega$ 天线在功放漏极处*向下阻抗变换*成一只极小的等效电阻 $R_( "opt" )$：
+*破局之道绝不是去共轭匹配功放的小信号输出内阻 $r_o$，而是采用“最佳大信号 Load-Pull 匹配（Load-Line / Load-Pull Match）”*！用片上或封装输出匹配变压器/LC 网络，把门外的 $50 Omega$ 天线在功放漏极处*向下阻抗变换*成一只极小的等效电阻 $R_( "opt" )$：
 
 $ R_( "opt" ) = frac((V_( "DD" ) - V_( "knee" ))^2, 2 P_( "out,max" )) = frac(1.0^2, 2 times 0.20 "W" ) = bold(2.5 Omega ) $
 
@@ -540,7 +540,7 @@ $ R_( "opt" ) = frac((V_( "DD" ) - V_( "knee" ))^2, 2 P_( "out,max" )) = frac(1.
 
 在 5G / Wi-Fi 64-QAM / 256-QAM OFDM 调制中，几十个子载波偶尔同相叠加会冲出比平均功率高 $6 tilde.op 9 "dB"$ 的瞬时洪峰。为了不把洪峰削平造成星座图散架（EVM 超标），传统 B 类功放平时只能乖乖退在比峰值功率低 $6 "dB"$（电压幅度仅剩一半 $V_p = 0.5 thin V_( max )$）的平均功率处干活。此时由于输出射频功率正比于 $V_p^2$（缩水为 $1\/4$），而直流平均电流正比于 $V_p$（只缩水为 $1\/2$），B 类效率线性腰斩至 *$frac(78.5%, 2) approx 39.3%$*（A 类更是惨跌至 $50% \/ 4 = bold(12.5%)$）！
 
-图 6(b) 展示了拯救全球 5G 基站电费账单的 *Doherty 功放*：并联一主（Carrier，AB 类）一辅（Peaking，偏在截止区以下的 C 类）两路功放，中间用 $lambda \/4$ 阻抗反相线耦合。在 $-6 "dB"$ 平均功率处，*辅助功放完全关断睡觉，主功放独自面对加倍的等效高负载阻抗 $2 R_( "opt" )$，提前把电压摆幅顶满到最高效率点（$-6 "dB"$ 处照样跑出近 $78.5%$ 第一个效率洪峰！）*；只有当信号冲向峰值包络时，辅助功放才自动醒来吐电流，通过有源Load-Pull把主功放看到的负载阻抗平滑拉回 $R_( "opt" )$，在 $0 "dB"$ 峰值处拉出第二个效率洪峰！
+图 6(b) 展示了拯救全球 5G 基站电费账单的 *Doherty 功放*：并联一主（Carrier，AB 类）一辅（Peaking，偏在截止区以下的 C 类）两路功放，中间用 $lambda \/4$ 阻抗反相线耦合。在 $-6 "dB"$ 平均功率处，*辅助功放完全关断睡觉，主功放独自面对加倍的等效高负载阻抗 $2 R_( "opt" )$，提前把电压摆幅顶满到最高效率点（$-6 "dB"$ 处照样跑出近 $78.5%$ 第一个效率洪峰！）*；只有当信号冲向峰值包络时，辅助功放才自动醒来吐电流，通过有源 Load-Pull 把主功放看到的负载阻抗平滑拉回 $R_( "opt" )$，在 $0 "dB"$ 峰值处拉出第二个效率洪峰！
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
@@ -549,7 +549,7 @@ $ R_( "opt" ) = frac((V_( "DD" ) - V_( "knee" ))^2, 2 P_( "out,max" )) = frac(1.
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/rf.transceiver-architectures")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[rf.transceiver-architectures ↗]]]]
 
-把 LNA、混频器、PLL、滤波器与 ADC 组装成一颗完整接收机，历史上走过了从百年经典的*超外差（Superheterodyne）*到当代全集成单芯片之王*Zero-IF（Zero-IF / Direct-Conversion）与Low-IF*的壮阔迁徙，如图 7(a) 所示。
+把 LNA、混频器、PLL、滤波器与 ADC 组装成一颗完整接收机，历史上走过了从百年经典的*超外差（Superheterodyne）*到当代全集成单芯片之王*Zero-IF（Zero-IF / Direct-Conversion）与 Low-IF*的壮阔迁徙，如图 7(a) 所示。
 
 #block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
   #figure(
@@ -568,7 +568,7 @@ $ R_( "opt" ) = frac((V_( "DD" ) - V_( "knee" ))^2, 2 P_( "out,max" )) = frac(1.
 1. *超外差与单路混频的“镜像频率（Image）”盲区*：设本振固定在 $f_( "LO" ) = 2400 "MHz"$。如果你只用单路 $cos (2 pi f_( "LO" ) t)$ 混频取中频 $f_( "IF" ) = |f_( "RF" ) - f_( "LO" )| = 10 "MHz"$，请看两个截然不同的电台：
    - 右边上边带信号 *$f_( "sig" ) = 2410 "MHz"$*：$|2410 - 2400| = 10 "MHz"$；
    - 左边下边带干扰 *$f_( "img" ) = 2390 "MHz"$*：$|2390 - 2400| = 10 "MHz"$！
-   因为实余弦函数满足偶对称 $cos (- Delta omega t) equiv cos (+ Delta omega t)$，*单路实混频直接把频差的正负符号弄丢了*！对称分布在 $f_( "LO" )$ 两侧的有用台与镜像干扰台在中频 $10 "MHz"$ 彻底叠成一团（就算把 $f_( "LO" )$ 直接设在信道正中间 $2410 "MHz"$ 做Zero-IF，现代 QAM 信号自己的左半边负频谱和右半边正频谱并不对称，单路混频照样会把自己左右两半边折叠压碎自杀！）。传统超外差只能在混频前靠昂贵笨重的*片外高 Q 镜像抑制滤波器*提前砍掉 $2390 "MHz"$，根本无法单芯片集成。
+   因为实余弦函数满足偶对称 $cos (- Delta omega t) equiv cos (+ Delta omega t)$，*单路实混频直接把频差的正负符号弄丢了*！对称分布在 $f_( "LO" )$ 两侧的有用台与镜像干扰台在中频 $10 "MHz"$ 彻底叠成一团（就算把 $f_( "LO" )$ 直接设在信道正中间 $2410 "MHz"$ 做 Zero-IF，现代 QAM 信号自己的左半边负频谱和右半边正频谱并不对称，单路混频照样会把自己左右两半边折叠压碎自杀！）。传统超外差只能在混频前靠昂贵笨重的*片外高 Q 镜像抑制滤波器*提前砍掉 $2390 "MHz"$，根本无法单芯片集成。
 2. *I / Q 正交两路的几何救赎*：想象一个在二维平面上转圈的指针——如果你只看它在 $X$ 轴上的投影（单路 $I = cos Delta omega t$），顺时针转（$- Delta omega$）和逆时针转（$+ Delta omega$）投影一模一样，根本分不出转向！但只要同时看它在 *$X$ 轴投影（同相支路 $I$）和 $Y$ 轴投影（正交 $90 degree$ 支路 $Q$）*，组合成复基带信号 $I(t) + j Q(t) = e^(+j Delta omega t)$，*逆时针正频率与顺时针负频率当场泾渭分明*！
 - *Zero-IF（Zero-IF，$f_( "LO" ) = f_( "RF" )$）的代价清单*：直接一步搬到 $0 "Hz"$，彻底消灭了异频镜像干扰，省掉所有片外中频大滤波器（用片上有源低通滤波器即可选信道）！代价是 $0 "Hz"$ 附近有三只拦路虎：① 本振自混频引起*时变直流失调（DC Offset）*；② 混频与基带放大器的 *$1\/f$ 闪烁噪声与偶次失真 IP2*；③ I/Q 两路幅度失配 $Delta A\/A$ 与正交相位偏离 $90 degree$ 的误差 $Delta phi$（造成自身镜像泄漏，镜像抑制比 $"IRR" approx -10 log _(10)[ frac(( Delta A\/A)^2 + Delta phi _( "rad" )^2, 4) ]$）。若做窄带蓝牙/ZigBee，常把中频故意偏开 $1 tilde.op 2 "MHz"$ 做成*Low-IF*，轻巧绕开 $0 "Hz"$ 处的直流失调与 $1\/f$ 闪烁噪声重灾区！
 ]
@@ -576,9 +576,9 @@ $ R_( "opt" ) = frac((V_( "DD" ) - V_( "knee" ))^2, 2 P_( "out,max" )) = frac(1.
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 3.3 无线系统链路预算与mmWave Phased Array（毫米波相控阵）突围
-#context [#metadata((id: "rf.link-budget-system", vol: "vol4", volume: "卷四 射频前端", chapter: "3.3 无线系统链路预算与mmWave Phased Array（毫米波相控阵）突围", pdf: "book/siliconpath-vol4-rf.pdf", page: counter(page).get().first())) <sp-node>]
-#context [#metadata((id: "rf.frontier-mmwave", vol: "vol4", volume: "卷四 射频前端", chapter: "3.3 无线系统链路预算与mmWave Phased Array（毫米波相控阵）突围", pdf: "book/siliconpath-vol4-rf.pdf", page: counter(page).get().first())) <sp-node>]
+== 3.3 无线系统链路预算与 mmWave Phased Array（毫米波相控阵）突围
+#context [#metadata((id: "rf.link-budget-system", vol: "vol4", volume: "卷四 射频前端", chapter: "3.3 无线系统链路预算与 mmWave Phased Array（毫米波相控阵）突围", pdf: "book/siliconpath-vol4-rf.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "rf.frontier-mmwave", vol: "vol4", volume: "卷四 射频前端", chapter: "3.3 无线系统链路预算与 mmWave Phased Array（毫米波相控阵）突围", pdf: "book/siliconpath-vol4-rf.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/rf.link-budget-system")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[rf.link-budget-system ↗]]] #h(4pt) #link("https://ai4icer.github.io/siliconpath/#lesson/rf.frontier-mmwave")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[rf.frontier-mmwave ↗]]]]
 
@@ -605,7 +605,7 @@ $ "FSPL" _( "dB" ) = 20 log _(10)( frac(4 pi d, lambda ) ) $
 #set text(size: 10.2pt)
 #block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 3.1 · $28 "GHz"$ 16 阵元毫米波相控阵发射 EIRP 与 I/Q 镜像抑制比（IRR）计算]]
 
-(a) 某 $28 "GHz"$ CMOS 硅基相控阵发射芯片包含 $N = 16$ 条独立射频通道，每路微型 PA 线性输出功率为 $P_( "PA" ) = +12.0 "dBm"$，单颗贴片天线单元增益为 $G_( "elem" ) = +4.0 "dBi"$（忽略馈线插损）。求 16 路同相波束合成后的总发射功率 $P_( "tot" )$ 与主瓣方向等效全向辐射功率 $"EIRP"$！(b) 若其Zero-IF / Low-IF正交调制器存在幅度失配 $Delta A \/ A = 2.0%$（$0.02$）以及相位正交误差 $Delta phi = 1.5 degree$（$0.02618 "rad"$），求镜像抑制比 $"IRR"$。
+(a) 某 $28 "GHz"$ CMOS 硅基相控阵发射芯片包含 $N = 16$ 条独立射频通道，每路微型 PA 线性输出功率为 $P_( "PA" ) = +12.0 "dBm"$，单颗贴片天线单元增益为 $G_( "elem" ) = +4.0 "dBi"$（忽略馈线插损）。求 16 路同相波束合成后的总发射功率 $P_( "tot" )$ 与主瓣方向等效全向辐射功率 $"EIRP"$！(b) 若其 Zero-IF / Low-IF 正交调制器存在幅度失配 $Delta A \/ A = 2.0%$（$0.02$）以及相位正交误差 $Delta phi = 1.5 degree$（$0.02618 "rad"$），求镜像抑制比 $"IRR"$。
 
 *解：*
 
@@ -626,14 +626,14 @@ $ "IRR" approx -10 log _(10)[ frac(0.02^2 + 0.02618^2, 4) ] = -10 log _(10)[ fra
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 3.4 卷四收官小结与梯度练习
 
-走完《卷四：射频前端》三章、12 个核心概念节点，你已经贯通了整座无线收发大厦：从 $50 Omega$ L 型阻抗变换与Smith Chart、低 $Q$ 片上螺旋电感、Friis 噪声级联与 $3:1$ 双音 IIP3（第 1 章），到源极电感退化 LNA 零热噪实部魔术、无源混频与LO Reciprocal Mixing（第 2 章），最后拿下Load-Pull PA 与 Doherty 回退效率、Zero-IF I/Q 正交架构、全链路预算与毫米波相控阵波束赋形（第 3 章）。
+走完《卷四：射频前端》三章、12 个核心概念节点，你已经贯通了整座无线收发大厦：从 $50 Omega$ L 型阻抗变换与 Smith Chart、低 $Q$ 片上螺旋电感、Friis 噪声级联与 $3:1$ 双音 IIP3（第 1 章），到源极电感退化 LNA 零热噪实部魔术、无源混频与 LO Reciprocal Mixing（第 2 章），最后拿下 Load-Pull PA 与 Doherty 回退效率、Zero-IF I/Q 正交架构、全链路预算与毫米波相控阵波束赋形（第 3 章）。
 
 === 练习
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.1]] #h(5pt) *（直觉：为什么不能拿共轭匹配去设计 PA 输出网络？）* 假设某射频功放晶体管自身大信号等效漏极小信号输出电阻高达 $r_o = 300 Omega$，而最大安全电压摆幅只有 $1.5 "V"$。如果你按小信号“最大功率传输定理”把天线匹配成 $300 Omega$ 给它当负载，会发生什么荒唐结果？]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.2]] #h(5pt) *（直觉：Zero-IF最怕的“本振漏到天线再反射回来”自混频）* 在Zero-IF接收机里，本振频率精确等于射频载波频率（$f_( "LO" ) equiv f_( "RF" )$）。如果少许本振信号逆向穿过 LNA 漏到天线上，被旁边移动的手掌反射回接收口，进入混频器跟本振自己相乘，会在基带产生什么致命干扰？为什么固定静态校准切不掉它？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.2]] #h(5pt) *（直觉：Zero-IF 最怕的“本振漏到天线再反射回来”自混频）* 在 Zero-IF 接收机里，本振频率精确等于射频载波频率（$f_( "LO" ) equiv f_( "RF" )$）。如果少许本振信号逆向穿过 LNA 漏到天线上，被旁边移动的手掌反射回接收口，进入混频器跟本振自己相乘，会在基带产生什么致命干扰？为什么固定静态校准切不掉它？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.3]] #h(5pt) *（直觉：相控阵移相器 vs 真实时间延迟器 True-Time Delay）* 当毫米波相控阵既做得很宽（大孔径），信号带宽又高达 $2 "GHz"$（超宽带）时，如果每个阵元只用固定相移器 $Delta phi$ 而不加真实延时线（True-Time Delay），宽带信号两端的边频波束会发生什么怪象（Beam Squint 波束斜视）？]
@@ -650,7 +650,7 @@ $ "IRR" approx -10 log _(10)[ frac(0.02^2 + 0.02618^2, 4) ] = -10 log _(10)[ fra
 
 === 答案要点
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.1]] #h(5pt) 若把负载配成 $300 Omega$，还没等电流跑起来，区区 $5 "mA"$ 小电流就把 $1.5 "V"$ 电压空间彻底撞穿削顶了，最大输出功率被卡死在可怜的 $frac(1.5^2, 2 times 300) = 3.75 "mW"$！小信号共轭匹配假定电源电压无限大，而在电压摆幅硬受限的 PA 里，必须按Load-Pull配低阻 $R_( "opt" ) = V_( max )^2 \/ (2 P_( max ))$ 才能同时用满最大电压摆幅和最大安全电流摆幅。]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.1]] #h(5pt) 若把负载配成 $300 Omega$，还没等电流跑起来，区区 $5 "mA"$ 小电流就把 $1.5 "V"$ 电压空间彻底撞穿削顶了，最大输出功率被卡死在可怜的 $frac(1.5^2, 2 times 300) = 3.75 "mW"$！小信号共轭匹配假定电源电压无限大，而在电压摆幅硬受限的 PA 里，必须按 Load-Pull 配低阻 $R_( "opt" ) = V_( max )^2 \/ (2 P_( max ))$ 才能同时用满最大电压摆幅和最大安全电流摆幅。]
 
 
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.2]] #h(5pt) $cos ( omega _( "LO" ) t) times cos ( omega _( "LO" ) t - phi _( "env" )(t)) = frac(1, 2) cos phi _( "env" )(t) + dots$，在 $0 "Hz"$ 基带直接生成随外界反射环境（手掌晃动、车辆走动）实时波动的*时变动态直流失调（Time-Varying DC Offset）*！出厂一次性静态失调校准完全跟不上它的实时跳变，必须依靠提高反向隔离度、让 VCO 工作在 $2 f_( "LO" )$（或 $frac(3, 2) f_( "LO" )$）错频分频避开同频耦合，并配合基带动态直流跟踪环路或高通微切口。]

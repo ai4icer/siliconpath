@@ -43,11 +43,11 @@
     },
     {
       "kind": "section",
-      "heading": "2. Reciprocal Mixing噪底与定点相噪反推公式",
+      "heading": "2. Reciprocal Mixing 噪底与定点相噪反推公式",
       "body": [
-        "阻塞干扰经Reciprocal Mixing落入信道带宽 $\\text{BW}$ 内的等效噪声功率为：",
+        "阻塞干扰经 Reciprocal Mixing 落入信道带宽 $\\text{BW}$ 内的等效噪声功率为：",
         "$$P_{\\text{noise,rm}} = P_{\\text{blk}} + \\mathcal{L}(\\Delta f) + 10\\log_{10}(\\text{BW})$$",
-        "为守住最低解调信噪比 $\\text{SNR}_{\\text{req}}$（单算Reciprocal Mixing项，工程上还须再留 $3\\text{–}6\\text{ dB}$ 热噪声裕量），LO 在频偏 $\\Delta f$ 处的单边带相噪必须满足：",
+        "为守住最低解调信噪比 $\\text{SNR}_{\\text{req}}$（单算 Reciprocal Mixing 项，工程上还须再留 $3\\text{–}6\\text{ dB}$ 热噪声裕量），LO 在频偏 $\\Delta f$ 处的单边带相噪必须满足：",
         "$$\\mathcal{L}(\\Delta f) \\le P_{\\text{sig}} - P_{\\text{blk}} - \\text{SNR}_{\\text{req}} - 10\\log_{10}(\\text{BW})$$"
       ],
       "worked_example": {
@@ -68,7 +68,7 @@
       "figures": [
         {
           "src": "site/figs/rf_reciprocal_mixing.svg",
-          "caption": "图：Reciprocal Mixing前后频谱对照——60 dB 强邻道阻塞台如何原样复制本振相噪裙边淹没目标弱信号。"
+          "caption": "图：Reciprocal Mixing 前后频谱对照——60 dB 强邻道阻塞台如何原样复制本振相噪裙边淹没目标弱信号。"
         }
       ]
     },
@@ -78,7 +78,7 @@
       "items": [
         {
           "bait": "“我给 PLL 签了总积分抖动 < 200 fs（10 kHz–20 MHz），射频阻塞测试肯定能过！”",
-          "truth": "错！积分抖动主要决定带内调制 EVM，而**特定阻塞频偏处的定点单边带相噪 $\\mathcal{L}(\\Delta f)$**（例如 1 MHz / 3 MHz / 20 MHz）才决定Reciprocal Mixing能不能顶住强邻道干扰；而且一旦泼进带内，数字滤波器永远无法把它再剔除。"
+          "truth": "错！积分抖动主要决定带内调制 EVM，而**特定阻塞频偏处的定点单边带相噪 $\\mathcal{L}(\\Delta f)$**（例如 1 MHz / 3 MHz / 20 MHz）才决定 Reciprocal Mixing 能不能顶住强邻道干扰；而且一旦泼进带内，数字滤波器永远无法把它再剔除。"
         }
       ]
     }
@@ -96,7 +96,7 @@
     {
       "id": "q2",
       "type": "numeric",
-      "prompt": "在例题条件（$\\text{BW} = 200\\text{ kHz}$）下，若本振在 $3\\text{ MHz}$ 处 $\\mathcal{L} = -125\\text{ dBc/Hz}$ 且阻塞 $P_{\\text{blk}} = -25\\text{ dBm}$，落入带内的Reciprocal Mixing噪声总功率是多少 dBm？",
+      "prompt": "在例题条件（$\\text{BW} = 200\\text{ kHz}$）下，若本振在 $3\\text{ MHz}$ 处 $\\mathcal{L} = -125\\text{ dBc/Hz}$ 且阻塞 $P_{\\text{blk}} = -25\\text{ dBm}$，落入带内的 Reciprocal Mixing 噪声总功率是多少 dBm？",
       "answer": -97,
       "tolerance": 0.4,
       "unit": "dBm",
@@ -105,7 +105,7 @@
     {
       "id": "q3",
       "type": "mcq",
-      "prompt": "为什么后端的超高阶数字低通滤波器无法消除已经发生的Reciprocal Mixing噪声？",
+      "prompt": "为什么后端的超高阶数字低通滤波器无法消除已经发生的 Reciprocal Mixing 噪声？",
       "options": [
         "因为数字滤波器太慢",
         "因为在混频卷积阶段，阻塞能量已经乘着本振相噪裙边落到了与有用信号完全重叠的频带内部",

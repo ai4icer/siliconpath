@@ -46,7 +46,7 @@
       "figures": [
         {
           "src": "book/figs/fig_v1_5-current-mirror.svg",
-          "caption": "图 1 · 基本电流镜 vs 宽摆幅 Cascode Current Mirror精度与顺从电压对比"
+          "caption": "图 1 · 基本电流镜 vs 宽摆幅 Cascode Current Mirror 精度与顺从电压对比"
         }
       ],
       "obstacle": {

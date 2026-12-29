@@ -53,7 +53,7 @@
         "remark": "推到 8 bit 就是 255 个比较器、10 bit 就是 1023 个！因此现代芯片里 Flash 很少单独做高位数，而是退居 Pipeline 内部的 2–4 bit 子 ADC。"
       },
       "derivation": {
-        "title": "温度计码里混进一颗 Bubble Error（气泡错误）为什么会炸出半量程Sparkle Code？如何根治？",
+        "title": "温度计码里混进一颗 Bubble Error（气泡错误）为什么会炸出半量程 Sparkle Code？如何根治？",
         "steps": [
           "正常 4-bit 温度计码应是下半截全 `1`、上半截全 `0`，如码 7 为 `00000000 01111111`，全列只有**唯一一处** `0→1` 相邻分界点。",
           "若高速亚稳态或时钟偏斜使第 8 号比较器误提前翻 `1`、第 7 号慢半拍仍为 `0`（出现气泡 `...10111...`），简单边界检测器会同时激活两条译码字线并按位相或（例如 `0111 | 1000 = 1111`），输出瞬间从 7 蹿到 15！",
@@ -64,7 +64,7 @@
       "figures": [
         {
           "src": "book/figs/fig_v3_4-flash-strongarm.svg",
-          "caption": "图：Flash 温度计码Bubble Error与 StrongARM 动态比较器正反馈再生劈叉过程。"
+          "caption": "图：Flash 温度计码 Bubble Error 与 StrongARM 动态比较器正反馈再生劈叉过程。"
         }
       ]
     },
@@ -74,7 +74,7 @@
       "items": [
         {
           "bait": "“Flash 只需要一个周期，做 12 bit 高精度 ADC 肯定也用 Flash！”",
-          "truth": "12 bit 需要 4095 个高精度并行比较器，输入端寄生电容、Kickback Noise和面积功耗都会彻底失控。"
+          "truth": "12 bit 需要 4095 个高精度并行比较器，输入端寄生电容、Kickback Noise 和面积功耗都会彻底失控。"
         }
       ]
     }
@@ -117,7 +117,7 @@
       "prompt": "为什么 8 bit 以上的独立高分辨率 ADC 很少采用纯 Flash 架构？",
       "options": [
         "因为无法输出二进制",
-        "因为比较器数量按 $2^N - 1$ 指数爆炸，导致输入容性负载、Kickback Noise与功耗急剧恶化",
+        "因为比较器数量按 $2^N - 1$ 指数爆炸，导致输入容性负载、Kickback Noise 与功耗急剧恶化",
         "因为电阻不能分压",
         "因为延迟太长"
       ],

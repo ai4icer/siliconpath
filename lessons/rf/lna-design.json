@@ -54,7 +54,7 @@
       "figures": [
         {
           "src": "site/figs/rf_lna_degen.svg",
-          "caption": "图：源极电感退化Cascode（共源共栅）LNA 拓扑与 5.0 GHz 阻抗匹配速算。"
+          "caption": "图：源极电感退化 Cascode（共源共栅）LNA 拓扑与 5.0 GHz 阻抗匹配速算。"
         },
         {
           "src": "book/figs/fig_v4_4-lna-inductive-degen.svg",

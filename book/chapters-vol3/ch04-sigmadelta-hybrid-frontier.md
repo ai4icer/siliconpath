@@ -84,7 +84,7 @@ $$\text{SQNR} \approx 6.02(1) + 1.76 - 12.90 + 50 \times 1.8062 = 7.78 - 12.90 +
 
 既然传统单一架构各有天花板，过去十余年模拟芯片界最火热的创新主线就是**拆掉架构围墙做“杂交嫁接”**：
 - **Noise-Shaping SAR (NS-SAR)（Noise-Shaping SAR, NS-SAR）**：普通 SAR 比完 $N$ 拍后，顶板上其实完整留着最后那一点小于 $1\text{ LSB}$ 的模拟量化残差电压 $V_X[N]$，以前直接复位扔掉了！NS-SAR 用无源电容电荷共享或极简动态放大器把这笔残差存起来注入下一拍采样——**零静态运放功耗，就白赚了一阶甚至二阶 $\Sigma\Delta$ 噪声整形（直冲 13~15 bit 超高能效）**！
-- **Pipelined-SAR（Pipelined-SAR）**：用两级 7-bit 高速 SAR 中间夹一颗仅在几百皮秒脉冲内工作的**动态残差放大器（或环形放大器 RingAmp）**，既有 SAR 的高能效，又免掉了 14-bit 单级 SAR 漫长的 14 拍串行等待与巨型电容阵列，轻松拿下一百至数百 $\text{MS/s}$ 下的 $75\text{ dB}$ SNDR 甜点区。
+- **Pipelined-SAR**：用两级 7-bit 高速 SAR 中间夹一颗仅在几百皮秒脉冲内工作的**动态残差放大器（或环形放大器 RingAmp）**，既有 SAR 的高能效，又免掉了 14-bit 单级 SAR 漫长的 14 拍串行等待与巨型电容阵列，轻松拿下一百至数百 $\text{MS/s}$ 下的 $75\text{ dB}$ SNDR 甜点区。
 - **连续时间 ΣΔ（CT-ΣΔ）**：把环路滤波器换成连续时间有源 RC 或 $G_m\text{-}C$ 积分器，把采样量化推到环路最末端——不仅省去了前端高压摆率开关电容反冲驱动，**环路积分器自身还顺手充当了天然的模拟抗混叠滤波器（Implicit AAF）**，成为现代 5G/Wi-Fi 无线接收机基带的绝对标配！
 
 <!-- @node: adc.modeling-verification -->
@@ -158,7 +158,7 @@ $$\text{FoM}_S = 74.0 + 10\log_{10}\!\left(\frac{40\times 10^6\text{ Hz}}{12.0\t
 
 4.2 **连续时间 CT-$\Sigma\Delta$ 对反馈 DAC 时钟抖动敏感得多**！因为矩形电流脉冲每拍注入的总电荷等于 $Q = I_{\text{DAC}} \cdot (T_s + \Delta t_{\text{jit}})$，时钟脉宽每抖动一点 $\Delta t_{\text{jit}}$，注入电荷量就正比报错，直接转化为未整形的带内白噪声底；而开关电容 DT-$\Sigma\Delta$ 只要在半拍结束前指数放电基本抽干（尾端电流趋于零），轻微边沿抖动几乎不改变每拍转移的总电荷包 $C V_{\text{ref}}$。
 
-4.3 ① 电子体温计选 **$\Sigma\Delta$**（$10\text{ Hz}$ 极窄带宽允许极高 $\text{OSR}$，用过采样整形加斩波轻松突破 18 bit 热噪声与 $1/f$ 极限）；② 心电贴片选 **SAR（或 NS-SAR）**（$11\text{ bit}$、$10\text{ kS/s}$ 正落无静态运放开关电容 SAR 零待机功耗黄金区，动态功耗按采样率线性缩至纳瓦/微瓦级）；③ $56\text{ GS/s}$ 光模块前端选 **多通道 Time-Interleaved高速 SAR / Flash（TI-ADC）**（单路晶体管不可能单挑 $56\text{ GS/s}$，$7\text{ bit}$ 中低精度配 32~64 路异步 SAR 交织兼顾超高速与可接受功耗）。
+4.3 ① 电子体温计选 **$\Sigma\Delta$**（$10\text{ Hz}$ 极窄带宽允许极高 $\text{OSR}$，用过采样整形加斩波轻松突破 18 bit 热噪声与 $1/f$ 极限）；② 心电贴片选 **SAR（或 NS-SAR）**（$11\text{ bit}$、$10\text{ kS/s}$ 正落无静态运放开关电容 SAR 零待机功耗黄金区，动态功耗按采样率线性缩至纳瓦/微瓦级）；③ $56\text{ GS/s}$ 光模块前端选 **多通道 Time-Interleaved 高速 SAR / Flash（TI-ADC）**（单路晶体管不可能单挑 $56\text{ GS/s}$，$7\text{ bit}$ 中低精度配 32~64 路异步 SAR 交织兼顾超高速与可接受功耗）。
 
 4.4 $\text{OSR}$ 放大 $4$ 倍（$\log_{10} 4 \approx 0.6021$，即 $2$ 个倍频程），增量为 $10(2L+1)\log_{10}(4)$：
 - $L=0$（纯过采样）：$+10 \times 0.6021 = \mathbf{+6.02\text{ dB}}$（$+1.0\text{ bit}$）；

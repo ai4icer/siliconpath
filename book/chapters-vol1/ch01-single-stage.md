@@ -119,7 +119,7 @@ $$R_{\text{out}} = r_{o1} + r_{o2} + g_{m2} r_{o2} r_{o1} \approx g_{m2} r_{o2} 
 
 ### 例题 1.3 · 一层 Cascode 能把增益拔高多少 dB？
 
-若Telescopic CascodeCascode 的 $M_1$ 与 $M_2$ 参数完全相同（$g_m = 2.00\text{ mS}, r_o = 50.0\text{ k}\Omega$），求 NMOS 支路输出电阻 $R_{\text{out,cas}}$；若顶部配同样阻抗的 PMOS Cascode 有源负载，求理论电压增益 $|A_v|$。
+若 Telescopic Cascode 的 $M_1$ 与 $M_2$ 参数完全相同（$g_m = 2.00\text{ mS}, r_o = 50.0\text{ k}\Omega$），求 NMOS 支路输出电阻 $R_{\text{out,cas}}$；若顶部配同样阻抗的 PMOS Cascode 有源负载，求理论电压增益 $|A_v|$。
 
 **解：**
 
@@ -133,18 +133,18 @@ $$|A_{v,\text{cas}}| \approx g_{m1} \cdot \frac{R_{\text{out,cas}}}{2} = 2.00\te
 
 @FIG3
 
-## 1.4 共栅极与Source Follower：三大单级拓扑全家福
+## 1.4 共栅极与 Source Follower：三大单级拓扑全家福
 
 MOS 管有栅、源、漏三个信号端。轮流把其中一端交流接地，我们就得到了单级放大的完整家族：
 
-- **共栅放大器（CG）**：栅极接直流偏置（交流地），信号从**源极**灌入、从漏极流出。它输入阻抗很低（约 $1/g_m$），天然适合做高速电流缓冲器或射频低噪声放大器的 $50\ \Omega$ 阻抗匹配端，而且因为栅极静止，几乎消除了讨厌的Miller 电容倍增效应。
+- **共栅放大器（CG）**：栅极接直流偏置（交流地），信号从**源极**灌入、从漏极流出。它输入阻抗很低（约 $1/g_m$），天然适合做高速电流缓冲器或射频低噪声放大器的 $50\ \Omega$ 阻抗匹配端，而且因为栅极静止，几乎消除了讨厌的 Miller 电容倍增效应。
 - **Source Follower（SF / 共漏 CD）**：漏极接电源（交流地），信号从栅极进、从**源极**出。它电压增益略低于 $1$，却拥有无穷大直流输入阻抗和极低的输出阻抗（约 $1/g_m$），是驱动大电容负载或片外引脚的绝佳“缓冲垫”。
 
 @FIG4
 
-### 例题 1.4 · 为什么Source Follower的增益总是到不了 $1.00$？
+### 例题 1.4 · 为什么 Source Follower 的增益总是到不了 $1.00$？
 
-用我们的参考 NMOS（$g_m = 2.00\text{ mS}, r_o = 50.0\text{ k}\Omega$）搭一只Source Follower，设衬底体效应比例 $\chi = g_{mb} / g_m = 0.20$。求空载电压增益、输出电阻 $R_{\text{out,sf}}$ 以及接入 $R_L = 5.0\text{ k}\Omega$ 负载后的实际增益。
+用我们的参考 NMOS（$g_m = 2.00\text{ mS}, r_o = 50.0\text{ k}\Omega$）搭一只 Source Follower，设衬底体效应比例 $\chi = g_{mb} / g_m = 0.20$。求空载电压增益、输出电阻 $R_{\text{out,sf}}$ 以及接入 $R_L = 5.0\text{ k}\Omega$ 负载后的实际增益。
 
 **解：**
 
@@ -158,7 +158,7 @@ $$R_{\text{out,sf}} = \frac{1}{g_m (1 + \chi) + 1/r_o} = \frac{1}{2.40\text{ mS}
 
 $$A_{v,\text{load}} = \frac{g_m (R_L \parallel r_o)}{1 + g_m (1 + \chi)(R_L \parallel r_o)} = \frac{9.09}{1 + 10.91} = 0.763$$
 
-**工程点评：** 哪怕完全空载，体效应也会把 NMOS Source Follower的增益钉死在 $0.83$ 左右，而且随着输入共模上升，非线性阈值变化还会悄悄注入二次谐波失真。若工艺提供深 N 阱（Deep N-Well）或使用独立 N 阱 PMOS Source Follower，把源极与体端短接即可根治体效应。
+**工程点评：** 哪怕完全空载，体效应也会把 NMOS Source Follower 的增益钉死在 $0.83$ 左右，而且随着输入共模上升，非线性阈值变化还会悄悄注入二次谐波失真。若工艺提供深 N 阱（Deep N-Well）或使用独立 N 阱 PMOS Source Follower，把源极与体端短接即可根治体效应。
 
 下面用一张总表把四种核心单级拓扑收拢在一处，方便随时速查：
 

@@ -76,7 +76,7 @@
         "title": "例题 5.1 · 20 ps 反相器链 TDC 够不够用？",
         "problem": "$f_0 = 2.4\\text{ GHz}, f_{\\text{ref}} = 40\\text{ MHz}, \\Delta t_{\\text{res}} = 20\\text{ ps}$。求带内相噪基底，以及想压到 $-108\\text{ dBc/Hz}$ 需要多细的分辨率（理论估算值）。",
         "solution": "$\\sigma_\\phi^2 = \\frac{(2\\pi\\times 2.4\\times 10^9)^2 (20\\times 10^{-12})^2}{12} \\approx 7.580\\times 10^{-3}\\text{ rad}^2$。代入正确分母 $12 f_{\\text{ref}}$：$$\\mathcal{L}_{\\text{TDC}} = 10\\log_{10}\\left(\\frac{7.580\\times 10^{-3}}{40\\times 10^6}\\right) \\approx \\mathbf{-97.2\\text{ dBc/Hz}}$$想达到 $-108\\text{ dBc/Hz}$ 需再压 10.8 dB，反推 $\\Delta t_{\\text{res}} \\le \\mathbf{5.78\\text{ ps}}$。",
-        "remark": "−97.2 dBc/Hz 远不够蜂窝通信与高阶 Wi-Fi 使用。因此高性能 ADPLL 必须采用Vernier 延迟链、时间放大器或噪声整形 TDC，将等效步进推进到皮秒甚至亚皮秒级。"
+        "remark": "−97.2 dBc/Hz 远不够蜂窝通信与高阶 Wi-Fi 使用。因此高性能 ADPLL 必须采用 Vernier 延迟链、时间放大器或噪声整形 TDC，将等效步进推进到皮秒甚至亚皮秒级。"
       },
       "derivation": {
         "title": "严防 3 dB 错算陷阱：TDC 分辨率 Δt 是怎么折算成带内相噪分母 12·f_ref 的？",
@@ -90,7 +90,7 @@
       "figures": [
         {
           "src": "book/figs/fig19-tdc-vernier.svg",
-          "caption": "图：单门延迟受限的Flash 反相器链 TDC 与借两链延迟差突破门极限的Vernier TDC。"
+          "caption": "图：单门延迟受限的 Flash 反相器链 TDC 与借两链延迟差突破门极限的 Vernier TDC。"
         }
       ]
     },

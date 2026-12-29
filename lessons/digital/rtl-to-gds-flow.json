@@ -53,7 +53,7 @@
         },
         {
           "src": "book/figs/fig_v5_8-rtl-gds-ams-soc.svg",
-          "caption": "图：从逻辑综合、布局规划、时钟树、绕线寄生提取到MCMM STA/PI 与 DRC/LVS 的完整物理签核闭环。"
+          "caption": "图：从逻辑综合、布局规划、时钟树、绕线寄生提取到 MCMM STA/PI 与 DRC/LVS 的完整物理签核闭环。"
         }
       ],
       "worked_example": {

@@ -66,11 +66,11 @@
 #pagebreak()
 #outline(title: [目录], depth: 2, indent: 1.2em)
 #pagebreak()
-= 第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与STA（Static Timing Analysis）
+= 第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与 STA（Static Timing Analysis）
 
 
-#context [#metadata((id: "digital.landscape", vol: "vol5", volume: "卷五 数字与系统", chapter: "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与STA（Static Timing Analysis）", pdf: "book/siliconpath-vol5-digital.pdf", page: counter(page).get().first())) <sp-node>]
-#context [#metadata((id: "digital.cmos-inverter-delay", vol: "vol5", volume: "卷五 数字与系统", chapter: "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与STA（Static Timing Analysis）", pdf: "book/siliconpath-vol5-digital.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "digital.landscape", vol: "vol5", volume: "卷五 数字与系统", chapter: "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与 STA（Static Timing Analysis）", pdf: "book/siliconpath-vol5-digital.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "digital.cmos-inverter-delay", vol: "vol5", volume: "卷五 数字与系统", chapter: "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与 STA（Static Timing Analysis）", pdf: "book/siliconpath-vol5-digital.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/digital.landscape")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[digital.landscape ↗]]] #h(4pt) #link("https://ai4icer.github.io/siliconpath/#lesson/digital.cmos-inverter-delay")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[digital.cmos-inverter-delay ↗]]]]
 初学者刚从软件编程或布尔代数逻辑课走进芯片设计时，常常以为数字集成电路只是一个纯数学游戏：“1 就是高电平，0 就是低电平，写好几万行 Verilog always \@(posedge clk)，按下综合按钮就能变出每拍运算一次的处理器。”
@@ -144,7 +144,7 @@ $ t_( "wire" )(L) approx 0.38 thin R_( "wire" ) C_( "wire" ) = 0.38 thin (r L)(c
 
 #block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
 #set text(size: 10.2pt)
-#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 1.1 · $4 "mm"$ 跨核长连线的Repeater分段加速手算]]
+#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 1.1 · $4 "mm"$ 跨核长连线的 Repeater 分段加速手算]]
 
 某芯片顶层一根长 $L = 4.0 "mm"$ 的全局总线，单位长度电阻 $r = 50 Omega \/ "mm"$、单位长度电容 $c = 200 "fF/mm"$。(a) 计算不插任何缓冲器时的分布式导线本征延迟 $t_( "wire,raw" )$；(b) 若每隔 $1.0 "mm"$ 均匀切开插入一级缓冲中继器（共分成 $M = 4$ 段，每颗缓冲器自身本征加驱动等效延迟为 $t_( "buf" ) = 19.0 "ps"$），求分段后的总传输延迟及加速比！
 
@@ -237,7 +237,7 @@ $ "Slack" _( "hold" ) = (38 + 22) - (35 + 10 + 25) = 60 - 70 = bold(-10 "ps" qua
 == 1.4 本章小结与梯度练习
 
 - *CMOS 能效根基*：互补截止实现近似零静态电流；每轮完整翻转耗能 $C_L V_( "DD" )^2$ 与沟道电阻无关，$V_( "DD" )^2$ 平方杠杆使动态调压调频（DVFS）成为最强省电武器。
-- *互连 RC 与串扰*：分布式金属长线延迟按 $0.38 r c L^2$ 平方恶化，均匀插入中继缓冲器将其拉回线性 $O(L)$；相邻平行线侧壁耦合电容在反向同时翻转时因Miller 效应倍增为 $2 C_c$。
+- *互连 RC 与串扰*：分布式金属长线延迟按 $0.38 r c L^2$ 平方恶化，均匀插入中继缓冲器将其拉回线性 $O(L)$；相邻平行线侧壁耦合电容在反向同时翻转时因 Miller 效应倍增为 $2 C_c$。
 - *STA 双生死线*：Setup 查下一拍最长慢路径（违例可降频暂救），Hold 查同一拍最短快路径（不含 $T_( "clk" )$，流片违例降频无效）；正 Skew 助 Setup 而损 Hold。
 
 === 练习
@@ -289,7 +289,7 @@ $ "Slack" _( "hold" ) = (38 + 22) - (35 + 10 + 25) = 60 - 70 = bold(-10 "ps" qua
 #context [#metadata((id: "digital.clock-tree-cdc", vol: "vol5", volume: "卷五 数字与系统", chapter: "第 2 章 时钟与跨时钟域、供电完整性、SRAM 存储器与 RTL-to-GDSII 签核流水线", pdf: "book/siliconpath-vol5-digital.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/digital.clock-tree-cdc")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[digital.clock-tree-cdc ↗]]]]
-第一章的STA（Static Timing Analysis）有一个至关重要的隐含前提：*发射触发器与捕获触发器的时钟来自同一颗锁相环（或具有已知固定相位关系），工具才能算出确定的时钟偏斜 $t_( "skew" )$*。
+第一章的 STA（Static Timing Analysis）有一个至关重要的隐含前提：*发射触发器与捕获触发器的时钟来自同一颗锁相环（或具有已知固定相位关系），工具才能算出确定的时钟偏斜 $t_( "skew" )$*。
 
 然而一颗真实的现代手机或汽车 SoC 上绝不止一个时钟：CPU 跑在 $2.8 "GHz"$，DDR 内存控制器跑在 $1.6 "GHz"$，USB 接口跑在外部主机送来的独立 $480 "MHz"$，蓝牙低功耗唤醒核跑在独立的 $32.768 "kHz"$ 晶振上！两颗独立晶振哪怕标称频率一模一样，彼此的相位也在每分每秒不停滑移——当信号从时钟域 A 跨进毫无血缘关系的异步时钟域 B（*Clock Domain Crossing, CDC*）时，*异步数据跳变沿百分之百会在某一刻一脚踩进捕获触发器的 \[Setup, Hold\] 禁区窗口*！此时 STA 工具束手无策，如果不做专门的硬件隔离，芯片就会坠入神秘莫测、几个月才随机死机一次的*亚稳态（Metastability）*深渊。
 
@@ -367,7 +367,7 @@ $ "MTBF" _(2 "-FF" ) = frac(1.81 times 10^(41), 7.50 times 10^5 times 3.156 time
 1. *静态电阻压降（Static IR Drop，$Delta V_( "IR" ) = I dot R_( "grid" )$）*：只要网格等效电阻有区区 $5 "mΩ"$，$18 "A"$ 电流就会啃掉 $90 "mV"$（超过 $0.8 "V"$ 电源的 $11%$！）。不仅逻辑门速度全面下滑，长期大电流还会像河水冲刷河床一样把铜原子推走拉断导线（*Electromigration, EM*）。
 2. *动态电感电压塌陷与地弹（Dynamic $L thin d i\/ d t$ Droop）*：更凶险的是时钟门控刚打开的第一纳秒！成百万颗算术单元在同一拍集体苏醒，电流在 $Delta t = 0.5 "ns"$ 内猛增 $Delta I = 5 "A"$（斜率 $d i\/ d t = 10^(10) "A/s"$！）。哪怕封装加键合回路总电感只有微不足道的 $L_( "pkg" ) = 50 "pH"$，电感反电动势也会瞬间在芯片电源轨上炸出 *$L_( "pkg" ) frac( d i, d t) = 50 times 10^(-12) times 10^(10) = bold(0.50 "V" )$* 的致命深坑！
 
-板级电源稳压模块（VRM）远在几厘米外，最快也要几微秒才反应得过来。那第一纳秒的救命电荷谁给？*全靠紧贴在逻辑门空隙里铺满的On-Die Decap（片上去耦电容，充当微型本地蓄水池）就近瞬时吐电荷硬扛！* 现代供电完整性设计的核心，是图 5(b) 的*全频段目标阻抗法则（Target Impedance）*：规定允许最大压降纹波比例（如 $5%$）除以最大瞬态抽流，划定一条从直流横跨到数 GHz 绝不准越雷池一步的阻抗红线：
+板级电源稳压模块（VRM）远在几厘米外，最快也要几微秒才反应得过来。那第一纳秒的救命电荷谁给？*全靠紧贴在逻辑门空隙里铺满的 On-Die Decap（片上去耦电容，充当微型本地蓄水池）就近瞬时吐电荷硬扛！* 现代供电完整性设计的核心，是图 5(b) 的*全频段目标阻抗法则（Target Impedance）*：规定允许最大压降纹波比例（如 $5%$）除以最大瞬态抽流，划定一条从直流横跨到数 GHz 绝不准越雷池一步的阻抗红线：
 
 $ |Z_( "PDN" )(f)| <= Z_( "target" ) = frac( Delta V_( max ), I_( "transient,max" )) $
 
@@ -402,7 +402,7 @@ $ |Z_( "PDN" )(f)| <= Z_( "target" ) = frac( Delta V_( max ), I_( "transient,max
    读之前先把左右两条巨型位线 BL, BLB 双双预充到高电平 $V_( "DD" )$，然后字线 WL 打开访问管 PG1！注意此时左侧形成了一组危险的分压拔河：顶上预充在 $V_( "DD" )$ 的位线通过导通的访问管 PG1 *拼命把内部 '0' 节点 $V_Q$ 往上拽*，底下下拉管 PD1 则*拼命把 $V_Q$ 往地摁*！如果 PG1 太强而 PD1 太弱，分压点 $V_Q$ 被拽过右侧反相器的翻转阈值——*你只是想看一眼里面存的是几，结果看一眼就把人家原本存的 '0' 改写毁掉了*！因此*读稳定要求：下拉管 PD 必须显著强于访问管 PG（单元比 $"CR" = beta _( "PD" ) \/ beta _( "PG" ) approx 1.5 tilde.op 2.0$）*！
 2. *写操作危机（写失败 Write Failure —— 怕拉不动原本存的 '1'！）*：
    现在反过来想往右节点（当前存 '1'，顶上 PMOS 上拉管 PU2 正导通护着它）强行写进 '0'：外部写驱动器把右位线 BLB 拉到 $0 "V"$，通过访问管 PG2 *往下拽右节点*，而顶上的上拉管 PU2 死不松手*往上顶*！要想成功拽过翻转点完成改写，*写能力要求：访问管 PG 必须显著强于上拉管 PU（上拉比 $"PR" = beta _( "PU" ) \/ beta _( "PG" ) < 1$）*！
-- *合起来就是统领全天下 6T SRAM 的强弱铁三角*：*下拉 NMOS PD（最强） $>$ 访问 NMOS PG（居中） $>$ 上拉 PMOS PU（最弱）*！图 6(b) 把左右两半反相器的传输曲线面对面叠画在一起，构成著名的*Butterfly Curve（蝴蝶曲线）*：翅膀里能塞进去的最大内切正方形边长，就是该存储单元抵抗阈值随机失配（Pelgrom 涨落）的*静态噪声容限（Static Noise Margin, SNM）*。由于一颗芯片上有上亿个 SRAM 单元，普通 $3 sigma$ 良率远远不够，必须通过重要抽样Monte Carlo保证 *$5.5 sigma tilde.op 6 sigma$（十亿分之一失效率）*，低压下常配字线欠压或负位线写辅助电路救场！
+- *合起来就是统领全天下 6T SRAM 的强弱铁三角*：*下拉 NMOS PD（最强） $>$ 访问 NMOS PG（居中） $>$ 上拉 PMOS PU（最弱）*！图 6(b) 把左右两半反相器的传输曲线面对面叠画在一起，构成著名的*Butterfly Curve（蝴蝶曲线）*：翅膀里能塞进去的最大内切正方形边长，就是该存储单元抵抗阈值随机失配（Pelgrom 涨落）的*静态噪声容限（Static Noise Margin, SNM）*。由于一颗芯片上有上亿个 SRAM 单元，普通 $3 sigma$ 良率远远不够，必须通过重要抽样 Monte Carlo 保证 *$5.5 sigma tilde.op 6 sigma$（十亿分之一失效率）*，低压下常配字线欠压或负位线写辅助电路救场！
 ]
 
 
@@ -424,7 +424,7 @@ $ |Z_( "PDN" )(f)| <= Z_( "target" ) = frac( Delta V_( max ), I_( "transient,max
 
 #block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
 #set text(size: 10.2pt)
-#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 2.2 · 核心PDN（Power Delivery Network）目标阻抗与突发电流压降预算]]
+#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 2.2 · 核心 PDN（Power Delivery Network）目标阻抗与突发电流压降预算]]
 
 某高性能数字内核工作电压 $V_( "DD" ) = 0.80 "V"$，设计规范要求无论发生何种突发唤醒，片上电源轨瞬态跌落不得超过标称电压的 $5%$（即 $Delta V_( max ) = 40 "mV"$）。已知内核时钟门控唤醒瞬间最大阶跃抽流幅度为 $Delta I_( max ) = 8.0 "A"$，上升沿时间 $Delta t = 400 "ps"$。(a) 求该供电网络在百兆赫兹至吉赫兹频段必须守住的目标阻抗上限 $Z_( "target" )$；(b) 若在封装电感（等效并联 $L_( "pkg" ) = 25 "pH"$）尚未响应的最初 $400 "ps"$ 内全靠本地片上去耦电容 $C_( "decap" )$ 供流将压降摁在 $40 "mV"$ 以内（按平均突发电流 $approx 4.0 "A"$ 线性爬升估算电荷 $Delta Q = frac(1, 2) Delta I_( max ) Delta t$），片上至少需要铺设多大的有效去耦电容？
 
@@ -534,21 +534,21 @@ $ "Eye Height" _( "worst" ) = 2(h_0 - sum _(k != 0) |h_k|) $
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/digital.serdes-equalization")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[digital.serdes-equalization ↗]]]]
 #block(above: 1.9em, below: 1.9em, fill: rgb("#f4f7ff"), stroke: (left: 3pt + rgb("#2563eb"), top: 0.45pt + rgb("#dbeafe"), right: 0.45pt + rgb("#dbeafe"), bottom: 0.45pt + rgb("#dbeafe")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
 #set text(size: 10.2pt)
-#block(below: 0.65em, sticky: true)[#box(fill: rgb("#2563eb"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[破障慢镜头]] #h(5pt) *信道在高频衰减了 $18 "dB"$，为什么不直接用一个 $+18 "dB"$ 高频模拟放大器（CTLE）一口气拉平，非要搭配奇怪的DFE（Decision-Feedback Equalizer）？*]
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#2563eb"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[破障慢镜头]] #h(5pt) *信道在高频衰减了 $18 "dB"$，为什么不直接用一个 $+18 "dB"$ 高频模拟放大器（CTLE）一口气拉平，非要搭配奇怪的 DFE（Decision-Feedback Equalizer）？*]
 
 这是高速接口设计最精彩的一道“线性 vs 非线性”分工题：
-1. *发送端前馈均衡（TX FFE，如 3-Tap FIR）*：在发射门口先做Pre-emphasis / De-emphasis（$y[n] = -c_(-1) d[n+1] + c_0 d[n] - c_(+1) d[n-1]$，系数绝对值之和受最大发射摆幅约束 $|c_(-1)| + c_0 + |c_(+1)| = 1$）。*唯一能低代价消除Pre-cursor $h_(-1)$ 的主力*，但实质是靠*压低低频直流幅度*来显得高频突出，削多了白白损失信噪比。
-2. *接收端CTLE器（RX CTLE）*：在差分对源极并联一组电阻 $R_S$ 和电容 $C_S$——低频时电容开路，受 $R_S$ 强退化增益低；高频时 $C_S$ 短路掉 $R_S$，跨导满血释放抬升高频增益（制造左半平面零点拉平信道滚降）！*但它的致命软肋是“敌我不分”*：如果你强迫 CTLE 在 $14 "GHz"$ 硬拉 $+18 "dB"$，它把高频信号放大 $8$ 倍的同时，*也把接收端高频热噪声与邻道高频串扰（NEXT/FEXT）一模一样放大了 $8$ 倍*，直接把信噪比炸毁！所以工程上 CTLE 通常只温和补偿一半（约 $+6 tilde.op +9 "dB"$）。
-3. *接收端RX DFE的无噪手术刀*：剩下的最大头第一 Post-cursor $h_(+1)$ 怎么办？想一想：*造成今天这一拍被污染的上一拍比特 $hat(d) [n-1] in brace.l +1, -1 brace.r$，在 $1 "UI"$ 之前已经被我们的比较器拍板判成干净无噪的纯数字 '1' 或 '0' 了！* 既然我百分百知道上一拍是 $+1$，也知道信道第一 Post-cursor高度是 $h_(+1) = 60 "mV"$，我直接在当前比较器求和节点用电流源*精准减掉一刀固定的 $60 "mV" dot hat(d) [n-1]$* 不就把 $h_(+1)$ 连根剃光了吗？！因为参与减法的是*不含任何模拟热噪声的干净已判数字位*，*DFE 消除Post-cursor ISI 完全不放大高频输入热噪声与串扰*！
+1. *发送端前馈均衡（TX FFE，如 3-Tap FIR）*：在发射门口先做 Pre-emphasis / De-emphasis（$y[n] = -c_(-1) d[n+1] + c_0 d[n] - c_(+1) d[n-1]$，系数绝对值之和受最大发射摆幅约束 $|c_(-1)| + c_0 + |c_(+1)| = 1$）。*唯一能低代价消除 Pre-cursor $h_(-1)$ 的主力*，但实质是靠*压低低频直流幅度*来显得高频突出，削多了白白损失信噪比。
+2. *接收端 CTLE 器（RX CTLE）*：在差分对源极并联一组电阻 $R_S$ 和电容 $C_S$——低频时电容开路，受 $R_S$ 强退化增益低；高频时 $C_S$ 短路掉 $R_S$，跨导满血释放抬升高频增益（制造左半平面零点拉平信道滚降）！*但它的致命软肋是“敌我不分”*：如果你强迫 CTLE 在 $14 "GHz"$ 硬拉 $+18 "dB"$，它把高频信号放大 $8$ 倍的同时，*也把接收端高频热噪声与邻道高频串扰（NEXT/FEXT）一模一样放大了 $8$ 倍*，直接把信噪比炸毁！所以工程上 CTLE 通常只温和补偿一半（约 $+6 tilde.op +9 "dB"$）。
+3. *接收端 RX DFE 的无噪手术刀*：剩下的最大头第一 Post-cursor $h_(+1)$ 怎么办？想一想：*造成今天这一拍被污染的上一拍比特 $hat(d) [n-1] in brace.l +1, -1 brace.r$，在 $1 "UI"$ 之前已经被我们的比较器拍板判成干净无噪的纯数字 '1' 或 '0' 了！* 既然我百分百知道上一拍是 $+1$，也知道信道第一 Post-cursor 高度是 $h_(+1) = 60 "mV"$，我直接在当前比较器求和节点用电流源*精准减掉一刀固定的 $60 "mV" dot hat(d) [n-1]$* 不就把 $h_(+1)$ 连根剃光了吗？！因为参与减法的是*不含任何模拟热噪声的干净已判数字位*，*DFE 消除 Post-cursor ISI 完全不放大高频输入热噪声与串扰*！
 - *DFE 唯一命门*：必须在短短 *$1 "UI"$（$35.7 "ps"$！）* 之内跑完“比较器锁存再生 + 反馈开关切换 + 求和节点建立”整套闭环（否则赶不上下一拍判决！），当单通道冲上 $56 tilde.op 112 "Gb/s"$ 时往往采用半速率预判展开（Loop-Unrolled Speculative DFE）或改用 *ADC + 数字 DSP 均衡（PAM4 4 电平每符号传 2 bit，将奈奎斯特基频折半）*。
 ]
 
 
 #block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
 #set text(size: 10.2pt)
-#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 3.1 · $28 "Gb/s"$ 闭死信道的Pulse Cursor 眼高核算与 CTLE + 1-Tap DFE 救赎]]
+#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 3.1 · $28 "Gb/s"$ 闭死信道的 Pulse Cursor 眼高核算与 CTLE + 1-Tap DFE 救赎]]
 
-某 $28 "Gb/s"$ 背板通道单比特脉冲响应（单边峰值摆幅归一化后）在主采样格及相邻格测得：$h_(-1) = +40 "mV"$，$h_0 = +180 "mV"$，$h_(+1) = +115 "mV"$，$h_(+2) = +45 "mV"$（更远端忽略）。(a) 计算未加任何均衡时的最坏差分眼高，判断眼图是否闭合；(b) 经前端温和 CTLE / TX De-emphasis削平前标与远尾后，测得新游标变为 $h_(-1)' = +10 "mV"$，$h_0' = +170 "mV"$，$h_(+1)' = +55 "mV"$，$h_(+2)' = +15 "mV"$，此时再开启抽头系数 $w_1 = +55 "mV"$ 的 1-Tap DFE，求均衡后的最坏净眼高！
+某 $28 "Gb/s"$ 背板通道单比特脉冲响应（单边峰值摆幅归一化后）在主采样格及相邻格测得：$h_(-1) = +40 "mV"$，$h_0 = +180 "mV"$，$h_(+1) = +115 "mV"$，$h_(+2) = +45 "mV"$（更远端忽略）。(a) 计算未加任何均衡时的最坏差分眼高，判断眼图是否闭合；(b) 经前端温和 CTLE / TX De-emphasis 削平前标与远尾后，测得新游标变为 $h_(-1)' = +10 "mV"$，$h_0' = +170 "mV"$，$h_(+1)' = +55 "mV"$，$h_(+2)' = +15 "mV"$，此时再开启抽头系数 $w_1 = +55 "mV"$ 的 1-Tap DFE，求均衡后的最坏净眼高！
 
 *解：*
 
@@ -560,7 +560,7 @@ $ "EH" _( "raw" ) = 2 times (180 - 200) = -40 "mV" => bold(0 "mV" quad ( "彻底
 
 $ "EH" _( "eq" ) = 2 times (170 - 25) = bold(290 "mV" quad ( "宽阔张开，轻松实现" <10^(-12) "无误码传输！" )) $
 
-*工程点评：* 从彻底闭死的 $0 "mV"$ 到张开 $290 "mV"$ 眼高，清楚展现了三剑客的黄金分工：TX FFE 专治Pre-cursor $h_(-1)$，RX CTLE 温和削短漫长远尾 $h_(+2 dots )$，RX DFE 在零噪声放大前提下一刀斩断最肥大的第一 Post-cursor $h_(+1)$！
+*工程点评：* 从彻底闭死的 $0 "mV"$ 到张开 $290 "mV"$ 眼高，清楚展现了三剑客的黄金分工：TX FFE 专治 Pre-cursor $h_(-1)$，RX CTLE 温和削短漫长远尾 $h_(+2 dots )$，RX DFE 在零噪声放大前提下一刀斩断最肥大的第一 Post-cursor $h_(+1)$！
 ]
 
 
@@ -603,13 +603,13 @@ $ sigma _( "RJ" ) <= frac(18.0 "ps" , 14.07) = bold(1.28 "ps" ) quad ( "若为" 
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 3.3 数模混合 SoC 顶层协同验证：SV-RNM与五卷知识闭环
-#context [#metadata((id: "digital.ams-soc-verification", vol: "vol5", volume: "卷五 数字与系统", chapter: "3.3 数模混合 SoC 顶层协同验证：SV-RNM与五卷知识闭环", pdf: "book/siliconpath-vol5-digital.pdf", page: counter(page).get().first())) <sp-node>]
+== 3.3 数模混合 SoC 顶层协同验证：SV-RNM 与五卷知识闭环
+#context [#metadata((id: "digital.ams-soc-verification", vol: "vol5", volume: "卷五 数字与系统", chapter: "3.3 数模混合 SoC 顶层协同验证：SV-RNM 与五卷知识闭环", pdf: "book/siliconpath-vol5-digital.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/digital.ams-soc-verification")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[digital.ams-soc-verification ↗]]]]
 
 现在，退后一步俯瞰图 8(b) 这颗完整的现代无线/高速混合信号系统级芯片（AMS SoC）：
-- 它的供电与基准来自*卷一*的Bandgap 基准、LDO 与偏置电流镜；
+- 它的供电与基准来自*卷一*的 Bandgap 基准、LDO 与偏置电流镜；
 - 它的本振与高速采样主时钟来自*卷二*的小数分频 / ADPLL；
 - 它的模拟基带数字化与混合校准依赖*卷三*的 SAR / 流水线 / $Sigma Delta$ 数据转换器；
 - 它的无线天线吞吐依托*卷四*的 $50 Omega$ LNA、无源正交混频器与高回退效率 PA；
@@ -633,7 +633,7 @@ $ sigma _( "RJ" ) <= frac(18.0 "ps" , 14.07) = bold(1.28 "ps" ) quad ( "若为" 
 
 为什么不能把整颗芯片的模拟晶体管网表和数字门级网表塞进 SPICE 跑一次顶层上电仿真？因为亿万晶体管跑 $1 "ms"$ 芯片上电初始化校准流程，在全世界最快的服务器上也要算上好几年！
 
-现代混合信号顶层签核的标准武器是*实数行为级建模（Real-Number Modeling, RNM —— SystemVerilog real / wreal 与 Verilog-AMS 事件驱动协同）*：把模拟硬核（LDO 爬坡、Bandgap 启动、PLL 压控频移、ADC 采样传递函数）写成不解微分方程矩阵、只在时钟或事件更新的精确离散实数物理模型，*仿真速度比晶体管级 SPICE 快 $1000 tilde.op 10000$ 倍*，在几分钟内跑完整个芯片从“电池上电 → 带隙启动 → LDO 稳压 → SPI 配置 → PLL AFC 选带锁相 → ADC 自校准 → 收发帧误码回环”的全生命周期数字-模拟握手验证，并辅以形式化等价/断言检查盯紧每一根电源域隔离（UPF/CPF）、Level Shifter与控制字极性契约！
+现代混合信号顶层签核的标准武器是*实数行为级建模（Real-Number Modeling, RNM —— SystemVerilog real / wreal 与 Verilog-AMS 事件驱动协同）*：把模拟硬核（LDO 爬坡、Bandgap 启动、PLL 压控频移、ADC 采样传递函数）写成不解微分方程矩阵、只在时钟或事件更新的精确离散实数物理模型，*仿真速度比晶体管级 SPICE 快 $1000 tilde.op 10000$ 倍*，在几分钟内跑完整个芯片从“电池上电 → 带隙启动 → LDO 稳压 → SPI 配置 → PLL AFC 选带锁相 → ADC 自校准 → 收发帧误码回环”的全生命周期数字-模拟握手验证，并辅以形式化等价/断言检查盯紧每一根电源域隔离（UPF/CPF）、Level Shifter 与控制字极性契约！
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 3.4 卷五收官小结与梯度练习
@@ -642,19 +642,19 @@ $ sigma _( "RJ" ) <= frac(18.0 "ps" , 14.07) = bold(1.28 "ps" ) quad ( "若为" 
 
 === 练习
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.1]] #h(5pt) *（直觉：为什么 DFE 消不了Pre-cursor $h_(-1)$，而必须拜托发送端 FFE 或接收 CTLE？）* DFE（Decision-Feedback Equalizer）消除Post-cursor $h_(+1), h_(+2)$ 既干净又不放大热噪声，为什么它偏偏对仅早到一拍的Pre-cursor 干扰 $h_(-1)$ 无能为力？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.1]] #h(5pt) *（直觉：为什么 DFE 消不了 Pre-cursor $h_(-1)$，而必须拜托发送端 FFE 或接收 CTLE？）* DFE（Decision-Feedback Equalizer）消除 Post-cursor $h_(+1), h_(+2)$ 既干净又不放大热噪声，为什么它偏偏对仅早到一拍的 Pre-cursor 干扰 $h_(-1)$ 无能为力？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.2]] #h(5pt) *（直觉：CDR 环路带宽宽一点好还是窄一点好？）* 对接收端 CDR 锁相环来说：面对发送端时钟传过来的*低频慢速相位漂移（Wander / SSC 扩频时钟）*，CDR 带宽该宽还是窄？面对信道噪声引起的高频边沿乱抖，CDR 带宽又该宽还是窄？（提示：区分“抖动容限 Jitter Tolerance”与“抖动传递 Jitter Transfer”！）]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.3]] #h(5pt) *（直觉：跨电压域漏装Level Shifter Level Shifter 的隐藏短路）* 数字内核跑在 $0.75 "V"$ 低压，模拟 I/O 控制寄存器跑在 $1.80 "V"$ 高压。如果把 $0.75 "V"$ 逻辑输出的 '1'（即 $0.75 "V"$ 电压）不经Level Shifter，直接连进一颗由 $1.80 "V"$ 供电的标准 CMOS 反相器栅极，这颗 $1.80 "V"$ 反相器里的 PMOS 管（$|V_( "th,p" )| approx 0.45 "V"$）关得死吗？会发生什么？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.3]] #h(5pt) *（直觉：跨电压域漏装 Level Shifter Level Shifter 的隐藏短路）* 数字内核跑在 $0.75 "V"$ 低压，模拟 I/O 控制寄存器跑在 $1.80 "V"$ 高压。如果把 $0.75 "V"$ 逻辑输出的 '1'（即 $0.75 "V"$ 电压）不经 Level Shifter，直接连进一颗由 $1.80 "V"$ 供电的标准 CMOS 反相器栅极，这颗 $1.80 "V"$ 反相器里的 PMOS 管（$|V_( "th,p" )| approx 0.45 "V"$）关得死吗？会发生什么？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.4]] #h(5pt) *（数值计算：PAM4 四电平相比 NRZ 两电平的带宽红利与眼高惩罚）* $112 "Gb/s"$ 以太网/光模块普遍放弃传统两电平 NRZ（0/1），改用四电平 *PAM4*（每个符号周期传 00, 01, 11, 10 整整 *2 个比特*！）。(a) 在总比特率同为 $112 "Gb/s"$ 时，分别求 NRZ 与 PAM4 的符号波特率（Gbaud）及信道奈奎斯特基频 $f_N$（GHz）；(b) 在发射峰值总摆幅完全相同的前提下，PAM4 把垂直空间均分成 *3 只堆叠的小眼睛*（4 个电平间有 3 段间隔），单只小眼睛的幅度比 NRZ 大眼睛缩水了多少倍（天然亏掉多少 dB 信噪比）？]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.5]] #h(5pt) *（数值计算：发送端 3-Tap FIR De-emphasis系数换算）* 某高速发射机采用两抽头De-emphasis FIR：$V_( "out" )[n] = V_( "swing" )(c_0 d[n] - c_1 d[n-1])$，其中 $d[n] in brace.l -1, +1 brace.r$ 且满足峰值摆幅归一化约束 $c_0 + c_1 = 1.00$（$c_0, c_1 > 0$）。当发高频交替码 +1, -1, +1, -1 时输出幅度达到满幅 $c_0 + c_1 = 1.00$；当连发相同直流长码 +1, +1, +1, +1 时输出稳态幅度被压低至 $c_0 - c_1$。若协议要求实现 *$-6.02 "dB"$ De-emphasis*（即直流长码幅度恰好压到高频交替码幅度的一半 $0.50$），求抽头权重 $c_0$ 与 $c_1$。]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.5]] #h(5pt) *（数值计算：发送端 3-Tap FIR De-emphasis 系数换算）* 某高速发射机采用两抽头 De-emphasis FIR：$V_( "out" )[n] = V_( "swing" )(c_0 d[n] - c_1 d[n-1])$，其中 $d[n] in brace.l -1, +1 brace.r$ 且满足峰值摆幅归一化约束 $c_0 + c_1 = 1.00$（$c_0, c_1 > 0$）。当发高频交替码 +1, -1, +1, -1 时输出幅度达到满幅 $c_0 + c_1 = 1.00$；当连发相同直流长码 +1, +1, +1, +1 时输出稳态幅度被压低至 $c_0 - c_1$。若协议要求实现 *$-6.02 "dB"$ De-emphasis*（即直流长码幅度恰好压到高频交替码幅度的一半 $0.50$），求抽头权重 $c_0$ 与 $c_1$。]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.6]] #h(5pt) *（五卷大综合排障：SoC 回片“单测全优、联调崩盘”悬案）* 一颗无线传感 SoC 回片：单独测 Bandgap/LDO 正常，单独把 VCO 锁在整数倍频相噪极佳，单独外灌模拟正弦测 12-bit SAR ADC 拿满 $11.3 "bit"$ ENOB。但一旦开启芯片全系统无线接收模式（PLL 切入 $Sigma Delta$ 小数分频信道 + 数字 DSP 核以 $200 "MHz"$ 全速跑滤波 + 片上 ADC 采样），接收灵敏度突然暴跌 $18 "dB"$！请运用五卷所学，列出三条最值得立刻在实验室通过寄存器开关逐一排查的跨模块耦合路径。]
@@ -662,16 +662,16 @@ $ sigma _( "RJ" ) <= frac(18.0 "ps" , 14.07) = bold(1.28 "ps" ) quad ( "若为" 
 
 === 答案要点
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.1]] #h(5pt) 因果律铁壁！在当前第 $n$ 拍做判决的时刻，造成Pre-cursor $h_(-1)$ 干扰的是*未来第 $n+1$ 拍还没彻底抵达、更没被比较器判决出来的未来比特 $d[n+1]$*——你不可能拿“明天的判决结果”在今天做无噪反馈减法！而发送端提前拥有完整比特队列（或接收线性滤波器做连续波形整形），因此前标必须交给 TX FFE 或 RX CTLE/DSP 处理。]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.1]] #h(5pt) 因果律铁壁！在当前第 $n$ 拍做判决的时刻，造成 Pre-cursor $h_(-1)$ 干扰的是*未来第 $n+1$ 拍还没彻底抵达、更没被比较器判决出来的未来比特 $d[n+1]$*——你不可能拿“明天的判决结果”在今天做无噪反馈减法！而发送端提前拥有完整比特队列（或接收线性滤波器做连续波形整形），因此前标必须交给 TX FFE 或 RX CTLE/DSP 处理。]
 
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.2]] #h(5pt) 这正是 CDR 带宽的核心权衡：对于低于 CDR 环路带宽的低频慢抖动（如为降低电磁辐射故意加的 $30 "kHz"$ 三角波SSC（扩频时钟）），CDR 采样时钟会*紧紧跟着数据一起左右同步摇摆*，相对眼中心纹丝不动（*宽带宽能提高低频抖动容限*）；但若带宽过宽，CDR 又会把输入数据上的高频随机抖动原封不动追进恢复时钟里传给下游（恶化抖动滤波）。工程标准 CDR 带宽通常精细卡在数 $"MHz"$（高于 SSC 调制频率以跟踪扩频，远低于吉赫兹比特率以滤除高频边沿噪声）。]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.2]] #h(5pt) 这正是 CDR 带宽的核心权衡：对于低于 CDR 环路带宽的低频慢抖动（如为降低电磁辐射故意加的 $30 "kHz"$ 三角波 SSC（扩频时钟）），CDR 采样时钟会*紧紧跟着数据一起左右同步摇摆*，相对眼中心纹丝不动（*宽带宽能提高低频抖动容限*）；但若带宽过宽，CDR 又会把输入数据上的高频随机抖动原封不动追进恢复时钟里传给下游（恶化抖动滤波）。工程标准 CDR 带宽通常精细卡在数 $"MHz"$（高于 SSC 调制频率以跟踪扩频，远低于吉赫兹比特率以滤除高频边沿噪声）。]
 
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.3]] #h(5pt) *根本关不死！* $1.80 "V"$ 供电反相器顶上的 PMOS 源极接在 $1.80 "V"$，栅极只被抬到 $0.75 "V"$ 时，其栅源压降高达 $|V_( "GS,p" )| = 1.80 - 0.75 = bold(1.05 "V" ) >> |V_( "th,p" )| = 0.45 "V"$！此时顶上 PMOS 与底下 NMOS *双双处于强导通状态*，不仅输出电平半死不活逻辑错乱，更在 $1.80 "V"$ 电源到地之间烧出毫安级持续直通短路电流！从低压域跨往高压域*百分之百必须插入专用Level Shifter*。]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.3]] #h(5pt) *根本关不死！* $1.80 "V"$ 供电反相器顶上的 PMOS 源极接在 $1.80 "V"$，栅极只被抬到 $0.75 "V"$ 时，其栅源压降高达 $|V_( "GS,p" )| = 1.80 - 0.75 = bold(1.05 "V" ) >> |V_( "th,p" )| = 0.45 "V"$！此时顶上 PMOS 与底下 NMOS *双双处于强导通状态*，不仅输出电平半死不活逻辑错乱，更在 $1.80 "V"$ 电源到地之间烧出毫安级持续直通短路电流！从低压域跨往高压域*百分之百必须插入专用 Level Shifter*。]
 
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.4]] #h(5pt) (a) NRZ 每符号 $1 "bit"$：波特率 $112 "Gbaud"$，奈奎斯特基频 *$f_(N, "NRZ" ) = 56.0 "GHz"$*（铜线在此频点几乎衰减殆尽！）；PAM4 每符号 $2 "bit"$：波特率减半为 *$56.0 "Gbaud"$*，奈奎斯特基频折半至 *$f_(N, "PAM4" ) = 28.0 "GHz"$*（信道损耗骤减十几至二十多分贝！）。(b) 满幅一分为三只叠眼，每只小眼高度缩水为原来的 *$1\/3$*，对同幅度加性噪声天然亏掉 $20 log _(10)(3) approx bold(9.54 "dB" )$ 信噪比（故 $112 "Gb/s"$ PAM4 链路普遍强制开启FEC（前向纠错） 兜底误码率）。]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.4]] #h(5pt) (a) NRZ 每符号 $1 "bit"$：波特率 $112 "Gbaud"$，奈奎斯特基频 *$f_(N, "NRZ" ) = 56.0 "GHz"$*（铜线在此频点几乎衰减殆尽！）；PAM4 每符号 $2 "bit"$：波特率减半为 *$56.0 "Gbaud"$*，奈奎斯特基频折半至 *$f_(N, "PAM4" ) = 28.0 "GHz"$*（信道损耗骤减十几至二十多分贝！）。(b) 满幅一分为三只叠眼，每只小眼高度缩水为原来的 *$1\/3$*，对同幅度加性噪声天然亏掉 $20 log _(10)(3) approx bold(9.54 "dB" )$ 信噪比（故 $112 "Gb/s"$ PAM4 链路普遍强制开启 FEC（前向纠错） 兜底误码率）。]
 
 
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.5]] #h(5pt) 联立方程组 $c_0 + c_1 = 1.00$ 与 $c_0 - c_1 = 0.50$：两式相加得 $2 c_0 = 1.50 => bold(c_0 = 0.75)$；两式相减得 $2 c_1 = 0.50 => bold(c_1 = 0.25)$。]

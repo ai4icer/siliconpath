@@ -65,7 +65,7 @@
         "remark": "代价是 $I_D/W$ 下降导致 $W$ 和栅电容 $C_{\\text{gg}}$ 明显变大、$f_T$ 下降。真实工程必须核查是否拖累非主极点！"
       },
       "derivation": {
-        "title": "四步 gm/Id 查表 Sizing流水线（告别失效的 μ·Cox 手算常数）",
+        "title": "四步 gm/Id 查表 Sizing 流水线（告别失效的 μ·Cox 手算常数）",
         "steps": [
           "第 1 步（由带宽/噪声定 $g_m$）：例如折叠 OTA 驱动 $C_L$ 要达目标 $\\text{UGBW}$，直接锁死 $g_m = 2\\pi\\,\\text{UGBW}\\cdot C_L$。",
           "第 2 步（选工作区定 $g_m/I_D$ 算电流）：权衡增益 $g_m r_o$ 与速度 $f_T$ 选定甜点（如中反型 $g_m/I_D = 15\\ \\text{V}^{-1}$），立刻解出所需偏置电流 $I_D = \\frac{g_m}{(g_m/I_D)}$！",

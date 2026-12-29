@@ -195,8 +195,8 @@ $ "ENOB" _( "meas" ) = frac(64.00 - 1.76, 6.02) = bold(10.34 "bit" ) quad ( "满
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 1.4 采样保持前端（S/H）：$k T\/C$ 热噪声奇迹、Bootstrapped Switch与Bottom-Plate Sampling
-#context [#metadata((id: "adc.sample-and-hold", vol: "vol3", volume: "卷三 数据转换器", chapter: "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、Bootstrapped Switch与Bottom-Plate Sampling", pdf: "book/siliconpath-vol3-adc.pdf", page: counter(page).get().first())) <sp-node>]
+== 1.4 采样保持前端（S/H）：$k T\/C$ 热噪声奇迹、Bootstrapped Switch 与 Bottom-Plate Sampling
+#context [#metadata((id: "adc.sample-and-hold", vol: "vol3", volume: "卷三 数据转换器", chapter: "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、Bootstrapped Switch 与 Bottom-Plate Sampling", pdf: "book/siliconpath-vol3-adc.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/adc.sample-and-hold")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[adc.sample-and-hold ↗]]]]
 
@@ -212,7 +212,7 @@ $ overline(v_(n, "sample" )^2) = (4 k T R_( "on" )) times frac(1, 4 R_( "on" ) C
 
 *$R_( "on" )$ 分子分母连根抵消！* 开关断开瞬间冻结在电容上的总热噪声均方根值只取决于温度和电容大小（室温 $300 "K"$ 下记住这组救命锚定数：*$C_S = 1 "pF" => sqrt(k T\/C_S) approx 64.3 "μV" _( "rms" )$*；想让热噪声减半、SNR 提升 $+6 "dB"$ 即多拿 $+1 "bit"$，*采样电容 $C_S$ 必须翻 $4$ 倍*！）。
 
-=== 关卡二：Bootstrapped Switch（栅源恒压Bootstrapped Switch）
+=== 关卡二：Bootstrapped Switch（栅源恒压 Bootstrapped Switch）
 
 既然 $R_( "on" )$ 不影响总热噪声，是不是随便拿一根单 NMOS 当采样开关就行？绝对不行！因为 $R_( "on" )$ 决定了跟踪建立时间常数 $tau = R_( "on" ) C_S$。更致命的是，单 NMOS 采样开关栅极接高电平 $V_( "DD" )$、源极接动态变化的输入信号 $V_( "in" )(t)$，其导通电阻：
 
@@ -220,7 +220,7 @@ $ R_( "on" )(t) = frac(1, mu _n C_( "ox" ) frac(W, L) (V_( "DD" ) - V_( "in" )(t
 
 当输入正弦波爬向波峰时，$V_( "GS" ) = V_( "DD" ) - V_( "in" )(t)$ 急剧缩水，$R_( "on" )$ 飙升数倍甚至关断，把正弦波波峰生生削歪，炸出灾难性的三次谐波失真（THD）！
 
-工程破局武器是图 3(a) 所示的*Bootstrapped Switch（栅源恒压Bootstrapped Switch）*：在断开保持相，先把一只小Flying Capacitor $C_( "boot" )$ 充饱到固定的 $V_( "DD" )$；到了闭合采样相，把这只充饱电的电池下板骑到输入源极 $V_( "in" )(t)$ 上、上板接采样管栅极——于是栅极电位被动态托举到 *$V_G(t) = V_( "in" )(t) + V_( "DD" )$*！无论输入怎么上下翻腾，栅源压差恒定锁死在 $V_( "GS" ) equiv V_( "DD" )$，导通电阻变成一条平坦直线，线性度轻松突破 $80 tilde.op 95 "dB"$！
+工程破局武器是图 3(a) 所示的*Bootstrapped Switch（栅源恒压 Bootstrapped Switch）*：在断开保持相，先把一只小 Flying Capacitor $C_( "boot" )$ 充饱到固定的 $V_( "DD" )$；到了闭合采样相，把这只充饱电的电池下板骑到输入源极 $V_( "in" )(t)$ 上、上板接采样管栅极——于是栅极电位被动态托举到 *$V_G(t) = V_( "in" )(t) + V_( "DD" )$*！无论输入怎么上下翻腾，栅源压差恒定锁死在 $V_( "GS" ) equiv V_( "DD" )$，导通电阻变成一条平坦直线，线性度轻松突破 $80 tilde.op 95 "dB"$！
 
 #block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
   #figure(
@@ -231,7 +231,7 @@ $ R_( "on" )(t) = frac(1, mu _n C_( "ox" ) frac(W, L) (V_( "DD" ) - V_( "in" )(t
 ]
 
 
-=== 关卡三：Bottom-Plate Sampling（Bottom-Plate Sampling）根除非线性电荷注入
+=== 关卡三：Bottom-Plate Sampling 根除非线性电荷注入
 
 开关断开瞬间，沟道里反型层积攒的电子包 $Q_( "ch" ) approx -W L C_( "ox" )(V_( "GS" ) - V_( "th" ))$ 必须往源漏两端逃散。如果直接关断输入侧开关，注入采样电容的电荷随 $V_( "in" )$ 非线性变化，再次毁掉 THD。
 
@@ -243,7 +243,7 @@ $ R_( "on" )(t) = frac(1, mu _n C_( "ox" ) frac(W, L) (V_( "DD" ) - V_( "in" )(t
 #set text(size: 10.2pt)
 #block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 1.2 · 12-bit $100 "MS/s"$ 采样前端的最小电容与最大导通电阻双预算]]
 
-设计一颗满量程差分峰峰值 $V_( "FS,diff" ) = 2.0 "V" _( "pp" )$（正弦信号有效值 $V_( "sig,rms" ) = frac(2.0, 2 sqrt(2) ) = 0.7071 "V" _( "rms" )$）的 12-bit、$f_s = 100 "MS/s"$ 采样保持级，每周期分配一半时间 $T_( "track" ) = frac(T_s, 2) = 5.0 "ns"$ 用于跟踪充电。(a) 要求差分采样 $k T\/C$ 热噪声（双边电容总噪声功率 $overline(v_(n, "diff" )^2) = frac(2 k T, C_S)$，$T = 300 "K" , k T = 4.14 times 10^(-21) "J"$）比理想 12-bit 量化噪声功率再低 $6 "dB"$（即功率仅占 $1\/4$），单边采样电容 $C_S$ 至少取多大？(b) 若选定 $C_S = 2.0 "pF"$，要求 $5.0 "ns"$ 跟踪期末阶跃建立残差小于 $0.25 "LSB"$，Bootstrapped Switch导通电阻 $R_( "on" )$ 必须压在多少欧姆以内？
+设计一颗满量程差分峰峰值 $V_( "FS,diff" ) = 2.0 "V" _( "pp" )$（正弦信号有效值 $V_( "sig,rms" ) = frac(2.0, 2 sqrt(2) ) = 0.7071 "V" _( "rms" )$）的 12-bit、$f_s = 100 "MS/s"$ 采样保持级，每周期分配一半时间 $T_( "track" ) = frac(T_s, 2) = 5.0 "ns"$ 用于跟踪充电。(a) 要求差分采样 $k T\/C$ 热噪声（双边电容总噪声功率 $overline(v_(n, "diff" )^2) = frac(2 k T, C_S)$，$T = 300 "K" , k T = 4.14 times 10^(-21) "J"$）比理想 12-bit 量化噪声功率再低 $6 "dB"$（即功率仅占 $1\/4$），单边采样电容 $C_S$ 至少取多大？(b) 若选定 $C_S = 2.0 "pF"$，要求 $5.0 "ns"$ 跟踪期末阶跃建立残差小于 $0.25 "LSB"$，Bootstrapped Switch 导通电阻 $R_( "on" )$ 必须压在多少欧姆以内？
 
 *解：*
 
@@ -274,14 +274,14 @@ $ R_( "on" ) <= frac(515 "ps" , 2.0 "pF" ) = bold(257.5 Omega ) $
 
 - *奈奎斯特边界*：采样把模拟频谱以 $f_s$ 为周期无限延拓；高于 $f_s\/2$ 的成分在开关处折叠成假低频，必须靠采样前的*模拟抗混叠滤波器*拦截。
 - *量化与动态指标*：均匀量化误差方差为 $Delta ^2\/12$，满幅正弦理想上限 $"SQNR" = 6.02 N + 1.76 "dB"$；实测综合成绩单看 $"ENOB" = ( "SNDR" - 1.76)\/6.02$（必须注明 $f_( "in" )$ 与输入幅度）。
-- *采样保持三大柱石*：采样总热噪声 $sqrt(k T\/C_S)$ 与 $R_( "on" )$ 无关；Bootstrapped Switch维持 $V_( "GS" ) = V_( "DD" )$ 恒定消除导通电阻非线性；底板提前关断阻断信号相关电荷注入。
+- *采样保持三大柱石*：采样总热噪声 $sqrt(k T\/C_S)$ 与 $R_( "on" )$ 无关；Bootstrapped Switch 维持 $V_( "GS" ) = V_( "DD" )$ 恒定消除导通电阻非线性；底板提前关断阻断信号相关电荷注入。
 
 === 练习
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.1]] #h(5pt) *（直觉：抗混叠滤波器的位置）* 某振动采集板在 $f_s = 10 "kS/s"$ 的 ADC 前未装任何模拟低通滤波器，结果电机上 $9.8 "kHz"$ 的高频啸叫在电脑软件里显示成了多少赫兹的振动峰？此时在电脑软件里加 $1 "kHz"$ 数字低通滤波器能滤掉这个假峰吗？]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.2]] #h(5pt) *（直觉：为什么Bootstrapped Switch不会烧坏薄栅氧管？）* 在 $1.0 "V"$ 薄栅氧工艺中，晶体管任意两极间最大安全耐压为 $1.1 "V"$。当输入到达 $V_( "in" ) = 1.0 "V"$ 时，Bootstrapped Switch把采样管栅极抬到了 $V_G = 2.0 "V"$！请问这根采样管为什么没有发生栅氧击穿？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.2]] #h(5pt) *（直觉：为什么 Bootstrapped Switch 不会烧坏薄栅氧管？）* 在 $1.0 "V"$ 薄栅氧工艺中，晶体管任意两极间最大安全耐压为 $1.1 "V"$。当输入到达 $V_( "in" ) = 1.0 "V"$ 时，Bootstrapped Switch 把采样管栅极抬到了 $V_G = 2.0 "V"$！请问这根采样管为什么没有发生栅氧击穿？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 1.3]] #h(5pt) *（直觉：SNR 很好但 SNDR 很差意味着什么？）* 某 ADC 测出 $"SNR" = 72.0 "dB"$，但 $"SNDR"$ 却只有 $56.0 "dB"$。请问瓶颈出在随机噪声还是非线性谐波失真？应优先检查前端哪两个模块？]
@@ -350,11 +350,11 @@ $ R_( "on" ) <= frac(515 "ps" , 2.0 "pF" ) = bold(257.5 Omega ) $
 ]
 
 
-=== 温度计码“Bubble Error（温度计码气泡错误）”与Sparkle Code灾难
+=== 温度计码“Bubble Error（温度计码气泡错误）”与 Sparkle Code 灾难
 
 正常情况下，一排比较器从下往上输出的是整齐划一的*Thermometer Code（温度计码）*，例如 0001111（就像水银柱升到某格）。但在数 GHz 高速输入下，由于各比较器时钟到达微差或某一颗比较器失调/亚稳态慢了半拍，水银柱顶上会蹦出一颗“空心气泡”，变成 0010111！
 
-如果简单粗暴地用“找 0→1 边界触发罗马线或或门译码”直接转二进制，两个同时出现的 0→1 边界会把高低码字按位相或，比如正常 0111（7）和 1000（8）撞在一起或出 1111（15）——输出波形上突然炸出一根横跨半个满量程的巨型毛刺，俗称*Sparkle Code（Sparkle Code）*！工程防线有两层：① 在温度计码前端加三输入多数表决器（如把夹在两个 1 中间的孤立 0 抹平）；② 先把温度计码译成相邻只翻一位的*格雷码（Gray Code）*，锁存稳定后再转二进制，即便留有单格气泡也顶多偏差 $1 "LSB"$。
+如果简单粗暴地用“找 0→1 边界触发罗马线或或门译码”直接转二进制，两个同时出现的 0→1 边界会把高低码字按位相或，比如正常 0111（7）和 1000（8）撞在一起或出 1111（15）——输出波形上突然炸出一根横跨半个满量程的巨型毛刺，俗称*Sparkle Code*！工程防线有两层：① 在温度计码前端加三输入多数表决器（如把夹在两个 1 中间的孤立 0 抹平）；② 先把温度计码译成相邻只翻一位的*格雷码（Gray Code）*，锁存稳定后再转二进制，即便留有单格气泡也顶多偏差 $1 "LSB"$。
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
@@ -380,7 +380,7 @@ $ Delta V_( "out" )(t) = Delta V_0 dot exp (+ frac(t, tau _( "reg" )) ), wide ta
 反解上面的指数方程，把初始压差 $Delta V_0$ 放大到满摆幅 $V_( "DD" )$ 所需的判决时间是：
 $ t_( "reg" ) = tau _( "reg" ) ln ( frac(V_( "DD" ), | Delta V_0|) ) $
 - *看对数里面的分母 $| Delta V_0|$*！如果某一拍输入电压极其凑巧，离比较阈值只差 $0.001 "μV"$（$| Delta V_0| -> 0$），$ln (V_( "DD" ) \/ | Delta V_0|) -> infinity$！在留给它的半个时钟周期 $T_( "latch" )$ 结束时，比较器还僵在 $V_( "DD" )\/2$ 半空分不出 0 和 1，这就是*亚稳态误码（BER）*。加快再生唯一靠压小 $tau _( "reg" ) = C_L \/ g_m$（用更先进短沟道工艺提升特征频率 $f_T$）：每多给比较器留 $1$ 个 $tau _( "reg" )$ 的判决时间，误码率就下降 $e approx 2.72$ 倍；多留 $23 thin tau _( "reg" )$，误码率直降 $e^(-23) approx 10^(-10)$！
-- *Kickback Noise（Kickback Noise）*：再生瞬间内部节点在几十皮秒内猛跳 $1.0 "V"$，这股陡峭的 $d V\/ d t$ 会顺着输入对管的栅漏寄生电容 $C_("gd")$ 反向把几十毫伏尖峰“踹”回前端高阻采样电容上！防护招数包括在锁存级前垫一级低增益隔离预放大器（Pre-amp）或中和交叉电容。
+- *Kickback Noise*：再生瞬间内部节点在几十皮秒内猛跳 $1.0 "V"$，这股陡峭的 $d V\/ d t$ 会顺着输入对管的栅漏寄生电容 $C_("gd")$ 反向把几十毫伏尖峰“踹”回前端高阻采样电容上！防护招数包括在锁存级前垫一级低增益隔离预放大器（Pre-amp）或中和交叉电容。
 ]
 
 
@@ -484,7 +484,7 @@ $ "INL" [k] = sum _(i=1)^(k) "DNL" [i] $
 
 现代 12~16 bit SAR 与高速电流舵 DAC 用三板斧彻底驯服它：
 1. *高 $M$ 位温度计码 + 低 $L$ 位二进制分段架构（Segmented DAC）*：把最高 3~5 位拆成等权重的 $2^M - 1$ 路单元电容。码字每加 1 只是*多合上 1 只新单元，绝不关掉已开的旧单元*——从物理拓扑上保证了单调性，狠压中点 DNL 尖峰！
-2. *数字权重校准（Digital Bit-Weight Calibration）*：不再强求最高位物理电容必须精准等于 $2^(N-1) C$！干脆把电容阵列故意设计成略小于 $2$ 的*Sub-radix冗余基数（Radix $< 2$，如 $1.85$ 倍递减，多加 1~2 拍冗余位防止大失配死区）*，在片上测出每一位的真实电容权重 $w_i$ 存入数字查找表，后端直接按 $D_( "cal" ) = sum b_i w_i$ 实数累加——哪怕电容制造歪了 $2%$，数字加权算出来的线性度照样突破 14~16 bit！
+2. *数字权重校准（Digital Bit-Weight Calibration）*：不再强求最高位物理电容必须精准等于 $2^(N-1) C$！干脆把电容阵列故意设计成略小于 $2$ 的*Sub-radix 冗余基数（Radix $< 2$，如 $1.85$ 倍递减，多加 1~2 拍冗余位防止大失配死区）*，在片上测出每一位的真实电容权重 $w_i$ 存入数字查找表，后端直接按 $D_( "cal" ) = sum b_i w_i$ 实数累加——哪怕电容制造歪了 $2%$，数字加权算出来的线性度照样突破 14~16 bit！
 3. *基准电压 $V_( "ref" )$ 当拍回弹死线*：MSB 大电容切换瞬间会像抽水机一样从 $V_( "ref" )$ 抽走一团电荷脉冲。如果驱动 $V_( "ref" )$ 的片上缓冲器太慢（或未挂大储能去耦电容），在当拍比较器拍板锁存之前 $V_( "ref" )$ 还没回弹到 $plus.minus 0.5 "LSB"$ 以内，尺子自己就缩水了，必然造成严重的码间相关失真！
 
 #block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
@@ -508,7 +508,7 @@ $ "DNL" [511] = bold(-1.00 "LSB" quad ( "严重非单调 / 彻底丢码！" )) $
 
 （哪怕最高位只偏小 $-0.15%$ 即 $511.23 C$，台阶也已被挤没！）
 
-*工程点评：* 这道算题让所有初学者冷汗直冒：*在 10-bit 精度下，最高位电容仅仅 $0.25%$ 的微小失配，就足以在中点直接造成丢码！* 若是 14-bit（最高位 $8192 C$），对最高位的裸匹配要求更是严苛到万分之零点六（$0.006%$），任何裸硅工艺不加校准都极难企及。这正是高 4 位改温度计分段 + Sub-radix冗余数字权重校准在 12-bit 以上 SAR ADC 中成为标配的根本物理原因。
+*工程点评：* 这道算题让所有初学者冷汗直冒：*在 10-bit 精度下，最高位电容仅仅 $0.25%$ 的微小失配，就足以在中点直接造成丢码！* 若是 14-bit（最高位 $8192 C$），对最高位的裸匹配要求更是严苛到万分之零点六（$0.006%$），任何裸硅工艺不加校准都极难企及。这正是高 4 位改温度计分段 + Sub-radix 冗余数字权重校准在 12-bit 以上 SAR ADC 中成为标配的根本物理原因。
 ]
 
 
@@ -517,7 +517,7 @@ $ "DNL" [511] = bold(-1.00 "LSB" quad ( "严重非单调 / 彻底丢码！" )) $
 
 - *Flash vs SAR 两极折中*：Flash 用 $2^N-1$ 个比较器空间并行换 $1$ 拍极速（受限于指数面积/功耗墙，多用于 $<= 6 "bit"$）；SAR 用 $1$ 个比较器加 CDAC 电荷守恒时间串行换极高能效（需 $N$ 个内部比较节拍）。
 - *StrongARM 动态锁存器*：零静态功耗，靠交叉耦合反相器 $exp (t\/ tau _( "reg" ))$ 指数再生；需严控 $tau _( "reg" ) = C_L\/g_m$ 压低亚稳态 BER，并防备 $C_("gd")$ Kickback Noise。
-- *静态指标与分段校准*：$"DNL" > -1 "LSB"$ 确保不丢码，$"INL" = sum "DNL"$ 主导低频谐波失真；高位温度计分段、动态元件匹配（DEM）与Sub-radix数字权重校准是突破 12-bit 无源匹配极限的铁三角。
+- *静态指标与分段校准*：$"DNL" > -1 "LSB"$ 确保不丢码，$"INL" = sum "DNL"$ 主导低频谐波失真；高位温度计分段、动态元件匹配（DEM）与 Sub-radix 数字权重校准是突破 12-bit 无源匹配极限的铁三角。
 
 === 练习
 
@@ -617,7 +617,7 @@ $ "DNL" [511] = bold(-1.00 "LSB" quad ( "严重非单调 / 彻底丢码！" )) $
 #set text(size: 10.2pt)
 #block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 3.1 · 12-bit Pipeline 第一级 MDAC 运放的最小开环增益核算]]
 
-在 12-bit 1.5-bit/级Pipeline ADC 中，第一级开关电容 MDAC 负责精确执行 $times 2$ 残差放大（闭环反馈系数 $beta approx frac(1, 2)$）。由于第一级之后还剩 11 bit 待量化，若要求第一级 MDAC 因运放有限开环直流增益 $A_0$ 造成的残差静态增益误差小于后级 11-bit 的 $0.25 "LSB"$，第一级 OTA 的开环直流增益 $A_0$ 至少需要多少 dB？
+在 12-bit 1.5-bit/级 Pipeline ADC 中，第一级开关电容 MDAC 负责精确执行 $times 2$ 残差放大（闭环反馈系数 $beta approx frac(1, 2)$）。由于第一级之后还剩 11 bit 待量化，若要求第一级 MDAC 因运放有限开环直流增益 $A_0$ 造成的残差静态增益误差小于后级 11-bit 的 $0.25 "LSB"$，第一级 OTA 的开环直流增益 $A_0$ 至少需要多少 dB？
 
 *解：*
 
@@ -702,7 +702,7 @@ $ sigma _t <= frac(10^(-3), 2 pi times 4.0 times 10^9 "Hz" ) = bold(39.8 "fs" qu
 
 === 练习
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.1]] #h(5pt) *（直觉：延迟 Latency vs 吞吐率 Throughput）* 一颗 10 级Pipeline ADC 采样率 $f_s = 500 "MS/s"$（每拍 $2 "ns"$），每级处理半拍，总输出延迟为 $5$ 个时钟周期（$10 "ns"$）。请问：① 它适合拿来做每微秒发一帧数据的 5G 通信基带接收吗？② 如果你要把它放进一个要求总环路延迟必须小于 $3 "ns"$ 的高速瞬态数字反馈控制环内部，它还合适吗？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.1]] #h(5pt) *（直觉：延迟 Latency vs 吞吐率 Throughput）* 一颗 10 级 Pipeline ADC 采样率 $f_s = 500 "MS/s"$（每拍 $2 "ns"$），每级处理半拍，总输出延迟为 $5$ 个时钟周期（$10 "ns"$）。请问：① 它适合拿来做每微秒发一帧数据的 5G 通信基带接收吗？② 如果你要把它放进一个要求总环路延迟必须小于 $3 "ns"$ 的高速瞬态数字反馈控制环内部，它还合适吗？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.2]] #h(5pt) *（直觉：辨认哪一种交织失配在作怪）* 某 4 通道 $4 "GS/s"$ TI-ADC 输入单音从 $100 "MHz"$ 扫频到 $1.8 "GHz"$。频谱仪显示在 $1 "GHz" - f_( "in" )$ 处始终有一根杂散：在 $f_( "in" ) = 100 "MHz"$ 时它是 $-68 "dBc"$，到了 $f_( "in" ) = 1.0 "GHz"$ 时它飙升到了 $-48 "dBc"$（正好涨了 $20 "dB"$）！请问这根刺是失调失配、增益失配，还是采样时钟偏斜？]
@@ -860,7 +860,7 @@ $ "FoM" _S = "SNDR" _( "dB" ) + 10 log _(10)( frac(f_( "BW" ), P) ) $
 
 既然传统单一架构各有天花板，过去十余年模拟芯片界最火热的创新主线就是*拆掉架构围墙做“杂交嫁接”*：
 - *Noise-Shaping SAR (NS-SAR)（Noise-Shaping SAR, NS-SAR）*：普通 SAR 比完 $N$ 拍后，顶板上其实完整留着最后那一点小于 $1 "LSB"$ 的模拟量化残差电压 $V_X[N]$，以前直接复位扔掉了！NS-SAR 用无源电容电荷共享或极简动态放大器把这笔残差存起来注入下一拍采样——*零静态运放功耗，就白赚了一阶甚至二阶 $Sigma Delta$ 噪声整形（直冲 13~15 bit 超高能效）*！
-- *Pipelined-SAR（Pipelined-SAR）*：用两级 7-bit 高速 SAR 中间夹一颗仅在几百皮秒脉冲内工作的*动态残差放大器（或环形放大器 RingAmp）*，既有 SAR 的高能效，又免掉了 14-bit 单级 SAR 漫长的 14 拍串行等待与巨型电容阵列，轻松拿下一百至数百 $"MS/s"$ 下的 $75 "dB"$ SNDR 甜点区。
+- *Pipelined-SAR*：用两级 7-bit 高速 SAR 中间夹一颗仅在几百皮秒脉冲内工作的*动态残差放大器（或环形放大器 RingAmp）*，既有 SAR 的高能效，又免掉了 14-bit 单级 SAR 漫长的 14 拍串行等待与巨型电容阵列，轻松拿下一百至数百 $"MS/s"$ 下的 $75 "dB"$ SNDR 甜点区。
 - *连续时间 ΣΔ（CT-ΣΔ）*：把环路滤波器换成连续时间有源 RC 或 $G_m "-" C$ 积分器，把采样量化推到环路最末端——不仅省去了前端高压摆率开关电容反冲驱动，*环路积分器自身还顺手充当了天然的模拟抗混叠滤波器（Implicit AAF）*，成为现代 5G/Wi-Fi 无线接收机基带的绝对标配！
 
 
@@ -950,7 +950,7 @@ $ "FoM" _S = 74.0 + 10 log _(10)( frac(40 times 10^6 "Hz" , 12.0 times 10^(-3) "
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.2]] #h(5pt) *连续时间 CT-$Sigma Delta$ 对反馈 DAC 时钟抖动敏感得多*！因为矩形电流脉冲每拍注入的总电荷等于 $Q = I_( "DAC" ) dot (T_s + Delta t_( "jit" ))$，时钟脉宽每抖动一点 $Delta t_( "jit" )$，注入电荷量就正比报错，直接转化为未整形的带内白噪声底；而开关电容 DT-$Sigma Delta$ 只要在半拍结束前指数放电基本抽干（尾端电流趋于零），轻微边沿抖动几乎不改变每拍转移的总电荷包 $C V_( "ref" )$。]
 
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.3]] #h(5pt) ① 电子体温计选 *$Sigma Delta$*（$10 "Hz"$ 极窄带宽允许极高 $"OSR"$，用过采样整形加斩波轻松突破 18 bit 热噪声与 $1\/f$ 极限）；② 心电贴片选 *SAR（或 NS-SAR）*（$11 "bit"$、$10 "kS/s"$ 正落无静态运放开关电容 SAR 零待机功耗黄金区，动态功耗按采样率线性缩至纳瓦/微瓦级）；③ $56 "GS/s"$ 光模块前端选 *多通道 Time-Interleaved高速 SAR / Flash（TI-ADC）*（单路晶体管不可能单挑 $56 "GS/s"$，$7 "bit"$ 中低精度配 32~64 路异步 SAR 交织兼顾超高速与可接受功耗）。]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.3]] #h(5pt) ① 电子体温计选 *$Sigma Delta$*（$10 "Hz"$ 极窄带宽允许极高 $"OSR"$，用过采样整形加斩波轻松突破 18 bit 热噪声与 $1\/f$ 极限）；② 心电贴片选 *SAR（或 NS-SAR）*（$11 "bit"$、$10 "kS/s"$ 正落无静态运放开关电容 SAR 零待机功耗黄金区，动态功耗按采样率线性缩至纳瓦/微瓦级）；③ $56 "GS/s"$ 光模块前端选 *多通道 Time-Interleaved 高速 SAR / Flash（TI-ADC）*（单路晶体管不可能单挑 $56 "GS/s"$，$7 "bit"$ 中低精度配 32~64 路异步 SAR 交织兼顾超高速与可接受功耗）。]
 
 
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 4.4]] #h(5pt) $"OSR"$ 放大 $4$ 倍（$log _(10) 4 approx 0.6021$，即 $2$ 个倍频程），增量为 $10(2 L+1) log _(10)(4)$：]

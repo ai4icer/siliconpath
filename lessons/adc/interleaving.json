@@ -53,11 +53,11 @@
       "figures": [
         {
           "src": "site/figs/adc_ti_spurs.svg",
-          "caption": "图：4 通道Time-Interleaved ADC (TI-ADC)轮询架构与失调/增益/偏斜失配杂散频谱分布示意。"
+          "caption": "图：4 通道 Time-Interleaved ADC (TI-ADC)轮询架构与失调/增益/偏斜失配杂散频谱分布示意。"
         },
         {
           "src": "book/figs/fig_v3_8-ti-adc-spurs.svg",
-          "caption": "图：M 通道Time-Interleaved ADC (TI-ADC)轮流采样结构与失调、增益、时钟偏斜三类交织杂散频谱指纹。"
+          "caption": "图：M 通道 Time-Interleaved ADC (TI-ADC)轮流采样结构与失调、增益、时钟偏斜三类交织杂散频谱指纹。"
         }
       ],
       "worked_example": {

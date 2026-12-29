@@ -53,7 +53,7 @@
         },
         {
           "src": "book/figs/fig_v3_7-pipeline-1p5bit.svg",
-          "caption": "图：1.5-bit/级Pipeline 子级电路与 MDAC 残差曲线对 ±V_ref/4 巨型比较器失调的冗余吸收。"
+          "caption": "图：1.5-bit/级 Pipeline 子级电路与 MDAC 残差曲线对 ±V_ref/4 巨型比较器失调的冗余吸收。"
         }
       ],
       "worked_example": {
@@ -122,7 +122,7 @@
     {
       "id": "q4",
       "type": "mcq",
-      "prompt": "10 级Pipeline ADC 拥有 10 个周期的延迟，那么在稳态工作时它的输出速率（吞吐率）是多少？",
+      "prompt": "10 级 Pipeline ADC 拥有 10 个周期的延迟，那么在稳态工作时它的输出速率（吞吐率）是多少？",
       "options": [
         "每 10 个时钟输出 1 个样本",
         "每 1 个时钟输出 1 个样本",

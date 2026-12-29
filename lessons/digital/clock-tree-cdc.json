@@ -46,7 +46,7 @@
       "body": [
         "单比特异步跨时钟域 2-FF 同步器的平均无故障时间（MTBF）随决议窗口 $T_{\\text{res}}$ 呈**惊人的指数暴涨**：",
         "$$\\text{MTBF} = \\frac{e^{T_{\\text{res}}/\\tau_m}}{T_0 \\cdot f_{\\text{clk}} \\cdot f_{\\text{data}}}$$",
-        "同时CTS（Clock Tree Synthesis）需将 PLL 输出以低偏斜、陡峭边沿分发至数百万个触发器（常占全芯片动态功耗的 $30\\%\\text{–}40\\%$）。而多位总线跨时钟域绝不能并排塞 2-FF，必须用 **格雷码（Gray Code）指针异步 FIFO** 或握手协议。"
+        "同时 CTS（Clock Tree Synthesis）需将 PLL 输出以低偏斜、陡峭边沿分发至数百万个触发器（常占全芯片动态功耗的 $30\\%\\text{–}40\\%$）。而多位总线跨时钟域绝不能并排塞 2-FF，必须用 **格雷码（Gray Code）指针异步 FIFO** 或握手协议。"
       ],
       "figures": [
         {

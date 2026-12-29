@@ -36,14 +36,14 @@
       ],
       "obstacle": {
         "q": "既然信道在 14 GHz 衰减了 18 dB，我直接在接收机门口放一级在 14 GHz 放大 +18 dB 的线性高频放大器（CTLE）把频率曲线拉平不就完了吗，干嘛还要搞复杂的非线性 DFE？",
-        "a": "因为线性放大器 **CTLE 分不清谁是信号、谁是高频热噪声和邻线高频串扰**！如果你硬让 CTLE 在 $14\\text{ GHz}$ 猛拉 $+18\\text{ dB}$（放大 8 倍），接收端的高频热噪声和邻道串扰也会被一视同仁地放大 8 倍，眼图还没拉开就先被噪声糊死了！而**DFE（Decision-Feedback Equalizer）**拿的是上一拍**已经拍板判干净的纯数字 `0/1`** 乘系数去精准减掉当前第一 Post-cursor尾巴 $h_{+1}$——**只砍码间串扰，一分钱高频热噪声都不放大**！"
+        "a": "因为线性放大器 **CTLE 分不清谁是信号、谁是高频热噪声和邻线高频串扰**！如果你硬让 CTLE 在 $14\\text{ GHz}$ 猛拉 $+18\\text{ dB}$（放大 8 倍），接收端的高频热噪声和邻道串扰也会被一视同仁地放大 8 倍，眼图还没拉开就先被噪声糊死了！而**DFE（Decision-Feedback Equalizer）**拿的是上一拍**已经拍板判干净的纯数字 `0/1`** 乘系数去精准减掉当前第一 Post-cursor 尾巴 $h_{+1}$——**只砍码间串扰，一分钱高频热噪声都不放大**！"
       }
     },
     {
       "kind": "section",
       "heading": "2. FFE De-emphasis、CTLE 零极点与 DFE 1-UI 环路",
       "body": [
-        "- **峰值受限 TX FFE**（$\\sum |c_k| = 1.0$）：De-emphasis比 $\\text{DE} = 20\\log_{10}\\frac{|c_0|+|c_{-1}|+|c_1|}{|c_0|-|c_{-1}|-|c_1|}$；",
+        "- **峰值受限 TX FFE**（$\\sum |c_k| = 1.0$）：De-emphasis 比 $\\text{DE} = 20\\log_{10}\\frac{|c_0|+|c_{-1}|+|c_1|}{|c_0|-|c_{-1}|-|c_1|}$；",
         "- **RX CTLE**：在 $f_{\\text{Nyq}}$ 附近产生约 $+A_{\\text{pk}}$ 高频 peaking，补偿部分信道滚降；",
         "- **1-Tap DFE**：$y_{\\text{eq}}[n] = y[n] - d_1\\hat{b}[n-1]$，时序死线 **$t_{cq} + t_{\\text{sum}} + t_{\\text{setup}} \\le 1\\text{ UI}$**（极限速率常用环路展开/预判 Speculative DFE 化解）。"
       ],
@@ -64,17 +64,17 @@
         "description": "拖动 CTLE 高频提升与 DFE 抽头 d₁，观察单比特后拖尾 h₁ 如何精准归零、眼高眼宽如何跨过菱形模板。"
       },
       "worked_example": {
-        "title": "例题 · 25 Gb/s 3-Tap TX FFE De-emphasis与 DFE 协同预算",
-        "problem": "3-Tap TX FFE 系数取 $c_{-1}=-0.10, c_0=+0.75, c_1=-0.15$（满足 $\\sum|c_k|=1.0$）。求De-emphasis比 DE；若 RX 配 CTLE $+7.5\\text{ dB}$ 且 1-Tap DFE 抵消 $d_1=65\\text{ mV}$，该 DFE 反馈环路必须在多少 ps 内完成？",
+        "title": "例题 · 25 Gb/s 3-Tap TX FFE De-emphasis 与 DFE 协同预算",
+        "problem": "3-Tap TX FFE 系数取 $c_{-1}=-0.10, c_0=+0.75, c_1=-0.15$（满足 $\\sum|c_k|=1.0$）。求 De-emphasis 比 DE；若 RX 配 CTLE $+7.5\\text{ dB}$ 且 1-Tap DFE 抵消 $d_1=65\\text{ mV}$，该 DFE 反馈环路必须在多少 ps 内完成？",
         "solution": "稳态 DC 幅度降至 $0.75 - 0.10 - 0.15 = 0.50$，故 $\\text{DE} = 20\\log_{10}(1.00/0.50) = \\mathbf{6.02\\text{ dB}}$；$25\\text{ Gb/s}$ 对应 $1\\text{ UI} = \\mathbf{40.0\\text{ ps}}$，1-Tap DFE 必须在 **$40\\text{ ps}$ 内**完成判决+求和+建立！",
-        "remark": "记住分工：Pre-cursor $h_{-1}$ **只能靠 TX FFE 或线性 CTLE 消除**，DFE 只认识过去的判决，对未来提前漏来的Pre-cursor无能为力！"
+        "remark": "记住分工：Pre-cursor $h_{-1}$ **只能靠 TX FFE 或线性 CTLE 消除**，DFE 只认识过去的判决，对未来提前漏来的 Pre-cursor 无能为力！"
       },
       "derivation": {
         "title": "高速 SerDes 均衡三剑客（TX FFE + RX CTLE + RX DFE）不可替代的黄金分工",
         "steps": [
           "**发送端 FIR 前馈均衡（TX FFE）**：唯一在源头提前知道“下一拍要发什么”的模块，专门负责削平因果律禁止 DFE 触碰的**Pre-cursor 干扰 $h_{-1}$**（代价是受发射峰值摆幅限制会压低直流主幅度）。",
-          "**接收端CTLE（RX CTLE）**：靠源极并联 $R_S\\text{-}C_S$ 造高频零点，温和补偿 $6\\sim 9\\text{ dB}$ 信道滚降，负责把跨越许多拍的**漫长远端拖尾**收短。",
-          "**接收端RX DFE**：$v_{\\text{eq}}[n] = v_{\\text{ctle}}[n] - \\sum_{k=1}^M w_k \\hat{d}[n-k]$，在**零高频噪声放大**下精准剃光最肥大的前几个 Post-cursor $h_{+1}, h_{+2}$（硬约束是第 1 抽头反馈环必须在 **$1\\,\\text{UI}$** 内跑完建立！）。"
+          "**接收端 CTLE（RX CTLE）**：靠源极并联 $R_S\\text{-}C_S$ 造高频零点，温和补偿 $6\\sim 9\\text{ dB}$ 信道滚降，负责把跨越许多拍的**漫长远端拖尾**收短。",
+          "**接收端 RX DFE**：$v_{\\text{eq}}[n] = v_{\\text{ctle}}[n] - \\sum_{k=1}^M w_k \\hat{d}[n-k]$，在**零高频噪声放大**下精准剃光最肥大的前几个 Post-cursor $h_{+1}, h_{+2}$（硬约束是第 1 抽头反馈环必须在 **$1\\,\\text{UI}$** 内跑完建立！）。"
         ],
         "check": "超高速演进自检：冲上 $112\\text{ Gb/s}$ 时采用四电平 **PAM4**（每符号传 $2\\text{ bit}$，把波特率与奈奎斯特基频折半至 $28\\text{ GHz}$），常结合高速 TI-ADC + 数字 DSP 均衡与前向纠错（FEC）闭环！"
       }
@@ -94,7 +94,7 @@
     {
       "id": "q1",
       "type": "numeric",
-      "prompt": "峰值受限 2-Tap TX FFE 取 $c_0 = +0.80, c_1 = -0.20$（$\\sum|c_k|=1.0$），其De-emphasis比 DE 约为多少 dB？（保留 2 位小数）",
+      "prompt": "峰值受限 2-Tap TX FFE 取 $c_0 = +0.80, c_1 = -0.20$（$\\sum|c_k|=1.0$），其 De-emphasis 比 DE 约为多少 dB？（保留 2 位小数）",
       "answer": 4.44,
       "tolerance": 0.15,
       "unit": "dB",
@@ -103,9 +103,9 @@
     {
       "id": "q2",
       "type": "mcq",
-      "prompt": "相比线性 RX CTLE，DFE消除Post-cursor ISI 的最大物理优势是什么？",
+      "prompt": "相比线性 RX CTLE，DFE 消除 Post-cursor ISI 的最大物理优势是什么？",
       "options": [
-        "它可以消除Pre-cursor $h_{-1}$",
+        "它可以消除 Pre-cursor $h_{-1}$",
         "它直接减去已知历史判决的确定性拖尾，不会放大输入高频噪声与串扰",
         "它完全没有时序延迟限制",
         "它可以增大电源电压"
@@ -118,13 +118,13 @@
       "type": "mcq",
       "prompt": "以下哪一项 ISI 分量是传统 DFE **无法**直接消除的？",
       "options": [
-        "第一Post-cursor $h_1$",
-        "第二Post-cursor $h_2$",
+        "第一 Post-cursor $h_1$",
+        "第二 Post-cursor $h_2$",
         "Pre-cursor $h_{-1}$（先于主峰到达）",
-        "第三Post-cursor $h_3$"
+        "第三 Post-cursor $h_3$"
       ],
       "answer": 2,
-      "explanation": "因果反馈只能利用已判决的过去比特，消除Pre-cursor必须靠 TX FFE 或 RX 线性均衡器。"
+      "explanation": "因果反馈只能利用已判决的过去比特，消除 Pre-cursor 必须靠 TX FFE 或 RX 线性均衡器。"
     },
     {
       "id": "q4",

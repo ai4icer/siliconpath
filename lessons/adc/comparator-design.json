@@ -102,7 +102,7 @@
         "量子隧穿"
       ],
       "answer": 1,
-      "explanation": "Kickback Noise会污染输入采样电容上的电荷，常需加入隔离预放大或中和电容。"
+      "explanation": "Kickback Noise 会污染输入采样电容上的电荷，常需加入隔离预放大或中和电容。"
     },
     {
       "id": "q3",

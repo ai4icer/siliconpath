@@ -66,7 +66,7 @@
       "figures": [
         {
           "src": "book/figs/fig_v1_14-bandgap-ptat-ctat.svg",
-          "caption": "图：负温漂 V_BE 与正温漂 K·ΔV_BE 互补合成 1.20 V 零温漂Bandgap 基准及简并死点启动机制。"
+          "caption": "图：负温漂 V_BE 与正温漂 K·ΔV_BE 互补合成 1.20 V 零温漂 Bandgap 基准及简并死点启动机制。"
         }
       ]
     },
@@ -98,7 +98,7 @@
     {
       "id": "q2",
       "type": "mcq",
-      "prompt": "为什么所有自偏置Bandgap 基准回路都必须显式加入启动电路（Startup Circuit）？",
+      "prompt": "为什么所有自偏置 Bandgap 基准回路都必须显式加入启动电路（Startup Circuit）？",
       "options": [
         "为了把输出电压抬高到 5 V",
         "因为自偏置环路存在全零电流简并态，没有启动电路芯片上电可能永久卡死在 0 V",

@@ -42,30 +42,30 @@
       ],
       "obstacle": {
         "q": "加电容不是应该让电路所有节点变慢吗？为什么跨接一只小小 Miller 电容 $C_c$，第一级主极点变慢，第二级次极点反而往高频跑快了（极点分裂）？",
-        "a": "分低频和高频两帧看就豁然开朗：低频时第二级反相放大 $-g_{m2}R_2$ 倍，让第一级看到 $(1+g_{m2}R_2)C_c$ 的巨型Miller 倍增电容，把主极点狠狠压低；而到了高频交越区，$C_c$ 近似交流短路，直接把第二级放大管的栅极和漏极绑成一只低阻 $1/g_{m2}$ 二极管连接管！负载电容 $C_L$ 看到的驱动内阻从高阻 $R_2$ 骤降成百欧姆级 $1/g_{m2}$，次极点自然一飞冲天推向 $g_{m2}/(2\\pi C_L)$！"
+        "a": "分低频和高频两帧看就豁然开朗：低频时第二级反相放大 $-g_{m2}R_2$ 倍，让第一级看到 $(1+g_{m2}R_2)C_c$ 的巨型 Miller 倍增电容，把主极点狠狠压低；而到了高频交越区，$C_c$ 近似交流短路，直接把第二级放大管的栅极和漏极绑成一只低阻 $1/g_{m2}$ 二极管连接管！负载电容 $C_L$ 看到的驱动内阻从高阻 $R_2$ 骤降成百欧姆级 $1/g_{m2}$，次极点自然一飞冲天推向 $g_{m2}/(2\\pi C_L)$！"
       }
     },
     {
       "kind": "section",
-      "heading": "2. 相位裕度与Miller 频率补偿",
+      "heading": "2. 相位裕度与 Miller 频率补偿",
       "body": [
         "工程界用**相位裕度 $\\text{PM} = 180^\\circ + \\angle T(j\\omega_u)$** 衡量安全距离，精密建立系统通常要求 $\\text{PM} \\ge 60^\\circ$（阶跃超调约 8%–9%）。",
-        "两级运放靠**Miller 补偿电容 $C_c$** 实现主极点与次极点“分家”：主极点拉低到 $f_{p1}$，次极点推高到 $f_{p2} \\approx g_{m2}/(2\\pi C_L)$，单位增益带宽 $\\text{UGBW} \\approx g_{m1}/(2\\pi C_c)$。讨厌的是 $C_c$ 会带来一个RHP Zero（RHP Zero） $f_z = +g_{m2}/(2\\pi C_c)$ 吞噬相位——串联一只**Nulling Resistor $R_z = 1/g_{m2}$** 即可把它推到无穷远（甚至推到左半平面反过来抬高 PM）！"
+        "两级运放靠**Miller 补偿电容 $C_c$** 实现主极点与次极点“分家”：主极点拉低到 $f_{p1}$，次极点推高到 $f_{p2} \\approx g_{m2}/(2\\pi C_L)$，单位增益带宽 $\\text{UGBW} \\approx g_{m1}/(2\\pi C_c)$。讨厌的是 $C_c$ 会带来一个 RHP Zero $f_z = +g_{m2}/(2\\pi C_c)$ 吞噬相位——串联一只**Nulling Resistor $R_z = 1/g_{m2}$** 即可把它推到无穷远（甚至推到左半平面反过来抬高 PM）！"
       ],
       "worked_example": {
-        "title": "例题 · 两级运放米勒补偿与Nulling Resistor速算",
-        "problem": "两级运放 $g_{m1} = 1.0\\text{ mS}, C_c = 2.0\\text{ pF}, C_L = 10.0\\text{ pF}$，单位增益负反馈（$\\beta = 1$）。估算 $\\text{UGBW}$、为获 $\\text{PM} \\ge 60^\\circ$ 所需的最小 $g_{m2}$ 及Nulling Resistor $R_z$。",
+        "title": "例题 · 两级运放米勒补偿与 Nulling Resistor 速算",
+        "problem": "两级运放 $g_{m1} = 1.0\\text{ mS}, C_c = 2.0\\text{ pF}, C_L = 10.0\\text{ pF}$，单位增益负反馈（$\\beta = 1$）。估算 $\\text{UGBW}$、为获 $\\text{PM} \\ge 60^\\circ$ 所需的最小 $g_{m2}$ 及 Nulling Resistor $R_z$。",
         "solution": "$\\text{UGBW} \\approx \\frac{1.0\\text{ mS}}{2\\pi \\times 2.0\\text{ pF}} = \\mathbf{79.6\\text{ MHz}}$；令 $f_{p2} \\ge 2.2\\,\\text{UGBW}$ 得 $g_{m2} \\ge 2.2 \\times 1.0\\text{ mS} \\times (10/2) = \\mathbf{11.0\\text{ mS}}$；Nulling Resistor $R_z = 1/g_{m2} = \\mathbf{90.9\\ \\Omega}$。",
         "remark": "若不加 $R_z$，RHP 零点落在 $875\\text{ MHz}$，仅这一项就在 $79.6\\text{ MHz}$ 交越处白白啃掉约 $5.2^\\circ$ 相位裕度！"
       },
       "derivation": {
-        "title": "为什么Miller 电容会偷带一个讨厌的RHP Zero（RHP Zero），而串联 R_z = 1/g_m2 刚好消灭它？",
+        "title": "为什么 Miller 电容会偷带一个讨厌的 RHP Zero，而串联 R_z = 1/g_m2 刚好消灭它？",
         "steps": [
           "高频下第一级节点电压 $v_1$ 有两条路通往输出：正常经第二级跨导产生反相电流 $-g_{m2} v_1$，同时经电容 $C_c$ 直接前馈漏过去一股同相电流 $+s C_c v_1$。",
           "令输出净电流为零（零点定义）：$s C_c v_1 - g_{m2} v_1 = 0 \\implies s_z = +\\frac{g_{m2}}{C_c} > 0$（落在复平面右半边！抬高增益的同时倒扣负相移）。",
-          "串联电阻 $R_z$ 后前馈支路重算平衡，零点变为 $s_z = \\frac{1}{C_c(1/g_{m2} - R_z)}$：只要令 $R_z = 1/g_{m2}$，分母归零把零点轰向无穷远（若取 $R_z > 1/g_{m2}$ 甚至翻身变成救命的LHP 正相移零点！）。"
+          "串联电阻 $R_z$ 后前馈支路重算平衡，零点变为 $s_z = \\frac{1}{C_c(1/g_{m2} - R_z)}$：只要令 $R_z = 1/g_{m2}$，分母归零把零点轰向无穷远（若取 $R_z > 1/g_{m2}$ 甚至翻身变成救命的 LHP 正相移零点！）。"
         ],
-        "check": "量纲与极限自检：$1/g_{m2}$ 单位恰为欧姆（如 $g_{m2}=10\\text{ mS} \\implies R_z=100\\ \\Omega$）；当 $R_z \\to 0$ 时退回原始RHP Zero $+g_{m2}/C_c$。"
+        "check": "量纲与极限自检：$1/g_{m2}$ 单位恰为欧姆（如 $g_{m2}=10\\text{ mS} \\implies R_z=100\\ \\Omega$）；当 $R_z \\to 0$ 时退回原始 RHP Zero $+g_{m2}/C_c$。"
       },
       "figures": [
         {
@@ -74,7 +74,7 @@
         },
         {
           "src": "book/figs/fig_v1_12-miller-split.svg",
-          "caption": "图 2：两级运放跨接Miller 电容 C_c 实现极点反向分裂及Nulling Resistor R_z 消除 RHP 零点。"
+          "caption": "图 2：两级运放跨接 Miller 电容 C_c 实现极点反向分裂及 Nulling Resistor R_z 消除 RHP 零点。"
         }
       ]
     },
@@ -97,7 +97,7 @@
     {
       "id": "q1",
       "type": "numeric",
-      "prompt": "两级 Miller补偿运放中，$g_{m1} = 1.0\\text{ mS}$、$C_c = 2.0\\text{ pF}$，其近似单位增益带宽 UGBW 是多少 MHz？（允许误差 ±1.0）",
+      "prompt": "两级 Miller 补偿运放中，$g_{m1} = 1.0\\text{ mS}$、$C_c = 2.0\\text{ pF}$，其近似单位增益带宽 UGBW 是多少 MHz？（允许误差 ±1.0）",
       "answer": 79.6,
       "tolerance": 1.0,
       "unit": "MHz",
@@ -106,7 +106,7 @@
     {
       "id": "q2",
       "type": "numeric",
-      "prompt": "若第二级跨导 $g_{m2} = 11.0\\text{ mS}$，要将Miller 补偿电容引入的RHP Zero抵消至无穷远，串联Nulling Resistor $R_z$ 应取多少 Ω？（允许误差 ±1.5）",
+      "prompt": "若第二级跨导 $g_{m2} = 11.0\\text{ mS}$，要将 Miller 补偿电容引入的 RHP Zero 抵消至无穷远，串联 Nulling Resistor $R_z$ 应取多少 Ω？（允许误差 ±1.5）",
       "answer": 90.9,
       "tolerance": 1.5,
       "unit": "Ω",
@@ -115,7 +115,7 @@
     {
       "id": "q3",
       "type": "mcq",
-      "prompt": "为什么Miller 电容 $C_c$ 产生的RHP Zero（RHP Zero）会恶化运放稳定性？",
+      "prompt": "为什么 Miller 电容 $C_c$ 产生的 RHP Zero 会恶化运放稳定性？",
       "options": [
         "它让直流增益归零",
         "它在抬高高频幅度的同时带来额外**负相位滞后**，吞噬交越频率处的相位裕度",
@@ -123,7 +123,7 @@
         "它降低了输入阻抗"
       ],
       "answer": 1,
-      "explanation": "左半平面零点给正相位超前，而RHP Zero却在抬高增益的同时给负相移，最伤相位裕度。"
+      "explanation": "左半平面零点给正相位超前，而 RHP Zero 却在抬高增益的同时给负相移，最伤相位裕度。"
     },
     {
       "id": "q4",

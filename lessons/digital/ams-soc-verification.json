@@ -65,7 +65,7 @@
       "figures": [
         {
           "src": "book/figs/fig_v5_8-rtl-gds-ams-soc.svg",
-          "caption": "图：数模混合 SoC 顶层SV-RNM（Real-Number Modeling）协同验证与高频跨界致命接口故障清单。"
+          "caption": "图：数模混合 SoC 顶层 SV-RNM（Real-Number Modeling）协同验证与高频跨界致命接口故障清单。"
         }
       ]
     },

@@ -46,7 +46,7 @@
       "body": [
         "与高阻电压驱动的基带模拟不同，RF 各级按功率匹配（常用 $Z_0 = 50\\ \\Omega$）串联。室温 $T = 290\\text{ K}$ 下匹配电阻的可用热噪声功率谱密度是恒定常数 **$-174.0\\text{ dBm/Hz}$**，由此得到接收机灵敏度下界：",
         "$$P_{\\text{sens}} = -174.0 + 10\\log_{10}(\\text{BW}) + \\text{NF} + \\text{SNR}_{\\min}\\quad [\\text{dBm}]$$",
-        "下界由热噪声与 $\\text{NF}$ 卡住，上界则由三阶交调（$\\text{IIP3}$）、压缩点（$P_{1\\text{dB}}$）以及LO Reciprocal Mixing相位噪声共同限定。"
+        "下界由热噪声与 $\\text{NF}$ 卡住，上界则由三阶交调（$\\text{IIP3}$）、压缩点（$P_{1\\text{dB}}$）以及 LO Reciprocal Mixing 相位噪声共同限定。"
       ],
       "worked_example": {
         "title": "例题 · 20 MHz 无线信道的理论灵敏度预算",
@@ -66,7 +66,7 @@
       "figures": [
         {
           "src": "book/figs/fig_v4_7-zeroif-link-phased.svg",
-          "caption": "图：现代无线收发机Zero-IF I/Q 信号链全景与毫米波多通道相控阵空间合成。"
+          "caption": "图：现代无线收发机 Zero-IF I/Q 信号链全景与毫米波多通道相控阵空间合成。"
         }
       ]
     },
@@ -119,7 +119,7 @@
       "prompt": "下面哪一项最能刻画射频接收机面对“邻道强干扰”时的动态范围瓶颈？",
       "options": [
         "只看直流静态增益",
-        "三阶交调截距点 IIP3、压缩点 P1dB 与LO Reciprocal Mixing相噪",
+        "三阶交调截距点 IIP3、压缩点 P1dB 与 LO Reciprocal Mixing 相噪",
         "芯片丝印字体大小",
         "输入电阻的直流阻值是否小于 1 Ω"
       ],

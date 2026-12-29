@@ -37,8 +37,8 @@
         "**OTA（跨导运算放大器）**输出阻抗极高，本质是压控电流源（$i_{\\text{out}} = G_m v_{\\text{in}}$），专门用来驱动片上电容负载（如开关电容滤波器、PLL 电荷泵周边）；典型 **Op-Amp（两级 Miller Op-Amp）** 在高增益差分输入级后再接一级大摆幅共源输出级（甚至 AB 类缓冲），同时拿下 $>70\\text{ dB}$ 直流增益和接近轨到轨的输出摆幅！"
       ],
       "obstacle": {
-        "q": "同样接上大电容负载 $C_L$，为什么单级Folded-Cascode OTA 负载电容越大越稳定，而两级 Miller Op-Amp负载电容越大越容易自激振荡？",
-        "a": "看 $C_L$ 坐在主极点还是次极点上！单级Folded-Cascode OTA 全场只有输出端一个高阻节点，$C_L$ 自己就是主补偿电容（$C_L$ 越大，$\\text{UGBW}=g_{m1}/(2\\pi C_L)$ 越往低频缩，离内部极点越远越稳！）；而两级 Miller Op-Amp的 $\\text{UGBW}=g_{m1}/(2\\pi C_c)$ 被 $C_c$ 钉死不动，$C_L$ 坐在次极点 $f_{p2}=g_{m2}/(2\\pi C_L)$ 分母里——$C_L$ 越大次极点越往回撞向交越频率，直接吞光相位裕度！"
+        "q": "同样接上大电容负载 $C_L$，为什么单级 Folded-Cascode OTA 负载电容越大越稳定，而两级 Miller Op-Amp 负载电容越大越容易自激振荡？",
+        "a": "看 $C_L$ 坐在主极点还是次极点上！单级 Folded-Cascode OTA 全场只有输出端一个高阻节点，$C_L$ 自己就是主补偿电容（$C_L$ 越大，$\\text{UGBW}=g_{m1}/(2\\pi C_L)$ 越往低频缩，离内部极点越远越稳！）；而两级 Miller Op-Amp 的 $\\text{UGBW}=g_{m1}/(2\\pi C_c)$ 被 $C_c$ 钉死不动，$C_L$ 坐在次极点 $f_{p2}=g_{m2}/(2\\pi C_L)$ 分母里——$C_L$ 越大次极点越往回撞向交越频率，直接吞光相位裕度！"
       }
     },
     {
@@ -50,8 +50,8 @@
         "- **两级 Miller Op-Amp**：$A_0 = A_{v1}\\cdot A_{v2} > 70\\text{ dB}$，$\\text{UGBW} \\approx g_{m1}/(2\\pi C_c)$，$\\text{SR} \\approx I_{\\text{SS1}}/C_c$；为防第二级自身进入压摆限流，**必须保证 $I_{D6} \\ge \\text{SR}(C_c + C_L)$**！"
       ],
       "worked_example": {
-        "title": "例题 · 两级 Miller Op-Amp的压摆率与第二级电流代价",
-        "problem": "两级 Miller Op-Amp第一级尾电流 $I_{\\text{SS1}} = 100\\ \\mu\\text{A}$，补偿电容 $C_c = 2.0\\text{ pF}$，负载电容 $C_L = 10.0\\text{ pF}$。求理论压摆率 $\\text{SR}$ 以及不发生内部限流所需的最小第二级电流 $I_{D6}$。",
+        "title": "例题 · 两级 Miller Op-Amp 的压摆率与第二级电流代价",
+        "problem": "两级 Miller Op-Amp 第一级尾电流 $I_{\\text{SS1}} = 100\\ \\mu\\text{A}$，补偿电容 $C_c = 2.0\\text{ pF}$，负载电容 $C_L = 10.0\\text{ pF}$。求理论压摆率 $\\text{SR}$ 以及不发生内部限流所需的最小第二级电流 $I_{D6}$。",
         "solution": "$\\text{SR} = \\frac{I_{\\text{SS1}}}{C_c} = \\frac{100\\ \\mu\\text{A}}{2.0\\text{ pF}} = \\mathbf{50\\text{ V/}\\mu\\text{s}}$；第二级在满压摆时必须同时充放电 $C_c + C_L = 12.0\\text{ pF}$，故 $I_{D6} \\ge 50\\text{ V/}\\mu\\text{s} \\times 12.0\\text{ pF} = \\mathbf{600\\ \\mu\\text{A}}$！",
         "remark": "看这笔功耗账：第一级只花了 100 μA，第二级却要烧掉 **600 μA（6 倍！）** 才不会拖慢建立且把次极点推远——这就是工业界在高速 ADC 里偏爱折叠 Cascode 或 AB 类输出级的原因。"
       },
@@ -67,7 +67,7 @@
       "figures": [
         {
           "src": "book/figs/fig_v1_13-folded-vs-twostage.svg",
-          "caption": "图：单级Folded-Cascode OTA 与两级 Miller Op-Amp拓扑及低压摆幅对比。"
+          "caption": "图：单级 Folded-Cascode OTA 与两级 Miller Op-Amp 拓扑及低压摆幅对比。"
         }
       ]
     },
@@ -86,7 +86,7 @@
     {
       "id": "q1",
       "type": "numeric",
-      "prompt": "两级 Miller Op-Amp第一级尾电流 $I_{\\text{SS1}} = 100\\ \\mu\\text{A}$、$C_c = 2.0\\text{ pF}$，其理论压摆率 SR 是多少 V/μs？",
+      "prompt": "两级 Miller Op-Amp 第一级尾电流 $I_{\\text{SS1}} = 100\\ \\mu\\text{A}$、$C_c = 2.0\\text{ pF}$，其理论压摆率 SR 是多少 V/μs？",
       "answer": 50,
       "tolerance": 1,
       "unit": "V/μs",

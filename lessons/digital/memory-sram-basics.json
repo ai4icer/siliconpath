@@ -24,16 +24,16 @@
     },
     {
       "symbol": "Delta V_BL",
-      "meaning": "Sense Amplifier触发最小差分摆幅",
+      "meaning": "Sense Amplifier 触发最小差分摆幅",
       "unit": "V"
     }
   ],
   "sections": [
     {
       "kind": "opening",
-      "heading": "1. 让几微安的小单元去拉干整根位线太慢了，Sense Amplifier听“耳语”就够！",
+      "heading": "1. 让几微安的小单元去拉干整根位线太慢了，Sense Amplifier 听“耳语”就够！",
       "body": [
-        "一颗现代 SoC 的缓存里塞着数千万个极小尺寸的 **6T SRAM** 比特单元。如果每次读数据都傻等这颗小管子把重重的位线电容 $C_{\\text{BL}}$ 从 $0.8\\text{ V}$ 放光到 $0\\text{ V}$，速度和功耗都会直接爆炸。外围的**差分Sense Amplifier（Sense Amplifier）**只要听到一对互补位线拉开 **$60\\text{–}100\\text{ mV}$** 的微小压差，瞬间就能把它正反馈拉到满摆幅！"
+        "一颗现代 SoC 的缓存里塞着数千万个极小尺寸的 **6T SRAM** 比特单元。如果每次读数据都傻等这颗小管子把重重的位线电容 $C_{\\text{BL}}$ 从 $0.8\\text{ V}$ 放光到 $0\\text{ V}$，速度和功耗都会直接爆炸。外围的**差分 Sense Amplifier**只要听到一对互补位线拉开 **$60\\text{–}100\\text{ mV}$** 的微小压差，瞬间就能把它正反馈拉到满摆幅！"
       ],
       "obstacle": {
         "q": "读 SRAM 只是去看一眼里面存的是 0 还是 1，又没往里写新数，为什么看一眼也会把里面原本存好的 0 给误翻成 1（读干扰 Read Disturb）？",
@@ -51,7 +51,7 @@
       ],
       "worked_example": {
         "title": "例题 · Sense Amplifier 80 mV 触发提速 10 倍",
-        "problem": "$V_{\\text{DD}} = 0.80\\text{ V}$、$C_{\\text{BL}} = 120\\text{ fF}$、单元读电流 $I_{\\text{cell}} = 24\\ \\mu\\text{A}$。比较满摆幅放电与Sense Amplifier在 $\\Delta V_{\\text{BL}} = 80\\text{ mV}$ 触发的位线建立时间。",
+        "problem": "$V_{\\text{DD}} = 0.80\\text{ V}$、$C_{\\text{BL}} = 120\\text{ fF}$、单元读电流 $I_{\\text{cell}} = 24\\ \\mu\\text{A}$。比较满摆幅放电与 Sense Amplifier 在 $\\Delta V_{\\text{BL}} = 80\\text{ mV}$ 触发的位线建立时间。",
         "solution": "满摆幅：$t_{\\text{full}} = 120\\times 10^{-15}\\times 0.80 / (24\\times 10^{-6}) = \\mathbf{4.0\\text{ ns}}$；Sense Amplifier：$t_{\\text{sa}} = 120\\times 10^{-15}\\times 0.080 / (24\\times 10^{-6}) = \\mathbf{400\\text{ ps}}$（提速 **$10\\times$** 且位线动态功耗同步骤降）。",
         "remark": "SRAM 位单元面积接近工艺极限，阈值失配（Pelgrom 定律）直接卡住千万比特阵列里的 $>6\\sigma$ **静态噪声裕度（SNM）良率**！"
       },
@@ -62,7 +62,7 @@
           "**第二场拔河（写操作要写进）**：外部写驱动把位线拉到 `'0'`，经访问管 `PG` 往下拽内部原本存 `'1'` 的节点，顶上上拉 PMOS `PU` 往上护 $\\implies$ 要拽得翻，**访问管 `PG` 必须强于上拉 PMOS `PU`**！",
           "两场拔河合二为一，锁定唯一合法强弱秩序：**下拉管 `PD`（最强） $>$ 访问管 `PG`（居中） $>$ 上拉管 `PU`（最弱）**！"
         ],
-        "check": "大数良率自检：一颗处理器含上亿个最小尺寸 SRAM 单元，Pelgrom 阈值涨落极宽，必须满足 **$6\\sigma$ 稀有事件良率**（十亿分之一失效率）及Sense Amplifier器（Sense Amp）失调预算！"
+        "check": "大数良率自检：一颗处理器含上亿个最小尺寸 SRAM 单元，Pelgrom 阈值涨落极宽，必须满足 **$6\\sigma$ 稀有事件良率**（十亿分之一失效率）及 Sense Amplifier 器（Sense Amp）失调预算！"
       },
       "figures": [
         {
@@ -77,7 +77,7 @@
       "items": [
         {
           "bait": "“SRAM 存的是 0 和 1，完全不用懂模拟失调、匹配和差分放大！”",
-          "truth": "错！**Sense Amplifier输入失调、位线电容串扰与百万单元 $6\\sigma$ 阈值失配全是硬核模拟问题**；而且盲目加强访问管 `AX` 会帮写入却毁掉读稳定，先进工艺必须搭配负位线/字线欠压等读写辅助电路。"
+          "truth": "错！**Sense Amplifier 输入失调、位线电容串扰与百万单元 $6\\sigma$ 阈值失配全是硬核模拟问题**；而且盲目加强访问管 `AX` 会帮写入却毁掉读稳定，先进工艺必须搭配负位线/字线欠压等读写辅助电路。"
         }
       ]
     }
@@ -86,7 +86,7 @@
     {
       "id": "q1",
       "type": "numeric",
-      "prompt": "位线电容 $C_{\\text{BL}} = 100\\text{ fF}$，单元读电流 $I_{\\text{cell}} = 25\\ \\mu\\text{A}$，Sense Amplifier需要 $\\Delta V_{\\text{BL}} = 75\\text{ mV}$ 触发压差，位线放电时间是多少 ps？",
+      "prompt": "位线电容 $C_{\\text{BL}} = 100\\text{ fF}$，单元读电流 $I_{\\text{cell}} = 25\\ \\mu\\text{A}$，Sense Amplifier 需要 $\\Delta V_{\\text{BL}} = 75\\text{ mV}$ 触发压差，位线放电时间是多少 ps？",
       "answer": 300,
       "tolerance": 5,
       "unit": "ps",
@@ -108,7 +108,7 @@
     {
       "id": "q3",
       "type": "mcq",
-      "prompt": "Sense Amplifier（Sense Amplifier）最核心的电路价值是什么？",
+      "prompt": "Sense Amplifier 最核心的电路价值是什么？",
       "options": [
         "把 6T 单元变成 12T 单元",
         "在位线只拉开几十毫伏小摆幅时即快速再生锁存到满摆幅，同时大幅提速并降低位线功耗",

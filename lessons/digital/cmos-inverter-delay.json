@@ -18,7 +18,7 @@
     },
     {
       "symbol": "g",
-      "meaning": "Logical Effort（Logical Effort）",
+      "meaning": "Logical Effort",
       "unit": "无量纲"
     },
     {
@@ -32,7 +32,7 @@
       "kind": "opening",
       "heading": "1. 一个小个子推不动货运列车：用“逐级放大接力”跑出极限速度",
       "body": [
-        "让一颗最小尺寸的反相器直接拖巨大的时钟树或片外焊盘负载（$H = 81$ 倍电容），延时慢到让人崩溃。**Logical Effort（Logical Effort）**用一条极简手算公式告诉你：插几级缓冲、每级放大多少倍，才能让信号跑得最快！"
+        "让一颗最小尺寸的反相器直接拖巨大的时钟树或片外焊盘负载（$H = 81$ 倍电容），延时慢到让人崩溃。**Logical Effort**用一条极简手算公式告诉你：插几级缓冲、每级放大多少倍，才能让信号跑得最快！"
       ],
       "obstacle": {
         "q": "给负载电容 $C_L$ 充电必须流过顶部 PMOS 的导通电阻 $R_p$，为什么动态功耗公式 $P_{\\text{dyn}} = \\alpha C_L V_{\\text{DD}}^2 f$ 里居然连电阻 $R_p$ 的影子都没有？",
@@ -45,7 +45,7 @@
       "body": [
         "以最小反相器驱动自身时的延时 $\\tau$ 归一化，单级逻辑门延时为：",
         "$$d = g \\cdot h + p$$",
-        "其中 $g$ 为Logical Effort（反相器 $g=1$，二输入 NAND $g=4/3$，二输入 NOR $g=5/3$），$h = C_{\\text{out}}/C_{\\text{in}}$ 为电气扇出，$p$ 为本征寄生延时（反相器 $p \\approx 1$）。对总努力 $F = G B H$ 的 $N$ 级路径，**每级努力均等 $f_{\\text{opt}} = F^{1/N}$** 时总延时最小：$D_{\\min} = N F^{1/N} + \\sum p_i$。"
+        "其中 $g$ 为 Logical Effort（反相器 $g=1$，二输入 NAND $g=4/3$，二输入 NOR $g=5/3$），$h = C_{\\text{out}}/C_{\\text{in}}$ 为电气扇出，$p$ 为本征寄生延时（反相器 $p \\approx 1$）。对总努力 $F = G B H$ 的 $N$ 级路径，**每级努力均等 $f_{\\text{opt}} = F^{1/N}$** 时总延时最小：$D_{\\min} = N F^{1/N} + \\sum p_i$。"
       ],
       "worked_example": {
         "title": "例题 · 4 级反相器缓冲链驱动 H = 81 大负载",

@@ -2,7 +2,7 @@
 
 <!-- @node: analog.feedback-stability -->
 
-在前两章里，我们已经学会用单管Cascode（共源共栅）挤出 $70\text{ dB}$ 以上的开环电压增益，也学会用差分对把环境共模干扰拒之门外。读到这里，很多初学者会兴冲冲地把一只增益为 $A_0 = 3000$ 的差分放大器直接接进传感器链路，指望把 $0.1\text{ mV}$ 的输入精确放大成 $300\text{ mV}$。
+在前两章里，我们已经学会用单管 Cascode（共源共栅）挤出 $70\text{ dB}$ 以上的开环电压增益，也学会用差分对把环境共模干扰拒之门外。读到这里，很多初学者会兴冲冲地把一只增益为 $A_0 = 3000$ 的差分放大器直接接进传感器链路，指望把 $0.1\text{ mV}$ 的输入精确放大成 $300\text{ mV}$。
 
 遗憾的是，这颗开环放大器一旦流片上电，几乎立刻沦为废品：芯片从室温升到 $100^\circ\text{C}$，或者换一片慢工艺角（SS）晶圆，晶体管跨导 $g_m$ 与输出阻抗 $r_o$ 轻松漂移 $\pm 30\% \sim \pm 50\%$，你的增益可能瞬间跌到 $1600$ 或飙到 $4500$；更糟的是，输入只要偏离平衡点几毫伏，输出就会一头撞死在电源轨上。
 
@@ -58,7 +58,7 @@ $$\text{PM} = 180^\circ + \angle T(j\omega_u)$$
 
 假定两级总直流增益为 $A_0 = A_1 A_2 = 50 \times 40 = 2000$（$66\text{ dB}$）。在增益还没跌完这 $66\text{ dB}$ 之前，两个都在几兆赫兹以内的极点早已合力把相位踹到了 $-175^\circ$ 附近——一旦接成 $\beta = 1$ 单位反馈，相位裕度不到 $5^\circ$，上电即狂振！
 
-最笨的办法是在输出端硬挂一只几百皮法的巨型电容强压主极点，既浪费芯片面积又把带宽拖成蜗牛。1960 年代集成运放先驱发现了一个四两拨千斤的妙招：**在第二级高增益反相放大管的输入（节点 1）与输出（节点 2）之间，跨接一只仅几皮法的Miller 补偿电容 $C_c$**，如图 12 所示。
+最笨的办法是在输出端硬挂一只几百皮法的巨型电容强压主极点，既浪费芯片面积又把带宽拖成蜗牛。1960 年代集成运放先驱发现了一个四两拨千斤的妙招：**在第二级高增益反相放大管的输入（节点 1）与输出（节点 2）之间，跨接一只仅几皮法的 Miller 补偿电容 $C_c$**，如图 12 所示。
 
 @FIG12
 
@@ -67,12 +67,12 @@ $$\text{PM} = 180^\circ + \angle T(j\omega_u)$$
 > 直觉上“加电容应该让所有节点变慢”，为什么第二级极点反而变快了？分低频和高频两帧慢镜头看，谜底瞬间揭晓：
 > 1. **低频镜头（为什么 $f_{p1}$ 暴跌）**：第二级是一只增益为 $-g_{m2} R_2$ 的反相放大器。当节点 1 电压上升 $+\Delta v_1$ 时，节点 2 电压反向暴跌 $-(g_{m2} R_2)\Delta v_1$。跨在两点之间的电容 $C_c$ 两端承受的总压差高达 $(1 + g_{m2} R_2)\Delta v_1$！从第一级往外看，$C_c$ 抽取的充电电流被放大了 $(1 + g_{m2} R_2)$ 倍——仿佛并联了一只容量高达 $C_{\text{eq}} \approx g_{m2} R_2 C_c$ 的巨无霸电容（**Miller 倍增效应**）。于是主极点被狠狠压低到：
 > $$\omega_{p1} \approx \frac{1}{R_1 (g_{m2} R_2 C_c)}, \qquad \text{UGBW} = \frac{A_0 \omega_{p1}}{2\pi} \approx \frac{(g_{m1} R_1)(g_{m2} R_2)}{2\pi R_1 g_{m2} R_2 C_c} = \frac{g_{m1}}{2\pi C_c}$$
-> 看！$R_1$、$R_2$、$g_{m2}$ 全都在约分中干净利落地消掉了，单位增益带宽只由第一级跨导 $g_{m1}$ 和Miller 电容 $C_c$ 决定！
+> 看！$R_1$、$R_2$、$g_{m2}$ 全都在约分中干净利落地消掉了，单位增益带宽只由第一级跨导 $g_{m1}$ 和 Miller 电容 $C_c$ 决定！
 > 2. **高频镜头（为什么 $f_{p2}$ 反而飙升）**：当频率一路升高越过主极点、来到交越频率 $\omega_u$ 附近时，Miller 电容 $C_c$ 的容抗 $1/(\omega C_c)$ 已经变得很小，**近似于一根交流短路线，直接把第二级放大管 $M_2$ 的栅极和漏极绑在了一起**！我们在第 1 章学过：栅漏短接的 MOS 管就是一只“二极管连接管”，从漏极看进去的等效小信号电阻不再是高阻 $R_2$（几十 $\text{k}\Omega$），而是骤降为低阻 **$1/g_{m2}$**（仅百欧姆量级）！输出负载电容 $C_L$ 面对的驱动内阻从 $R_2$ 缩水成 $1/g_{m2}$，因此次极点非但没变慢，反而一飞冲天推高到了：
 > $$\omega_{p2} \approx \frac{g_{m2}}{C_L} \quad \left(\text{当 } C_c \gg C_1 \text{ 且 } C_L \gg C_1\right)$$
 > 这就是让无数初学者啧啧称奇的**Pole Splitting（极点分裂）**：一只小小 $C_c$，把原本挤在一团的两个极点一左一右强行劈开！
 
-### RHP Zero（RHP Zero）偷袭与Nulling Resistor $R_z$
+### RHP Zero 偷袭与 Nulling Resistor $R_z$
 
 Miller 电容虽然神勇，却附赠了一条暗道：在极高频率下，第一级输出的交流电流不仅驱动 $M_2$ 栅极产生正常反相电流 $-g_{m2} v_1$，还会**顺着电容 $C_c$ 直接前馈漏到输出端**，产生同相电流 $+s C_c v_1$。
 
@@ -80,18 +80,18 @@ Miller 电容虽然神勇，却附赠了一条暗道：在极高频率下，第�
 
 $$s C_c v_1 - g_{m2} v_1 = 0 \implies s_z = +\frac{g_{m2}}{C_c}$$
 
-注意这个致命的**正号**！它落在复平面右侧，叫做**RHP Zero（RHP Zero）**。普通左半平面零点（$1 + s/\omega_z$）在抬高增益斜率的同时贡献 $+90^\circ$ 超前正相移（帮我们稳住环路，就像第 2 卷 PLL 环路滤波器的串联电阻零点）；而RHP Zero（$1 - s/\omega_z$）幅频特性一模一样（把斜率抬平、推迟增益跌破 $0\text{ dB}$ 的时刻），相频却是反过来的 $\angle(1 - j\omega/\omega_z) = -\arctan(\omega/\omega_z)$——**既抬高高频增益又额外倒扣负相移**，双重恶化相位裕度！
+注意这个致命的**正号**！它落在复平面右侧，叫做**RHP Zero**。普通左半平面零点（$1 + s/\omega_z$）在抬高增益斜率的同时贡献 $+90^\circ$ 超前正相移（帮我们稳住环路，就像第 2 卷 PLL 环路滤波器的串联电阻零点）；而 RHP Zero（$1 - s/\omega_z$）幅频特性一模一样（把斜率抬平、推迟增益跌破 $0\text{ dB}$ 的时刻），相频却是反过来的 $\angle(1 - j\omega/\omega_z) = -\arctan(\omega/\omega_z)$——**既抬高高频增益又额外倒扣负相移**，双重恶化相位裕度！
 
-破敌之策异常简洁：在Miller 电容 $C_c$ 支路上串联一只**Nulling Resistor（调零电阻）$R_z$**。列写节点电流平衡方程，零点位置立即变为：
+破敌之策异常简洁：在 Miller 电容 $C_c$ 支路上串联一只**Nulling Resistor（调零电阻）$R_z$**。列写节点电流平衡方程，零点位置立即变为：
 
 $$s_z = \frac{1}{C_c \left(\frac{1}{g_{m2}} - R_z\right)}$$
 
-- 若选 **$R_z = \frac{1}{g_{m2}}$**：括号归零，$s_z \to \infty$，讨厌的前馈RHP Zero被直接轰到无穷远处彻底消灭！
+- 若选 **$R_z = \frac{1}{g_{m2}}$**：括号归零，$s_z \to \infty$，讨厌的前馈 RHP Zero 被直接轰到无穷远处彻底消灭！
 - 若选 **$R_z > \frac{1}{g_{m2}}$**（例如取 $R_z = \frac{1}{g_{m2}}\left(1 + \frac{C_L}{C_c}\right)$）：分母变负，零点翻身跳进**LHP（左半平面）**，甚至能精准对消次极点 $\omega_{p2}$，额外白赚 $15^\circ \sim 25^\circ$ 相位裕度！
 
-### 例题 3.1 · 两级 Miller Op-Amp的补偿电容与Nulling Resistor手算
+### 例题 3.1 · 两级 Miller Op-Amp 的补偿电容与 Nulling Resistor 手算
 
-设计一颗工作在 $V_{\text{DD}} = 1.2\text{ V}$、驱动片上电容负载 $C_L = 10.0\text{ pF}$ 的两级 Miller Op-Amp（教学手算模型，忽略寄生 $C_1$）。指标要求：单位增益负反馈（$\beta = 1$）下 $\text{UGBW} = 80.0\text{ MHz}$，相位裕度 $\text{PM} \ge 65^\circ$，且输出大信号压摆率 $\text{SR} \ge 50\text{ V}/\mu\text{s}$。试确定：(a) Miller 电容 $C_c$ 与第一级尾电流 $I_{\text{SS}}$、输入管跨导 $g_{m1}$；(b) 消除 RHP 零点后，为达 $\text{PM} \ge 65^\circ$ 所需的第二级跨导 $g_{m2}$ 与Nulling Resistor $R_z$；(c) 若漏装 $R_z$，相位裕度会被偷走多少度？
+设计一颗工作在 $V_{\text{DD}} = 1.2\text{ V}$、驱动片上电容负载 $C_L = 10.0\text{ pF}$ 的两级 Miller Op-Amp（教学手算模型，忽略寄生 $C_1$）。指标要求：单位增益负反馈（$\beta = 1$）下 $\text{UGBW} = 80.0\text{ MHz}$，相位裕度 $\text{PM} \ge 65^\circ$，且输出大信号压摆率 $\text{SR} \ge 50\text{ V}/\mu\text{s}$。试确定：(a) Miller 电容 $C_c$ 与第一级尾电流 $I_{\text{SS}}$、输入管跨导 $g_{m1}$；(b) 消除 RHP 零点后，为达 $\text{PM} \ge 65^\circ$ 所需的第二级跨导 $g_{m2}$ 与 Nulling Resistor $R_z$；(c) 若漏装 $R_z$，相位裕度会被偷走多少度？
 
 **解：**
 
@@ -107,7 +107,7 @@ $$g_{m1} = 2\pi \times 80.0\times 10^6 \times 2.0\times 10^{-12} = \mathbf{1.005
 
 对应跨导效率 $g_{m1}/I_{D1} = 1.005\text{ mS} / 60\ \mu\text{A} = 16.8\ \text{V}^{-1}$（中弱反型区，合情合理）。
 
-(b) 装上 $R_z = 1/g_{m2}$ 消除RHP Zero后，交越处相位裕度近似由次极点决定：
+(b) 装上 $R_z = 1/g_{m2}$ 消除 RHP Zero 后，交越处相位裕度近似由次极点决定：
 
 $$\text{PM} \approx 90^\circ - \arctan\!\left(\frac{\text{UGBW}}{f_{p2}}\right) \ge 65^\circ \implies \arctan\!\left(\frac{\text{UGBW}}{f_{p2}}\right) \le 25^\circ$$
 
@@ -115,21 +115,21 @@ $$\text{PM} \approx 90^\circ - \arctan\!\left(\frac{\text{UGBW}}{f_{p2}}\right) 
 
 $$g_{m2} \ge 2\pi \times 171.6\times 10^6 \times 10.0\times 10^{-12} = \mathbf{10.78\text{ mS}}$$
 
-取整选 **$g_{m2} = 11.0\text{ mS}$**（$f_{p2} = 175.1\text{ MHz}$，$\text{PM} = 90^\circ - \arctan(80/175.1) = \mathbf{65.5^\circ}$），对应Nulling Resistor：
+取整选 **$g_{m2} = 11.0\text{ mS}$**（$f_{p2} = 175.1\text{ MHz}$，$\text{PM} = 90^\circ - \arctan(80/175.1) = \mathbf{65.5^\circ}$），对应 Nulling Resistor：
 
 $$R_z = \frac{1}{g_{m2}} = \frac{1}{11.0\text{ mS}} = \mathbf{90.9\ \Omega}$$
 
-(c) 若忘记加 $R_z$，RHP Zero落在 $f_z = \frac{g_{m2}}{2\pi C_c} = \frac{11.0\text{ mS}}{2\pi \times 2.0\text{ pF}} = 875.4\text{ MHz}$，在 $80\text{ MHz}$ 交越处白白扣掉：
+(c) 若忘记加 $R_z$，RHP Zero 落在 $f_z = \frac{g_{m2}}{2\pi C_c} = \frac{11.0\text{ mS}}{2\pi \times 2.0\text{ pF}} = 875.4\text{ MHz}$，在 $80\text{ MHz}$ 交越处白白扣掉：
 
 $$\Delta\phi_{\text{RHP}} = -\arctan\!\left(\frac{80.0}{875.4}\right) \approx \mathbf{-5.2^\circ}$$
 
 直接把原本达标的 $65.5^\circ$ 拉低到 $60.3^\circ$；若在慢角高温下 $g_{m2}$ 再下滑 $25\%$，PM 将跌破 $55^\circ$！
 
-**工程点评：** 注意第二级跨导 $g_{m2} = 11.0\text{ mS}$ 几乎是第一级 $g_{m1} = 1.0\text{ mS}$ 的 **$11$ 倍**！这意味着两级 Miller Op-Amp的绝大部分静态电流都花在第二级“推负载把次极点踢出去”上。另外硅片上多晶硅电阻随工艺漂移 $\pm 20\%$，而 $1/g_{m2}$ 随温度漂移方向未必一致；实战中常把 $R_z$ 换成一只**偏置在深线性区的同种沟道 MOS 管**（其导通电阻 $R_{\text{on}}$ 天然跟踪 $1/g_{m2}$ 的 PVT 漂移！），实现全工艺角零点精准跟踪。
+**工程点评：** 注意第二级跨导 $g_{m2} = 11.0\text{ mS}$ 几乎是第一级 $g_{m1} = 1.0\text{ mS}$ 的 **$11$ 倍**！这意味着两级 Miller Op-Amp 的绝大部分静态电流都花在第二级“推负载把次极点踢出去”上。另外硅片上多晶硅电阻随工艺漂移 $\pm 20\%$，而 $1/g_{m2}$ 随温度漂移方向未必一致；实战中常把 $R_z$ 换成一只**偏置在深线性区的同种沟道 MOS 管**（其导通电阻 $R_{\text{on}}$ 天然跟踪 $1/g_{m2}$ 的 PVT 漂移！），实现全工艺角零点精准跟踪。
 
 <!-- @node: analog.ota-and-opamp -->
 
-## 3.3 OTA 与运算放大器：Folded-Cascode vs 两级 Miller怎么选？
+## 3.3 OTA 与运算放大器：Folded-Cascode vs 两级 Miller 怎么选？
 
 初学者阅读论文时常常困惑：为什么有的地方叫 **OTA（Operational Transconductance Amplifier，跨导运算放大器）**，有的地方叫 **Op-Amp（运算放大器）**？两者到底有什么本质区别？
 
@@ -143,13 +143,13 @@ $$\Delta\phi_{\text{RHP}} = -\arctan\!\left(\frac{80.0}{875.4}\right) \approx \m
 
 ### 1. Folded-Cascode OTA：为什么负载电容越大越稳？
 
-在第 1 章例题 1.3 里，Telescopic CascodeCascode 虽然能用单级拿到 $74\text{ dB}$ 高增益，但在同一条垂直支路上硬叠了 5 层晶体管（尾电流管 + 输入对 + NMOS Cascode + PMOS Cascode 负载），输入共模范围与输出摆幅被挤得喘不过气。
+在第 1 章例题 1.3 里，Telescopic Cascode 虽然能用单级拿到 $74\text{ dB}$ 高增益，但在同一条垂直支路上硬叠了 5 层晶体管（尾电流管 + 输入对 + NMOS Cascode + PMOS Cascode 负载），输入共模范围与输出摆幅被挤得喘不过气。
 
 **折叠式 Cascode** 的巧思是“借道折返”：让 NMOS 差分输入对管的漏极电流不再往上串接 NMOS，而是拐弯灌进上方偏置电流更大的 PMOS 共栅管源极，把信号电流**向下折叠**进高阻输出支路。它带来了两大绝活：
 1. **输入与输出支路解耦**：输入端只叠 2 层管子，允许极宽的输入共模范围（甚至用 PMOS 输入对直达地电位 GND）；输出端只叠 4 层管子，摆幅提升至 $V_{\text{DD}} - 4 V_{\text{ov}}$。
 2. **天然“自补偿”特性**：整颗 OTA 只有**输出端唯一一个高阻节点**（内部折叠节点阻抗约为 $1/g_{m,\text{cas}}$，极点远在数百兆赫兹至数 GHz 之外）。因此主极点就是输出节点本身：
    $$\omega_{p1} = \frac{1}{R_{\text{out}} C_L}, \qquad \text{UGBW} = \frac{G_m}{2\pi C_L}$$
-   注意分母里的 $C_L$！在两级 Miller Op-Amp中，$C_L$ 在次极点分母里（**$C_L$ 越大越容易振荡**）；而在单级Folded-Cascode OTA 中，$C_L$ 自己就是主补偿电容——**外部负载电容 $C_L$ 越大，交越带宽自动内缩，相位裕度反而越高、越稳定！**
+   注意分母里的 $C_L$！在两级 Miller Op-Amp 中，$C_L$ 在次极点分母里（**$C_L$ 越大越容易振荡**）；而在单级 Folded-Cascode OTA 中，$C_L$ 自己就是主补偿电容——**外部负载电容 $C_L$ 越大，交越带宽自动内缩，相位裕度反而越高、越稳定！**
 
 ### 2. 全差分放大器的隐形保镖：共模反馈（CMFB）
 
@@ -176,7 +176,7 @@ $$\Delta\phi_{\text{RHP}} = -\arctan\!\left(\frac{80.0}{875.4}\right) \approx \m
 
 ### 例题 3.2 · Folded-Cascode OTA 与两级运放在 $1.0\text{ V}$ 低压下的摆幅与功耗对决
 
-设先进工艺电源电压降至 $V_{\text{DD}} = 1.00\text{ V}$，所有饱和晶体管均要求保留最小过驱动及裕量 $V_{\text{dsat}} = 0.16\text{ V}$，负载电容 $C_L = 8.0\text{ pF}$，目标单位增益带宽 $\text{UGBW} = 100\text{ MHz}$。(a) 对比单级折叠式 Cascode OTA 与两级 Miller Op-Amp的全差分峰峰值最大不失真输出摆幅；(b) 求Folded-Cascode OTA 所需的输入跨导 $g_{m1}$。
+设先进工艺电源电压降至 $V_{\text{DD}} = 1.00\text{ V}$，所有饱和晶体管均要求保留最小过驱动及裕量 $V_{\text{dsat}} = 0.16\text{ V}$，负载电容 $C_L = 8.0\text{ pF}$，目标单位增益带宽 $\text{UGBW} = 100\text{ MHz}$。(a) 对比单级折叠式 Cascode OTA 与两级 Miller Op-Amp 的全差分峰峰值最大不失真输出摆幅；(b) 求 Folded-Cascode OTA 所需的输入跨导 $g_{m1}$。
 
 **解：**
 
@@ -190,25 +190,25 @@ $$\Delta\phi_{\text{RHP}} = -\arctan\!\left(\frac{80.0}{875.4}\right) \approx \m
 
 $$g_{m1} = 2\pi \times 100\times 10^6 \times 8.0\times 10^{-12} = \mathbf{5.03\text{ mS}}$$
 
-**工程点评：** 这道算例一针见血地说明了低压时代的选型铁律：在 $1.0\text{ V}$ 电源下，两级运放能给出几乎翻倍的满量程信号摆幅（$1.36\text{ V}_{\text{pp}}$ vs $0.72\text{ V}_{\text{pp}}$），而信号摆幅翻倍意味着信噪比直接白赚 **$+6\text{ dB}$**！相反，若输入后级是摆幅只需 $0.5\text{ V}_{\text{pp}}$ 的超高速流水线残差级，Folded-Cascode OTA 免掉Miller 电容、结构干净紧凑，速度上限更高。
+**工程点评：** 这道算例一针见血地说明了低压时代的选型铁律：在 $1.0\text{ V}$ 电源下，两级运放能给出几乎翻倍的满量程信号摆幅（$1.36\text{ V}_{\text{pp}}$ vs $0.72\text{ V}_{\text{pp}}$），而信号摆幅翻倍意味着信噪比直接白赚 **$+6\text{ dB}$**！相反，若输入后级是摆幅只需 $0.5\text{ V}_{\text{pp}}$ 的超高速流水线残差级，Folded-Cascode OTA 免掉 Miller 电容、结构干净紧凑，速度上限更高。
 
 ## 3.4 本章小结与梯度练习
 
 - **负反馈契约**：闭环增益 $A_{\text{cl}} = \frac{A}{1+A\beta} \approx \frac{1}{\beta}$，增益误差约为 $\frac{1}{|T|}$；稳定性必须在断开环路的 $T(j\omega)$ 上核查，确保最差角 $\text{PM} \ge 60^\circ$。
-- **米勒极点分裂**：跨接 $C_c$ 借密勒倍增将主极点压低（$\text{UGBW} \approx g_{m1}/(2\pi C_c)$），并在高频将第二级栅漏短接成 $1/g_{m2}$ 低阻把次极点推高至 $g_{m2}/(2\pi C_L)$；串联 $R_z = 1/g_{m2}$ 消除前馈RHP Zero。
-- **拓扑与 CMFB**：单级折叠 OTA 由 $C_L$ 自补偿（$C_L$ 越大越稳），两级 Miller Op-Amp摆幅高达 $V_{\text{DD}} - 2V_{\text{ov}}$（$C_L$ 越大越险）；一切全差分高阻输出级必须配备独立稳定的共模反馈（CMFB）。
+- **米勒极点分裂**：跨接 $C_c$ 借密勒倍增将主极点压低（$\text{UGBW} \approx g_{m1}/(2\pi C_c)$），并在高频将第二级栅漏短接成 $1/g_{m2}$ 低阻把次极点推高至 $g_{m2}/(2\pi C_L)$；串联 $R_z = 1/g_{m2}$ 消除前馈 RHP Zero。
+- **拓扑与 CMFB**：单级折叠 OTA 由 $C_L$ 自补偿（$C_L$ 越大越稳），两级 Miller Op-Amp 摆幅高达 $V_{\text{DD}} - 2V_{\text{ov}}$（$C_L$ 越大越险）；一切全差分高阻输出级必须配备独立稳定的共模反馈（CMFB）。
 
 ### 练习
 
 **3.1（直觉：闭环增益精度）** 某开关电容放大器目标闭环增益为 $1/\beta = 4.000$，要求由开环增益有限引起的闭环静态增益误差不超过 $0.1\%$。开环直流电压增益 $A_0$ 至少需要多少 dB？
 
-**3.2（直觉：谁怕大电容负载？）** 实验室测试台上，工程师误把输出探头从 $1\text{ pF}$ 有源探头换成了 $15\text{ pF}$ 普通无源探头。请问：单级折叠式 Cascode OTA 和两级 Miller补偿运放中，哪一颗会出现剧烈阶跃振铃甚至起振？为什么？
+**3.2（直觉：谁怕大电容负载？）** 实验室测试台上，工程师误把输出探头从 $1\text{ pF}$ 有源探头换成了 $15\text{ pF}$ 普通无源探头。请问：单级折叠式 Cascode OTA 和两级 Miller 补偿运放中，哪一颗会出现剧烈阶跃振铃甚至起振？为什么？
 
-**3.3（直觉：全差分缺 CMFB 的症状）** 某全差分Folded-Cascode OTA 原理图左右严格对称，但忘记连接 CMFB 控制线（顶部 PMOS 电流源栅极改接固定偏置镜像）。流片后芯片输出端最可能测到什么现象？
+**3.3（直觉：全差分缺 CMFB 的症状）** 某全差分 Folded-Cascode OTA 原理图左右严格对称，但忘记连接 CMFB 控制线（顶部 PMOS 电流源栅极改接固定偏置镜像）。流片后芯片输出端最可能测到什么现象？
 
-**3.4（数值计算：米勒补偿参数设计）** 两级 Miller Op-Amp给定 $g_{m1} = 1.5\text{ mS}$，$C_c = 3.0\text{ pF}$，负载 $C_L = 12.0\text{ pF}$，尾电流 $I_{\text{SS}} = 180\ \mu\text{A}$。求：(a) 单位增益带宽 $\text{UGBW}$ 与大信号压摆率 $\text{SR}$；(b) 采用 $R_z = 1/g_{m2}$ 消零后，若要求单位反馈下 $\text{PM} = 63.4^\circ$（提示：$\tan 26.6^\circ \approx 0.50$），求所需的 $g_{m2}$ 与 $R_z$。
+**3.4（数值计算：米勒补偿参数设计）** 两级 Miller Op-Amp 给定 $g_{m1} = 1.5\text{ mS}$，$C_c = 3.0\text{ pF}$，负载 $C_L = 12.0\text{ pF}$，尾电流 $I_{\text{SS}} = 180\ \mu\text{A}$。求：(a) 单位增益带宽 $\text{UGBW}$ 与大信号压摆率 $\text{SR}$；(b) 采用 $R_z = 1/g_{m2}$ 消零后，若要求单位反馈下 $\text{PM} = 63.4^\circ$（提示：$\tan 26.6^\circ \approx 0.50$），求所需的 $g_{m2}$ 与 $R_z$。
 
-**3.5（数值计算：调大 $R_z$ 造左半平面零点对消次极点）** 在习题 3.4 的参数（$C_c = 3.0\text{ pF}, C_L = 12.0\text{ pF}, g_{m2} = 12.0\text{ mS}$）下，若故意增大Nulling Resistor使生成的**左半平面零点**恰好对消次极点 $\omega_{p2} = g_{m2}/C_L$，此时 $R_z$ 应取多少欧姆？
+**3.5（数值计算：调大 $R_z$ 造左半平面零点对消次极点）** 在习题 3.4 的参数（$C_c = 3.0\text{ pF}, C_L = 12.0\text{ pF}, g_{m2} = 12.0\text{ mS}$）下，若故意增大 Nulling Resistor 使生成的**左半平面零点**恰好对消次极点 $\omega_{p2} = g_{m2}/C_L$，此时 $R_z$ 应取多少欧姆？
 
 **3.6（实验排障：阶跃响应的前快后慢“双斜率拖尾”）** 一颗采用调大 $R_z$ 产生左半平面零点补偿的两级运放，STB 仿真显示相位裕度高达 $72^\circ$；然而跑瞬态阶跃建立仿真时，输出先迅速冲到目标值的 $98\%$，随后剩下的 $2\%$ 却像蜗牛一样拖了上百纳秒才爬完（Doublet 极零偶极子拖尾）。请解释原因并给出工程对策。
 
@@ -216,7 +216,7 @@ $$g_{m1} = 2\pi \times 100\times 10^6 \times 8.0\times 10^{-12} = \mathbf{5.03\t
 
 3.1 闭环相对误差 $\approx \frac{1}{1 + A_0 \beta} \le 0.001 \implies A_0 \beta \ge 999$。因 $\beta = 0.25$，故 $A_0 \ge 3996\text{ V/V}$，换算成对数至少需要 $20\log_{10}(3996) \approx \mathbf{72.0\text{ dB}}$。
 
-3.2 **两级 Miller Op-Amp**会剧烈振铃或起振。因为两级运放的 $\text{UGBW} \approx g_{m1}/(2\pi C_c)$ 不变，而负载暴增使次极点 $f_{p2} = g_{m2}/(2\pi C_L)$ 剧烈内缩逼近甚至跌破 $\text{UGBW}$，吞噬相位裕度；反观单级Folded-Cascode OTA 的主极点就在输出端，$C_L$ 增大使 $\text{UGBW} = g_{m1}/(2\pi C_L)$ 同比例内缩，离高频内部极点更远，反而**更加稳定**。
+3.2 **两级 Miller Op-Amp**会剧烈振铃或起振。因为两级运放的 $\text{UGBW} \approx g_{m1}/(2\pi C_c)$ 不变，而负载暴增使次极点 $f_{p2} = g_{m2}/(2\pi C_L)$ 剧烈内缩逼近甚至跌破 $\text{UGBW}$，吞噬相位裕度；反观单级 Folded-Cascode OTA 的主极点就在输出端，$C_L$ 增大使 $\text{UGBW} = g_{m1}/(2\pi C_L)$ 同比例内缩，离高频内部极点更远，反而**更加稳定**。
 
 3.3 上下高阻恒流源任何微小工艺/温度电流失配 $\Delta I$ 乘以数 $\text{M}\Omega$ 输出阻抗后，都会把两路输出共模电位同时推向 $V_{\text{DD}}$ 或 GND 饱和撞轨，导致差模小信号增益几乎跌为零。
 

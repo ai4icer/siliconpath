@@ -8,7 +8,7 @@
     "model": "边沿触发 DFF 在时钟有效沿锁存 $D$ 端逻辑值输出至 $Q$ 端，实现同步状态记忆与时间域离散化。PLL 中的鉴频鉴相器（PFD）就是两只复位反馈的触发器；TDC 末尾则用一排并行 DFF 给延迟链拍快照。",
     "example": "把一只 DFF 的反相输出 $\\overline{Q}$ 接回自身 $D$ 端，每来两个输入上升沿输出翻转一次，就得到了最简二分频器（÷2）。",
     "misconception": "把“电平敏感锁存器（Latch）”和“边沿触发器（DFF）”混淆——锁存器透明期内输入波动会直接透传过去。",
-    "where_it_bites": "分频器、PFD、TDC 采样排与DLF的寄存器全靠它稳健工作。",
+    "where_it_bites": "分频器、PFD、TDC 采样排与 DLF 的寄存器全靠它稳健工作。",
     "quiz": {
       "type": "mcq",
       "prompt": "将理想上升沿 D 触发器的反相输出 $\\overline{Q}$ 直接连回输入端 $D$，输出 $Q$ 的频率等于输入时钟频率的多少？",
@@ -75,12 +75,12 @@
     "minutes": 6,
     "intuition": "硬件里没有“无限精度小数”，只有整数比特和约定好的小数点位置。比特位宽留少了就会四舍五入卡顿，留多了白烧面积功耗。",
     "model": "定点数格式 `Qm.n` 表示 $m$ 位整数与 $n$ 位小数，最小分辨率（量化步长）为 $2^{-n}$。截断或舍入都会引入量化噪声，反馈环路中位宽不足还可能触发周期性**极限环振荡（Limit Cycle）**。",
-    "example": "ADPLL 的DLF若把积分累加器小数位宽截得太粗，稳态时 DCO 控制字会在相邻两码间来回蹦跳，长出离散杂散。",
+    "example": "ADPLL 的 DLF 若把积分累加器小数位宽截得太粗，稳态时 DCO 控制字会在相邻两码间来回蹦跳，长出离散杂散。",
     "misconception": "在 MATLAB/Python 浮点仿真里跑出完美指标就以为大功告成，流片前没验证定点截断与溢出保护。",
     "where_it_bites": "DLF 滤波系数、分数分频累加器（常见 24–32 bit）和校准查找表全部依赖精细的定点位宽预算。",
     "quiz": {
       "type": "mcq",
-      "prompt": "在ADPLL 的DLF（Digital Loop Filter）中，若积分路径的小数位宽留得过窄，最容易引发什么问题？",
+      "prompt": "在 ADPLL 的 DLF（Digital Loop Filter）中，若积分路径的小数位宽留得过窄，最容易引发什么问题？",
       "options": [
         "晶振频率改变",
         "数字极限环杂散（控制字在相邻码值间周期性来回跳变）",
@@ -103,7 +103,7 @@
     "where_it_bites": "理解 TDC 量化噪声与 DCO 步进抖动，完全可以复用 ADC/DAC 的量化与 DNL/INL 思路。",
     "quiz": {
       "type": "mcq",
-      "prompt": "在ADPLL里，下面哪一组类比最准确？",
+      "prompt": "在 ADPLL 里，下面哪一组类比最准确？",
       "options": [
         "TDC 类似时间域 ADC，DCO 类似频率域 DAC",
         "TDC 类似模拟电容，DCO 类似电阻",
@@ -123,7 +123,7 @@
     "model": "同步路径不违例的两个铁律：① 建立约束：$T_{\\text{clk}} + t_{\\text{skew}} \\ge t_{cq} + t_{\\text{comb,max}} + t_{\\text{su}}$；② 保持约束：$t_{cq} + t_{\\text{comb,min}} \\ge t_h + t_{\\text{skew}}$。",
     "example": "降频能救建立违例（把 $T_{\\text{clk}}$ 拉长），却**永远救不了保持违例**——因为保持时间与时钟周期无关，只能靠插延迟或修时钟偏斜解决！",
     "misconception": "以为遇到任何时序报错，把时钟跑慢一点就能通过测试。",
-    "where_it_bites": "高速分频器、DLF与 TDC 采样排必须同时卡死 Setup 和 Hold。",
+    "where_it_bites": "高速分频器、DLF 与 TDC 采样排必须同时卡死 Setup 和 Hold。",
     "quiz": {
       "type": "mcq",
       "prompt": "芯片测试发现某条数字路径出现**保持时间违例（Hold Violation）**，降低系统时钟频率能否修复它？",
@@ -166,7 +166,7 @@
     "title_en": "Clock Skew",
     "minutes": 5,
     "intuition": "同一支乐队看指挥打拍子，如果坐在后排的乐手总比前排晚听到半拍，大家合奏就会错乱——芯片里时钟抵达不同触发器的时间差就是偏斜。",
-    "model": "时钟偏斜 $t_{\\text{skew}} = t_{\\text{clk,capture}} - t_{\\text{clk,launch}}$。它来自金属走线长度/寄生 RC 不等、缓冲器驱动失配与局部电源压降（IR Drop）。在多相时钟与TI-ADC 中，周期性偏斜直接转化成相位误差或杂散。",
+    "model": "时钟偏斜 $t_{\\text{skew}} = t_{\\text{clk,capture}} - t_{\\text{clk,launch}}$。它来自金属走线长度/寄生 RC 不等、缓冲器驱动失配与局部电源压降（IR Drop）。在多相时钟与 TI-ADC 中，周期性偏斜直接转化成相位误差或杂散。",
     "example": "在 2.4 GHz 多相本振或 20 GHz ILFD 中，哪怕 2 ps 的静态偏斜就相当于 $1.7^\\circ \\sim 14.4^\\circ$ 的相位偏差！",
     "misconception": "只追求低随机抖动（Jitter），忘了确定性的静态偏斜（Skew）同样会吃干抹净时序余量。",
     "where_it_bites": "高速时钟树、多通道交织 ADC 和正交本振分配网络必须靠对称 H 树布线与校准来控偏斜。",
@@ -235,10 +235,10 @@
     "title_en": "Device Mismatch",
     "minutes": 6,
     "intuition": "就算用同一把模具在同一块硅片上挨着刻出两只“一模一样”的晶体管，放大到原子尺度看，掺杂原子个数仍会随机差几颗。",
-    "model": "Pelgrom 定律指出相邻器件随机失配标准差与面积平方根成反比：$\\sigma(\\Delta V_{\\text{th}}) = \\frac{A_{V_{\\text{th}}}}{\\sqrt{W L}}$。面积增大 4 倍，失配标准差才减半。通常用Monte Carlo仿真评估良率与 $C_{pk}$。",
+    "model": "Pelgrom 定律指出相邻器件随机失配标准差与面积平方根成反比：$\\sigma(\\Delta V_{\\text{th}}) = \\frac{A_{V_{\\text{th}}}}{\\sqrt{W L}}$。面积增大 4 倍，失配标准差才减半。通常用 Monte Carlo 仿真评估良率与 $C_{pk}$。",
     "example": "电荷泵电流镜若尺寸太小，UP/DN 随机失配可达 5%–10%，在小数分频 PLL 中直接导致严重的噪声折叠与杂散。",
-    "misconception": "以为“只要两只管子画在同一角、尺寸相同，仿真就绝对对称”。普通角仿真不含随机局部失配，必须跑Monte Carlo才能看见。",
-    "where_it_bites": "匹配对共质心版图、加Dummy 管、电荷泵校准与 DAC 单元尺寸下限全由 Pelgrom 定律主导。",
+    "misconception": "以为“只要两只管子画在同一角、尺寸相同，仿真就绝对对称”。普通角仿真不含随机局部失配，必须跑 Monte Carlo 才能看见。",
+    "where_it_bites": "匹配对共质心版图、加 Dummy 管、电荷泵校准与 DAC 单元尺寸下限全由 Pelgrom 定律主导。",
     "quiz": {
       "type": "numeric",
       "prompt": "按 Pelgrom 定律，为了把两只匹配晶体管的阈值失配标准差 $\\sigma(\\Delta V_{\\text{th}})$ 减小到原来的 **1/2**，器件栅极面积 $WL$ 必须增大为原来的多少倍？",
@@ -276,7 +276,7 @@
     "model": "长互连金属存在串联电阻 $R_s$（消耗功率与电压降 IR Drop）、对地/线间耦合电容 $C_p$（拖慢边沿、拉偏谐振频率）和寄生电感 $L_p$。GHz 级 RF 与高速时钟必须靠 PEX 寄生提取后做后仿（Post-Sim）闭环。",
     "example": "在 2.4 GHz LC-VCO 里，哪怕多出 0.2 pF 的走线寄生电容，就会把标称 4.4 pF 谐振腔中心频率拉偏约 $-2.2\\%$（$-53\\text{ MHz}$），直接吞掉大半调谐裕量。",
     "misconception": "原理图前仿指标擦边通过就以为流片稳妥——实际经版图寄生提取后，频偏、带宽与相位裕度往往退化 10%–30%。",
-    "where_it_bites": "VCO 槽路对称布线、屏蔽差分时钟、缩短关键路径与匹配Guard Ring都是模拟版图的核心功夫。",
+    "where_it_bites": "VCO 槽路对称布线、屏蔽差分时钟、缩短关键路径与匹配 Guard Ring 都是模拟版图的核心功夫。",
     "quiz": {
       "type": "mcq",
       "prompt": "为什么射频 LC-VCO 与高精度模拟模块在流片前必须执行寄生参数提取（PEX）并重跑后仿真？",

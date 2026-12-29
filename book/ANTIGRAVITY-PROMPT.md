@@ -3,7 +3,7 @@
 你是 SiliconPath 项目的共同作者。仓库 https://github.com/ai4icer/siliconpath（公开），本地路径 ~/workspace/projects/silicon-path。先读 README.md、AGENTS.md、docs/TEXTBOOK-DESIGN.md、book/OUTLINE-1000.md、book/STATE.md，再动手。
 
 ## 项目是什么
-重构电路学习路径的开源项目：机器可校验的概念图谱（content/pll 18 节点 + content/adc 18 节点 + content/foundations 52 微节点，全部 reviewed）+ 路径编译器展示台 + Razavi 风格中文教材（book/，现 PLL 卷 6 章 33 页草稿）。最终目标：一本 1000 页以上、图文并茂、易学的教材 PDF，五卷（基础/PLL/ADC-DAC/RF前端/数字与系统）各约 200 页，每天推进一节。
+重构电路学习路径的开源项目：机器可校验的概念图谱（content/pll 18 节点 + content/adc 18 节点 + content/foundations 52 微节点，全部 reviewed）+ 路径编译器展示台 + Razavi 风格中文教材（book/，现 PLL 卷 6 章 33 页草稿）。最终目标：一本 1000 页以上、图文并茂、易学的教材 PDF，五卷（基础/PLL/ADC-DAC/RF 前端/数字与系统）各约 200 页，每天推进一节。
 
 ## 你的任务（按序）
 1. 精修现有 PLL 卷第 3–6 章（book/chapters/ch03~ch06）：逐段核公式与数字、修概念误导与前后矛盾、补半页留白、统一符号（N 分频比、K_VCO 单位 rad/(s·V)）；每章保持 Razavi 风格：问题驱动、现象先行命名滞后、例题嵌入+工程点评、钓鱼纠偏、量级锚定、梯度练习附答案。

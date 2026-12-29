@@ -221,7 +221,7 @@ $ R_( "out" ) = r_("o1") + r_("o2") + g_("m2") r_("o2") r_("o1") approx g_("m2")
 #set text(size: 10.2pt)
 #block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 1.3 · 一层 Cascode 能把增益拔高多少 dB？]]
 
-若Telescopic CascodeCascode 的 $M_1$ 与 $M_2$ 参数完全相同（$g_m = 2.00 "mS" , r_o = 50.0 "kΩ"$），求 NMOS 支路输出电阻 $R_( "out,cas" )$；若顶部配同样阻抗的 PMOS Cascode 有源负载，求理论电压增益 $|A_v|$。
+若 Telescopic Cascode 的 $M_1$ 与 $M_2$ 参数完全相同（$g_m = 2.00 "mS" , r_o = 50.0 "kΩ"$），求 NMOS 支路输出电阻 $R_( "out,cas" )$；若顶部配同样阻抗的 PMOS Cascode 有源负载，求理论电压增益 $|A_v|$。
 
 *解：*
 
@@ -245,11 +245,11 @@ $ |A_(v, "cas" )| approx g_("m1") dot frac(R_( "out,cas" ), 2) = 2.00 "mS" times
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 1.4 共栅极与Source Follower：三大单级拓扑全家福
+== 1.4 共栅极与 Source Follower：三大单级拓扑全家福
 
 MOS 管有栅、源、漏三个信号端。轮流把其中一端交流接地，我们就得到了单级放大的完整家族：
 
-- *共栅放大器（CG）*：栅极接直流偏置（交流地），信号从*源极*灌入、从漏极流出。它输入阻抗很低（约 $1\/g_m$），天然适合做高速电流缓冲器或射频低噪声放大器的 $50 Omega$ 阻抗匹配端，而且因为栅极静止，几乎消除了讨厌的Miller 电容倍增效应。
+- *共栅放大器（CG）*：栅极接直流偏置（交流地），信号从*源极*灌入、从漏极流出。它输入阻抗很低（约 $1\/g_m$），天然适合做高速电流缓冲器或射频低噪声放大器的 $50 Omega$ 阻抗匹配端，而且因为栅极静止，几乎消除了讨厌的 Miller 电容倍增效应。
 - *Source Follower（SF / 共漏 CD）*：漏极接电源（交流地），信号从栅极进、从*源极*出。它电压增益略低于 $1$，却拥有无穷大直流输入阻抗和极低的输出阻抗（约 $1\/g_m$），是驱动大电容负载或片外引脚的绝佳“缓冲垫”。
 
 #block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
@@ -263,9 +263,9 @@ MOS 管有栅、源、漏三个信号端。轮流把其中一端交流接地，�
 
 #block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
 #set text(size: 10.2pt)
-#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 1.4 · 为什么Source Follower的增益总是到不了 $1.00$？]]
+#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 1.4 · 为什么 Source Follower 的增益总是到不了 $1.00$？]]
 
-用我们的参考 NMOS（$g_m = 2.00 "mS" , r_o = 50.0 "kΩ"$）搭一只Source Follower，设衬底体效应比例 $chi = g_("mb") \/ g_m = 0.20$。求空载电压增益、输出电阻 $R_( "out,sf" )$ 以及接入 $R_L = 5.0 "kΩ"$ 负载后的实际增益。
+用我们的参考 NMOS（$g_m = 2.00 "mS" , r_o = 50.0 "kΩ"$）搭一只 Source Follower，设衬底体效应比例 $chi = g_("mb") \/ g_m = 0.20$。求空载电压增益、输出电阻 $R_( "out,sf" )$ 以及接入 $R_L = 5.0 "kΩ"$ 负载后的实际增益。
 
 *解：*
 
@@ -279,7 +279,7 @@ $ R_( "out,sf" ) = frac(1, g_m (1 + chi ) + 1\/r_o) = frac(1, 2.40 "mS" + 0.02 "
 
 $ A_(v, "load" ) = frac(g_m (R_L || r_o), 1 + g_m (1 + chi )(R_L || r_o)) = frac(9.09, 1 + 10.91) = 0.763 $
 
-*工程点评：* 哪怕完全空载，体效应也会把 NMOS Source Follower的增益钉死在 $0.83$ 左右，而且随着输入共模上升，非线性阈值变化还会悄悄注入二次谐波失真。若工艺提供深 N 阱（Deep N-Well）或使用独立 N 阱 PMOS Source Follower，把源极与体端短接即可根治体效应。
+*工程点评：* 哪怕完全空载，体效应也会把 NMOS Source Follower 的增益钉死在 $0.83$ 左右，而且随着输入共模上升，非线性阈值变化还会悄悄注入二次谐波失真。若工艺提供深 N 阱（Deep N-Well）或使用独立 N 阱 PMOS Source Follower，把源极与体端短接即可根治体效应。
 ]
 
 
@@ -707,7 +707,7 @@ $ "CMRR" = | frac(A_(v,"dm","se"), A_(v,"cm")) | = frac(2.5, 0.05) = 50 $
 $ "CMRR" _( "dB" ) = 20 log _(10)(50) approx 34 "dB" $
 
 ==== 工程点评
-34 dB 的 CMRR 在精密模拟系统中是无法令人满意的。这意味着如果输入端出现 $100 "mV"$ 的共模噪声，输出端就会产生 $5 "mV"$ 的波动，与差模信号发生严重混叠。欲提高 CMRR，必须增大 $R_("tail")$。在不牺牲压摆幅度的情况下，最有效的工程手段是采用Cascode（共源共栅）电流源作为尾部偏置，将尾阻抗提升数倍至数十倍。
+34 dB 的 CMRR 在精密模拟系统中是无法令人满意的。这意味着如果输入端出现 $100 "mV"$ 的共模噪声，输出端就会产生 $5 "mV"$ 的波动，与差模信号发生严重混叠。欲提高 CMRR，必须增大 $R_("tail")$。在不牺牲压摆幅度的情况下，最有效的工程手段是采用 Cascode（共源共栅）电流源作为尾部偏置，将尾阻抗提升数倍至数十倍。
 
 ]
 
@@ -870,7 +870,7 @@ $ omega _(p,"mirror") approx frac(g_("m3"), C_("GS3") + C_("GS4") + C_("DB1") + 
 
 在模拟集成电路中，噪声无法用确定性的时域波形描述，其瞬时值不可预测。我们转而采用统计学参数——功率谱密度（Power Spectral Density, PSD）来定量表征其在单位频率带宽内的平均功率。
 
-=== 2.5.1 电阻与MOS管的热噪声
+=== 2.5.1 电阻与 MOS 管的热噪声
 
 热噪声源于处于热平衡状态下的载流子的布朗运动。对于一个阻值为 $R$ 的理想物理电阻，根据奈奎斯特理论，其在开路两端产生的单边热噪声电压功率谱密度为：
 
@@ -882,17 +882,17 @@ $ S_(i,R)(f) = frac(4 k T, R) quad ( "A" ^2\/ "Hz" ) $
 
 值得注意的是，该谱密度在极宽的频带内（直至太赫兹量级）均呈现平坦分布，工程上称之为“白噪声”。
 
-在饱和区工作的MOS管中，反型沟道本质上是一段电导受栅源电压调控的非均匀电阻。将整个沟道沿源漏方向积分，并在漏端收集其热起伏电流，可将MOS管的沟道热噪声等效为连接在漏源之间的一个随机电流源，其功率谱密度表示为：
+在饱和区工作的 MOS 管中，反型沟道本质上是一段电导受栅源电压调控的非均匀电阻。将整个沟道沿源漏方向积分，并在漏端收集其热起伏电流，可将 MOS 管的沟道热噪声等效为连接在漏源之间的一个随机电流源，其功率谱密度表示为：
 
 $ S_(i, "MOS" )(f) = 4 k T gamma g_m quad ( "A" ^2\/ "Hz" ) $
 
 在此表达式中，$g_m$ 为器件的跨导，而 $gamma$ 是与工艺相关的无量纲过剩噪声系数。对于长沟道器件，在饱和区积分推导出的理论值为 $gamma = 2\/3$；而在深亚微米器件中，由于速度饱和效应以及热载流子效应，$gamma$ 的实际测量值可能会上升至 $1$ 甚至更高。在本教程的教学体系中，如无特殊说明，均采用长沟道经典假设 $gamma = 2\/3$。
 
-MOS管还存在由栅极多晶硅本征电阻引入的栅电阻热噪声，以及衬底体电阻噪声。在深亚微米低噪声放大器的设计中，通常通过合理的晶体管版图叉指化（fingering）技术，将栅电阻减小至远小于沟道等效热噪声阻抗的程度，因而在初级核心架构分析中，沟道热噪声 $4 k T gamma g_m$ 占据主导地位。
+MOS 管还存在由栅极多晶硅本征电阻引入的栅电阻热噪声，以及衬底体电阻噪声。在深亚微米低噪声放大器的设计中，通常通过合理的晶体管版图叉指化（fingering）技术，将栅电阻减小至远小于沟道等效热噪声阻抗的程度，因而在初级核心架构分析中，沟道热噪声 $4 k T gamma g_m$ 占据主导地位。
 
 === 2.5.2 闪烁噪声（$1\/f$ 噪声）
 
-当我们将频谱分析仪的起始频率调低至数十赫兹时，会观察到MOS管漏极电流噪声谱急剧翘尾。这种低频噪声的主要来源是硅与二氧化硅界面处存在的未饱和悬挂键（界面态陷阱）。载流子在反型层沟道中运动时，会被这些界面陷阱随机捕获并在一定延迟后释放，引起表面载流子浓度和表面势能的局部随机起伏。
+当我们将频谱分析仪的起始频率调低至数十赫兹时，会观察到 MOS 管漏极电流噪声谱急剧翘尾。这种低频噪声的主要来源是硅与二氧化硅界面处存在的未饱和悬挂键（界面态陷阱）。载流子在反型层沟道中运动时，会被这些界面陷阱随机捕获并在一定延迟后释放，引起表面载流子浓度和表面势能的局部随机起伏。
 
 #block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
   #figure(
@@ -907,9 +907,9 @@ MOS管还存在由栅极多晶硅本征电阻引入的栅电阻热噪声，以�
 
 $ S_(v,1\/f)(f) = frac(K, C_("ox")"WL") dot frac(1, f) $
 
-式中，$K$ 是取决于工艺和器件类型的工艺常数，$C_("ox")$ 为单位面积栅氧化层电容，$W$ 与 $L$ 分别为MOS管的沟道宽度与长度。由上式可提炼出两个至关重要的物理定性结论：
+式中，$K$ 是取决于工艺和器件类型的工艺常数，$C_("ox")$ 为单位面积栅氧化层电容，$W$ 与 $L$ 分别为 MOS 管的沟道宽度与长度。由上式可提炼出两个至关重要的物理定性结论：
 1. *几何尺寸依赖性*：$1\/f$ 噪声与晶体管的栅极面积 $"WL"$ 成反比。若要压制基带电路（如运算放大器输入级、音频处理链路）的低频噪声，最直接的手段是成比例放大器件的长和宽，通过统计平均作用抹平微观界面态的随机涨落。
-2. *极性差异*：在绝大多数互补MOS工艺中，PMOS管的闪烁噪声显著低于同尺寸的NMOS管（通常低一到两个数量级）。其物理原因在于，PMOS的空穴导电沟道属于埋沟道或离 $"Si-SiO" _2$ 界面较远，空穴受表面缺陷陷阱的捕获概率远低于贴近界面运动的NMOS电子。因此，低频低噪前置放大器的输入管通常优先选择PMOS。
+2. *极性差异*：在绝大多数互补 MOS 工艺中，PMOS 管的闪烁噪声显著低于同尺寸的 NMOS 管（通常低一到两个数量级）。其物理原因在于，PMOS 的空穴导电沟道属于埋沟道或离 $"Si-SiO" _2$ 界面较远，空穴受表面缺陷陷阱的捕获概率远低于贴近界面运动的 NMOS 电子。因此，低频低噪前置放大器的输入管通常优先选择 PMOS。
 
 如图 9 所示，闪烁噪声谱线以 $-10 "dB/dec"$ 的斜率下降，直至与白噪声基底相交，该交点对应的频率被称为“$1\/f$ 拐角频率”（$1\/f$ corner frequency, $f_c$）。在 $f > f_c$ 的区域，白噪声（热噪声）成为限制系统性能的核心因素。
 
@@ -941,11 +941,11 @@ $ f_n = frac( pi , 2) f_(-3 "dB" ) approx 1.57 f_(-3 "dB" ) $
 
 输入等效噪声是一个纯理论构想：假设放大器本身被完全“静音”（无噪声的理想网络），而在其差分输入端串联一个等效噪声电压发生器 $overline(v_(n, "in" )^2)$，并（在需要时）并联一个等效噪声电流发生器 $overline(i_(n, "in" )^2)$，使其在输出端产生的随机起伏与真实带噪电路的输出完全一致。
 
-在纯MOS差分对电路的低频与中频分析中，由于MOS管的栅极输入阻抗极高，输入等效噪声电流的影响在非极高源阻抗下通常可以忽略，电路的设计预算核心集中于输入等效噪声电压谱密度 $S_(v, "in" )(f)$。
+在纯 MOS 差分对电路的低频与中频分析中，由于 MOS 管的栅极输入阻抗极高，输入等效噪声电流的影响在非极高源阻抗下通常可以忽略，电路的设计预算核心集中于输入等效噪声电压谱密度 $S_(v, "in" )(f)$。
 
 === 2.6.1 差分对的输入等效热噪声推导
 
-考虑图2.1所示的由NMOS管 $M_1, M_2$ 及纯电阻负载 $R_D$ 构成的基本对称差分放大器。设尾电流源具有极高交流阻抗，电路工作在教学设定的标称偏置条件下：$V_("DD") = 1.2 "V"$，$V_("th") = 0.4 "V"$，$mu _n C_("ox") = 200 "" "μA/V" ^2$，$lambda = 0.1 "V" ^(-1)$。
+考虑图2.1所示的由 NMOS 管 $M_1, M_2$ 及纯电阻负载 $R_D$ 构成的基本对称差分放大器。设尾电流源具有极高交流阻抗，电路工作在教学设定的标称偏置条件下：$V_("DD") = 1.2 "V"$，$V_("th") = 0.4 "V"$，$mu _n C_("ox") = 200 "" "μA/V" ^2$，$lambda = 0.1 "V" ^(-1)$。
 
 输入管 $M_1$ 和 $M_2$ 分别贡献互不相关的漏极热噪声电流源 $overline(i_(n,"d1")^2) = 4 k T gamma g_m Delta f$ 与 $overline(i_(n,"d2")^2) = 4 k T gamma g_m Delta f$。负载电阻 $R_D$ 产生自身的热噪声电流 $overline(i_(n,"RD")^2) = (4 k T\/R_D) Delta f$。
 
@@ -1241,7 +1241,7 @@ $ V_("ic", max ) = V_D + V_("th") = 0.9 "V" + 0.4 "V" = 1.3 "V" $
 #context [#metadata((id: "analog.feedback-stability", vol: "vol1", volume: "卷一 模拟基础", chapter: "第 3 章 负反馈、频率补偿与运算放大器", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/analog.feedback-stability")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[analog.feedback-stability ↗]]]]
-在前两章里，我们已经学会用单管Cascode（共源共栅）挤出 $70 "dB"$ 以上的开环电压增益，也学会用差分对把环境共模干扰拒之门外。读到这里，很多初学者会兴冲冲地把一只增益为 $A_0 = 3000$ 的差分放大器直接接进传感器链路，指望把 $0.1 "mV"$ 的输入精确放大成 $300 "mV"$。
+在前两章里，我们已经学会用单管 Cascode（共源共栅）挤出 $70 "dB"$ 以上的开环电压增益，也学会用差分对把环境共模干扰拒之门外。读到这里，很多初学者会兴冲冲地把一只增益为 $A_0 = 3000$ 的差分放大器直接接进传感器链路，指望把 $0.1 "mV"$ 的输入精确放大成 $300 "mV"$。
 
 遗憾的是，这颗开环放大器一旦流片上电，几乎立刻沦为废品：芯片从室温升到 $100 degree "C"$，或者换一片慢工艺角（SS）晶圆，晶体管跨导 $g_m$ 与输出阻抗 $r_o$ 轻松漂移 $plus.minus 30% tilde.op plus.minus 50%$，你的增益可能瞬间跌到 $1600$ 或飙到 $4500$；更糟的是，输入只要偏离平衡点几毫伏，输出就会一头撞死在电源轨上。
 
@@ -1323,7 +1323,7 @@ $ "PM" = 180 degree + angle T(j omega _u) $
 
 假定两级总直流增益为 $A_0 = A_1 A_2 = 50 times 40 = 2000$（$66 "dB"$）。在增益还没跌完这 $66 "dB"$ 之前，两个都在几兆赫兹以内的极点早已合力把相位踹到了 $-175 degree$ 附近——一旦接成 $beta = 1$ 单位反馈，相位裕度不到 $5 degree$，上电即狂振！
 
-最笨的办法是在输出端硬挂一只几百皮法的巨型电容强压主极点，既浪费芯片面积又把带宽拖成蜗牛。1960 年代集成运放先驱发现了一个四两拨千斤的妙招：*在第二级高增益反相放大管的输入（节点 1）与输出（节点 2）之间，跨接一只仅几皮法的Miller 补偿电容 $C_c$*，如图 12 所示。
+最笨的办法是在输出端硬挂一只几百皮法的巨型电容强压主极点，既浪费芯片面积又把带宽拖成蜗牛。1960 年代集成运放先驱发现了一个四两拨千斤的妙招：*在第二级高增益反相放大管的输入（节点 1）与输出（节点 2）之间，跨接一只仅几皮法的 Miller 补偿电容 $C_c$*，如图 12 所示。
 
 #block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
   #figure(
@@ -1341,14 +1341,14 @@ $ "PM" = 180 degree + angle T(j omega _u) $
 直觉上“加电容应该让所有节点变慢”，为什么第二级极点反而变快了？分低频和高频两帧慢镜头看，谜底瞬间揭晓：
 1. *低频镜头（为什么 $f_("p1")$ 暴跌）*：第二级是一只增益为 $-g_("m2") R_2$ 的反相放大器。当节点 1 电压上升 $+ Delta v_1$ 时，节点 2 电压反向暴跌 $-(g_("m2") R_2) Delta v_1$。跨在两点之间的电容 $C_c$ 两端承受的总压差高达 $(1 + g_("m2") R_2) Delta v_1$！从第一级往外看，$C_c$ 抽取的充电电流被放大了 $(1 + g_("m2") R_2)$ 倍——仿佛并联了一只容量高达 $C_( "eq" ) approx g_("m2") R_2 C_c$ 的巨无霸电容（*Miller 倍增效应*）。于是主极点被狠狠压低到：
 $ omega _("p1") approx frac(1, R_1 (g_("m2") R_2 C_c)) , wide "UGBW" = frac(A_0 omega _("p1"), 2 pi ) approx frac((g_("m1") R_1)(g_("m2") R_2), 2 pi R_1 g_("m2") R_2 C_c) = frac(g_("m1"), 2 pi C_c) $
-看！$R_1$、$R_2$、$g_("m2")$ 全都在约分中干净利落地消掉了，单位增益带宽只由第一级跨导 $g_("m1")$ 和Miller 电容 $C_c$ 决定！
+看！$R_1$、$R_2$、$g_("m2")$ 全都在约分中干净利落地消掉了，单位增益带宽只由第一级跨导 $g_("m1")$ 和 Miller 电容 $C_c$ 决定！
 2. *高频镜头（为什么 $f_("p2")$ 反而飙升）*：当频率一路升高越过主极点、来到交越频率 $omega _u$ 附近时，Miller 电容 $C_c$ 的容抗 $1\/( omega C_c)$ 已经变得很小，*近似于一根交流短路线，直接把第二级放大管 $M_2$ 的栅极和漏极绑在了一起*！我们在第 1 章学过：栅漏短接的 MOS 管就是一只“二极管连接管”，从漏极看进去的等效小信号电阻不再是高阻 $R_2$（几十 $"kΩ"$），而是骤降为低阻 *$1\/g_("m2")$*（仅百欧姆量级）！输出负载电容 $C_L$ 面对的驱动内阻从 $R_2$ 缩水成 $1\/g_("m2")$，因此次极点非但没变慢，反而一飞冲天推高到了：
 $ omega _("p2") approx frac(g_("m2"), C_L) quad ( "当" C_c >> C_1 "且" C_L >> C_1) $
 这就是让无数初学者啧啧称奇的*Pole Splitting（极点分裂）*：一只小小 $C_c$，把原本挤在一团的两个极点一左一右强行劈开！
 ]
 
 
-=== RHP Zero（RHP Zero）偷袭与Nulling Resistor $R_z$
+=== RHP Zero 偷袭与 Nulling Resistor $R_z$
 
 Miller 电容虽然神勇，却附赠了一条暗道：在极高频率下，第一级输出的交流电流不仅驱动 $M_2$ 栅极产生正常反相电流 $-g_("m2") v_1$，还会*顺着电容 $C_c$ 直接前馈漏到输出端*，产生同相电流 $+s C_c v_1$。
 
@@ -1356,20 +1356,20 @@ Miller 电容虽然神勇，却附赠了一条暗道：在极高频率下，第�
 
 $ s C_c v_1 - g_("m2") v_1 = 0 => s_z = + frac(g_("m2"), C_c) $
 
-注意这个致命的*正号*！它落在复平面右侧，叫做*RHP Zero（RHP Zero）*。普通左半平面零点（$1 + s\/ omega _z$）在抬高增益斜率的同时贡献 $+90 degree$ 超前正相移（帮我们稳住环路，就像第 2 卷 PLL 环路滤波器的串联电阻零点）；而RHP Zero（$1 - s\/ omega _z$）幅频特性一模一样（把斜率抬平、推迟增益跌破 $0 "dB"$ 的时刻），相频却是反过来的 $angle (1 - j omega \/ omega _z) = - arctan ( omega \/ omega _z)$——*既抬高高频增益又额外倒扣负相移*，双重恶化相位裕度！
+注意这个致命的*正号*！它落在复平面右侧，叫做*RHP Zero*。普通左半平面零点（$1 + s\/ omega _z$）在抬高增益斜率的同时贡献 $+90 degree$ 超前正相移（帮我们稳住环路，就像第 2 卷 PLL 环路滤波器的串联电阻零点）；而 RHP Zero（$1 - s\/ omega _z$）幅频特性一模一样（把斜率抬平、推迟增益跌破 $0 "dB"$ 的时刻），相频却是反过来的 $angle (1 - j omega \/ omega _z) = - arctan ( omega \/ omega _z)$——*既抬高高频增益又额外倒扣负相移*，双重恶化相位裕度！
 
-破敌之策异常简洁：在Miller 电容 $C_c$ 支路上串联一只*Nulling Resistor（调零电阻）$R_z$*。列写节点电流平衡方程，零点位置立即变为：
+破敌之策异常简洁：在 Miller 电容 $C_c$ 支路上串联一只*Nulling Resistor（调零电阻）$R_z$*。列写节点电流平衡方程，零点位置立即变为：
 
 $ s_z = frac(1, C_c ( frac(1, g_("m2")) - R_z)) $
 
-- 若选 *$R_z = frac(1, g_("m2"))$*：括号归零，$s_z -> infinity$，讨厌的前馈RHP Zero被直接轰到无穷远处彻底消灭！
+- 若选 *$R_z = frac(1, g_("m2"))$*：括号归零，$s_z -> infinity$，讨厌的前馈 RHP Zero 被直接轰到无穷远处彻底消灭！
 - 若选 *$R_z > frac(1, g_("m2"))$*（例如取 $R_z = frac(1, g_("m2")) (1 + frac(C_L, C_c) )$）：分母变负，零点翻身跳进*LHP（左半平面）*，甚至能精准对消次极点 $omega _("p2")$，额外白赚 $15 degree tilde.op 25 degree$ 相位裕度！
 
 #block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
 #set text(size: 10.2pt)
-#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 3.1 · 两级 Miller Op-Amp的补偿电容与Nulling Resistor手算]]
+#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 3.1 · 两级 Miller Op-Amp 的补偿电容与 Nulling Resistor 手算]]
 
-设计一颗工作在 $V_( "DD" ) = 1.2 "V"$、驱动片上电容负载 $C_L = 10.0 "pF"$ 的两级 Miller Op-Amp（教学手算模型，忽略寄生 $C_1$）。指标要求：单位增益负反馈（$beta = 1$）下 $"UGBW" = 80.0 "MHz"$，相位裕度 $"PM" >= 65 degree$，且输出大信号压摆率 $"SR" >= 50 "V" \/ "μs"$。试确定：(a) Miller 电容 $C_c$ 与第一级尾电流 $I_( "SS" )$、输入管跨导 $g_("m1")$；(b) 消除 RHP 零点后，为达 $"PM" >= 65 degree$ 所需的第二级跨导 $g_("m2")$ 与Nulling Resistor $R_z$；(c) 若漏装 $R_z$，相位裕度会被偷走多少度？
+设计一颗工作在 $V_( "DD" ) = 1.2 "V"$、驱动片上电容负载 $C_L = 10.0 "pF"$ 的两级 Miller Op-Amp（教学手算模型，忽略寄生 $C_1$）。指标要求：单位增益负反馈（$beta = 1$）下 $"UGBW" = 80.0 "MHz"$，相位裕度 $"PM" >= 65 degree$，且输出大信号压摆率 $"SR" >= 50 "V" \/ "μs"$。试确定：(a) Miller 电容 $C_c$ 与第一级尾电流 $I_( "SS" )$、输入管跨导 $g_("m1")$；(b) 消除 RHP 零点后，为达 $"PM" >= 65 degree$ 所需的第二级跨导 $g_("m2")$ 与 Nulling Resistor $R_z$；(c) 若漏装 $R_z$，相位裕度会被偷走多少度？
 
 *解：*
 
@@ -1385,7 +1385,7 @@ $ g_("m1") = 2 pi times 80.0 times 10^6 times 2.0 times 10^(-12) = bold(1.005 "m
 
 对应跨导效率 $g_("m1")\/I_("D1") = 1.005 "mS" \/ 60 "μA" = 16.8 "V" ^(-1)$（中弱反型区，合情合理）。
 
-(b) 装上 $R_z = 1\/g_("m2")$ 消除RHP Zero后，交越处相位裕度近似由次极点决定：
+(b) 装上 $R_z = 1\/g_("m2")$ 消除 RHP Zero 后，交越处相位裕度近似由次极点决定：
 
 $ "PM" approx 90 degree - arctan ( frac( "UGBW" , f_("p2")) ) >= 65 degree => arctan ( frac( "UGBW" , f_("p2")) ) <= 25 degree $
 
@@ -1393,24 +1393,24 @@ $ "PM" approx 90 degree - arctan ( frac( "UGBW" , f_("p2")) ) >= 65 degree => ar
 
 $ g_("m2") >= 2 pi times 171.6 times 10^6 times 10.0 times 10^(-12) = bold(10.78 "mS" ) $
 
-取整选 *$g_("m2") = 11.0 "mS"$*（$f_("p2") = 175.1 "MHz"$，$"PM" = 90 degree - arctan (80\/175.1) = bold(65.5 degree )$），对应Nulling Resistor：
+取整选 *$g_("m2") = 11.0 "mS"$*（$f_("p2") = 175.1 "MHz"$，$"PM" = 90 degree - arctan (80\/175.1) = bold(65.5 degree )$），对应 Nulling Resistor：
 
 $ R_z = frac(1, g_("m2")) = frac(1, 11.0 "mS" ) = bold(90.9 Omega ) $
 
-(c) 若忘记加 $R_z$，RHP Zero落在 $f_z = frac(g_("m2"), 2 pi C_c) = frac(11.0 "mS" , 2 pi times 2.0 "pF" ) = 875.4 "MHz"$，在 $80 "MHz"$ 交越处白白扣掉：
+(c) 若忘记加 $R_z$，RHP Zero 落在 $f_z = frac(g_("m2"), 2 pi C_c) = frac(11.0 "mS" , 2 pi times 2.0 "pF" ) = 875.4 "MHz"$，在 $80 "MHz"$ 交越处白白扣掉：
 
 $ Delta phi _( "RHP" ) = - arctan ( frac(80.0, 875.4) ) approx bold(-5.2 degree ) $
 
 直接把原本达标的 $65.5 degree$ 拉低到 $60.3 degree$；若在慢角高温下 $g_("m2")$ 再下滑 $25%$，PM 将跌破 $55 degree$！
 
-*工程点评：* 注意第二级跨导 $g_("m2") = 11.0 "mS"$ 几乎是第一级 $g_("m1") = 1.0 "mS"$ 的 *$11$ 倍*！这意味着两级 Miller Op-Amp的绝大部分静态电流都花在第二级“推负载把次极点踢出去”上。另外硅片上多晶硅电阻随工艺漂移 $plus.minus 20%$，而 $1\/g_("m2")$ 随温度漂移方向未必一致；实战中常把 $R_z$ 换成一只*偏置在深线性区的同种沟道 MOS 管*（其导通电阻 $R_( "on" )$ 天然跟踪 $1\/g_("m2")$ 的 PVT 漂移！），实现全工艺角零点精准跟踪。
+*工程点评：* 注意第二级跨导 $g_("m2") = 11.0 "mS"$ 几乎是第一级 $g_("m1") = 1.0 "mS"$ 的 *$11$ 倍*！这意味着两级 Miller Op-Amp 的绝大部分静态电流都花在第二级“推负载把次极点踢出去”上。另外硅片上多晶硅电阻随工艺漂移 $plus.minus 20%$，而 $1\/g_("m2")$ 随温度漂移方向未必一致；实战中常把 $R_z$ 换成一只*偏置在深线性区的同种沟道 MOS 管*（其导通电阻 $R_( "on" )$ 天然跟踪 $1\/g_("m2")$ 的 PVT 漂移！），实现全工艺角零点精准跟踪。
 ]
 
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 3.3 OTA 与运算放大器：Folded-Cascode vs 两级 Miller怎么选？
-#context [#metadata((id: "analog.ota-and-opamp", vol: "vol1", volume: "卷一 模拟基础", chapter: "3.3 OTA 与运算放大器：Folded-Cascode vs 两级 Miller怎么选？", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
+== 3.3 OTA 与运算放大器：Folded-Cascode vs 两级 Miller 怎么选？
+#context [#metadata((id: "analog.ota-and-opamp", vol: "vol1", volume: "卷一 模拟基础", chapter: "3.3 OTA 与运算放大器：Folded-Cascode vs 两级 Miller 怎么选？", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/analog.ota-and-opamp")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[analog.ota-and-opamp ↗]]]]
 
@@ -1433,13 +1433,13 @@ $ Delta phi _( "RHP" ) = - arctan ( frac(80.0, 875.4) ) approx bold(-5.2 degree 
 
 === 1. Folded-Cascode OTA：为什么负载电容越大越稳？
 
-在第 1 章例题 1.3 里，Telescopic CascodeCascode 虽然能用单级拿到 $74 "dB"$ 高增益，但在同一条垂直支路上硬叠了 5 层晶体管（尾电流管 + 输入对 + NMOS Cascode + PMOS Cascode 负载），输入共模范围与输出摆幅被挤得喘不过气。
+在第 1 章例题 1.3 里，Telescopic Cascode 虽然能用单级拿到 $74 "dB"$ 高增益，但在同一条垂直支路上硬叠了 5 层晶体管（尾电流管 + 输入对 + NMOS Cascode + PMOS Cascode 负载），输入共模范围与输出摆幅被挤得喘不过气。
 
 *折叠式 Cascode* 的巧思是“借道折返”：让 NMOS 差分输入对管的漏极电流不再往上串接 NMOS，而是拐弯灌进上方偏置电流更大的 PMOS 共栅管源极，把信号电流*向下折叠*进高阻输出支路。它带来了两大绝活：
 1. *输入与输出支路解耦*：输入端只叠 2 层管子，允许极宽的输入共模范围（甚至用 PMOS 输入对直达地电位 GND）；输出端只叠 4 层管子，摆幅提升至 $V_( "DD" ) - 4 V_( "ov" )$。
 2. *天然“自补偿”特性*：整颗 OTA 只有*输出端唯一一个高阻节点*（内部折叠节点阻抗约为 $1\/g_(m, "cas" )$，极点远在数百兆赫兹至数 GHz 之外）。因此主极点就是输出节点本身：
 $ omega _("p1") = frac(1, R_( "out" ) C_L) , wide "UGBW" = frac(G_m, 2 pi C_L) $
-注意分母里的 $C_L$！在两级 Miller Op-Amp中，$C_L$ 在次极点分母里（*$C_L$ 越大越容易振荡*）；而在单级Folded-Cascode OTA 中，$C_L$ 自己就是主补偿电容——*外部负载电容 $C_L$ 越大，交越带宽自动内缩，相位裕度反而越高、越稳定！*
+注意分母里的 $C_L$！在两级 Miller Op-Amp 中，$C_L$ 在次极点分母里（*$C_L$ 越大越容易振荡*）；而在单级 Folded-Cascode OTA 中，$C_L$ 自己就是主补偿电容——*外部负载电容 $C_L$ 越大，交越带宽自动内缩，相位裕度反而越高、越稳定！*
 
 === 2. 全差分放大器的隐形保镖：共模反馈（CMFB）
 
@@ -1482,7 +1482,7 @@ $ omega _("p1") = frac(1, R_( "out" ) C_L) , wide "UGBW" = frac(G_m, 2 pi C_L) $
 #set text(size: 10.2pt)
 #block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 3.2 · Folded-Cascode OTA 与两级运放在 $1.0 "V"$ 低压下的摆幅与功耗对决]]
 
-设先进工艺电源电压降至 $V_( "DD" ) = 1.00 "V"$，所有饱和晶体管均要求保留最小过驱动及裕量 $V_( "dsat" ) = 0.16 "V"$，负载电容 $C_L = 8.0 "pF"$，目标单位增益带宽 $"UGBW" = 100 "MHz"$。(a) 对比单级折叠式 Cascode OTA 与两级 Miller Op-Amp的全差分峰峰值最大不失真输出摆幅；(b) 求Folded-Cascode OTA 所需的输入跨导 $g_("m1")$。
+设先进工艺电源电压降至 $V_( "DD" ) = 1.00 "V"$，所有饱和晶体管均要求保留最小过驱动及裕量 $V_( "dsat" ) = 0.16 "V"$，负载电容 $C_L = 8.0 "pF"$，目标单位增益带宽 $"UGBW" = 100 "MHz"$。(a) 对比单级折叠式 Cascode OTA 与两级 Miller Op-Amp 的全差分峰峰值最大不失真输出摆幅；(b) 求 Folded-Cascode OTA 所需的输入跨导 $g_("m1")$。
 
 *解：*
 
@@ -1496,7 +1496,7 @@ $ V_( "swing,se" ) = 1.00 - 2 times 0.16 = 0.68 "V" => V_( "swing,diff,pp" ) = 2
 
 $ g_("m1") = 2 pi times 100 times 10^6 times 8.0 times 10^(-12) = bold(5.03 "mS" ) $
 
-*工程点评：* 这道算例一针见血地说明了低压时代的选型铁律：在 $1.0 "V"$ 电源下，两级运放能给出几乎翻倍的满量程信号摆幅（$1.36 "V" _( "pp" )$ vs $0.72 "V" _( "pp" )$），而信号摆幅翻倍意味着信噪比直接白赚 *$+6 "dB"$*！相反，若输入后级是摆幅只需 $0.5 "V" _( "pp" )$ 的超高速流水线残差级，Folded-Cascode OTA 免掉Miller 电容、结构干净紧凑，速度上限更高。
+*工程点评：* 这道算例一针见血地说明了低压时代的选型铁律：在 $1.0 "V"$ 电源下，两级运放能给出几乎翻倍的满量程信号摆幅（$1.36 "V" _( "pp" )$ vs $0.72 "V" _( "pp" )$），而信号摆幅翻倍意味着信噪比直接白赚 *$+6 "dB"$*！相反，若输入后级是摆幅只需 $0.5 "V" _( "pp" )$ 的超高速流水线残差级，Folded-Cascode OTA 免掉 Miller 电容、结构干净紧凑，速度上限更高。
 ]
 
 
@@ -1504,24 +1504,24 @@ $ g_("m1") = 2 pi times 100 times 10^6 times 8.0 times 10^(-12) = bold(5.03 "mS"
 == 3.4 本章小结与梯度练习
 
 - *负反馈契约*：闭环增益 $A_( "cl" ) = frac(A, 1+A beta ) approx frac(1, beta )$，增益误差约为 $frac(1, |T|)$；稳定性必须在断开环路的 $T(j omega )$ 上核查，确保最差角 $"PM" >= 60 degree$。
-- *米勒极点分裂*：跨接 $C_c$ 借密勒倍增将主极点压低（$"UGBW" approx g_("m1")\/(2 pi C_c)$），并在高频将第二级栅漏短接成 $1\/g_("m2")$ 低阻把次极点推高至 $g_("m2")\/(2 pi C_L)$；串联 $R_z = 1\/g_("m2")$ 消除前馈RHP Zero。
-- *拓扑与 CMFB*：单级折叠 OTA 由 $C_L$ 自补偿（$C_L$ 越大越稳），两级 Miller Op-Amp摆幅高达 $V_( "DD" ) - 2 V_( "ov" )$（$C_L$ 越大越险）；一切全差分高阻输出级必须配备独立稳定的共模反馈（CMFB）。
+- *米勒极点分裂*：跨接 $C_c$ 借密勒倍增将主极点压低（$"UGBW" approx g_("m1")\/(2 pi C_c)$），并在高频将第二级栅漏短接成 $1\/g_("m2")$ 低阻把次极点推高至 $g_("m2")\/(2 pi C_L)$；串联 $R_z = 1\/g_("m2")$ 消除前馈 RHP Zero。
+- *拓扑与 CMFB*：单级折叠 OTA 由 $C_L$ 自补偿（$C_L$ 越大越稳），两级 Miller Op-Amp 摆幅高达 $V_( "DD" ) - 2 V_( "ov" )$（$C_L$ 越大越险）；一切全差分高阻输出级必须配备独立稳定的共模反馈（CMFB）。
 
 === 练习
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.1]] #h(5pt) *（直觉：闭环增益精度）* 某开关电容放大器目标闭环增益为 $1\/ beta = 4.000$，要求由开环增益有限引起的闭环静态增益误差不超过 $0.1%$。开环直流电压增益 $A_0$ 至少需要多少 dB？]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.2]] #h(5pt) *（直觉：谁怕大电容负载？）* 实验室测试台上，工程师误把输出探头从 $1 "pF"$ 有源探头换成了 $15 "pF"$ 普通无源探头。请问：单级折叠式 Cascode OTA 和两级 Miller补偿运放中，哪一颗会出现剧烈阶跃振铃甚至起振？为什么？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.2]] #h(5pt) *（直觉：谁怕大电容负载？）* 实验室测试台上，工程师误把输出探头从 $1 "pF"$ 有源探头换成了 $15 "pF"$ 普通无源探头。请问：单级折叠式 Cascode OTA 和两级 Miller 补偿运放中，哪一颗会出现剧烈阶跃振铃甚至起振？为什么？]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.3]] #h(5pt) *（直觉：全差分缺 CMFB 的症状）* 某全差分Folded-Cascode OTA 原理图左右严格对称，但忘记连接 CMFB 控制线（顶部 PMOS 电流源栅极改接固定偏置镜像）。流片后芯片输出端最可能测到什么现象？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.3]] #h(5pt) *（直觉：全差分缺 CMFB 的症状）* 某全差分 Folded-Cascode OTA 原理图左右严格对称，但忘记连接 CMFB 控制线（顶部 PMOS 电流源栅极改接固定偏置镜像）。流片后芯片输出端最可能测到什么现象？]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.4]] #h(5pt) *（数值计算：米勒补偿参数设计）* 两级 Miller Op-Amp给定 $g_("m1") = 1.5 "mS"$，$C_c = 3.0 "pF"$，负载 $C_L = 12.0 "pF"$，尾电流 $I_( "SS" ) = 180 "μA"$。求：(a) 单位增益带宽 $"UGBW"$ 与大信号压摆率 $"SR"$；(b) 采用 $R_z = 1\/g_("m2")$ 消零后，若要求单位反馈下 $"PM" = 63.4 degree$（提示：$tan 26.6 degree approx 0.50$），求所需的 $g_("m2")$ 与 $R_z$。]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.4]] #h(5pt) *（数值计算：米勒补偿参数设计）* 两级 Miller Op-Amp 给定 $g_("m1") = 1.5 "mS"$，$C_c = 3.0 "pF"$，负载 $C_L = 12.0 "pF"$，尾电流 $I_( "SS" ) = 180 "μA"$。求：(a) 单位增益带宽 $"UGBW"$ 与大信号压摆率 $"SR"$；(b) 采用 $R_z = 1\/g_("m2")$ 消零后，若要求单位反馈下 $"PM" = 63.4 degree$（提示：$tan 26.6 degree approx 0.50$），求所需的 $g_("m2")$ 与 $R_z$。]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.5]] #h(5pt) *（数值计算：调大 $R_z$ 造左半平面零点对消次极点）* 在习题 3.4 的参数（$C_c = 3.0 "pF" , C_L = 12.0 "pF" , g_("m2") = 12.0 "mS"$）下，若故意增大Nulling Resistor使生成的*左半平面零点*恰好对消次极点 $omega _("p2") = g_("m2")\/C_L$，此时 $R_z$ 应取多少欧姆？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.5]] #h(5pt) *（数值计算：调大 $R_z$ 造左半平面零点对消次极点）* 在习题 3.4 的参数（$C_c = 3.0 "pF" , C_L = 12.0 "pF" , g_("m2") = 12.0 "mS"$）下，若故意增大 Nulling Resistor 使生成的*左半平面零点*恰好对消次极点 $omega _("p2") = g_("m2")\/C_L$，此时 $R_z$ 应取多少欧姆？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 3.6]] #h(5pt) *（实验排障：阶跃响应的前快后慢“双斜率拖尾”）* 一颗采用调大 $R_z$ 产生左半平面零点补偿的两级运放，STB 仿真显示相位裕度高达 $72 degree$；然而跑瞬态阶跃建立仿真时，输出先迅速冲到目标值的 $98%$，随后剩下的 $2%$ 却像蜗牛一样拖了上百纳秒才爬完（Doublet 极零偶极子拖尾）。请解释原因并给出工程对策。]
@@ -1532,7 +1532,7 @@ $ g_("m1") = 2 pi times 100 times 10^6 times 8.0 times 10^(-12) = bold(5.03 "mS"
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.1]] #h(5pt) 闭环相对误差 $approx frac(1, 1 + A_0 beta ) <= 0.001 => A_0 beta >= 999$。因 $beta = 0.25$，故 $A_0 >= 3996 "V/V"$，换算成对数至少需要 $20 log _(10)(3996) approx bold(72.0 "dB" )$。]
 
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.2]] #h(5pt) *两级 Miller Op-Amp*会剧烈振铃或起振。因为两级运放的 $"UGBW" approx g_("m1")\/(2 pi C_c)$ 不变，而负载暴增使次极点 $f_("p2") = g_("m2")\/(2 pi C_L)$ 剧烈内缩逼近甚至跌破 $"UGBW"$，吞噬相位裕度；反观单级Folded-Cascode OTA 的主极点就在输出端，$C_L$ 增大使 $"UGBW" = g_("m1")\/(2 pi C_L)$ 同比例内缩，离高频内部极点更远，反而*更加稳定*。]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.2]] #h(5pt) *两级 Miller Op-Amp*会剧烈振铃或起振。因为两级运放的 $"UGBW" approx g_("m1")\/(2 pi C_c)$ 不变，而负载暴增使次极点 $f_("p2") = g_("m2")\/(2 pi C_L)$ 剧烈内缩逼近甚至跌破 $"UGBW"$，吞噬相位裕度；反观单级 Folded-Cascode OTA 的主极点就在输出端，$C_L$ 增大使 $"UGBW" = g_("m1")\/(2 pi C_L)$ 同比例内缩，离高频内部极点更远，反而*更加稳定*。]
 
 
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 3.3]] #h(5pt) 上下高阻恒流源任何微小工艺/温度电流失配 $Delta I$ 乘以数 $"MΩ"$ 输出阻抗后，都会把两路输出共模电位同时推向 $V_( "DD" )$ 或 GND 饱和撞轨，导致差模小信号增益几乎跌为零。]
@@ -1550,10 +1550,10 @@ $ g_("m1") = 2 pi times 100 times 10^6 times 8.0 times 10^(-12) = bold(5.03 "mS"
 
 #pagebreak()
 
-= 第 4 章 Bandgap 基准与LDO（Low-Dropout Regulator）：打造芯片里的定海神针
+= 第 4 章 Bandgap 基准与 LDO（Low-Dropout Regulator）：打造芯片里的定海神针
 
 
-#context [#metadata((id: "analog.bandgap-reference", vol: "vol1", volume: "卷一 模拟基础", chapter: "第 4 章 Bandgap 基准与LDO（Low-Dropout Regulator）：打造芯片里的定海神针", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "analog.bandgap-reference", vol: "vol1", volume: "卷一 模拟基础", chapter: "第 4 章 Bandgap 基准与 LDO（Low-Dropout Regulator）：打造芯片里的定海神针", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/analog.bandgap-reference")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[analog.bandgap-reference ↗]]]]
 如果把整颗芯片比作一座精密运转的城市，模数转换器（ADC）是磅秤，锁相环（PLL）是钟楼，运算放大器是加工车间。可再精密的磅秤，如果它手里的“一千克标准砝码”冬天变重、夏天变轻，或者车间电压一开空调就跌掉 $15%$，所有测量数字都将沦为笑话。
@@ -1623,7 +1623,7 @@ $ V_( "REF" )(300 "K" ) approx 0.725 "V" + 18.57 times 0.02585 "V" approx 0.725 
 这绝不是巧合——$1.205 "V"$ 恰好对应硅材料外推至绝对零度时的带隙宽度电压 $E_("g0")\/q$，“Bandgap Reference（Bandgap 基准）”正由此得名！由于 $V_( "BE" )(T)$ 还带有一点微弱的 $T ln T$ 高阶弯曲，一阶抵消后的图 14(a) 绿线呈现一条中心在室温拱起的极平缓抛物线，在 $-40 degree "C" tilde.op 125 degree "C"$ 全温区内总波动约 $2 tilde.op 4 "mV"$（温度系数约 $15 tilde.op 25 "ppm/" degree "C"$）。
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 4.2 简并零电流死点（Startup）与低压Sub-1V Bandgap演进
+== 4.2 简并零电流死点（Startup）与低压 Sub-1V Bandgap 演进
 
 读懂了 $1.205 "V"$ 的合成公式，如果你只画好核心环路就直接送去流片，回片上电后极大概率会测到 *$V_( "REF" ) = 0.00 "V"$*！
 
@@ -1637,9 +1637,9 @@ $ V_( "REF" )(300 "K" ) approx 0.725 "V" + 18.57 times 0.02585 "V" approx 0.725 
 
 #block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
 #set text(size: 10.2pt)
-#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 4.1 · 经典运放钳位型Bandgap 基准参数手算与失调敏感度]]
+#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 4.1 · 经典运放钳位型 Bandgap 基准参数手算与失调敏感度]]
 
-采用发射极面积比 $m = 8$ 的寄生 PNP 对管设计Bandgap 基准。室温 $T = 300 "K"$ 下 $V_T = 25.85 "mV"$，单管偏置在 $10 "μA"$ 时 $V_( "BE1" ) = 0.725 "V"$，$partial V_( "BE" )\/ partial T = -1.60 "mV/K"$。(a) 求 $Delta V_( "BE" )$，以及为设定支路 PTAT 电流 $I = 10.0 "μA"$ 所需的电阻 $R_1$；(b) 求实现 $300 "K"$ 零温度斜率所需的串联电阻 $R_2$ 与输出电压 $V_( "REF" )$；(c) 若钳位运放存在 $V_( "os" ) = +2.0 "mV"$ 输入失调电压，输出基准会被打偏多少毫伏？
+采用发射极面积比 $m = 8$ 的寄生 PNP 对管设计 Bandgap 基准。室温 $T = 300 "K"$ 下 $V_T = 25.85 "mV"$，单管偏置在 $10 "μA"$ 时 $V_( "BE1" ) = 0.725 "V"$，$partial V_( "BE" )\/ partial T = -1.60 "mV/K"$。(a) 求 $Delta V_( "BE" )$，以及为设定支路 PTAT 电流 $I = 10.0 "μA"$ 所需的电阻 $R_1$；(b) 求实现 $300 "K"$ 零温度斜率所需的串联电阻 $R_2$ 与输出电压 $V_( "REF" )$；(c) 若钳位运放存在 $V_( "os" ) = +2.0 "mV"$ 输入失调电压，输出基准会被打偏多少毫伏？
 
 *解：*
 
@@ -1750,10 +1750,10 @@ $ Delta V_( "droop" ) approx frac( Delta I_( "LOAD" ) dot t_( "resp" ), C_( "OUT
 
 === 练习
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 4.1]] #h(5pt) *（直觉：为什么带隙版图偏爱 $m=8$ 而不是 $m=7$ 或 $m=10$？）* 在绘制Bandgap 基准的寄生 PNP 阵列版图时，几乎所有教科书和工业界 IP 都首选 $1:8$（共 9 颗单元管）或 $1:24$（共 25 颗单元管），很少选 $1:7$ 或 $1:10$。请从二维几何对称性说明原因。]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 4.1]] #h(5pt) *（直觉：为什么带隙版图偏爱 $m=8$ 而不是 $m=7$ 或 $m=10$？）* 在绘制 Bandgap 基准的寄生 PNP 阵列版图时，几乎所有教科书和工业界 IP 都首选 $1:8$（共 9 颗单元管）或 $1:24$（共 25 颗单元管），很少选 $1:7$ 或 $1:10$。请从二维几何对称性说明原因。]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 4.2]] #h(5pt) *（直觉：启动电路没关断的后果）* 某Bandgap 基准在室温 TT 角仿真输出精准为 $1.204 "V"$，但在 FF 高温 $125 degree "C"$、高电源电压角下输出突然飙升至 $1.38 "V"$。最优先怀疑哪个子电路出了什么问题？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 4.2]] #h(5pt) *（直觉：启动电路没关断的后果）* 某 Bandgap 基准在室温 TT 角仿真输出精准为 $1.204 "V"$，但在 FF 高温 $125 degree "C"$、高电源电压角下输出突然飙升至 $1.38 "V"$。最优先怀疑哪个子电路出了什么问题？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 4.3]] #h(5pt) *（直觉：LDO 输出电容的串联寄生电阻 ESR 是敌是友？）* 在使用片外陶瓷或钽电容做主极点的传统 LDO 中，输出电容自带一点微小的等效串联电阻 $R_( "ESR" )$ 会在环路里引入什么频域特征？过大或过小分别有什么隐患？]
@@ -1791,19 +1791,19 @@ $ Delta V_( "droop" ) approx frac( Delta I_( "LOAD" ) dot t_( "resp" ), C_( "OUT
 
 #pagebreak()
 
-= 第 5 章 模拟版图匹配、寄生提取与PVT Sign-Off
+= 第 5 章 模拟版图匹配、寄生提取与 PVT Sign-Off
 
 
-#context [#metadata((id: "analog.layout-matching-pvt", vol: "vol1", volume: "卷一 模拟基础", chapter: "第 5 章 模拟版图匹配、寄生提取与PVT Sign-Off", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
+#context [#metadata((id: "analog.layout-matching-pvt", vol: "vol1", volume: "卷一 模拟基础", chapter: "第 5 章 模拟版图匹配、寄生提取与 PVT Sign-Off", pdf: "book/siliconpath-vol1-analog.pdf", page: counter(page).get().first())) <sp-node>]
 #block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
 #text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/analog.layout-matching-pvt")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[analog.layout-matching-pvt ↗]]]]
-走完前四章，你已经在仿真器里搭出了增益 $80 "dB"$ 的运放、温漂 $20 "ppm/" degree "C"$ 的Bandgap 基准和噪声极低的差分前端。很多第一次参加流片（Tape-out）的同学会觉得大功告成：“原理图仿真全部绿灯通过，接下来把管子往版图画布上一摆、连线导通过完 DRC/LVS，坐等三个月后回片庆祝就行了！”
+走完前四章，你已经在仿真器里搭出了增益 $80 "dB"$ 的运放、温漂 $20 "ppm/" degree "C"$ 的 Bandgap 基准和噪声极低的差分前端。很多第一次参加流片（Tape-out）的同学会觉得大功告成：“原理图仿真全部绿灯通过，接下来把管子往版图画布上一摆、连线导通过完 DRC/LVS，坐等三个月后回片庆祝就行了！”
 
 现实往往会给这种乐观迎头一盆冰水：*模拟集成电路里，原理图只完成了不到一半的工作；在硅片上，“怎么摆、怎么走线”本身就是电路的一部分。* 两根原理图参数一模一样的差分输入管，只要版图摆歪了方向或离浅沟槽隔离（STI）边缘远近不同，流片回来就会平白多出 $15 "mV"$ 失调；一条随手绕远了 $80 "μm"$ 的高阻节点走线，提取寄生电容后就能吃掉两级运放 $20 degree$ 相位裕度；一个只在典型角（TT，$27 degree "C"$）跑通的偏置环路，到了低温慢角（SS，$-40 degree "C"$）可能直接卡死不启动。
 
-本章作为卷一的收官之章，带你走完从理想原理图通往量产硅片的最后三道铁闸：*共质心匹配版图与Guard Ring → 后仿真寄生闭合（PEX） → 45 角 PVT 与Monte Carlo良率（$C_("pk")$）签核*。
+本章作为卷一的收官之章，带你走完从理想原理图通往量产硅片的最后三道铁闸：*共质心匹配版图与 Guard Ring → 后仿真寄生闭合（PEX） → 45 角 PVT 与 Monte Carlo 良率（$C_("pk")$）签核*。
 
-== 5.1 硅片上的隐形梯度与Common-Centroid（共质心）几何抵消
+== 5.1 硅片上的隐形梯度与 Common-Centroid（共质心）几何抵消
 
 在第 2 章我们学过 Pelgrom 随机失配定律 $sigma ( Delta V_( "th" )) = A_("VT") \/ sqrt("WL")$：微观掺杂原子的泊松随机涨落只能靠*增大有效栅极面积 $"WL"$* 硬扛。但在整块晶圆与芯片尺度上，还潜伏着比随机涨落凶猛得多的*系统性空间梯度与邻近效应*：
 
@@ -1838,7 +1838,7 @@ $ Delta V_( "droop" ) approx frac( Delta I_( "LOAD" ) dot t_( "resp" ), C_( "OUT
 - *四条缺一不可的模拟匹配戒律*：
   1. *共质心（Coincidence）*：匹配组 A 与 B 的几何重心必须严格重合在同一点；
   2. *同方向（Orientation）*：所有匹配管的源→漏电流方向必须完全一致（*严禁把一半旋转 $180 degree$ 摆成 R0 与 R180 混排*，因为离子注入存在固定倾角，反放立刻不对称！）；
-  3. *两端Dummy 器件（Perimeter Dummies）*：阵列最左和最右必须各补至少 $1 tilde.op 2$ 根栅源短接在固定电源/地轨上的虚设管（Dummy），让 A1 和 A2 看到的左右邻近刻蚀与 LOD 应力环境与内部 B1, B2 完全一致；
+  3. *两端 Dummy 器件（Perimeter Dummies）*：阵列最左和最右必须各补至少 $1 tilde.op 2$ 根栅源短接在固定电源/地轨上的虚设管（Dummy），让 A1 和 A2 看到的左右邻近刻蚀与 LOD 应力环境与内部 B1, B2 完全一致；
   4. *紧凑整数比（Unit-Cell Ratio）*：做 $1:4$ 或 $1:8$ 电流镜时，必须拆成完全相同的单位指（Unit Finger）按整数个并联交错，绝不能只改单根管的宽度 $W$。
 ]
 
@@ -1847,16 +1847,16 @@ $ Delta V_( "droop" ) approx frac( Delta I_( "LOAD" ) dot t_( "resp" ), C_( "OUT
 
 在数模混合 SoC 上，几百微米外就是每秒翻转十亿次的数字逻辑海。数字门抽灌的尖峰电流顺着共用 P 型硅衬底四处流窜；更凶险的是，CMOS 体内的寄生 NPN 与 PNP 一旦被衬底大电流触发正反馈导通，就会在 $V_( "DD" )$ 与地之间烧穿一条低阻短路通道——这就是能直接烧毁芯片的*闩锁效应（Latch-Up）*。
 
-模拟版图的标准装甲是在敏感模块四周画上*首尾完全闭合的Guard Ring（Guard Ring）*：用密集打孔接地的重掺杂 P+ 扩散环包围 NMOS 区（吸走游荡衬底空穴电流、死死钉住本地衬底零电位），外围再套一圈接干净 $V_( "DD" )$ 的 N 阱Guard Ring（双Guard Ring或深 N 阱 Deep N-Well 三重隔离），把数字开关噪声挡在护城河之外。
+模拟版图的标准装甲是在敏感模块四周画上*首尾完全闭合的 Guard Ring*：用密集打孔接地的重掺杂 P+ 扩散环包围 NMOS 区（吸走游荡衬底空穴电流、死死钉住本地衬底零电位），外围再套一圈接干净 $V_( "DD" )$ 的 N 阱 Guard Ring（双 Guard Ring 或深 N 阱 Deep N-Well 三重隔离），把数字开关噪声挡在护城河之外。
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
-== 5.2 全局 PVT 工艺角 vs 局部Monte Carlo：两张网一个都不能少
+== 5.2 全局 PVT 工艺角 vs 局部 Monte Carlo：两张网一个都不能少
 
 原理图做完版图并通过物理验证（Calibre *DRC* 设计规则检查零违例 + *LVS* 版图与原理图一致性比对零不匹配）后，真正的签核大考才刚刚开始：提取真实金属连线电阻与耦合电容网表（*PEX / DSPF 后仿真*），并同时跑通两类截然不同的统计验证。
 
 #block(above: 1.9em, below: 1.9em, fill: rgb("#f4f7ff"), stroke: (left: 3pt + rgb("#2563eb"), top: 0.45pt + rgb("#dbeafe"), right: 0.45pt + rgb("#dbeafe"), bottom: 0.45pt + rgb("#dbeafe")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
 #set text(size: 10.2pt)
-#block(below: 0.65em, sticky: true)[#box(fill: rgb("#2563eb"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[破障慢镜头]] #h(5pt) *我已经跑完了 45 个 PVT 极端工艺角，为什么主管还逼我再跑 200 次Monte Carlo？它们不是一回事吗？*]
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#2563eb"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[破障慢镜头]] #h(5pt) *我已经跑完了 45 个 PVT 极端工艺角，为什么主管还逼我再跑 200 次 Monte Carlo？它们不是一回事吗？*]
 
 *完全不是一回事！* 这是初级模拟工程师最常见的概念盲区：
 - *PVT 工艺角（Process-Voltage-Temperature Corners）抓的是“整片晶圆一起快或一起慢”的全局偏移*：
@@ -1878,9 +1878,9 @@ $ C_("pk") = min ( frac( "USL" - mu , 3 sigma ) , med frac( mu - "LSL" , 3 sigma
 
 #block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
 #set text(size: 10.2pt)
-#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 5.1 · Monte Carlo $C_("pk")$ 签核核算与Post-Sim（后仿）寄生退化闭环]]
+#block(below: 0.7em, sticky: true)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) #text(size: 11.4pt, weight: "bold", fill: rgb("#0f172a"))[例题 5.1 · Monte Carlo $C_("pk")$ 签核核算与 Post-Sim（后仿）寄生退化闭环]]
 
-某高精度Bandgap 基准规格要求全量产室温输出落在 $[1.185 "V" , thin 1.225 "V" ]$（即 $1.205 "V" plus.minus 20 "mV"$）。跑完 $N = 200$ 次局部失配 + 工艺Monte Carlo仿真后，统计得样本均值 $mu = 1.208 "V"$，标准差 $sigma = 5.2 "mV"$。(a) 计算该设计的 $C_("pk")$，判断是否达到 $C_("pk") >= 1.33$ 量产签核线；(b) 若要不加出厂修调直接达标（并把均值重新居中到 $1.205 "V"$），钳位运放输入对管的栅面积 $"WL"$ 至少需放大多少倍（假设 $sigma$ 完全由输入对管 Pelgrom 阈值失配主导）？
+某高精度 Bandgap 基准规格要求全量产室温输出落在 $[1.185 "V" , thin 1.225 "V" ]$（即 $1.205 "V" plus.minus 20 "mV"$）。跑完 $N = 200$ 次局部失配 + 工艺 Monte Carlo 仿真后，统计得样本均值 $mu = 1.208 "V"$，标准差 $sigma = 5.2 "mV"$。(a) 计算该设计的 $C_("pk")$，判断是否达到 $C_("pk") >= 1.33$ 量产签核线；(b) 若要不加出厂修调直接达标（并把均值重新居中到 $1.205 "V"$），钳位运放输入对管的栅面积 $"WL"$ 至少需放大多少倍（假设 $sigma$ 完全由输入对管 Pelgrom 阈值失配主导）？
 
 *解：*
 
@@ -1917,7 +1917,7 @@ $ frac(("WL")', "WL") >= ( frac(5.20, 5.01) )^2 approx bold(1.08 "倍" ) $
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 5.3 卷一收官小结与梯度练习
 
-恭喜你走完了《卷一：模拟集成电路基础》全部五章、12 个核心概念节点！回望来路：我们从*一根饱和区 MOS 管的跨导 $g_m$ 与输出阻抗 $r_o$* 起步，搭出了共源/共栅/源随与 Cascode 单级积木、精准复印电流的电流镜（第 1 章），用对称差分对排斥共模噪声、核算折算到输入端的热噪声与 $1\/f$ 闪烁噪声（第 2 章），借负反馈与米勒极点分裂驯服高增益两级运放和Folded-Cascode OTA（第 3 章），造出 $1.205 "V"$ 零温漂带隙标尺与稳健 LDO 电源（第 4 章），最后落地在共质心匹配版图、寄生后仿真与 PVT/MC 量产签核闭环上（第 5 章）。这套“物理直觉 → 慢镜头推导 → 量级手算 → 版图与全角签核”的思维框架，将一路支撑你攻克后续锁相环、数据转换器、射频与高速混合信号系统的每一座高峰。
+恭喜你走完了《卷一：模拟集成电路基础》全部五章、12 个核心概念节点！回望来路：我们从*一根饱和区 MOS 管的跨导 $g_m$ 与输出阻抗 $r_o$* 起步，搭出了共源/共栅/源随与 Cascode 单级积木、精准复印电流的电流镜（第 1 章），用对称差分对排斥共模噪声、核算折算到输入端的热噪声与 $1\/f$ 闪烁噪声（第 2 章），借负反馈与米勒极点分裂驯服高增益两级运放和 Folded-Cascode OTA（第 3 章），造出 $1.205 "V"$ 零温漂带隙标尺与稳健 LDO 电源（第 4 章），最后落地在共质心匹配版图、寄生后仿真与 PVT/MC 量产签核闭环上（第 5 章）。这套“物理直觉 → 慢镜头推导 → 量级手算 → 版图与全角签核”的思维框架，将一路支撑你攻克后续锁相环、数据转换器、射频与高速混合信号系统的每一座高峰。
 
 === 练习
 
@@ -1933,7 +1933,7 @@ $ frac(("WL")', "WL") >= ( frac(5.20, 5.01) )^2 approx bold(1.08 "倍" ) $
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.4]] #h(5pt) *（数值计算：一维线性梯度下的排布对比）* 设硅片在水平方向存在 $g = 0.25 "mV/" "μm"$ 的阈值电压线性梯度，四只单位管中心间距均为 $d = 8.0 "μm"$（坐标依次为 $0, 8, 16, 24 "μm"$）。分别计算：(a) A1 A2 B1 B2 排布；(b) A1 B1 A2 B2 交指排布；(c) A1 B1 B2 A2 共质心排布下的两组平均阈值差 $| overline(V_( "th" ,A)) - overline(V_( "th" ,B)) |$。]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.5]] #h(5pt) *（数值计算：Monte Carlo最少面积预算）* 某差分输入对采用长沟道尺寸 $W = 10 "μm" , L = 0.5 "μm"$，工艺差动对阈值失配常数 $A_( Delta "VT") = 5.0 "mV" dot "μm"$（即 $sigma (V_( "os" )) = frac(A_( Delta "VT"), sqrt("WL") )$，均值 $mu = 0$）。求当前 $sigma (V_( "os" ))$；若规格要求输入失调限制在 $plus.minus 3.5 "mV"$ 以内且达到 $C_("pk") >= 1.33$，每只输入管的面积 $"WL"$ 至少要扩大到多少 $"μm" ^2$？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.5]] #h(5pt) *（数值计算：Monte Carlo 最少面积预算）* 某差分输入对采用长沟道尺寸 $W = 10 "μm" , L = 0.5 "μm"$，工艺差动对阈值失配常数 $A_( Delta "VT") = 5.0 "mV" dot "μm"$（即 $sigma (V_( "os" )) = frac(A_( Delta "VT"), sqrt("WL") )$，均值 $mu = 0$）。求当前 $sigma (V_( "os" ))$；若规格要求输入失调限制在 $plus.minus 3.5 "mV"$ 以内且达到 $C_("pk") >= 1.33$，每只输入管的面积 $"WL"$ 至少要扩大到多少 $"μm" ^2$？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.6]] #h(5pt) *（综合排障：高温慢角死锁与衬底串扰）* 一颗与高速数字核同片的低功耗带隙+LDO 模块出现两项回片故障：① 数字核一跑高频测试向量，LDO 输出就叠加几十毫伏低频毛刺；② 放进 $-40 degree "C"$ 低温箱将供电降到规格下限 $1.08 "V"$ 时，约 $15%$ 的样片上电后 LDO 输出恒为 $0 "V"$。请分别给出物理根源与改版修复清单。]
@@ -1944,7 +1944,7 @@ $ frac(("WL")', "WL") >= ( frac(5.20, 5.01) )^2 approx bold(1.08 "倍" ) $
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.1]] #h(5pt) 晶圆离子注入为避免沟道效应通常带有 $7 degree$ 左右固定倾斜角，导致源漏两侧阴影不对称（栅极一侧交叠多、另一侧少）。R0 与 R180 混排使一管源极在阴影侧、另一管漏极在阴影侧，实际有效沟长与寄生源漏串联电阻出现系统性不对称，而常规 LVS 只认拓扑连接与标称 $W, L$，抓不出方向违例。]
 
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.2]] #h(5pt) 全局 PVT 角在同一单次仿真中对所有同类器件施加完全相同的全局参数偏移，左右对称管依然 $100%$ 相等，因此完全无法反映局部随机失配。必须运行局部失配Monte Carlo（Mismatch Monte Carlo）仿真才能评估真实失调标准差 $sigma (V_( "os" ))$。]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.2]] #h(5pt) 全局 PVT 角在同一单次仿真中对所有同类器件施加完全相同的全局参数偏移，左右对称管依然 $100%$ 相等，因此完全无法反映局部随机失配。必须运行局部失配 Monte Carlo（Mismatch Monte Carlo）仿真才能评估真实失调标准差 $sigma (V_( "os" ))$。]
 
 
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.3]] #h(5pt) 最优先检查*折叠节点（输入管漏极与共栅管源极汇合处）*以及共栅偏置栅极线。折叠节点决定决定相位裕度的*第一个非主极点* $omega _("p2") approx g_(m, "cas" ) \/ C_( "fold" )$：输出大负载 $C_L$ 决定 $"UGBW"$（故 $"UGBW"$ 几乎不变），但折叠节点长走线平白增加了 $C_( "fold" )$，直接把次极点压向交越频率吞噬相位裕度。]
@@ -1956,6 +1956,6 @@ $ frac(("WL")', "WL") >= ( frac(5.20, 5.01) )^2 approx bold(1.08 "倍" ) $
 #block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.5]] #h(5pt) 当前面积 $"WL" = 5.0 "μm" ^2$，$sigma (V_( "os" )) = frac(5.0, sqrt(5.0) ) approx bold(2.24 "mV" )$（$3 sigma = 6.7 "mV"$，远超 $plus.minus 3.5 "mV"$）。要求 $C_("pk") = frac(3.5, 3 sigma _( "req" )) >= 1.33 => sigma _( "req" ) <= frac(3.5, 3.99) approx 0.877 "mV"$，故最小单管面积 $("WL")_( min ) = ( frac(5.0, 0.877) )^2 approx bold(32.5 "μm" ^2)$。]
 
 
-#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.6]] #h(5pt) 故障①：数字开关噪声经共用 P 衬底耦合进带隙高阻节点或误差放大器尾电流源——改版必须在模拟宏四周增设独立接干净地引脚的闭合双Guard Ring（P+ 环 + N-well 环，条件允许将模拟 NMOS 置于深 N 阱内）。故障②：$-40 degree "C"$ 下 MOS 阈值电压 $|V_( "th" )|$ 显著升高，叠加 $1.08 "V"$ 低压角后，带隙启动电路或 Cascode 电流镜电压裕量耗尽（卡在 $I=0$ 死区）——改版须在 *SS / SF $-40 degree "C"$ 低压瞬态慢斜坡上电*条件下复验启动电流裕量，并改用宽摆幅低压 Cascode 偏置释放净空。]
+#block(above: 1.05em, below: 1.05em, width: 100%)[#box(fill: rgb("#ecfdf5"), stroke: 0.45pt + rgb("#a7f3d0"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 8.8pt, weight: "bold", fill: rgb("#047857"))[答 5.6]] #h(5pt) 故障①：数字开关噪声经共用 P 衬底耦合进带隙高阻节点或误差放大器尾电流源——改版必须在模拟宏四周增设独立接干净地引脚的闭合双 Guard Ring（P+ 环 + N-well 环，条件允许将模拟 NMOS 置于深 N 阱内）。故障②：$-40 degree "C"$ 下 MOS 阈值电压 $|V_( "th" )|$ 显著升高，叠加 $1.08 "V"$ 低压角后，带隙启动电路或 Cascode 电流镜电压裕量耗尽（卡在 $I=0$ 死区）——改版须在 *SS / SF $-40 degree "C"$ 低压瞬态慢斜坡上电*条件下复验启动电流裕量，并改用宽摆幅低压 Cascode 偏置释放净空。]
 
 #context [#metadata((vol: "vol1", pages: counter(page).final().first(), pdf: "book/siliconpath-vol1-analog.pdf", volume: "卷一 模拟基础")) <sp-vol-meta>]

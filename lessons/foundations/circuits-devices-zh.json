@@ -199,7 +199,7 @@
     "model": "动态锁存比较器采用正反馈交叉耦合对，初始差分电压 $\\Delta V_0$ 按 $\\Delta V(t) = \\Delta V_0 \\exp(t/\\tau_{\\text{reg}})$ 指数放大，其中再生时间常数 $\\tau_{\\text{reg}} \\approx C_L / g_{m,\\text{latch}}$。判决到逻辑摆幅所需时间 $t_{\\text{dec}} = \\tau_{\\text{reg}}\\ln(V_{\\text{DD}}/\\Delta V_0)$。",
     "example": "当 $\\Delta V_0$ 小到微伏量级时，$\\ln(V_{\\text{DD}}/\\Delta V_0)$ 急剧增大，比较器可能来不及在时钟周期内倒向任何一边——进入亚稳态。",
     "misconception": "以为比较器只靠增大尾电流就能无代价提速。功耗越大同时带来越大的输入 Kickback Noise，反过来污染前级采样电压。",
-    "where_it_bites": "SAR/Flash ADC、Bang-Bang PLL 的一位鉴相器以及 TDC 末尾采样触发器都会遇到再生速度与Kickback Noise的权衡。",
+    "where_it_bites": "SAR/Flash ADC、Bang-Bang PLL 的一位鉴相器以及 TDC 末尾采样触发器都会遇到再生速度与 Kickback Noise 的权衡。",
     "quiz": {
       "type": "mcq",
       "prompt": "动态锁存比较器在输入差分电压极接近 0 V 时，判决时间会显著变长，根本原因是什么？",
@@ -222,7 +222,7 @@
     "model": "沟道电荷 $Q_{\\text{ch}} = W L C_{\\text{ox}}(V_{GS} - V_{\\text{th}})$ 在关断瞬间按阻抗分流进采样电容，引入压降 $\\Delta V_{\\text{inj}} \\propto Q_{\\text{ch}}/C_s$（与信号电压有关，引发非线性失真！）；栅漏交叠电容 $C_{gd}$ 引入时钟馈通 $\\Delta V_{\\text{ft}} = V_{\\text{clk}}\\frac{C_{gd}}{C_{gd}+C_s}$。",
     "example": "电荷泵开关每周期都在关断，哪怕注入仅几飞库仑的净残余电荷到 $C_2$ 上，都会周期性拉动 $V_{\\text{ctrl}}$ 产生参考杂散。",
     "misconception": "把 MOS 开关当成理想机械开关，以为只要把尺寸做大导通电阻低就更好——尺寸越大沟道电荷越多，电荷注入与馈通反而越恶化。",
-    "where_it_bites": "采样保持电路、电荷泵开关与开关电容滤波器普遍采用互补传输门、Dummy Switch抵消或下极板采样来抑制。",
+    "where_it_bites": "采样保持电路、电荷泵开关与开关电容滤波器普遍采用互补传输门、Dummy Switch 抵消或下极板采样来抑制。",
     "quiz": {
       "type": "mcq",
       "prompt": "MOS 开关关断引起的“电荷注入误差”除了带来固定直流失调外，为什么还会产生谐波失真？",
@@ -233,7 +233,7 @@
         "因为电源没有接地"
       ],
       "answer": 0,
-      "explanation": "输入相关电荷注入会产生非线性失真；工程上常用Bootstrapped Switch（Bootstrapped Switch）保持 $V_{GS}$ 恒定或用底极板采样解决。"
+      "explanation": "输入相关电荷注入会产生非线性失真；工程上常用 Bootstrapped Switch 保持 $V_{GS}$ 恒定或用底极板采样解决。"
     }
   },
   {

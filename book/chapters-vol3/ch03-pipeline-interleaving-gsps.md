@@ -35,7 +35,7 @@
 
 ### 例题 3.1 · 12-bit Pipeline 第一级 MDAC 运放的最小开环增益核算
 
-在 12-bit 1.5-bit/级Pipeline ADC 中，第一级开关电容 MDAC 负责精确执行 $\times 2$ 残差放大（闭环反馈系数 $\beta \approx \frac{1}{2}$）。由于第一级之后还剩 11 bit 待量化，若要求第一级 MDAC 因运放有限开环直流增益 $A_0$ 造成的残差静态增益误差小于后级 11-bit 的 $0.25\text{ LSB}$，第一级 OTA 的开环直流增益 $A_0$ 至少需要多少 dB？
+在 12-bit 1.5-bit/级 Pipeline ADC 中，第一级开关电容 MDAC 负责精确执行 $\times 2$ 残差放大（闭环反馈系数 $\beta \approx \frac{1}{2}$）。由于第一级之后还剩 11 bit 待量化，若要求第一级 MDAC 因运放有限开环直流增益 $A_0$ 造成的残差静态增益误差小于后级 11-bit 的 $0.25\text{ LSB}$，第一级 OTA 的开环直流增益 $A_0$ 至少需要多少 dB？
 
 **解：**
 
@@ -103,7 +103,7 @@ $$\sigma_t \le \frac{10^{-3}}{2\pi \times 4.0\times 10^9\text{ Hz}} = \mathbf{39
 
 ### 练习
 
-**3.1（直觉：延迟 Latency vs 吞吐率 Throughput）** 一颗 10 级Pipeline ADC 采样率 $f_s = 500\text{ MS/s}$（每拍 $2\text{ ns}$），每级处理半拍，总输出延迟为 $5$ 个时钟周期（$10\text{ ns}$）。请问：① 它适合拿来做每微秒发一帧数据的 5G 通信基带接收吗？② 如果你要把它放进一个要求总环路延迟必须小于 $3\text{ ns}$ 的高速瞬态数字反馈控制环内部，它还合适吗？
+**3.1（直觉：延迟 Latency vs 吞吐率 Throughput）** 一颗 10 级 Pipeline ADC 采样率 $f_s = 500\text{ MS/s}$（每拍 $2\text{ ns}$），每级处理半拍，总输出延迟为 $5$ 个时钟周期（$10\text{ ns}$）。请问：① 它适合拿来做每微秒发一帧数据的 5G 通信基带接收吗？② 如果你要把它放进一个要求总环路延迟必须小于 $3\text{ ns}$ 的高速瞬态数字反馈控制环内部，它还合适吗？
 
 **3.2（直觉：辨认哪一种交织失配在作怪）** 某 4 通道 $4\text{ GS/s}$ TI-ADC 输入单音从 $100\text{ MHz}$ 扫频到 $1.8\text{ GHz}$。频谱仪显示在 $1\text{ GHz} - f_{\text{in}}$ 处始终有一根杂散：在 $f_{\text{in}} = 100\text{ MHz}$ 时它是 $-68\text{ dBc}$，到了 $f_{\text{in}} = 1.0\text{ GHz}$ 时它飙升到了 $-48\text{ dBc}$（正好涨了 $20\text{ dB}$）！请问这根刺是失调失配、增益失配，还是采样时钟偏斜？
 

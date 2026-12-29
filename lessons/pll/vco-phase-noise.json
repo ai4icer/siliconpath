@@ -94,7 +94,7 @@
       "figures": [
         {
           "src": "book/figs/fig13-isf.svg",
-          "caption": "图 3 · 脉冲注入时刻与ISF（Impulse Sensitivity Function） 的相位对齐关系"
+          "caption": "图 3 · 脉冲注入时刻与 ISF（Impulse Sensitivity Function） 的相位对齐关系"
         }
       ],
       "worked_example": {

@@ -2627,7 +2627,7 @@
       </div>
       <div class="anim-presets">
         <span class="anim-preset-lbl">典型场景：</span>
-        <button type="button" class="anim-preset-btn" data-preset="closed">未均衡闭眼 (18dB损耗)</button>
+        <button type="button" class="anim-preset-btn" data-preset="closed">未均衡闭眼 (18dB 损耗)</button>
         <button type="button" class="anim-preset-btn" data-preset="ctle">仅开 CTLE (+7dB)</button>
         <button type="button" class="anim-preset-btn active" data-preset="both">CTLE + DFE 协同开眼</button>
         <button type="button" class="anim-preset-btn" data-preset="hard">极限信道 (24dB+高抖动)</button>

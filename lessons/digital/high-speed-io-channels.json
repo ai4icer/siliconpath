@@ -41,11 +41,11 @@
     },
     {
       "kind": "section",
-      "heading": "2. 单比特 Pulse Response Cursor与最坏情况眼高公式",
+      "heading": "2. 单比特 Pulse Response Cursor 与最坏情况眼高公式",
       "body": [
-        "对于速率为 $R_b$ 的 NRZ（$\\pm 1$ 两电平）信号，单位间隔 $\\text{UI} = 1/R_b$，奈奎斯特频点 $f_{\\text{Nyq}} = R_b/2$。把孤立脉冲通过信道按 $\\text{UI}$ 间隔采样得Main-cursor $h_0$、Pre-cursor $h_{-1}$ 与后拖尾 $h_1, h_2, \\dots$，最坏无噪垂直眼高为：",
+        "对于速率为 $R_b$ 的 NRZ（$\\pm 1$ 两电平）信号，单位间隔 $\\text{UI} = 1/R_b$，奈奎斯特频点 $f_{\\text{Nyq}} = R_b/2$。把孤立脉冲通过信道按 $\\text{UI}$ 间隔采样得 Main-cursor $h_0$、Pre-cursor $h_{-1}$ 与后拖尾 $h_1, h_2, \\dots$，最坏无噪垂直眼高为：",
         "$$\\text{EH}_{\\text{wc}} = 2\\!\\left(h_0 - \\sum_{k\\neq 0}|h_k|\\right)$$",
-        "一旦所有前/后拖尾绝对值之和逼近甚至超过Main-cursor $h_0$，**眼图就会完全闭合归零**！"
+        "一旦所有前/后拖尾绝对值之和逼近甚至超过 Main-cursor $h_0$，**眼图就会完全闭合归零**！"
       ],
       "anim_slot": {
         "id": "serdes-eye-sta",
@@ -56,14 +56,14 @@
       "worked_example": {
         "title": "例题 · 28 Gb/s NRZ 信道最坏眼高核算",
         "problem": "$28\\text{ Gb/s}$ NRZ（$\\text{UI} = 35.7\\text{ ps}, f_{\\text{Nyq}} = 14\\text{ GHz}$），脉冲游标 $h_0 = 0.28\\text{ V}, h_{-1} = 0.04\\text{ V}, h_1 = 0.11\\text{ V}, h_2 = 0.05\\text{ V}$。求最坏垂直眼高 $\\text{EH}_{\\text{wc}}$。",
-        "solution": "ISI Cursor绝对值之和 $= 0.04 + 0.11 + 0.05 = 0.20\\text{ V}$，故 $\\text{EH}_{\\text{wc}} = 2\\times (0.28 - 0.20) = \\mathbf{0.16\\text{ V}_{\\text{pp}}}$！若 $h_1$ 涨到 $0.19\\text{ V}$，眼高就彻底归零。",
+        "solution": "ISI Cursor 绝对值之和 $= 0.04 + 0.11 + 0.05 = 0.20\\text{ V}$，故 $\\text{EH}_{\\text{wc}} = 2\\times (0.28 - 0.20) = \\mathbf{0.16\\text{ V}_{\\text{pp}}}$！若 $h_1$ 涨到 $0.19\\text{ V}$，眼高就彻底归零。",
         "remark": "看清一点：**直流电阻只有 $0.5\\ \\Omega$ 的 PCB 走线，在 14 GHz 处照样能衰减 20–30 dB**！"
       },
       "derivation": {
         "title": "用单比特 Pulse Response Cursor {h_{-1}, h_0, h_{+1}, ...} 精确算出最坏闭合眼高",
         "steps": [
           "在线性时不变信道中，发送双极性序列 $d[n] \\in \\{-1, +1\\}$ 时，接收端在第 $n$ 拍采样中心叠加的总电压为 $y[n] = h_0 d[n] + \\sum_{k \\neq 0} h_k d[n - k]$。",
-          "当我们要发 $d[n] = +1$ 时，最倒霉的历史/相邻码型是所有干扰项恰好全部取反号拖后腿（即每项都以 $-|h_k|$ 往下拽Main-cursor $h_0$）！",
+          "当我们要发 $d[n] = +1$ 时，最倒霉的历史/相邻码型是所有干扰项恰好全部取反号拖后腿（即每项都以 $-|h_k|$ 往下拽 Main-cursor $h_0$）！",
           "正负对称合算，最坏码型下残留的差分垂直内眼张开高度精确等于：$\\text{Eye Height}_{\\text{worst}} = 2\\left(h_0 - \\sum_{k \\neq 0}|h_k|\\right)$（一旦 $\\sum_{k\\neq 0}|h_k| \\ge h_0$，眼图彻底闭死为 $0$）！"
         ],
         "check": "基频速算自检：NRZ 两电平每符号传 $1\\text{ bit}$，最高交替码 `101010...` 每两比特构成一个正弦周期，故信道评估核心频点永远看**奈奎斯特基频 $f_N = R_b / 2$**（$28\\text{ Gb/s}$ 看 $14\\text{ GHz}$）！"
@@ -71,7 +71,7 @@
       "figures": [
         {
           "src": "site/figs/dig_channel_isi_pulse.svg",
-          "caption": "图：PCB 铜走线高频趋肤/介质损耗滚降与单比特脉冲拖尾造成的Pre-/Post-cursor ISI。"
+          "caption": "图：PCB 铜走线高频趋肤/介质损耗滚降与单比特脉冲拖尾造成的 Pre-/Post-cursor ISI。"
         }
       ]
     },
@@ -90,7 +90,7 @@
     {
       "id": "q1",
       "type": "numeric",
-      "prompt": "某 $\\pm 1$ NRZ 信道 Pulse Cursor为 $h_0 = 0.30\\text{ V}, h_{-1} = 0.03\\text{ V}, h_1 = 0.12\\text{ V}, h_2 = 0.04\\text{ V}$，最坏无噪垂直眼高 $\\text{EH}_{\\text{wc}}$ 是多少 Vpp？（保留 2 位小数）",
+      "prompt": "某 $\\pm 1$ NRZ 信道 Pulse Cursor 为 $h_0 = 0.30\\text{ V}, h_{-1} = 0.03\\text{ V}, h_1 = 0.12\\text{ V}, h_2 = 0.04\\text{ V}$，最坏无噪垂直眼高 $\\text{EH}_{\\text{wc}}$ 是多少 Vpp？（保留 2 位小数）",
       "answer": 0.22,
       "tolerance": 0.02,
       "unit": "Vpp",

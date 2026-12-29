@@ -562,7 +562,7 @@ $ cal(L) ( Delta omega ) = 10 log _(10) [ frac(2 F k T, P_( "sig" )) ( 1 + ( fra
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
 == 3.3 闪烁噪声上变频与波形对称性
 
-Leeson 模型把微观物理压缩进了经验常数 $F$，却没有回答一个至关重要的问题：*同样大小的噪声电流，在振荡周期的不同时刻注入，造成的相位破坏相同吗？* Hajimiri 提出的ISF（Impulse Sensitivity Function, ISF，记为 $Gamma ( omega _0 t)$）从时域给出了清晰答案。
+Leeson 模型把微观物理压缩进了经验常数 $F$，却没有回答一个至关重要的问题：*同样大小的噪声电流，在振荡周期的不同时刻注入，造成的相位破坏相同吗？* Hajimiri 提出的 ISF（Impulse Sensitivity Function, ISF，记为 $Gamma ( omega _0 t)$）从时域给出了清晰答案。
 
 观察一个正弦电容电压波形。如果在波形到达*波峰或波谷*（$d v\/ d t = 0$）的瞬间注入一束脉冲电荷 $Delta q$，电压瞬间被抬高或压低一点，随后被振幅限幅拉回，但*过零点几乎不动*——此时对相位的灵敏度接近零。相反，如果在电压*穿过零点*（$| d v\/ d t|$ 最大）的瞬间注入同样的电荷 $Delta q$，波形必须立即横向平移，过零点被永久推前或推后——此时相位灵敏度达到最大值。
 
@@ -940,7 +940,7 @@ $ 2 sin ( frac( pi times 5, 40) ) approx 0.7654, quad cal(L) _( Sigma Delta , "o
 
 = 第五章 ADPLL
 
-在过去的几十年里，基于电荷泵和模拟无源环路滤波器的锁相环（CP-PLL）一直是射频与高速时钟生成的主力。然而，随着 CMOS 工艺进入深亚微米乃至 FinFET 节点，模拟电路的设计空间受到越来越严峻的物理挤压。本章将探讨ADPLL（All-Digital PLL, ADPLL）：它如何用数字字和离散算法替代电容、电阻与模拟电压，又带来了哪些全新的量化噪声瓶颈。
+在过去的几十年里，基于电荷泵和模拟无源环路滤波器的锁相环（CP-PLL）一直是射频与高速时钟生成的主力。然而，随着 CMOS 工艺进入深亚微米乃至 FinFET 节点，模拟电路的设计空间受到越来越严峻的物理挤压。本章将探讨 ADPLL（All-Digital PLL, ADPLL）：它如何用数字字和离散算法替代电容、电阻与模拟电压，又带来了哪些全新的量化噪声瓶颈。
 
 == 5.1 为什么数字化
 #context [#metadata((id: "pll.adpll-architecture", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "5.1 为什么数字化", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
@@ -972,7 +972,7 @@ $ 2 sin ( frac( pi times 5, 40) ) approx 0.7654, quad cal(L) _( Sigma Delta , "o
 
 在 ADPLL 中，参考时钟与反馈时钟之间的相位误差首先表现为两沿之间的时间差 $Delta t$。TDC 的任务是把这一连续时间量转换为数字输出码字。
 
-最基础的 TDC 是基于反相器延迟链的Flash 型并行架构：参考时钟沿反相器链逐级传播，每个反相器固有延迟为 $t_( "inv" )$；反馈时钟触发一排并行 D 触发器（DFF）同时采样各级输出，所得温度计码再经译码器转为二进制数。此时 TDC 的最小时间量化步长为：
+最基础的 TDC 是基于反相器延迟链的 Flash 型并行架构：参考时钟沿反相器链逐级传播，每个反相器固有延迟为 $t_( "inv" )$；反馈时钟触发一排并行 D 触发器（DFF）同时采样各级输出，所得温度计码再经译码器转为二进制数。此时 TDC 的最小时间量化步长为：
 
 $ Delta t_( "res" ) = t_( "inv" ) $
 
@@ -1026,7 +1026,7 @@ $ cal(L) _( "TDC" ) = 10 log _(10)( frac(7.580 times 10^(-3), 40 times 10^6) ) a
 
 $ Delta t_( "res,req" ) = frac( sqrt(12 times 40 times 10^6 times 10^(-10.8)) , 2 pi times 2.4 times 10^9) approx bold(5.78 "ps" ) $
 
-*工程点评：* $-97.2 "dBc/Hz"$ 远无法满足蜂窝通信或高阶 Wi-Fi 的带内相噪要求。该数值清楚地证明：*仅靠单级反相器门延迟无法支撑高性能射频 ADPLL*。工程上必须借助Vernier 延迟链、时间放大器（Time Amplifier）或亚采样鉴相/噪声整形 TDC，将等效时间分辨率推至皮秒甚至亚皮秒量级。
+*工程点评：* $-97.2 "dBc/Hz"$ 远无法满足蜂窝通信或高阶 Wi-Fi 的带内相噪要求。该数值清楚地证明：*仅靠单级反相器门延迟无法支撑高性能射频 ADPLL*。工程上必须借助 Vernier 延迟链、时间放大器（Time Amplifier）或亚采样鉴相/噪声整形 TDC，将等效时间分辨率推至皮秒甚至亚皮秒量级。
 ]
 
 
@@ -1138,7 +1138,7 @@ DLF 的巨大优势在于*无漏电、零面积惩罚且实时可重构*：可�
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.2]] #h(5pt) *（直觉：DCO 高速抖动）* DCO 最小物理电容步进已经受光刻限制固定在几十 aF，为什么引入高速 $Sigma Delta$ 抖动后，有效频率分辨率却能提升几个数量级？]
 
 
-#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.3]] #h(5pt) *（直觉：DLF Gear-Shifting）* 相比固定无源 RC 滤波器，DLF如何在跳频锁定时间与稳态相位噪声之间打破“鱼与熊掌”的矛盾？]
+#block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.3]] #h(5pt) *（直觉：DLF Gear-Shifting）* 相比固定无源 RC 滤波器，DLF 如何在跳频锁定时间与稳态相位噪声之间打破“鱼与熊掌”的矛盾？]
 
 
 #block(above: 1.15em, below: 1.15em, width: 100%)[#box(fill: rgb("#f1f5f9"), stroke: 0.45pt + rgb("#cbd5e1"), inset: (x: 6pt, y: 1.8pt), radius: 4pt)[#text(size: 9pt, weight: "bold", fill: rgb("#334155"))[题 5.4]] #h(5pt) *（数值计算：TDC 分辨率预算）* 某 5 GHz 射频 ADPLL 的参考频率为 $f_( "ref" ) = 50 "MHz"$。若规定 TDC 量化噪声贡献的带内相位噪声基底不得高于 $-112 "dBc/Hz"$，试求 TDC 所需的最大允许时间分辨率 $Delta t_( "res" )$（提示：务必使用 $12 f_( "ref" )$ 正确公式）。]

@@ -38,15 +38,15 @@
         "原理图生活在零电阻走线、绝对均匀温度的童话世界里；真实硅片则充满了掺杂梯度、刻蚀边缘应力、金属寄生电阻电容和 $-40^\\circ\\text{C} \\sim +125^\\circ\\text{C}$ 的温差。**模拟版图匹配与 PVT 签核**是把“实验室偶然跑通”变成“百万颗芯片量产合格”的最后一道铁门！"
       ],
       "obstacle": {
-        "q": "我已经辛辛苦苦跑完了全部 45 个极端 PVT 工艺角仿真，为什么测运放失调还是 0 μV，非得再跑 200 次Monte Carlo不可？",
-        "a": "因为 **PVT 全局角假设整块芯片同甘共苦**：在 SS 慢角里左管和右管一起变慢完全相同的幅度，两管依然是 $100\\%$ 克隆双胞胎，永远测不出失调！只有**局部随机失配Monte Carlo（Mismatch MC）**才会按 Pelgrom 定律给相邻每根管子独立掷骰子扰动 $\\Delta V_{\\text{th}}$，抓出真实的芯片内失调分布 $\\sigma$ 与量产良率 $C_{pk}$！"
+        "q": "我已经辛辛苦苦跑完了全部 45 个极端 PVT 工艺角仿真，为什么测运放失调还是 0 μV，非得再跑 200 次 Monte Carlo 不可？",
+        "a": "因为 **PVT 全局角假设整块芯片同甘共苦**：在 SS 慢角里左管和右管一起变慢完全相同的幅度，两管依然是 $100\\%$ 克隆双胞胎，永远测不出失调！只有**局部随机失配 Monte Carlo（Mismatch MC）**才会按 Pelgrom 定律给相邻每根管子独立掷骰子扰动 $\\Delta V_{\\text{th}}$，抓出真实的芯片内失调分布 $\\sigma$ 与量产良率 $C_{pk}$！"
       }
     },
     {
       "kind": "section",
       "heading": "2. 四大签核支柱：匹配 · PVT · Monte Carlo · PEX 后仿",
       "body": [
-        "1. **版图匹配**：偶数指拆分、一维插指（ABBA）或二维共质心（AB/BA）、**完全一致的栅极朝向（严禁混用 R0/R180）**、接轨外围哑管（Dummy）以及闭合 P+/N 阱Guard Ring防闩锁与衬底噪声。",
+        "1. **版图匹配**：偶数指拆分、一维插指（ABBA）或二维共质心（AB/BA）、**完全一致的栅极朝向（严禁混用 R0/R180）**、接轨外围哑管（Dummy）以及闭合 P+/N 阱 Guard Ring 防闩锁与衬底噪声。",
         "2. **PVT 角矩阵**：5 工艺角（`tt/ss/ff/sf/fs`）× 3 电源（`±10%`）× 3 温度（`-40/27/125 °C`）= 最高 **45 角**。绝不能拿单个 `tt` 通过去外推全角！",
         "3. **Monte Carlo 良率**：快筛 `N=30`、签核 `N≥200`，关注 $C_{pk} \\ge 1.33$。",
         "4. **DRC/LVS/PEX 闭环**：必须对**同一保存版本**的 GDS 跑过干净 DRC 与 LVS 后，再提取 `rcc`/`rc` DSPF 寄生网表并重放冻结的测试台，核对 `pre_vs_post` 偏差。"
@@ -58,7 +58,7 @@
         },
         {
           "src": "book/figs/fig_v1_16-common-centroid-pvt.svg",
-          "caption": "图：Common-Centroid (ABBA)阵列、两端Dummy 器件与Guard Ring版图，以及 PVT 全局角 + Monte Carlo Cpk 签核。"
+          "caption": "图：Common-Centroid (ABBA)阵列、两端 Dummy 器件与 Guard Ring 版图，以及 PVT 全局角 + Monte Carlo Cpk 签核。"
         }
       ],
       "worked_example": {

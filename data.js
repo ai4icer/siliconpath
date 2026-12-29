@@ -578,7 +578,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷三 数据转换器",
-    "chapter": "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、Bootstrapped Switch与Bottom-Plate Sampling",
+    "chapter": "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、Bootstrapped Switch 与 Bottom-Plate Sampling",
     "pdf": "book/siliconpath-vol3-adc.pdf",
     "page": 7
    }
@@ -839,7 +839,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷一 模拟基础",
-    "chapter": "第 4 章 Bandgap 基准与LDO（Low-Dropout Regulator）：打造芯片里的定海神针",
+    "chapter": "第 4 章 Bandgap 基准与 LDO（Low-Dropout Regulator）：打造芯片里的定海神针",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 51
    }
@@ -1108,7 +1108,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷一 模拟基础",
-    "chapter": "第 5 章 模拟版图匹配、寄生提取与PVT Sign-Off",
+    "chapter": "第 5 章 模拟版图匹配、寄生提取与 PVT Sign-Off",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 60
    }
@@ -1293,7 +1293,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷一 模拟基础",
-    "chapter": "3.3 OTA 与运算放大器：Folded-Cascode vs 两级 Miller怎么选？",
+    "chapter": "3.3 OTA 与运算放大器：Folded-Cascode vs 两级 Miller 怎么选？",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 46
    }
@@ -1391,7 +1391,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷五 数字与系统",
-    "chapter": "3.3 数模混合 SoC 顶层协同验证：SV-RNM与五卷知识闭环",
+    "chapter": "3.3 数模混合 SoC 顶层协同验证：SV-RNM 与五卷知识闭环",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 24
    }
@@ -1536,7 +1536,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷五 数字与系统",
-    "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与STA（Static Timing Analysis）",
+    "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与 STA（Static Timing Analysis）",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 3
    }
@@ -1660,7 +1660,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷五 数字与系统",
-    "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与STA（Static Timing Analysis）",
+    "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与 STA（Static Timing Analysis）",
     "pdf": "book/siliconpath-vol5-digital.pdf",
     "page": 3
    }
@@ -2721,7 +2721,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷四 射频前端",
-    "chapter": "3.3 无线系统链路预算与mmWave Phased Array（毫米波相控阵）突围",
+    "chapter": "3.3 无线系统链路预算与 mmWave Phased Array（毫米波相控阵）突围",
     "pdf": "book/siliconpath-vol4-rf.pdf",
     "page": 22
    }
@@ -2900,7 +2900,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷四 射频前端",
-    "chapter": "3.3 无线系统链路预算与mmWave Phased Array（毫米波相控阵）突围",
+    "chapter": "3.3 无线系统链路预算与 mmWave Phased Array（毫米波相控阵）突围",
     "pdf": "book/siliconpath-vol4-rf.pdf",
     "page": 22
    }
@@ -2951,7 +2951,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷四 射频前端",
-    "chapter": "第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与LO Reciprocal Mixing",
+    "chapter": "第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与 LO Reciprocal Mixing",
     "pdf": "book/siliconpath-vol4-rf.pdf",
     "page": 11
    }
@@ -3002,7 +3002,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷四 射频前端",
-    "chapter": "2.2 下变频混频器与Reciprocal Mixing：本振裙边如何害死接收机？",
+    "chapter": "2.2 下变频混频器与 Reciprocal Mixing：本振裙边如何害死接收机？",
     "pdf": "book/siliconpath-vol4-rf.pdf",
     "page": 14
    }
@@ -3053,7 +3053,7 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷四 射频前端",
-    "chapter": "2.2 下变频混频器与Reciprocal Mixing：本振裙边如何害死接收机？",
+    "chapter": "2.2 下变频混频器与 Reciprocal Mixing：本振裙边如何害死接收机？",
     "pdf": "book/siliconpath-vol4-rf.pdf",
     "page": 14
    }

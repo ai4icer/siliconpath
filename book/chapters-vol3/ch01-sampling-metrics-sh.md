@@ -93,7 +93,7 @@ $$\text{ENOB}_{\text{meas}} = \frac{64.00 - 1.76}{6.02} = \mathbf{10.34\text{ bi
 
 <!-- @node: adc.sample-and-hold -->
 
-## 1.4 采样保持前端（S/H）：$kT/C$ 热噪声奇迹、Bootstrapped Switch与Bottom-Plate Sampling
+## 1.4 采样保持前端（S/H）：$kT/C$ 热噪声奇迹、Bootstrapped Switch 与 Bottom-Plate Sampling
 
 在信号真正走进比较器和量化器之前，最门口那一只看似不起眼的 MOS 采样开关加采样电容 $C_S$，直接决定了整颗 ADC 永远不可能超越的精度与线性度天花板。它要同时跨过三道物理关卡：
 
@@ -107,7 +107,7 @@ $$\overline{v_{n,\text{sample}}^2} = (4 k T R_{\text{on}}) \times \frac{1}{4 R_{
 
 **$R_{\text{on}}$ 分子分母连根抵消！** 开关断开瞬间冻结在电容上的总热噪声均方根值只取决于温度和电容大小（室温 $300\text{ K}$ 下记住这组救命锚定数：**$C_S = 1\text{ pF} \implies \sqrt{kT/C_S} \approx 64.3\ \mu\text{V}_{\text{rms}}$**；想让热噪声减半、SNR 提升 $+6\text{ dB}$ 即多拿 $+1\text{ bit}$，**采样电容 $C_S$ 必须翻 $4$ 倍**！）。
 
-### 关卡二：Bootstrapped Switch（栅源恒压Bootstrapped Switch）
+### 关卡二：Bootstrapped Switch（栅源恒压 Bootstrapped Switch）
 
 既然 $R_{\text{on}}$ 不影响总热噪声，是不是随便拿一根单 NMOS 当采样开关就行？绝对不行！因为 $R_{\text{on}}$ 决定了跟踪建立时间常数 $\tau = R_{\text{on}} C_S$。更致命的是，单 NMOS 采样开关栅极接高电平 $V_{\text{DD}}$、源极接动态变化的输入信号 $V_{\text{in}}(t)$，其导通电阻：
 
@@ -115,11 +115,11 @@ $$R_{\text{on}}(t) = \frac{1}{\mu_n C_{\text{ox}}\frac{W}{L}\left(V_{\text{DD}} 
 
 当输入正弦波爬向波峰时，$V_{\text{GS}} = V_{\text{DD}} - V_{\text{in}}(t)$ 急剧缩水，$R_{\text{on}}$ 飙升数倍甚至关断，把正弦波波峰生生削歪，炸出灾难性的三次谐波失真（THD）！
 
-工程破局武器是图 3(a) 所示的**Bootstrapped Switch（栅源恒压Bootstrapped Switch）**：在断开保持相，先把一只小Flying Capacitor $C_{\text{boot}}$ 充饱到固定的 $V_{\text{DD}}$；到了闭合采样相，把这只充饱电的电池下板骑到输入源极 $V_{\text{in}}(t)$ 上、上板接采样管栅极——于是栅极电位被动态托举到 **$V_G(t) = V_{\text{in}}(t) + V_{\text{DD}}$**！无论输入怎么上下翻腾，栅源压差恒定锁死在 $V_{\text{GS}} \equiv V_{\text{DD}}$，导通电阻变成一条平坦直线，线性度轻松突破 $80 \sim 95\text{ dB}$！
+工程破局武器是图 3(a) 所示的**Bootstrapped Switch（栅源恒压 Bootstrapped Switch）**：在断开保持相，先把一只小 Flying Capacitor $C_{\text{boot}}$ 充饱到固定的 $V_{\text{DD}}$；到了闭合采样相，把这只充饱电的电池下板骑到输入源极 $V_{\text{in}}(t)$ 上、上板接采样管栅极——于是栅极电位被动态托举到 **$V_G(t) = V_{\text{in}}(t) + V_{\text{DD}}$**！无论输入怎么上下翻腾，栅源压差恒定锁死在 $V_{\text{GS}} \equiv V_{\text{DD}}$，导通电阻变成一条平坦直线，线性度轻松突破 $80 \sim 95\text{ dB}$！
 
 @FIG3
 
-### 关卡三：Bottom-Plate Sampling（Bottom-Plate Sampling）根除非线性电荷注入
+### 关卡三：Bottom-Plate Sampling 根除非线性电荷注入
 
 开关断开瞬间，沟道里反型层积攒的电子包 $Q_{\text{ch}} \approx -W L C_{\text{ox}}(V_{\text{GS}} - V_{\text{th}})$ 必须往源漏两端逃散。如果直接关断输入侧开关，注入采样电容的电荷随 $V_{\text{in}}$ 非线性变化，再次毁掉 THD。
 
@@ -129,7 +129,7 @@ $$R_{\text{on}}(t) = \frac{1}{\mu_n C_{\text{ox}}\frac{W}{L}\left(V_{\text{DD}} 
 
 ### 例题 1.2 · 12-bit $100\text{ MS/s}$ 采样前端的最小电容与最大导通电阻双预算
 
-设计一颗满量程差分峰峰值 $V_{\text{FS,diff}} = 2.0\text{ V}_{\text{pp}}$（正弦信号有效值 $V_{\text{sig,rms}} = \frac{2.0}{2\sqrt{2}} = 0.7071\text{ V}_{\text{rms}}$）的 12-bit、$f_s = 100\text{ MS/s}$ 采样保持级，每周期分配一半时间 $T_{\text{track}} = \frac{T_s}{2} = 5.0\text{ ns}$ 用于跟踪充电。(a) 要求差分采样 $kT/C$ 热噪声（双边电容总噪声功率 $\overline{v_{n,\text{diff}}^2} = \frac{2 k T}{C_S}$，$T = 300\text{ K}, kT = 4.14\times 10^{-21}\text{ J}$）比理想 12-bit 量化噪声功率再低 $6\text{ dB}$（即功率仅占 $1/4$），单边采样电容 $C_S$ 至少取多大？(b) 若选定 $C_S = 2.0\text{ pF}$，要求 $5.0\text{ ns}$ 跟踪期末阶跃建立残差小于 $0.25\text{ LSB}$，Bootstrapped Switch导通电阻 $R_{\text{on}}$ 必须压在多少欧姆以内？
+设计一颗满量程差分峰峰值 $V_{\text{FS,diff}} = 2.0\text{ V}_{\text{pp}}$（正弦信号有效值 $V_{\text{sig,rms}} = \frac{2.0}{2\sqrt{2}} = 0.7071\text{ V}_{\text{rms}}$）的 12-bit、$f_s = 100\text{ MS/s}$ 采样保持级，每周期分配一半时间 $T_{\text{track}} = \frac{T_s}{2} = 5.0\text{ ns}$ 用于跟踪充电。(a) 要求差分采样 $kT/C$ 热噪声（双边电容总噪声功率 $\overline{v_{n,\text{diff}}^2} = \frac{2 k T}{C_S}$，$T = 300\text{ K}, kT = 4.14\times 10^{-21}\text{ J}$）比理想 12-bit 量化噪声功率再低 $6\text{ dB}$（即功率仅占 $1/4$），单边采样电容 $C_S$ 至少取多大？(b) 若选定 $C_S = 2.0\text{ pF}$，要求 $5.0\text{ ns}$ 跟踪期末阶跃建立残差小于 $0.25\text{ LSB}$，Bootstrapped Switch 导通电阻 $R_{\text{on}}$ 必须压在多少欧姆以内？
 
 **解：**
 
@@ -157,13 +157,13 @@ $$R_{\text{on}} \le \frac{515\text{ ps}}{2.0\text{ pF}} = \mathbf{257.5\ \Omega}
 
 - **奈奎斯特边界**：采样把模拟频谱以 $f_s$ 为周期无限延拓；高于 $f_s/2$ 的成分在开关处折叠成假低频，必须靠采样前的**模拟抗混叠滤波器**拦截。
 - **量化与动态指标**：均匀量化误差方差为 $\Delta^2/12$，满幅正弦理想上限 $\text{SQNR} = 6.02N + 1.76\text{ dB}$；实测综合成绩单看 $\text{ENOB} = (\text{SNDR} - 1.76)/6.02$（必须注明 $f_{\text{in}}$ 与输入幅度）。
-- **采样保持三大柱石**：采样总热噪声 $\sqrt{kT/C_S}$ 与 $R_{\text{on}}$ 无关；Bootstrapped Switch维持 $V_{\text{GS}} = V_{\text{DD}}$ 恒定消除导通电阻非线性；底板提前关断阻断信号相关电荷注入。
+- **采样保持三大柱石**：采样总热噪声 $\sqrt{kT/C_S}$ 与 $R_{\text{on}}$ 无关；Bootstrapped Switch 维持 $V_{\text{GS}} = V_{\text{DD}}$ 恒定消除导通电阻非线性；底板提前关断阻断信号相关电荷注入。
 
 ### 练习
 
 **1.1（直觉：抗混叠滤波器的位置）** 某振动采集板在 $f_s = 10\text{ kS/s}$ 的 ADC 前未装任何模拟低通滤波器，结果电机上 $9.8\text{ kHz}$ 的高频啸叫在电脑软件里显示成了多少赫兹的振动峰？此时在电脑软件里加 $1\text{ kHz}$ 数字低通滤波器能滤掉这个假峰吗？
 
-**1.2（直觉：为什么Bootstrapped Switch不会烧坏薄栅氧管？）** 在 $1.0\text{ V}$ 薄栅氧工艺中，晶体管任意两极间最大安全耐压为 $1.1\text{ V}$。当输入到达 $V_{\text{in}} = 1.0\text{ V}$ 时，Bootstrapped Switch把采样管栅极抬到了 $V_G = 2.0\text{ V}$！请问这根采样管为什么没有发生栅氧击穿？
+**1.2（直觉：为什么 Bootstrapped Switch 不会烧坏薄栅氧管？）** 在 $1.0\text{ V}$ 薄栅氧工艺中，晶体管任意两极间最大安全耐压为 $1.1\text{ V}$。当输入到达 $V_{\text{in}} = 1.0\text{ V}$ 时，Bootstrapped Switch 把采样管栅极抬到了 $V_G = 2.0\text{ V}$！请问这根采样管为什么没有发生栅氧击穿？
 
 **1.3（直觉：SNR 很好但 SNDR 很差意味着什么？）** 某 ADC 测出 $\text{SNR} = 72.0\text{ dB}$，但 $\text{SNDR}$ 却只有 $56.0\text{ dB}$。请问瓶颈出在随机噪声还是非线性谐波失真？应优先检查前端哪两个模块？
 

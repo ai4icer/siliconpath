@@ -1,4 +1,4 @@
-# 第 4 章 Bandgap 基准与LDO（Low-Dropout Regulator）：打造芯片里的定海神针
+# 第 4 章 Bandgap 基准与 LDO（Low-Dropout Regulator）：打造芯片里的定海神针
 
 <!-- @node: analog.bandgap-reference -->
 
@@ -57,7 +57,7 @@ $$V_{\text{REF}}(300\text{ K}) \approx 0.725\text{ V} + 18.57 \times 0.02585\tex
 
 这绝不是巧合——$1.205\text{ V}$ 恰好对应硅材料外推至绝对零度时的带隙宽度电压 $E_{g0}/q$，“Bandgap Reference（Bandgap 基准）”正由此得名！由于 $V_{\text{BE}}(T)$ 还带有一点微弱的 $T\ln T$ 高阶弯曲，一阶抵消后的图 14(a) 绿线呈现一条中心在室温拱起的极平缓抛物线，在 $-40^\circ\text{C} \sim 125^\circ\text{C}$ 全温区内总波动约 $2 \sim 4\text{ mV}$（温度系数约 $15 \sim 25\text{ ppm/}^\circ\text{C}$）。
 
-## 4.2 简并零电流死点（Startup）与低压Sub-1V Bandgap演进
+## 4.2 简并零电流死点（Startup）与低压 Sub-1V Bandgap 演进
 
 读懂了 $1.205\text{ V}$ 的合成公式，如果你只画好核心环路就直接送去流片，回片上电后极大概率会测到 **$V_{\text{REF}} = 0.00\text{ V}$**！
 
@@ -69,9 +69,9 @@ $$V_{\text{REF}}(300\text{ K}) \approx 0.725\text{ V} + 18.57 \times 0.02585\tex
 
 此外，当先进工艺电源降到 $V_{\text{DD}} = 0.9\text{ V}$ 时，连 $1.205\text{ V}$ 都比电源还高，传统电压相加型带隙根本摆不下！现代芯片普遍改用 **Banba 电流求和型亚 1 V Bandgap 基准**：不直接叠电压，而是先把负温漂电流 $I_{\text{CTAT}} = V_{\text{BE}} / R_a$ 与正温漂电流 $I_{\text{PTAT}} = \Delta V_{\text{BE}} / R_b$ 在同一节点**按电流相加**，流过一只缩放输出电阻 $R_3$，就能自由定制出 $0.60\text{ V}$ 或 $0.50\text{ V}$ 的任意低压零温漂基准！
 
-### 例题 4.1 · 经典运放钳位型Bandgap 基准参数手算与失调敏感度
+### 例题 4.1 · 经典运放钳位型 Bandgap 基准参数手算与失调敏感度
 
-采用发射极面积比 $m = 8$ 的寄生 PNP 对管设计Bandgap 基准。室温 $T = 300\text{ K}$ 下 $V_T = 25.85\text{ mV}$，单管偏置在 $10\ \mu\text{A}$ 时 $V_{\text{BE1}} = 0.725\text{ V}$，$\partial V_{\text{BE}}/\partial T = -1.60\text{ mV/K}$。(a) 求 $\Delta V_{\text{BE}}$，以及为设定支路 PTAT 电流 $I = 10.0\ \mu\text{A}$ 所需的电阻 $R_1$；(b) 求实现 $300\text{ K}$ 零温度斜率所需的串联电阻 $R_2$ 与输出电压 $V_{\text{REF}}$；(c) 若钳位运放存在 $V_{\text{os}} = +2.0\text{ mV}$ 输入失调电压，输出基准会被打偏多少毫伏？
+采用发射极面积比 $m = 8$ 的寄生 PNP 对管设计 Bandgap 基准。室温 $T = 300\text{ K}$ 下 $V_T = 25.85\text{ mV}$，单管偏置在 $10\ \mu\text{A}$ 时 $V_{\text{BE1}} = 0.725\text{ V}$，$\partial V_{\text{BE}}/\partial T = -1.60\text{ mV/K}$。(a) 求 $\Delta V_{\text{BE}}$，以及为设定支路 PTAT 电流 $I = 10.0\ \mu\text{A}$ 所需的电阻 $R_1$；(b) 求实现 $300\text{ K}$ 零温度斜率所需的串联电阻 $R_2$ 与输出电压 $V_{\text{REF}}$；(c) 若钳位运放存在 $V_{\text{os}} = +2.0\text{ mV}$ 输入失调电压，输出基准会被打偏多少毫伏？
 
 **解：**
 
@@ -157,9 +157,9 @@ $$\Delta V_{\text{droop}} \approx \frac{\Delta I_{\text{LOAD}} \cdot t_{\text{re
 
 ### 练习
 
-**4.1（直觉：为什么带隙版图偏爱 $m=8$ 而不是 $m=7$ 或 $m=10$？）** 在绘制Bandgap 基准的寄生 PNP 阵列版图时，几乎所有教科书和工业界 IP 都首选 $1:8$（共 9 颗单元管）或 $1:24$（共 25 颗单元管），很少选 $1:7$ 或 $1:10$。请从二维几何对称性说明原因。
+**4.1（直觉：为什么带隙版图偏爱 $m=8$ 而不是 $m=7$ 或 $m=10$？）** 在绘制 Bandgap 基准的寄生 PNP 阵列版图时，几乎所有教科书和工业界 IP 都首选 $1:8$（共 9 颗单元管）或 $1:24$（共 25 颗单元管），很少选 $1:7$ 或 $1:10$。请从二维几何对称性说明原因。
 
-**4.2（直觉：启动电路没关断的后果）** 某Bandgap 基准在室温 TT 角仿真输出精准为 $1.204\text{ V}$，但在 FF 高温 $125^\circ\text{C}$、高电源电压角下输出突然飙升至 $1.38\text{ V}$。最优先怀疑哪个子电路出了什么问题？
+**4.2（直觉：启动电路没关断的后果）** 某 Bandgap 基准在室温 TT 角仿真输出精准为 $1.204\text{ V}$，但在 FF 高温 $125^\circ\text{C}$、高电源电压角下输出突然飙升至 $1.38\text{ V}$。最优先怀疑哪个子电路出了什么问题？
 
 **4.3（直觉：LDO 输出电容的串联寄生电阻 ESR 是敌是友？）** 在使用片外陶瓷或钽电容做主极点的传统 LDO 中，输出电容自带一点微小的等效串联电阻 $R_{\text{ESR}}$ 会在环路里引入什么频域特征？过大或过小分别有什么隐患？
 

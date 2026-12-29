@@ -66,7 +66,7 @@
       "figures": [
         {
           "src": "book/figs/fig_v4_1-lmatch-smith.svg",
-          "caption": "图：L 型无损 LC 串并阻抗缩放网络与Smith Chart两步走回 50 Ω 无反射圆心。"
+          "caption": "图：L 型无损 LC 串并阻抗缩放网络与 Smith Chart 两步走回 50 Ω 无反射圆心。"
         }
       ]
     },

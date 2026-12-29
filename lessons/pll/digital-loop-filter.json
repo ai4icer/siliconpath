@@ -93,7 +93,7 @@
     {
       "id": "q1",
       "type": "mcq",
-      "prompt": "在DLF $H_{\\text{DLF}}(z) = \\alpha + \\frac{\\rho}{1 - z^{-1}}$ 中，哪一项负责在直流处提供无穷大增益以消除静态相位误差？",
+      "prompt": "在 DLF $H_{\\text{DLF}}(z) = \\alpha + \\frac{\\rho}{1 - z^{-1}}$ 中，哪一项负责在直流处提供无穷大增益以消除静态相位误差？",
       "options": [
         "比例项 $\\alpha$",
         "积分项 $\\frac{\\rho}{1 - z^{-1}}$（在 $z = 1$ 处有极点）",

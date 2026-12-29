@@ -149,6 +149,7 @@
           <div class="eyebrow"><i>开源</i> 零基础到前沿论文 · 全中文互动教材</div>
           <h1>把芯片设计<br>学成<span class="hl">一张图</span></h1>
           <p class="hero-lead">从高中数理出发，一节课讲透一个概念：问题开场、直觉、公式、能拖动的物理动画、例题，最后用判分题确认真的学会。缺什么前置知识，课里随手补，不用先啃完整门课。</p>
+          <p class="hero-manifesto">SiliconPath 为 AI 时代而生：让每一个人——从高中生到跨界工程师——都能借助 AI 学会芯片设计。不是把四年课程压缩，而是重构路径本身：概念图谱导航、按需微切片补齐前置、动画与例题把抽象变可见、即时判分验证掌握。目标只有一个：人人都能设计芯片的大发展时代。</p>
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="#lesson/pll.what-is-a-pll">从第一课开始 →</a>
             <a class="btn btn-ghost btn-lg" href="#graph?domain=all">浏览知识图谱</a>
@@ -684,7 +685,7 @@
         description: "切换 0/1/2 阶调制与过采样比 OSR，观察 1-bit 脉冲密度流还原正弦波及 NTF = (1 − z⁻¹)^L 推噪频谱。",
         links: [
           { href: "#lesson/adc.sigma-delta-architecture", label: "Sigma-Delta ADC 架构" },
-          { href: "#lesson/adc.hybrid-architectures", label: "混合架构与Noise-Shaping SAR (NS-SAR)" },
+          { href: "#lesson/adc.hybrid-architectures", label: "混合架构与 Noise-Shaping SAR (NS-SAR)" },
         ],
       },
       {

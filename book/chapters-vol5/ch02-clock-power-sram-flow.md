@@ -2,7 +2,7 @@
 
 <!-- @node: digital.clock-tree-cdc -->
 
-第一章的STA（Static Timing Analysis）有一个至关重要的隐含前提：**发射触发器与捕获触发器的时钟来自同一颗锁相环（或具有已知固定相位关系），工具才能算出确定的时钟偏斜 $t_{\text{skew}}$**。
+第一章的 STA（Static Timing Analysis）有一个至关重要的隐含前提：**发射触发器与捕获触发器的时钟来自同一颗锁相环（或具有已知固定相位关系），工具才能算出确定的时钟偏斜 $t_{\text{skew}}$**。
 
 然而一颗真实的现代手机或汽车 SoC 上绝不止一个时钟：CPU 跑在 $2.8\text{ GHz}$，DDR 内存控制器跑在 $1.6\text{ GHz}$，USB 接口跑在外部主机送来的独立 $480\text{ MHz}$，蓝牙低功耗唤醒核跑在独立的 $32.768\text{ kHz}$ 晶振上！两颗独立晶振哪怕标称频率一模一样，彼此的相位也在每分每秒不停滑移——当信号从时钟域 A 跨进毫无血缘关系的异步时钟域 B（**Clock Domain Crossing, CDC**）时，**异步数据跳变沿百分之百会在某一刻一脚踩进捕获触发器的 `[Setup, Hold]` 禁区窗口**！此时 STA 工具束手无策，如果不做专门的硬件隔离，芯片就会坠入神秘莫测、几个月才随机死机一次的**亚稳态（Metastability）**深渊。
 
@@ -55,7 +55,7 @@ $$\text{MTBF}_{2\text{-FF}} = \frac{1.81 \times 10^{41}}{7.50 \times 10^5 \times
 1. **静态电阻压降（Static IR Drop，$\Delta V_{\text{IR}} = I \cdot R_{\text{grid}}$）**：只要网格等效电阻有区区 $5\text{ m}\Omega$，$18\text{ A}$ 电流就会啃掉 $90\text{ mV}$（超过 $0.8\text{ V}$ 电源的 $11\%$！）。不仅逻辑门速度全面下滑，长期大电流还会像河水冲刷河床一样把铜原子推走拉断导线（**Electromigration, EM**）。
 2. **动态电感电压塌陷与地弹（Dynamic $L\,\mathrm{d}i/\mathrm{d}t$ Droop）**：更凶险的是时钟门控刚打开的第一纳秒！成百万颗算术单元在同一拍集体苏醒，电流在 $\Delta t = 0.5\text{ ns}$ 内猛增 $\Delta I = 5\text{ A}$（斜率 $\mathrm{d}i/\mathrm{d}t = 10^{10}\text{ A/s}$！）。哪怕封装加键合回路总电感只有微不足道的 $L_{\text{pkg}} = 50\text{ pH}$，电感反电动势也会瞬间在芯片电源轨上炸出 **$L_{\text{pkg}}\frac{\mathrm{d}i}{\mathrm{d}t} = 50\times 10^{-12} \times 10^{10} = \mathbf{0.50\text{ V}}$** 的致命深坑！
 
-板级电源稳压模块（VRM）远在几厘米外，最快也要几微秒才反应得过来。那第一纳秒的救命电荷谁给？**全靠紧贴在逻辑门空隙里铺满的On-Die Decap（片上去耦电容，充当微型本地蓄水池）就近瞬时吐电荷硬扛！** 现代供电完整性设计的核心，是图 5(b) 的**全频段目标阻抗法则（Target Impedance）**：规定允许最大压降纹波比例（如 $5\%$）除以最大瞬态抽流，划定一条从直流横跨到数 GHz 绝不准越雷池一步的阻抗红线：
+板级电源稳压模块（VRM）远在几厘米外，最快也要几微秒才反应得过来。那第一纳秒的救命电荷谁给？**全靠紧贴在逻辑门空隙里铺满的 On-Die Decap（片上去耦电容，充当微型本地蓄水池）就近瞬时吐电荷硬扛！** 现代供电完整性设计的核心，是图 5(b) 的**全频段目标阻抗法则（Target Impedance）**：规定允许最大压降纹波比例（如 $5\%$）除以最大瞬态抽流，划定一条从直流横跨到数 GHz 绝不准越雷池一步的阻抗红线：
 
 $$|Z_{\text{PDN}}(f)| \le Z_{\text{target}} = \frac{\Delta V_{\max}}{I_{\text{transient,max}}}$$
 
@@ -78,7 +78,7 @@ $$|Z_{\text{PDN}}(f)| \le Z_{\text{target}} = \frac{\Delta V_{\max}}{I_{\text{tr
 >    读之前先把左右两条巨型位线 `BL, BLB` 双双预充到高电平 $V_{\text{DD}}$，然后字线 `WL` 打开访问管 `PG1`！注意此时左侧形成了一组危险的分压拔河：顶上预充在 $V_{\text{DD}}$ 的位线通过导通的访问管 `PG1` **拼命把内部 `'0'` 节点 $V_Q$ 往上拽**，底下下拉管 `PD1` 则**拼命把 $V_Q$ 往地摁**！如果 `PG1` 太强而 `PD1` 太弱，分压点 $V_Q$ 被拽过右侧反相器的翻转阈值——**你只是想看一眼里面存的是几，结果看一眼就把人家原本存的 `'0'` 改写毁掉了**！因此**读稳定要求：下拉管 `PD` 必须显著强于访问管 `PG`（单元比 $\text{CR} = \beta_{\text{PD}} / \beta_{\text{PG}} \approx 1.5 \sim 2.0$）**！
 > 2. **写操作危机（写失败 Write Failure —— 怕拉不动原本存的 `'1'`！）**：
 >    现在反过来想往右节点（当前存 `'1'`，顶上 PMOS 上拉管 `PU2` 正导通护着它）强行写进 `'0'`：外部写驱动器把右位线 `BLB` 拉到 $0\text{ V}$，通过访问管 `PG2` **往下拽右节点**，而顶上的上拉管 `PU2` 死不松手**往上顶**！要想成功拽过翻转点完成改写，**写能力要求：访问管 `PG` 必须显著强于上拉管 `PU`（上拉比 $\text{PR} = \beta_{\text{PU}} / \beta_{\text{PG}} < 1$）**！
-> - **合起来就是统领全天下 6T SRAM 的强弱铁三角**：**下拉 NMOS `PD`（最强） $>$ 访问 NMOS `PG`（居中） $>$ 上拉 PMOS `PU`（最弱）**！图 6(b) 把左右两半反相器的传输曲线面对面叠画在一起，构成著名的**Butterfly Curve（蝴蝶曲线）**：翅膀里能塞进去的最大内切正方形边长，就是该存储单元抵抗阈值随机失配（Pelgrom 涨落）的**静态噪声容限（Static Noise Margin, SNM）**。由于一颗芯片上有上亿个 SRAM 单元，普通 $3\sigma$ 良率远远不够，必须通过重要抽样Monte Carlo保证 **$5.5\sigma \sim 6\sigma$（十亿分之一失效率）**，低压下常配字线欠压或负位线写辅助电路救场！
+> - **合起来就是统领全天下 6T SRAM 的强弱铁三角**：**下拉 NMOS `PD`（最强） $>$ 访问 NMOS `PG`（居中） $>$ 上拉 PMOS `PU`（最弱）**！图 6(b) 把左右两半反相器的传输曲线面对面叠画在一起，构成著名的**Butterfly Curve（蝴蝶曲线）**：翅膀里能塞进去的最大内切正方形边长，就是该存储单元抵抗阈值随机失配（Pelgrom 涨落）的**静态噪声容限（Static Noise Margin, SNM）**。由于一颗芯片上有上亿个 SRAM 单元，普通 $3\sigma$ 良率远远不够，必须通过重要抽样 Monte Carlo 保证 **$5.5\sigma \sim 6\sigma$（十亿分之一失效率）**，低压下常配字线欠压或负位线写辅助电路救场！
 
 <!-- @node: digital.rtl-to-gds-flow -->
 
@@ -93,7 +93,7 @@ $$|Z_{\text{PDN}}(f)| \le Z_{\text{target}} = \frac{\Delta V_{\max}}{I_{\text{tr
 5. **全角时序与供电/信号完整性签核（STA + SI + PI Sign-Off）**：在多工作模式多工艺角（MMMC）下确认所有路径 $\text{Setup/Hold Slack} \ge 0$、转换时间（Slew）与串扰毛刺达标、动态 IR 压降与电迁移（EM）过关。
 6. **物理版图签核（Physical Verification DRC / LVS / Antenna）**：Calibre 检查几十万条纳米几何间距与金属密度规则（DRC）、版图与门级网表 $100\%$ 等价（LVS）、长金属线等离子刻蚀天线效应保护二极管就位，最终封存交付 `GDSII / OASIS` 光刻数据并准备必要时的备用门金属改版（Metal-Only ECO Cells）。
 
-### 例题 2.2 · 核心PDN（Power Delivery Network）目标阻抗与突发电流压降预算
+### 例题 2.2 · 核心 PDN（Power Delivery Network）目标阻抗与突发电流压降预算
 
 某高性能数字内核工作电压 $V_{\text{DD}} = 0.80\text{ V}$，设计规范要求无论发生何种突发唤醒，片上电源轨瞬态跌落不得超过标称电压的 $5\%$（即 $\Delta V_{\max} = 40\text{ mV}$）。已知内核时钟门控唤醒瞬间最大阶跃抽流幅度为 $\Delta I_{\max} = 8.0\text{ A}$，上升沿时间 $\Delta t = 400\text{ ps}$。(a) 求该供电网络在百兆赫兹至吉赫兹频段必须守住的目标阻抗上限 $Z_{\text{target}}$；(b) 若在封装电感（等效并联 $L_{\text{pkg}} = 25\text{ pH}$）尚未响应的最初 $400\text{ ps}$ 内全靠本地片上去耦电容 $C_{\text{decap}}$ 供流将压降摁在 $40\text{ mV}$ 以内（按平均突发电流 $\approx 4.0\text{ A}$ 线性爬升估算电荷 $\Delta Q = \frac{1}{2}\Delta I_{\max}\Delta t$），片上至少需要铺设多大的有效去耦电容？
 
