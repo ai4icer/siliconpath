@@ -57,14 +57,20 @@ def load_anchors():
 
 def read_pdf_pages(anchors_data):
     vols = (anchors_data or {}).get("volumes") or {}
-    if "pll" in vols or "vol1" in vols:
-        pll = int(vols.get("pll", {}).get("pages", 0))
-        vol1 = int(vols.get("vol1", {}).get("pages", 0))
-        total = sum(int(v.get("pages", 0)) for v in vols.values())
-        return {"pll": pll, "vol1": vol1, "total": total}
+    if vols:
+        out = {
+            "vol1": int(vols.get("vol1", {}).get("pages", 0)),
+            "pll": int(vols.get("pll", {}).get("pages", 0)),
+            "vol3": int(vols.get("vol3", {}).get("pages", 0)),
+            "vol4": int(vols.get("vol4", {}).get("pages", 0)),
+            "vol5": int(vols.get("vol5", {}).get("pages", 0)),
+            "volumes": vols,
+        }
+        out["total"] = sum(int(v.get("pages", 0)) for v in vols.values())
+        return out
     state = ROOT / "book" / "STATE.md"
     if not state.exists():
-        return {"pll": 29, "vol1": 0, "total": 29}
+        return {"pll": 29, "vol1": 0, "vol3": 0, "vol4": 0, "vol5": 0, "total": 29, "volumes": {}}
     txt = state.read_text(encoding="utf-8")
     m_pll = re.search(r"卷二\s*PLL\s*(\d+)\s*页", txt)
     m_vol1 = re.search(r"卷一\s*模拟基础\s*(\d+)\s*页", txt)
@@ -72,7 +78,7 @@ def read_pdf_pages(anchors_data):
     pll = int(m_pll.group(1)) if m_pll else 29
     vol1 = int(m_vol1.group(1)) if m_vol1 else 0
     total = int(m_tot.group(1)) if m_tot else (pll + vol1)
-    return {"pll": pll, "vol1": vol1, "total": total}
+    return {"pll": pll, "vol1": vol1, "vol3": 0, "vol4": 0, "vol5": 0, "total": total, "volumes": {}}
 
 
 def load_full_lessons(anchors_map):
@@ -217,10 +223,14 @@ def main():
             "micro_count": len(micro),
             "full_lesson_count": len(full_lessons),
             "zh_micro_count": len(zh_micro),
-            "pll_pdf_pages": pdf_pages["pll"],
             "vol1_pdf_pages": pdf_pages["vol1"],
+            "pll_pdf_pages": pdf_pages["pll"],
+            "vol3_pdf_pages": pdf_pages["vol3"],
+            "vol4_pdf_pages": pdf_pages["vol4"],
+            "vol5_pdf_pages": pdf_pages["vol5"],
             "total_pdf_pages": pdf_pages["total"],
             "anchored_node_count": len(anchors_map),
+            "volumes": pdf_pages["volumes"],
         },
     }
     out = ROOT / "data.js"

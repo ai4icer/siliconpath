@@ -791,7 +791,10 @@ def main():
         p = OUT / name
         p.write_text(svg_text, encoding="utf-8")
         print(f"wrote {p.relative_to(ROOT)} ({len(svg_text)} bytes)")
-    print(f"total: {len(GENERATORS)} valid SVGs")
+    print(f"base site figs: {len(GENERATORS)} valid SVGs")
+    import make_more_site_figs
+    make_more_site_figs.generate_all()
+    print(f"total site/figs SVGs: {len(list(OUT.glob('*.svg')))}")
 
 
 if __name__ == "__main__":

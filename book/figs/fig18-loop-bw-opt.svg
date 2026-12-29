@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 278" width="720" height="278" role="img" aria-label="锁相环最优环路带宽 f_opt 的几何直觉" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>锁相环最优环路带宽 f_opt 的几何直觉</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="276.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">锁相环最优环路带宽 f_opt 的几何直觉</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">把闭环切换点恰好放在“带内放大后参考噪底”与“自由 VCO 裙边”的交点处</text>
+<rect x="16" y="54" width="434" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 带内噪声与带外 VCO 噪声的交叉点即最优带宽 f_opt</text>
+<line x1="58.0" y1="228.0" x2="430.0" y2="228.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="58.0" y1="228.0" x2="58.0" y2="90.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="430.0" y="242.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">log10(频偏 Δf)</text>
+<text x="54.0" y="84.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">L(Δf) [dBc/Hz]</text>
+<polyline points="66.0,148.0 230.0,148.0 320.0,185.0 408.0,218.0" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="92.0" y="140.0" text-anchor="start" font-size="9.6" font-weight="700" fill="#c2410c">带内底噪 (Ref+CP)×N²</text>
+<polyline points="80.0,102.0 230.0,148.0 380.0,196.0 412.0,206.0" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="114.0" y="106.0" text-anchor="start" font-size="9.6" font-weight="700" fill="#7c3aed">自由 VCO (-20 dB/dec)</text>
+<polyline points="66.0,146.0 205.0,146.0 230.0,141.0 262.0,154.0 390.0,198.0" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="230.0" cy="148.0" r="4.5" fill="#15803d" stroke="#ffffff" stroke-width="1.3"/>
+<line x1="230.0" y1="148.0" x2="230.0" y2="228.0" stroke="#15803d" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="230.0" y="243.0" text-anchor="middle" font-size="9.8" font-weight="700" fill="#15803d">f_c = f_opt (面积最小)</text>
+<text x="332.0" y="165.0" text-anchor="start" font-size="10" font-weight="700" fill="#2563eb">闭环总相噪包络</text>
+<rect x="464" y="54" width="240" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="476" y="65" width="3.5" height="13" rx="1.5" fill="#c2410c"/>
+<text x="485.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 带宽偏宽或偏窄的代价</text>
+<rect x="480.0" y="92.0" width="208.0" height="46.0" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="584.0" y="112.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#dc2626">f_c &lt;&lt; f_opt（过窄）</text>
+<text x="584.0" y="127.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">VCO 近端 1/f² 噪声失控泄漏</text>
+<rect x="480.0" y="148.0" width="208.0" height="46.0" rx="7" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<text x="584.0" y="168.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#15803d">f_c = f_opt（交叉点）</text>
+<text x="584.0" y="183.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">积分抖动 σ_t 取得全局极小值</text>
+<rect x="480.0" y="204.0" width="208.0" height="46.0" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="584.0" y="224.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#c2410c">f_c &gt;&gt; f_opt（过宽）</text>
+<text x="584.0" y="239.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">电荷泵/参考噪底过宽 + 杂散恶化</text>
+</svg>

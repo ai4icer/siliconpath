@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="数字芯片的原子：CMOS 互补反相器为什么静态不耗电、动态怕高电压？" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>数字芯片的原子：CMOS 互补反相器为什么静态不耗电、动态怕高电压？</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">数字芯片的原子：CMOS 互补反相器为什么静态不耗电、动态怕高电压？</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">稳态零直流通路奠定了百亿晶体管集成可能；动态充放电能耗与 V_DD² 成正比是调压调频（DVFS）的物理根源</text>
+<rect x="16" y="54" width="344" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) CMOS 反相器电压传输曲线（VTC）与翻转瞬间直通电流</text>
+<line x1="58.0" y1="222.0" x2="332.0" y2="222.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="58.0" y1="222.0" x2="58.0" y2="94.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="332.0" y="236.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">输入 V_in (0 → V_DD)</text>
+<text x="54.0" y="88.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">V_out / I_sc</text>
+<polyline points="60.0,102.0 154.0,104.0 188.0,160.0 220.0,218.0 318.0,220.0" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="114.0" y="118.0" text-anchor="start" font-size="9.3" font-weight="700" fill="#2563eb">V_out (陡峭高增益过渡区)</text>
+<polyline points="60.0,222.0 146.0,222.0 188.0,148.0 230.0,222.0 318.0,222.0" fill="none" stroke="#c2410c" stroke-width="1.9" stroke-dasharray="4 2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="248.0" y="174.0" text-anchor="start" font-size="9.2" font-weight="700" fill="#c2410c">I_sc 短路电流尖峰</text>
+<text x="188.0" y="251.0" text-anchor="middle" font-size="9.0" font-weight="700" fill="#15803d">稳态下 PMOS 与 NMOS 必有一管彻底关断 → 静态电流≈0!</text>
+<rect x="374" y="54" width="330" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="386" y="65" width="3.5" height="13" rx="1.5" fill="#0d9488"/>
+<text x="395.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 50%→50% 传播延迟 t_p ≈ 0.69·R_eq·C_L 与三大功耗</text>
+<line x1="414.0" y1="182.0" x2="680.0" y2="182.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="414.0" y1="182.0" x2="414.0" y2="96.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="680.0" y="196.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">t</text>
+<text x="410.0" y="90.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">电压</text>
+<polyline points="420.0,176.0 464.0,176.0 484.0,104.0 664.0,104.0" fill="none" stroke="#64748b" stroke-width="1.7" stroke-dasharray="3 2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="420.0,104.0 476.0,104.0 546.0,176.0 664.0,176.0" fill="none" stroke="#0d9488" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="474.0" y1="140.0" x2="512.0" y2="140.0" stroke="#dc2626" stroke-width="1.8" marker-end="url(#aR)"/>
+<text x="536.0" y="144.0" text-anchor="start" font-size="9.4" font-weight="700" fill="#dc2626">t_pHL = 0.69·R_n·C_L</text>
+<rect x="390.0" y="218.0" width="298.0" height="28.0" rx="14.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.1"/>
+<text x="539.0" y="235.6" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2563eb">P_tot = α·C_L·V_DD²·f (平方杠杆!) + P_sc + V_DD·I_leak</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="为什么要做 50 Ω 共轭阻抗匹配？L 型网络与史密斯圆图" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>为什么要做 50 Ω 共轭阻抗匹配？L 型网络与史密斯圆图</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">为什么要做 50 Ω 共轭阻抗匹配？L 型网络与史密斯圆图</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">微波走线超过波长 1/10 时失配会引发驻波反射，L 型 LC 在不耗散实功的前提下完成实部缩放与虚部抵消</text>
+<rect x="16" y="54" width="356" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) L 型 LC 无损阻抗变换：串并互化把高阻变 50 Ω</text>
+<rect x="32.0" y="122.0" width="64.0" height="44.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="64.0" y="141.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">天线源</text>
+<text x="64.0" y="156.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">R_S = 50 Ω</text>
+<path d="M 96.0 144.0 A 13.5 6 0 0 1 123.0 144.0 A 13.5 6 0 0 1 150.0 144.0 A 13.5 6 0 0 1 177.0 144.0 A 13.5 6 0 0 1 204.0 144.0" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+<text x="150.0" y="134.0" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2563eb">串联 L_m (抵虚部)</text>
+<circle cx="214.0" cy="144.0" r="3.2" fill="#0f172a"/>
+<line x1="214.0" y1="144.0" x2="214.0" y2="171.8" stroke="#0d9488" stroke-width="1.6"/>
+<line x1="206.0" y1="171.8" x2="222.0" y2="171.8" stroke="#0d9488" stroke-width="2.1"/>
+<line x1="206.0" y1="178.2" x2="222.0" y2="178.2" stroke="#0d9488" stroke-width="2.1"/>
+<line x1="214.0" y1="178.2" x2="214.0" y2="206.0" stroke="#0d9488" stroke-width="1.6"/>
+<text x="225.0" y="178.5" text-anchor="start" font-size="9.8" font-weight="700" fill="#0d9488">并联 C_m</text>
+<line x1="205.0" y1="206.0" x2="223.0" y2="206.0" stroke="#334155" stroke-width="1.7"/>
+<line x1="208.5" y1="210.2" x2="219.5" y2="210.2" stroke="#334155" stroke-width="1.4"/>
+<line x1="211.8" y1="214.4" x2="216.2" y2="214.4" stroke="#334155" stroke-width="1.2"/>
+<line x1="196.0" y1="144.0" x2="272.0" y2="144.0" stroke="#0f172a" stroke-width="1.7" marker-end="url(#aK)"/>
+<rect x="274.0" y="122.0" width="82.0" height="44.0" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="315.0" y="141.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">芯片输入</text>
+<text x="315.0" y="156.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">高阻 R_P</text>
+<rect x="32.0" y="226.0" width="324.0" height="26.0" rx="13.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.1"/>
+<text x="194.0" y="242.6" text-anchor="middle" font-size="9.4" font-weight="700" fill="#2563eb">变换品质因数 Q = √(R_P/R_S - 1) → 带宽 BW ≈ f0/Q</text>
+<rect x="386" y="54" width="318" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="398" y="65" width="3.5" height="13" rx="1.5" fill="#0d9488"/>
+<text x="407.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 史密斯圆图（Smith Chart）两步走回圆心</text>
+<circle cx="545" cy="162" r="72" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<circle cx="569" cy="162" r="48" fill="none" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="521" cy="162" r="48" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="3 3"/>
+<line x1="473.0" y1="162.0" x2="617.0" y2="162.0" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="596.0" cy="162.0" r="4.2" fill="#c2410c" stroke="#ffffff" stroke-width="1.3"/>
+<text x="604.0" y="176.0" text-anchor="start" font-size="8.8" font-weight="700" fill="#c2410c">高阻起点</text>
+<path d="M 596 162 Q 584 206 556 202" fill="none" stroke="#0d9488" stroke-width="2.3" marker-end="url(#aG)"/>
+<path d="M 556 202 Q 536 188 545 162" fill="none" stroke="#2563eb" stroke-width="2.3" marker-end="url(#aB)"/>
+<circle cx="545.0" cy="162.0" r="4.5" fill="#15803d" stroke="#ffffff" stroke-width="1.3"/>
+<text x="545.0" y="149.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#15803d">50Ω 圆心 (Γ=0)</text>
+<text x="545.0" y="250.0" text-anchor="middle" font-size="9.1" font-weight="600" fill="#64748b">串联走等电阻圆，并联走等电导圆，直达无反射中心</text>
+</svg>

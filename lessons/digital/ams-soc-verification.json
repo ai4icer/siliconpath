@@ -4,16 +4,28 @@
   "stage": 100,
   "title_zh": "数模混合（AMS）全芯片协同验证、DFT 与 AI 辅助设计",
   "title_en": "AMS SoC Co-Verification, DFT, and AI-Assisted Design",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
     "foundations.fixed-point-arithmetic"
   ],
   "symbols": [
-    { "symbol": "Speedup", "meaning": "行为级相对 SPICE 加速比", "unit": "×" },
-    { "symbol": "FC", "meaning": "DFT 扫描故障覆盖率", "unit": "%" },
-    { "symbol": "DL", "meaning": "出厂漏检缺陷水平", "unit": "DPM" }
+    {
+      "symbol": "Speedup",
+      "meaning": "行为级相对 SPICE 加速比",
+      "unit": "×"
+    },
+    {
+      "symbol": "FC",
+      "meaning": "DFT 扫描故障覆盖率",
+      "unit": "%"
+    },
+    {
+      "symbol": "DL",
+      "meaning": "出厂漏检缺陷水平",
+      "unit": "DPM"
+    }
   ],
   "sections": [
     {
@@ -21,7 +33,11 @@
       "heading": "1. 五卷终章：把模拟、PLL、ADC、RF 与数字拧成一颗能出货的真芯片！",
       "body": [
         "只用晶体管级 SPICE 仿真整颗带 CPU、PLL、ADC、SerDes 的芯片，跑完一次上电启动可能要到你退休。走完 **SiliconPath 五卷闭环**的最后一步，是用**分层协同验证**（SV-RNM 加速全芯片 + SPICE/DSPF 锁死模拟签核）、**DFT 良率测试**（压低漏检 DPM）以及**机器可校验的知识/AI 工作流**把指标一路闭环到量产芯片！"
-      ]
+      ],
+      "obstacle": {
+        "q": "模拟团队的 PLL/ADC 跑 SPICE 拿了满分，数字团队的控制核跑 Verilog 仿真也 100% 通过，为什么拼成一颗 SoC 流片回来一通电却直接变砖头？",
+        "a": "工业界超过一半的流片惨案都死在**数模交界那堵没人管的“三不管围墙”上**！数字仿真里把模拟模块当成空盒子（Stub），模拟仿真里拿理想直流电压源喂控制字——结果没人发现**模拟画的电容阵列码字 `0000` 是最高频、数字写的校准状态机却以为 `1111` 是最高频（极性反接）**，或者休眠信号 `pd_n` 低有效接反成高有效、模拟掉电悬空脚没加隔离钳位烧穿数字门！"
+      }
     },
     {
       "kind": "section",
@@ -36,7 +52,22 @@
         "problem": "(a) 典型混合信号上电 $20\\ \\mu\\text{s}$：SPICE 需 $36\\text{ h}$ vs SV-RNM 需 $18\\text{ s}$，求加速比；(b) 制造良率 $Y = 0.85$，对比故障覆盖率 $\\text{FC} = 95.0\\%$ 与 $99.2\\%$ 时的出厂缺陷率 DPM（模型估算）。",
         "solution": "(a) $36\\times 3600 / 18 = \\mathbf{7,200\\times}$；(b) $\\text{FC}=95\\%$：$\\text{DL} = 1 - 0.85^{0.05} = 0.00809 \\to \\mathbf{8,092\\text{ DPM}}$（每千颗漏 8 颗坏片）；升至 $\\text{FC}=99.2\\%$：$\\text{DL} = 1 - 0.85^{0.008} = 0.00130 \\to \\mathbf{1,299\\text{ DPM}}$（**漏检暴降 $6.2\\times$**）。",
         "remark": "记住这正是 SiliconPath 的工程哲学：**概念图谱可校验 + 行为模型快迭代 + 原生仿真严签核 + 隐私与回归 CI 自动守门**！"
-      }
+      },
+      "derivation": {
+        "title": "实数行为级建模（RNM / SV-real）是如何把“算几年”的全芯片混合仿真压缩到“几分钟”的？",
+        "steps": [
+          "传统晶体管级 SPICE 每皮秒都要对全电路解庞大基尔霍夫非线性微分方程矩阵，跑 $1\\text{ ms}$ 芯片完整上电校准序列根本跑不动。",
+          "**实数建模（RNM）**在数字事件驱动仿真器里直接传递双精度实数浮点电压/电流/频率值（如 `real vref = 1.205; real fout = f0 + Kv * vctrl;`），只在输入事件变化或采样时钟沿才触发代数更新，完全免去连续矩阵求解！",
+          "仿真速度比 SPICE 暴增 **$1000\\sim 10000$ 倍**，可在几分钟内完整跑通“上电斜坡 $\\to$ 带隙/LDO 建立 $\\to$ SPI 下发配置 $\\to$ PLL 自动选带锁定 $\\to$ ADC 校准采样 $\\to$ DSP 解调闭环”，把所有极性反接、大小端颠倒、跨电源域漏电移位器与握手死锁在流片前彻底揪光！"
+        ],
+        "check": "模型可信度自检：RNM 行为模型绝不允许拍脑袋手写假参数，必须与晶体管级后仿真数据做**交叉引脚与传递函数自动对账（Model-vs-Schematic Pin & Transfer Equivalence）**！"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v5_8-rtl-gds-ams-soc.svg",
+          "caption": "图：数模混合 SoC 顶层实数行为级建模（RNM）协同验证与高频跨界致命接口故障清单。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",

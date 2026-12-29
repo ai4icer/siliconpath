@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "电流镜与偏置网络",
   "title_en": "Current Mirrors and Biasing Networks",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
     "volume": "卷一 模拟基础（M3 草稿）",
@@ -19,9 +19,21 @@
     "foundations.kcl-kvl-node-loop"
   ],
   "symbols": [
-    { "symbol": "I_REF", "meaning": "参考基准电流", "unit": "A" },
-    { "symbol": "I_OUT", "meaning": "镜像输出电流", "unit": "A" },
-    { "symbol": "A_VT", "meaning": "Pelgrom 阈值失配系数", "unit": "V*um" }
+    {
+      "symbol": "I_REF",
+      "meaning": "参考基准电流",
+      "unit": "A"
+    },
+    {
+      "symbol": "I_OUT",
+      "meaning": "镜像输出电流",
+      "unit": "A"
+    },
+    {
+      "symbol": "A_VT",
+      "meaning": "Pelgrom 阈值失配系数",
+      "unit": "V*um"
+    }
   ],
   "sections": [
     {
@@ -36,7 +48,11 @@
           "src": "book/figs/fig_v1_5-current-mirror.svg",
           "caption": "图 1 · 基本电流镜 vs 宽摆幅共源共栅电流镜精度与顺从电压对比"
         }
-      ]
+      ],
+      "obstacle": {
+        "q": "既然放大器输入管喜欢高 $g_m/I_D$（小过驱动 $V_{\\text{ov}}$）省电，为什么电流镜偏偏反过来要用大 $V_{\\text{ov}}$ 和长沟道 $L$？",
+        "a": "因为两者的任务完全相反！输入对管要把小电压放大成大电流（要高 $g_m$）；而电流镜最怕两管随机阈值失配 $\\Delta V_{\\text{th}}$ 变成虚假的电流误差 $\\Delta I / I = (g_m / I_D)\\Delta V_{\\text{th}} = \\frac{2}{V_{\\text{ov}}}\\Delta V_{\\text{th}}$！把 $V_{\\text{ov}}$ 做大、沟道 $L$ 拉长，才能对阈值抖动最“迟钝”、复印最准！"
+      }
     },
     {
       "kind": "section",
@@ -50,6 +66,15 @@
         "problem": "$1:1$ 电流镜，$W = 12.5\\ \\mu\\text{m}, L = 0.25\\ \\mu\\text{m}, I_{\\text{REF}} = 200\\ \\mu\\text{A}, V_{\\text{ov}} = 0.20\\text{ V}, \\lambda = 0.10\\ \\text{V}^{-1}, A_{VT} = 4\\text{ mV}\\cdot\\mu\\text{m}$。当 $V_{\\text{DS1}}=0.60\\text{ V}, V_{\\text{DS2}}=1.00\\text{ V}$ 时求两种 CLM 误差与随机失配。",
         "solution": "基本镜 CLM 误差：$(1.10/1.06) - 1 = \\mathbf{+3.77\\%}$；Cascode 镜（$R_{\\text{out}} = 5.10\\text{ M}\\Omega$）误差仅 $0.40/(5.10\\text{M}\\times 200\\mu) = \\mathbf{+0.039\\%}$（压低近百倍！）。随机失配：$\\sigma(V_{\\text{th}}) = 4/\\sqrt{3.125} = \\mathbf{2.26\\text{ mV}}$，$\\sigma(\\Delta I/I) = 10 \\times 2.26\\text{ mV} = \\mathbf{2.26\\%}$。",
         "remark": "想要把失配 $2.26\\%$ 压到 $1.13\\%$，保持 $W/L$ 不变需把 $W, L$ 各自翻倍——即面积扩大 **$4$ 倍**！"
+      },
+      "derivation": {
+        "title": "二极管连接参考管是如何自动“自洽”出精确栅压并按比例复印电流的？",
+        "steps": [
+          "参考管 $M_1$ 栅漏短接（$V_{\\text{DS1}} = V_{\\text{GS}}$），只要导通就满足 $V_{\\text{DS1}} > V_{\\text{GS}} - V_{\\text{th}}$，**永远稳坐饱和区**，迫使自身栅压稳定在能吞下 $I_{\\text{REF}}$ 的唯一水位。",
+          "输出管 $M_2$ 共享同一根栅源母线（$V_{\\text{GS2}} = V_{\\text{GS1}}$），采用 $K$ 倍个完全相同的单位晶体管并联。",
+          "两式相除消去工艺常数：$\\frac{I_{\\text{OUT}}}{I_{\\text{REF}}} = K \\cdot \\frac{1 + \\lambda V_{\\text{DS2}}}{1 + \\lambda V_{\\text{DS1}}}$；再叠一层宽摆幅 Cascode 钳平两管漏压差（$V_{\\text{DS2}} \\approx V_{\\text{DS1}}$），系统性复印误差立即从百分之几暴跌至万分之几！"
+        ],
+        "check": "版图自检：做 $1:4$ 电流镜必须画 $1$ 颗加 $4$ 颗同尺寸单元管共质心交错并补齐边缘哑元，严禁只把单管宽度 $W$ 乘 4（边缘刻蚀与应力失配会毁掉比例）。"
       }
     },
     {
@@ -110,5 +135,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["analog.differential-pairs", "analog.bandgap-reference"]
+  "next_ids": [
+    "analog.differential-pairs",
+    "analog.bandgap-reference"
+  ]
 }

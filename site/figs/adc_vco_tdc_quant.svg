@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" width="720" height="276" role="img" aria-label="前沿时域转换器（VCO-Based ADC）：把模拟电压翻译成环形振荡器相位" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff">
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="274.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">前沿时域转换器（VCO-Based ADC）：把模拟电压翻译成环形振荡器相位</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">相位是频率的连续积分，后级数字差分还原频率的同时，自动对相位量化误差施加 (1 - z⁻¹) 一阶高通噪声整形</text>
+<rect x="16" y="54" width="688" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">电压域萎缩，时间域崛起：VCO-Based 时域 ADC 天然自带一阶 ΣΔ 噪声整形!</text>
+<text x="30.0" y="140.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#0f172a">V_in(t)</text>
+<line x1="72.0" y1="136.0" x2="102.0" y2="136.0" stroke="#0f172a" stroke-width="1.8" marker-end="url(#aK)"/>
+<rect x="104.0" y="106.0" width="142.0" height="60.0" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="175.0" y="133.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#7c3aed">环形压控振荡器 VCO</text>
+<text x="175.0" y="148.0" text-anchor="middle" font-size="9.4" font-weight="400" fill="#64748b">f=f0+Kv·Vin, φ=∫2πf dt</text>
+<line x1="246.0" y1="136.0" x2="282.0" y2="136.0" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#aB)"/>
+<rect x="284.0" y="106.0" width="136.0" height="60.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="352.0" y="133.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#2563eb">多相采样量化器</text>
+<text x="352.0" y="148.0" text-anchor="middle" font-size="9.4" font-weight="400" fill="#64748b">在 fs 时刻读相位 Φ[n]</text>
+<line x1="420.0" y1="136.0" x2="456.0" y2="136.0" stroke="#2563eb" stroke-width="1.8" marker-end="url(#aG)"/>
+<rect x="458.0" y="106.0" width="224.0" height="60.0" rx="7" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<text x="570.0" y="133.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#15803d">数字一阶差分 (1 - z⁻¹)</text>
+<text x="570.0" y="148.0" text-anchor="middle" font-size="9.4" font-weight="400" fill="#64748b">信号还原，量化噪被乘 (1-z⁻¹)!</text>
+<text x="360.0" y="206.0" text-anchor="middle" font-size="9.6" font-weight="600" fill="#334155">• 0.8 V 先进工艺下电压摆幅紧缩，但晶体管开关更快 → 时间/相位分辨率反而随工艺演进越做越细!</text>
+<text x="360.0" y="232.0" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0d9488">• 全程几乎纯数字反相器与寄存器，无需高增益模拟运放，天然免疫运放摆幅危机</text>
+</svg>

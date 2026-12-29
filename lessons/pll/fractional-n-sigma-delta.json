@@ -21,10 +21,26 @@
     "foundations.fourier-spectrum-tones"
   ],
   "symbols": [
-    { "symbol": "N_avg", "meaning": "平均小数分频比 N + K/M", "unit": "无量纲" },
-    { "symbol": "alpha", "meaning": "小数部分 K/M（0 ≤ α < 1）", "unit": "无量纲" },
-    { "symbol": "L", "meaning": "ΣΔ 调制器阶数（如 MASH 1-1-1 为 L=3）", "unit": "无量纲" },
-    { "symbol": "f_spur", "meaning": "基波分数杂散频偏 α·f_ref", "unit": "Hz" }
+    {
+      "symbol": "N_avg",
+      "meaning": "平均小数分频比 N + K/M",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "alpha",
+      "meaning": "小数部分 K/M（0 ≤ α < 1）",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "L",
+      "meaning": "ΣΔ 调制器阶数（如 MASH 1-1-1 为 L=3）",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "f_spur",
+      "meaning": "基波分数杂散频偏 α·f_ref",
+      "unit": "Hz"
+    }
   ],
   "sections": [
     {
@@ -33,7 +49,11 @@
       "body": [
         "以 2.4 GHz BLE（信道间隔 2 MHz）为例：如果坚持整数分频，$f_{\\text{ref}}$ 最高只能取 2 MHz，合成 2402 MHz 需要 $N = 1201$——带内噪声被暴拉 $20\\log_{10}(1201) \\approx 61.6\\text{ dB}$（$-152\\text{ dBc/Hz}$ 输入底噪骤升至 $-90.4\\text{ dBc/Hz}$！），且 Gardner 极限将带宽压死在 $\\le 200\\text{ kHz}$。",
         "若把 $f_{\\text{ref}}$ 提到 40 MHz（$N \\approx 60$），带内直接赚回 **26 dB**（降至 $-116.4\\text{ dBc/Hz}$），唯一问题是：数字计数器怎么“除以 60.05”？"
-      ]
+      ],
+      "obstacle": {
+        "q": "数字分频器就是一个数脉冲个数的整数计数器，怎么可能数出“60.05 个周期”这种带小数点的分频比？",
+        "a": "单看任何一拍它确实只能数整数（60 或 61）；但只要在连续 20 个参考周期里让它数 **19 次 60、穿插数 1 次 61**，20 拍一共吞掉 $19\\times 60 + 1\\times 61 = 1201$ 个 VCO 周期，平均每拍分频比就分毫不差等于 $1201 / 20 = \\mathbf{60.05}$！再用 $\\Sigma\\Delta$ 调制器打乱固定循环周期并把切换相位误差推向高频，环路低通滤波器一抹平就得到了任意精细的小数频率！"
+      }
     },
     {
       "kind": "section",
@@ -47,7 +67,16 @@
           "src": "book/figs/fig9-fracn.svg",
           "caption": "图 1 · 小数分频示意（以平均 60.2 为例）：交替切换 60 与 61 平均出小数"
         }
-      ]
+      ],
+      "derivation": {
+        "title": "为什么 L 阶 ΣΔ 分数调制器必须配至少 (L+1) 阶锁相环才能压住带外噪声？",
+        "steps": [
+          "$L$ 阶 $\\Sigma\\Delta$ 调制器对**瞬时分频比（频率域）**施加 $(1 - z^{-1})^L$ 高通整形。",
+          "注意物理转换：分频比跳变到相位误差天然经过一次**频率→相位的离散积分** $(1 - z^{-1})^{-1}$，吃掉了一阶微分，因此折算到相位域的开环量化相噪斜率变为 $(1-z^{-1})^{L-1}$ 的平方，即每十倍频程按 **$+20(L-1)\\text{ dB/dec}$** 往上猛蹿（如三阶 MASH $L=3$ 按 $+40\\text{ dB/dec}$ 蹿升）！",
+          "若锁相环闭环高频滚降只有 $-40\\text{ dB/dec}$（二型三阶环），一正一负抵消成水平高噪平台！故必须多加至少一级极点做成 $(L+1)$ 阶环（$-60\\text{ dB/dec}$）才能把高频量化尾巴彻底摁下去！"
+        ],
+        "check": "实战陷阱自检：电荷泵上下电流失配产生的零点折线非线性会把推到高频的 $\\Sigma\\Delta$ 量化噪声重新整流折叠回低频带内，常配微安级静态偏置电流（Bleed Current）避开零点拐角。"
+      }
     },
     {
       "kind": "section",
@@ -127,5 +156,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.background-calibration"]
+  "next_ids": [
+    "pll.background-calibration"
+  ]
 }

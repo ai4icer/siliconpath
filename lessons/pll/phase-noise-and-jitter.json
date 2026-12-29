@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "相位噪声与抖动",
   "title_en": "Phase Noise and Jitter",
-  "reading_minutes": 12,
+  "reading_minutes": 15,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -19,10 +19,26 @@
     "foundations.noise-psd-filtering"
   ],
   "symbols": [
-    { "symbol": "L(Δf)", "meaning": "单边带相位噪声", "unit": "dBc/Hz" },
-    { "symbol": "σ_φ", "meaning": "均方根相位误差", "unit": "rad 或 °" },
-    { "symbol": "σ_t", "meaning": "均方根时间抖动（须注明积分带）", "unit": "s" },
-    { "symbol": "f_0", "meaning": "载波频率", "unit": "Hz" }
+    {
+      "symbol": "L(Δf)",
+      "meaning": "单边带相位噪声",
+      "unit": "dBc/Hz"
+    },
+    {
+      "symbol": "σ_φ",
+      "meaning": "均方根相位误差",
+      "unit": "rad 或 °"
+    },
+    {
+      "symbol": "σ_t",
+      "meaning": "均方根时间抖动（须注明积分带）",
+      "unit": "s"
+    },
+    {
+      "symbol": "f_0",
+      "meaning": "载波频率",
+      "unit": "Hz"
+    }
   ],
   "sections": [
     {
@@ -31,7 +47,11 @@
       "body": [
         "现实中的振荡波形永远不是教科书上的理想正弦波。在示波器余辉模式下，波形的过零点会在理想时刻前后随机晃动，这就是**抖动（Jitter，$\\sigma_t$）**；切到频谱仪上，同一份随机相位起伏会把尖锐的载波谱线涂抹成两侧对称的连续“噪声裙边”，即**相位噪声（$\\mathcal{L}(\\Delta f)$，单位 dBc/Hz）**。",
         "两者之间只有一条精确桥梁——在指定积分频偏带 $[f_1, f_2]$ 内把噪声功率密度积分起来："
-      ]
+      ],
+      "obstacle": {
+        "q": "频谱仪上看到的载波“相位噪声裙边（dBc/Hz）”和示波器上看到的边沿“时间抖动（fs）”，到底是什么关系？",
+        "a": "它们是**同一枚硬币的频域面和时域面**！时域过零点前后随机摇晃得越厉害，拆到傅里叶频域里散落在载波两侧各个频偏 $\\Delta f$ 处的杂散边带能量就越肥厚；把频域单边带相噪曲线在关注频段内的面积积分起来开根号，再除以载波角频率 $2\\pi f_0$，算出来的就是时域均方根抖动 $\\sigma_t$！"
+      }
     },
     {
       "kind": "section",
@@ -57,6 +77,15 @@
         "problem": "某 5.0 GHz 无线收发机要求总 EVM 不劣于 $-38\\text{ dB}$（1.26%），架构师将总误差功率的一半分配给本振相位噪声（注意需在全信道带宽内积分）。求允许的最大 $\\sigma_\\phi$ 与 $\\sigma_t$。",
         "solution": "相位噪声分配功率为总 EVM 功率的一半，故 $\\sigma_\\phi = \\frac{10^{-38/20}}{\\sqrt{2}} \\approx 0.0089\\text{ rad} \\approx 0.51^\\circ$。5.0 GHz 周期 $T_0 = 200\\text{ ps}$，故允许最大均方根时间抖动为：$$\\sigma_t = \\frac{\\sigma_\\phi}{2\\pi f_0} \\approx \\frac{0.0089}{2\\pi \\times 5\\times 10^9} \\approx 283\\text{ fs}$$",
         "remark": "仅仅 283 fs（不到一皮秒的三分之一！）就是 5 GHz 高阶调制通信留给本振的总抖动预算。理解数量级才能在噪声预算表里对症下药。"
+      },
+      "derivation": {
+        "title": "单音正弦小相位扰动为什么在载波左右各长出一根低 6 dB（1/2 幅度）的边带？",
+        "steps": [
+          "设载波相位混入微小正弦抖动 $\\phi(t) = \\phi_p \\sin(\\omega_m t)$（$\\phi_p \\ll 1\\text{ rad}$）：$v(t) = V_0 \\cos[\\omega_0 t + \\phi_p \\sin(\\omega_m t)]$。",
+          "用余弦和角公式展开并代入小角度近似 $\\cos\\phi_p \\approx 1, \\sin\\phi_p \\approx \\phi_p$：$v(t) \\approx V_0\\cos\\omega_0 t - V_0 \\phi_p \\sin\\omega_0 t \\sin\\omega_m t$。",
+          "积化和差拆开第二项：$v(t) \\approx V_0\\cos\\omega_0 t + \\frac{V_0 \\phi_p}{2}\\cos(\\omega_0+\\omega_m)t - \\frac{V_0 \\phi_p}{2}\\cos(\\omega_0-\\omega_m)t$——单侧边带与载波功率比恰为 $(\\phi_p/2)^2 = \\frac{\\phi_{\\text{rms}}^2}{2}$！"
+        ],
+        "check": "系数 2 自检：单侧边带功率是总相位均方值 $\\phi_{\\text{rms}}^2$ 的一半（$1/2$），所以反过来从单边带相噪 $\\mathcal{L}(\\Delta f)$ 积分求总相位方差时，积分号前面**必须乘回系数 2**！"
       }
     },
     {
@@ -121,5 +150,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.vco-phase-noise", "pll.loop-bandwidth-tradeoff"]
+  "next_ids": [
+    "pll.vco-phase-noise",
+    "pll.loop-bandwidth-tradeoff"
+  ]
 }

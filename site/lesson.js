@@ -286,6 +286,25 @@
       tocItems.push({ id: `sec-${si}`, label: cleanHeading });
       sectionsHtml += `<section class="lesson-section" id="sec-${si}"><h2><span class="sec-num">${si + 1}</span><span>${M.esc(cleanHeading)}</span></h2>`;
       if (sec.body) sectionsHtml += renderBodyBlocks(sec.body);
+      const obstacles = sec.obstacles || (sec.obstacle ? [sec.obstacle] : []);
+      if (obstacles.length) {
+        sectionsHtml += obstacles.map(ob =>
+          `<div class="obstacle-box">
+            <div class="ob-q">${renderRichText(ob.q)}</div>
+            <div class="ob-a">${renderRichText(ob.a)}</div>
+          </div>`
+        ).join("");
+      }
+      if (sec.derivation && Array.isArray(sec.derivation.steps) && sec.derivation.steps.length) {
+        const d = sec.derivation;
+        sectionsHtml += `<div class="deriv-box">
+          <div class="dtitle">${renderRichText(d.title || "慢镜头推导 · 公式是怎么一步步长出来的？")}</div>
+          <ol class="deriv-steps">${d.steps.map((st, idx) =>
+            `<li><span class="dstep-n">${idx + 1}</span><div class="dstep-body">${renderRichText(st)}</div></li>`
+          ).join("")}</ol>
+          ${d.check ? `<div class="deriv-check"><b>极限与量纲自检：</b>${renderRichText(d.check)}</div>` : ""}
+        </div>`;
+      }
       if (sec.figures && sec.figures.length) {
         sectionsHtml += `<div class="fig-grid">` + sec.figures.map(f =>
           `<figure class="fig-card"><img src="${M.esc(f.src)}" alt="${M.esc(f.caption)}"><figcaption>${renderRichText(f.caption)}</figcaption></figure>`

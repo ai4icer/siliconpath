@@ -4,7 +4,7 @@
   "stage": 0,
   "title_zh": "模拟集成电路全景与设计方法",
   "title_en": "Analog IC Landscape and Design Methodology",
-  "reading_minutes": 8,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": {
     "volume": "卷一 模拟基础（M3 草稿）",
@@ -17,9 +17,21 @@
     "foundations.db-voltage-power"
   ],
   "symbols": [
-    { "symbol": "V_DD", "meaning": "电源电压", "unit": "V" },
-    { "symbol": "g_m/I_D", "meaning": "跨导效率", "unit": "V^-1" },
-    { "symbol": "f_T", "meaning": "本征特征频率", "unit": "Hz" }
+    {
+      "symbol": "V_DD",
+      "meaning": "电源电压",
+      "unit": "V"
+    },
+    {
+      "symbol": "g_m/I_D",
+      "meaning": "跨导效率",
+      "unit": "V^-1"
+    },
+    {
+      "symbol": "f_T",
+      "meaning": "本征特征频率",
+      "unit": "Hz"
+    }
   ],
   "sections": [
     {
@@ -28,7 +40,11 @@
       "body": [
         "一颗 MEMS 麦克风在安静房间里的输出只有约 $1\\text{ mV}$，无线天线接到的远端射频电压甚至只有几十微伏；可 ADC 满摆幅却是 $1\\text{ V}$。如果直接量化，微弱信号连半格刻度都掀不动，立刻淹没在底噪里。",
         "模拟集成电路的核心使命，就是在**增益、带宽、噪声、线性度、摆幅裕量与静态功耗**六大指标之间做出最合理的物理折中，让微弱连续信号被干净地放大、偏置和传递。"
-      ]
+      ],
+      "obstacle": {
+        "q": "为什么不能跳过模拟电路，直接把麦克风或天线的微弱电压接进数字芯片引脚？",
+        "a": "数字逻辑门的翻转门槛高达几百毫伏，而麦克风/天线信号只有几十微伏到一毫伏——直接送进去连一个 0 和 1 都掀不动，还会被电源纹波和量化台阶彻底淹没。模拟前端就是替数字大脑把微弱物理信号干净放大、滤除干扰并配好稳压基准的“感官放大镜”。"
+      }
     },
     {
       "kind": "section",
@@ -45,7 +61,22 @@
         "problem": "约定教学长沟道参考工艺：$V_{\\text{DD}} = 1.2\\text{ V}, V_{\\text{th}} = 0.40\\text{ V}, \\mu_n C_{\\text{ox}} = 200\\ \\mu\\text{A/V}^2, \\lambda = 0.10\\ \\text{V}^{-1}$（$L = 0.25\\ \\mu\\text{m}, T = 300\\text{ K}$）。某 NMOS 偏置在 $I_D = 200\\ \\mu\\text{A}, V_{\\text{ov}} = 0.20\\text{ V}$，求其功耗与本征增益。",
         "solution": "静态功耗 $P = V_{\\text{DD}} I_D = 1.2 \\times 200\\ \\mu\\text{A} = 240\\ \\mu\\text{W}$；$g_m = 2 I_D / V_{\\text{ov}} = 2.00\\text{ mS}$，$r_o = 1 / (\\lambda I_D) = 50.0\\text{ k}\\Omega$，故本征增益 $g_m r_o = 100$（$40.0\\text{ dB}$）。",
         "remark": "记住这组数字：它相当于模拟设计里的“1 米尺子”。后面我们看的所有放大器、电流镜和噪声预算，都站在这一量级锚点上横向对比。"
-      }
+      },
+      "derivation": {
+        "title": "单管本征增益天花板是怎么由跨导与输出电阻拼出来的？",
+        "steps": [
+          "把饱和区 MOS 管在偏置点局部拉直：栅极每动 $\\Delta v_{gs}$，漏极就多抽电流 $i_d = g_m v_{gs}$（跨导 $g_m = 2I_D/V_{\\text{ov}}$）。",
+          "假如漏极接的是理想无穷大恒流源负载，这股电流无处可去，只能全部流过管子自己的沟道有限内阻 $r_o \\approx 1/(\\lambda I_D)$。",
+          "两者相乘即得单管所能挤出的理论极限电压放大倍数：$|A_{v,\\max}| = g_m r_o \\approx \\frac{2I_D}{V_{\\text{ov}}}\\cdot\\frac{1}{\\lambda I_D} = \\frac{2}{\\lambda V_{\\text{ov}}}$（偏置电流 $I_D$ 约消！）。"
+        ],
+        "check": "当过驱动 $V_{\\text{ov}}$ 压小或沟长 $L$ 加长（$\\lambda$ 减小）时本征增益上升，但管子寄生电容变大、速度变慢——这就是六角折中的第一对跷跷板。"
+      },
+      "figures": [
+        {
+          "src": "site/figs/ana_hexagon_map.svg",
+          "caption": "图：模拟集成电路六角形指标相互约束与真实前端信号链角色分工。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -113,5 +144,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["analog.mos-physics-biasing"]
+  "next_ids": [
+    "analog.mos-physics-biasing"
+  ]
 }

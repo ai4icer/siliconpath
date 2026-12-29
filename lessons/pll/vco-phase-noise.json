@@ -22,10 +22,26 @@
     "foundations.temperature-coefficient"
   ],
   "symbols": [
-    { "symbol": "L(Δf)", "meaning": "VCO 单边带相位噪声", "unit": "dBc/Hz" },
-    { "symbol": "Q", "meaning": "LC 谐振腔有载品质因数", "unit": "无量纲" },
-    { "symbol": "R_p", "meaning": "谐振腔等效并联损耗电阻", "unit": "Ω" },
-    { "symbol": "K_VCO", "meaning": "VCO 调谐增益", "unit": "rad/(s·V)" }
+    {
+      "symbol": "L(Δf)",
+      "meaning": "VCO 单边带相位噪声",
+      "unit": "dBc/Hz"
+    },
+    {
+      "symbol": "Q",
+      "meaning": "LC 谐振腔有载品质因数",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "R_p",
+      "meaning": "谐振腔等效并联损耗电阻",
+      "unit": "Ω"
+    },
+    {
+      "symbol": "K_VCO",
+      "meaning": "VCO 调谐增益",
+      "unit": "rad/(s·V)"
+    }
   ],
   "sections": [
     {
@@ -40,7 +56,11 @@
           "src": "book/figs/fig12-vco-startup.svg",
           "caption": "图 1 · LC 振荡器等效负阻模型与起振至极限环稳态包络"
         }
-      ]
+      ],
+      "obstacle": {
+        "q": "同样一粒热噪声电荷注入 LC 振荡器，为什么在正弦波波峰注入几乎不产生相位抖动，在过零点注入却会把相位狠狠撞歪？",
+        "a": "想象荡秋千（Hajimiri 冲激灵敏度 ISF 直觉）：秋千荡到最高点（速度为 0，对应正弦电压波峰）时你轻轻推一下高度，只会让摆幅微变一点，到达最低点的时间几乎不变；但秋千正高速冲过最低点（对应电压**过零点**）时你顺向推一把，过零时刻立刻提前或推迟，这个时间偏移会永久保留在后续每一圈相位里！"
+      }
     },
     {
       "kind": "section",
@@ -54,7 +74,16 @@
           "src": "book/figs/fig8-leeson.svg",
           "caption": "图 2 · 振荡器相位噪声典型三段渐近特征（1/f³、1/f² 与宽带噪声底）"
         }
-      ]
+      ],
+      "derivation": {
+        "title": "交叉耦合对管是怎么变出“负电导 -gm/2”抵消电感发热损耗起振的？",
+        "steps": [
+          "在交叉耦合 NMOS 对管 $M_1, M_2$ 差分漏极端加小测试电压 $v_d = v_X - v_Y$（对称半边令 $v_X = +v_d/2, v_Y = -v_d/2$，虚地源极 $v_s = 0$）。",
+          "因栅漏交叉互连，左管 $M_1$ 的栅极接在右端负电位上：$v_{gs1} = v_Y = -v_d/2$！",
+          "于是流入左端节点的电流为负值 $i_X = g_m v_{gs1} = -\\frac{g_m}{2}v_d \\implies Y_{\\text{in}} = \\frac{i_X}{v_d} = -\\frac{g_m}{2}$（电压升高反而往外泵电流！）。只要 $\\frac{g_m}{2} \\ge (2.5\\sim 3)\\frac{1}{R_p}$ 即可全角可靠起振！"
+        ],
+        "check": "品质因数杠杆自检：Leeson 公式中 $1/f^2$ 区相噪正比于 $\\frac{1}{Q^2 P_{\\text{sig}}}$——把片上电感 $Q$ 值提高一倍（省一分钱电都不多花），相位噪声直接改善 $6\\text{ dB}$！"
+      }
     },
     {
       "kind": "section",
@@ -133,5 +162,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.dco-design", "pll.loop-bandwidth-tradeoff"]
+  "next_ids": [
+    "pll.dco-design",
+    "pll.loop-bandwidth-tradeoff"
+  ]
 }

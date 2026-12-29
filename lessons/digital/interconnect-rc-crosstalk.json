@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "片上互连 RC 延迟、串扰与中继器插入",
   "title_en": "On-Chip Interconnect RC Delay, Crosstalk, and Repeaters",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.layout-parasitics-intuition"
   ],
   "symbols": [
-    { "symbol": "t_wire", "meaning": "分布 RC 互连线延时", "unit": "s" },
-    { "symbol": "R_w", "meaning": "互连线总电阻", "unit": "Ω" },
-    { "symbol": "C_w", "meaning": "互连线总电容", "unit": "F" }
+    {
+      "symbol": "t_wire",
+      "meaning": "分布 RC 互连线延时",
+      "unit": "s"
+    },
+    {
+      "symbol": "R_w",
+      "meaning": "互连线总电阻",
+      "unit": "Ω"
+    },
+    {
+      "symbol": "C_w",
+      "meaning": "互连线总电容",
+      "unit": "F"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 在泥地里跑长跑：金属线长度翻一倍，延时直接变 4 倍！",
       "body": [
         "先进工艺里晶体管越来越快，但挤得越来越细的金属线却变得**又窄又阻**。一根没有缓冲的长连线同时变长了电阻 $R$ 和电容 $C$，因此延时呈**可怕的平方律 $L^2$ 暴涨**——唯一的解药是在半路每隔一段插一颗**中继器（Repeater）**，把它砍回线性 $L$！"
-      ]
+      ],
+      "obstacle": {
+        "q": "一根 4 mm 长的片上金属导线嫌太慢，往中间多插了 3 颗缓冲器（明明多经过了 3 道逻辑门！），为什么总延迟非但没变慢，反而快了一倍多？",
+        "a": "因为裸长导线患的是**长度平方癌（$t_{\\text{wire}} \\propto L^2$）**：4 mm 长线的远端电容必须隔着整整 4 mm 的大电阻慢慢喂电！把 4 mm 均切成 4 小段（每段 1 mm）并插上高驱动缓冲器隔断后，**每一小段的导线延迟骤降为原来的 $(1/4)^2 = 1/16$**！4 小段加起来导线只占 $4 \\times \\frac{1}{16} = \\frac{1}{4}$，哪怕算上缓冲器自己的几皮秒开销，总延迟也被从恐怖的抛物线硬生生掰成了平缓直线！"
+      }
     },
     {
       "kind": "section",
@@ -37,7 +53,22 @@
         "problem": "全局连线 $L = 4.0\\text{ mm}$，$r = 250\\ \\Omega/\\text{mm}$，$c = 200\\text{ fF/mm}$（总 $R_w = 1000\\ \\Omega, C_w = 800\\text{ fF}$）。比较无缓冲与等距插 4 段中继器（单级 $t_{\\text{buf}} = 19\\text{ ps}$）的延时。",
         "solution": "无缓冲：$t_{\\text{wire}} = 0.38\\times 1000\\times 800\\times 10^{-15} = \\mathbf{304\\text{ ps}}$；分为 $M = 4$ 段（每段 $1.0\\text{ mm}$）：每段线延时骤降 $16\\times$ 至 $19.0\\text{ ps}$，总延时 $t_{\\text{tot}} = 4\\times (19.0 + 19.0) = \\mathbf{152\\text{ ps}}$（提速 **$2.0\\times$**）！",
         "remark": "因此现代高层厚金属（Global Metal）专门留给长距离时钟、总线与低阻供电干道。"
-      }
+      },
+      "derivation": {
+        "title": "为什么隔壁平行走线跟你“反向同时翻转”时，耦合电容会突然翻倍成 2·C_c？",
+        "steps": [
+          "深亚微米金属线截面如高耸薄刀片，相邻平行线侧壁耦合电容为 $C_c$。",
+          "若隔壁线静止不动（$\\Delta V_{\\text{agg}} = 0$），你的线从 $0 \\to +V_{\\text{DD}}$ 需给 $C_c$ 充入电荷 $\\Delta Q = C_c V_{\\text{DD}}$。",
+          "若你的线从 $0 \\to +V_{\\text{DD}}$ 的同一瞬间，隔壁攻击线恰好从 $+V_{\\text{DD}} \\to 0$ 反向猛跳，电容两端相对压差从 $-V_{\\text{DD}}$ 翻到 $+V_{\\text{DD}}$（总跨度 **$2 V_{\\text{DD}}$**！），你必须多掏一倍电荷 $\\Delta Q = \\mathbf{2 C_c} V_{\\text{DD}}$，等效负载电容当场翻倍拖慢时序（导致 Setup 违例）！"
+        ],
+        "check": "版图防护自检：时钟与敏感高速线两侧伴随铺设接地屏蔽线（VSS Shielding），或跳层错开长距离平行走线，即可切断侧壁 $C_c$ 耦合。"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v5_2-elmore-repeater.svg",
+          "caption": "图：分布式 RC 长金属线 L² 平方延迟爆炸、均匀插入中继器线性化与邻线反向翻转 2C_c 密勒串扰。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -73,7 +104,12 @@
       "id": "q3",
       "type": "mcq",
       "prompt": "在紧邻并行的两条金属线间，如果干扰线（Aggressor）与受害线（Victim）**同时反向翻转**，耦合电容 $C_c$ 的等效密勒电容变成多少？",
-      "options": ["0", "$0.5 C_c$", "$1 C_c$", "$2 C_c$（明显拉长受害线延时）"],
+      "options": [
+        "0",
+        "$0.5 C_c$",
+        "$1 C_c$",
+        "$2 C_c$（明显拉长受害线延时）"
+      ],
       "answer": 3,
       "explanation": "两端压摆反向叠加使瞬态位移电流翻倍，等效电容增大至 $2 C_c$。"
     },
@@ -92,5 +128,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["digital.high-speed-io-channels"]
+  "next_ids": [
+    "digital.high-speed-io-channels"
+  ]
 }

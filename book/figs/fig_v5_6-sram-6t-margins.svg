@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="占据处理器半壁硅片的 6T SRAM：读稳定与写翻转的蝴蝶曲线博弈" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>占据处理器半壁硅片的 6T SRAM：读稳定与写翻转的蝴蝶曲线博弈</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">占据处理器半壁硅片的 6T SRAM：读稳定与写翻转的蝴蝶曲线博弈</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">读操作时预充高电平的位线会试图把内部 &#x27;0&#x27; 节点往上拽（读干扰）；写操作时位线 &#x27;0&#x27; 又必须拽赢上拉 PMOS</text>
+<rect x="16" y="54" width="344" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 6T SRAM 单元：读不扰（CR）与写得进（PR）的尺寸拔河</text>
+<rect x="40.0" y="96.0" width="126.0" height="48.0" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="103.0" y="117.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#7c3aed">上拉管 PU (PMOS)</text>
+<text x="103.0" y="132.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">最弱：让写 &#x27;0&#x27; 拉得动</text>
+<rect x="40.0" y="156.0" width="126.0" height="48.0" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="103.0" y="177.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#c2410c">访问管 PG (NMOS)</text>
+<text x="103.0" y="192.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">居中：位线进出阀门</text>
+<rect x="188.0" y="126.0" width="154.0" height="54.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="265.0" y="150.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#2563eb">下拉管 PD (NMOS)</text>
+<text x="265.0" y="165.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">最强：读操作时死死摁住 &#x27;0&#x27;!</text>
+<line x1="166.0" y1="180.0" x2="188.0" y2="154.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="166.0" y1="120.0" x2="188.0" y2="154.0" stroke="#334155" stroke-width="1.6"/>
+<rect x="30.0" y="224.0" width="316.0" height="26.0" rx="13.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.1"/>
+<text x="188.0" y="240.6" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2563eb">强弱铁律：PD (下拉最强) &gt; PG (访问居中) &gt; PU (上拉最弱)</text>
+<rect x="374" y="54" width="330" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="386" y="65" width="3.5" height="13" rx="1.5" fill="#0d9488"/>
+<text x="395.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 蝴蝶曲线（Butterfly Curve）内切正方形 = 噪声容限 SNM</text>
+<line x1="430.0" y1="224.0" x2="640.0" y2="224.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="430.0" y1="224.0" x2="430.0" y2="92.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="640.0" y="238.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">节点 Q 电压 V_Q</text>
+<text x="426.0" y="86.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">节点 Q_bar 电压</text>
+<polyline points="430.0,94.0 496.0,98.0 535.0,159.0 574.0,220.0 636.0,224.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="430.0,94.0 434.0,156.0 535.0,159.0 632.0,162.0 636.0,224.0" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="446" y="106" width="52" height="52" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
+<rect x="570" y="164" width="52" height="52" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
+<text x="472.0" y="136.0" text-anchor="middle" font-size="9.6" font-weight="700" fill="#15803d">SNM</text>
+<text x="596.0" y="194.0" text-anchor="middle" font-size="9.6" font-weight="700" fill="#15803d">SNM</text>
+<text x="538.0" y="246.0" text-anchor="middle" font-size="8.9" font-weight="700" fill="#dc2626">低压下 Vth 随机涨落挤瘪翅膀 → 需 6σ 稀有事件良率验证</text>
+</svg>

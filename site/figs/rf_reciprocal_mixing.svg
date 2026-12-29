@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" width="720" height="276" role="img" aria-label="倒易混频（Reciprocal Mixing）定量图解：为什么接收机怕本振远端相噪？" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff">
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="274.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">倒易混频（Reciprocal Mixing）定量图解：为什么接收机怕本振远端相噪？</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">邻道干扰比目标信号强 60 dB 时，本振在 Δf 频偏处的相噪裙边就会被强干扰原样搬移进目标中频通带</text>
+<rect x="16" y="54" width="336" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 混频前射频端：微弱有用信号紧邻强阻塞台</text>
+<line x1="54.0" y1="216.0" x2="330.0" y2="216.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="54.0" y1="216.0" x2="54.0" y2="94.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="330.0" y="230.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">RF 频率 f</text>
+<text x="50.0" y="88.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">功率</text>
+<line x1="132.0" y1="216.0" x2="132.0" y2="162.0" stroke="#15803d" stroke-width="2.6" marker-end="url(#aG)"/>
+<text x="132.0" y="153.0" text-anchor="middle" font-size="9.1" font-weight="700" fill="#15803d">微弱信号 (-90 dBm)</text>
+<line x1="236.0" y1="216.0" x2="236.0" y2="98.0" stroke="#dc2626" stroke-width="3.0" marker-end="url(#aR)"/>
+<text x="236.0" y="91.0" text-anchor="middle" font-size="9.1" font-weight="700" fill="#dc2626">邻道强干扰 (-30 dBm)</text>
+<line x1="136.0" y1="194.0" x2="232.0" y2="194.0" stroke="#c2410c" stroke-width="1.4"/>
+<text x="184.0" y="188.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#c2410c">间隔 Δf</text>
+<rect x="366" y="54" width="338" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="378" y="65" width="3.5" height="13" rx="1.5" fill="#dc2626"/>
+<text x="387.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 肮脏本振混频后：阻塞台复制 LO 裙边直接盖住中频!</text>
+<line x1="408.0" y1="216.0" x2="682.0" y2="216.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="408.0" y1="216.0" x2="408.0" y2="94.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="682.0" y="230.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">IF 中频 f</text>
+<text x="404.0" y="88.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">功率</text>
+<line x1="482.0" y1="216.0" x2="482.0" y2="162.0" stroke="#15803d" stroke-width="2.6" marker-end="url(#aG)"/>
+<line x1="588.0" y1="216.0" x2="588.0" y2="98.0" stroke="#dc2626" stroke-width="3.0" marker-end="url(#aR)"/>
+<polyline points="436.0,192.0 482.0,144.0 546.0,114.0 588.0,102.0 632.0,118.0 668.0,168.0" fill="#fef2f2" stroke="#dc2626" stroke-width="2.0" stroke-dasharray="4 2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="482.0" y="134.0" text-anchor="middle" font-size="9.3" font-weight="700" fill="#dc2626">信号被裙边淹没!</text>
+<text x="536.0" y="242.0" text-anchor="middle" font-size="9.1" font-weight="700" fill="#0f172a">要求公式：L(Δf) ≤ P_sig - P_blocker - SNR_min - 10·lg(BW)</text>
+</svg>

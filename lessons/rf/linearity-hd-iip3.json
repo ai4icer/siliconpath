@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "非线性、1 dB 压缩点与三阶交调 IIP3",
   "title_en": "Nonlinearity, P1dB, and IIP3",
-  "reading_minutes": 12,
+  "reading_minutes": 15,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -13,9 +13,21 @@
     "foundations.small-signal-linearization"
   ],
   "symbols": [
-    { "symbol": "P_1dB", "meaning": "输入 1 dB 压缩点", "unit": "dBm" },
-    { "symbol": "IIP3", "meaning": "输入三阶截距点", "unit": "dBm" },
-    { "symbol": "SFDR", "meaning": "无杂散动态范围", "unit": "dB" }
+    {
+      "symbol": "P_1dB",
+      "meaning": "输入 1 dB 压缩点",
+      "unit": "dBm"
+    },
+    {
+      "symbol": "IIP3",
+      "meaning": "输入三阶截距点",
+      "unit": "dBm"
+    },
+    {
+      "symbol": "SFDR",
+      "meaning": "无杂散动态范围",
+      "unit": "dB"
+    }
   ],
   "sections": [
     {
@@ -23,7 +35,11 @@
       "heading": "1. 两个强邻居同时吵架，怎么就在你房间里冒出了“幽灵信号”？",
       "body": [
         "放大器微弱非线性产生的二次、三次谐波（$2f_1, 3f_1$）远在带外，滤波器轻松切掉；但相邻两个干扰音 $f_1, f_2$ 经过三次项 $a_3 x^3$ 拍打产生的**三阶交调分量 $2f_1 - f_2$ 与 $2f_2 - f_1$**，却能不偏不倚地**空降进你的接收信道**，和真信号一模一样！"
-      ]
+      ],
+      "obstacle": {
+        "q": "二次谐波 2f 和三次谐波 3f 幅度明明比交调更大，为什么窄带射频接收机一点都不怕它们，唯独怕得要死“三阶交调（IM3）”？",
+        "a": "看它们落在哪儿！$2.4\\text{ GHz}$ 信号的二次、三次谐波飞到了 $4.8\\text{ GHz}$ 和 $7.2\\text{ GHz}$，被谐振腔拦得干干净净；但如果有两个紧挨着你的邻道强干扰台 $f_1 = 2401\\text{ MHz}$ 和 $f_2 = 2402\\text{ MHz}$，经过立方非线性拍频生出的 **$2 f_1 - f_2 = 2400\\text{ MHz}$** 不偏不倚**正好砸进你正在收听的 $2400\\text{ MHz}$ 信道正中心**，任何滤波器都救不了你！"
+      }
     },
     {
       "kind": "section",
@@ -43,7 +59,22 @@
         "problem": "双音输入 $P_{\\text{in}} = -25.0\\text{ dBm/tone}$，测得输出基波高出 IM3 杂散 $\\Delta P = 54.0\\text{ dBc}$。按三次非线性模型估算 $\\text{IIP3}$、$P_{1\\text{dB}}$，以及在 $\\text{MDS} = -100.0\\text{ dBm}$ 时的 $\\text{SFDR}$。",
         "solution": "$\\text{IIP3} = -25.0 + 54.0/2 = \\mathbf{+2.0\\text{ dBm}}$；$P_{1\\text{dB}} \\approx +2.0 - 9.6 = \\mathbf{-7.6\\text{ dBm}}$；$\\text{SFDR} = \\frac{2}{3}(2.0 - (-100.0)) = \\mathbf{68.0\\text{ dB}}$。",
         "remark": "记住：真实芯片永远无法在输入 $+2\\text{ dBm}$ 下直接测到 IIP3，它早在 $-7.6\\text{ dBm}$ 附近就已开始明显压缩——IIP3 是小信号区域的**外推虚拟交点**。"
-      }
+      },
+      "derivation": {
+        "title": "为什么只测一个小信号点的基波与 IM3 落差 ΔP，用 P_in + ΔP/2 就能直接算出远处的 IIP3？",
+        "steps": [
+          "在对数坐标图（$P_{\\text{out}}$ vs $P_{\\text{in}}$，单位均为 dBm）上，线性基波直线斜率为 $1$：$P_{\\text{fund}} = P_{\\text{in}} + G$；三阶交调直线斜率为 $3$：$P_{\\text{IM3}} = 3 P_{\\text{in}} + C$。",
+          "在交点 $P_{\\text{in}} = \\text{IIP3}$ 处两条直线高度相等；而在当前测试点 $P_{\\text{in}}$ 处两线垂直距离为 $\\Delta P = P_{\\text{fund}} - P_{\\text{IM3}}$。",
+          "由于斜率之差等于 $3 - 1 = \\mathbf{2}$（输入每往右走 $1\\text{ dB}$，IM3 往上多追赶 $2\\text{ dB}$！），要追平 $\\Delta P$ 的差距只需向右再走 $\\Delta P / 2$：$\\text{IIP3} = P_{\\text{in}} + \\frac{\\Delta P}{2}$！"
+        ],
+        "check": "动态范围自检：把热噪底 $\\text{MDS}$ 与三阶截点 $\\text{IIP3}$ 合起来，即得接收机同时听见弱信号且不生出超噪底假刺的无杂散动态范围 $\\text{SFDR} = \\frac{2}{3}(\\text{IIP3} - \\text{MDS})$。"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v4_3-friis-iip3-twotone.svg",
+          "caption": "图：Friis 噪声级联与双音测试中 3:1 斜率三阶交调（IM3）追赶 1:1 基波外推定义三阶截点 IIP3。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -79,7 +110,12 @@
       "id": "q3",
       "type": "mcq",
       "prompt": "在理想三次无记忆弱非线性模型下，IIP3 与输入 1 dB 压缩点 $P_{1\\text{dB}}$ 之间通常相差约多少 dB？",
-      "options": ["相差 0 dB", "IIP3 比 $P_{1\\text{dB}}$ 高约 9.6 dB", "IIP3 比 $P_{1\\text{dB}}$ 低约 9.6 dB", "相差 40 dB"],
+      "options": [
+        "相差 0 dB",
+        "IIP3 比 $P_{1\\text{dB}}$ 高约 9.6 dB",
+        "IIP3 比 $P_{1\\text{dB}}$ 低约 9.6 dB",
+        "相差 40 dB"
+      ],
       "answer": 1,
       "explanation": "由 $a_1 x + a_3 x^3$ 推导得出 $\\text{IIP3} - P_{1\\text{dB}} \\approx 9.6\\text{ dB}$（实测因高阶与记忆效应会有偏差）。"
     },
@@ -98,5 +134,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["rf.mixers-downconversion", "rf.power-amplifiers"]
+  "next_ids": [
+    "rf.mixers-downconversion",
+    "rf.power-amplifiers"
+  ]
 }

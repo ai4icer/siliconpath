@@ -4,7 +4,7 @@
   "stage": 0,
   "title_zh": "RF 前端全景与收发机指标地图",
   "title_en": "RF Front-End Landscape and Transceiver Metrics",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.thermal-noise-ktc"
   ],
   "symbols": [
-    { "symbol": "f_c", "meaning": "射频载波频率", "unit": "Hz" },
-    { "symbol": "NF", "meaning": "接收机噪声系数", "unit": "dB" },
-    { "symbol": "IIP3", "meaning": "输入三阶截距点", "unit": "dBm" }
+    {
+      "symbol": "f_c",
+      "meaning": "射频载波频率",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "NF",
+      "meaning": "接收机噪声系数",
+      "unit": "dB"
+    },
+    {
+      "symbol": "IIP3",
+      "meaning": "输入三阶截距点",
+      "unit": "dBm"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 天线门口的极致耳力：在雷鸣隔壁听清耳语",
       "body": [
         "射频前端（RF Front-End）是芯片面对自由空间的第一扇门：天线同时灌进来几公里外的皮瓦级（$10^{-12}\\text{ W}$）微弱有用信号，以及隔壁频段毫瓦级的强干扰（阻塞信号）。它既要**安静**（低噪声系数 $NF$），又要**扛揍**（高线性度 $IIP3$），还要用标准 $50\\ \\Omega$ 端口把能量无反射地接进来！"
-      ]
+      ],
+      "obstacle": {
+        "q": "为什么射频电路从来不说“输入电压是几毫伏”，而是一口一个“-85 dBm”？0 dBm 到底是多大能量？",
+        "a": "因为高频下电压和电流沿着传输线像波浪一样起伏，唯有传输的**功率**守恒且好测！`dBm` 就是**以 $1\\text{ mW}$（千分之一瓦特）为基准零点的对数功率标尺**：$P_{\\text{dBm}} = 10\\log_{10}(P / 1\\text{ mW})$。记住三个锚点：`0 dBm = 1 mW`（在 $50\\ \\Omega$ 上峰值摆幅约 $0.316\\text{ V}$），`+20 dBm = 100 mW`（手机 Wi-Fi 发射级），`-100 dBm = 0.1 pW`（十万亿分之一瓦，接收灵敏度微弱耳语级）！"
+      }
     },
     {
       "kind": "section",
@@ -37,7 +53,22 @@
         "problem": "某接收机工作在 $T = 290\\text{ K}$、等效带宽 $\\text{BW} = 20\\text{ MHz}$、级联总噪声系数 $\\text{NF} = 5.0\\text{ dB}$，解调门限 $\\text{SNR}_{\\min} = 15.0\\text{ dB}$。估算理想灵敏度 $P_{\\text{sens}}$（模型预算，不含实现损耗）。",
         "solution": "带宽因子 $10\\log_{10}(20\\times 10^6) \\approx 73.0\\text{ dB-Hz}$，热噪底为 $-174.0 + 73.0 = -101.0\\text{ dBm}$；加上 $\\text{NF} = 5.0\\text{ dB}$ 得输入等效噪声 $-96.0\\text{ dBm}$；再加 $\\text{SNR}_{\\min} = 15.0\\text{ dB}$ 得 $P_{\\text{sens}} = \\mathbf{-81.0\\text{ dBm}}$。",
         "remark": "若能将 $\\text{NF}$ 降低 $2\\text{ dB}$，灵敏度直接改善 $2\\text{ dB}$，自由空间通信距离理论上约可延长 $26\\%$。"
-      }
+      },
+      "derivation": {
+        "title": "50 Ω 阻抗体系下从功率 dBm 快速换算均方根电压 V_rms 与峰值电压 V_peak",
+        "steps": [
+          "由功率定义 $P = \\frac{V_{\\text{rms}}^2}{R_0}$（其中标准系统阻抗 $R_0 = 50\\ \\Omega$，正弦波 $V_{\\text{peak}} = \\sqrt{2}\\,V_{\\text{rms}}$，故 $P = \\frac{V_{\\text{peak}}^2}{100\\ \\Omega}$！）。",
+          "当 $P = 1\\text{ mW} = 10^{-3}\\text{ W}$（即 $0\\text{ dBm}$）时，心算即得 **$V_{\\text{peak}}(0\\text{ dBm}) = \\sqrt{100 \\times 10^{-3}} = \\sqrt{0.1} \\approx 0.316\\text{ V}$**（$V_{\\text{rms}} \\approx 0.224\\text{ V}$）！",
+          "功率每涨 $+20\\text{ dB}$（$100$ 倍），电压正好涨 $10$ 倍：所以 $+10\\text{ dBm} \\leftrightarrow V_{\\text{peak}} = 1.00\\text{ V}$，$-100\\text{ dBm} \\leftrightarrow V_{\\text{rms}} = 2.24\\ \\mu\\text{V}$！"
+        ],
+        "check": "锚点速查自检：`+10 dBm` 在 $50\\ \\Omega$ 上峰值刚好是整整齐齐的 **$1.0\\text{ V}$**——记住这一个锚点，全射频段任何 dBm 与电压换算三秒内口算搞定！"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v4_7-zeroif-link-phased.svg",
+          "caption": "图：现代无线收发机零中频 I/Q 信号链全景与毫米波多通道相控阵空间合成。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -73,7 +104,12 @@
       "id": "q3",
       "type": "mcq",
       "prompt": "室温 $T = 290\\text{ K}$ 下，一个匹配电阻的可用热噪声功率谱密度约为多少？",
-      "options": ["-114 dBm/Hz", "-144 dBm/Hz", "-174 dBm/Hz", "-204 dBm/Hz"],
+      "options": [
+        "-114 dBm/Hz",
+        "-144 dBm/Hz",
+        "-174 dBm/Hz",
+        "-204 dBm/Hz"
+      ],
       "answer": 2,
       "explanation": "$kT = 1.38\\times 10^{-23} \\times 290 \\approx 4.0\\times 10^{-21}\\text{ W/Hz} \\approx -174.0\\text{ dBm/Hz}$。"
     },
@@ -92,5 +128,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["rf.impedance-matching-smith"]
+  "next_ids": [
+    "rf.impedance-matching-smith"
+  ]
 }

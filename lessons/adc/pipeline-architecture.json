@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "流水线 ADC 架构",
   "title_en": "Pipeline ADC Architecture",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.cascode-output-resistance"
   ],
   "symbols": [
-    { "symbol": "G", "meaning": "级间余差放大倍数", "unit": "V/V" },
-    { "symbol": "V_res", "meaning": "余差输出电压", "unit": "V" },
-    { "symbol": "V_ref", "meaning": "参考电压", "unit": "V" }
+    {
+      "symbol": "G",
+      "meaning": "级间余差放大倍数",
+      "unit": "V/V"
+    },
+    {
+      "symbol": "V_res",
+      "meaning": "余差输出电压",
+      "unit": "V"
+    },
+    {
+      "symbol": "V_ref",
+      "meaning": "参考电压",
+      "unit": "V"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 把转换变成工厂流水线：每个时钟吐出一个结果",
       "body": [
         "Flash 太费电、SAR 要串行等 $N$ 拍。**Pipeline（流水线）ADC** 把 $N$ 位拆成一串粗量化级：每级只判 1–3 位，把猜错的**余差（Residue）**放大后交给下一级继续细量。就像汽车装配线，每辆车都要经过所有工位（有流水延迟），但**每个时钟周期都能下线一辆完整结果**！"
-      ]
+      ],
+      "obstacle": {
+        "q": "1.5-bit/级流水线里的两只粗比较器哪怕阈值歪了整整 100 mV，为什么最后拼出来的 12-bit 数字结果居然一丁点都不错？",
+        "a": "秘诀在于**级间只放大 2 倍（而不是满格 4 倍），故意在上下各留了一半满量程当“防过载安全气囊”**！只要比较器歪得不超过 $\\pm V_{\\text{ref}}/4$（$1\\text{ V}$ 基准下高达 $\\pm 250\\text{ mV}$！），就算本级粗码少判了 `1`（少算 $0.5\\text{ V}$），放大后的残差电压也不会撞穿后级天花板，而是忠实地多留了 $+1.0\\text{ V}$（折回本级正好是 $+0.5\\text{ V}$）交给下一级如数捡回来——错位二进制一相加，比较器错误 $100\\%$ 抵消归零！"
+      }
     },
     {
       "kind": "section",
@@ -31,13 +47,29 @@
         "经典的 **1.5-bit/级**（输入范围 $\\pm V_{\\text{ref}}/2$）只放 2 个比较器，阈值设在 $\\pm V_{\\text{ref}}/4$，输出三态码 $d \\in \\{-1, 0, +1\\}$ 并计算余差：$$V_{\\text{res}} = 2 V_{\\text{in}} - d \\cdot \\frac{V_{\\text{ref}}}{2}$$由于多了“冗余区间”，即便比较器存在高达约 $V_{\\text{ref}}/8$ 的大失调，余差仍稳稳落在 $\\pm V_{\\text{ref}}/2$ 内，**后端数字加法器可直接无损纠错！**"
       ],
       "figures": [
-        { "src": "site/figs/adc_pipeline_stage.svg", "caption": "图：1.5-bit/级流水线 MDAC 结构与余差传输曲线（标注 $\\pm V_{\\text{ref}}/8$ 子比较器失调冗余窗口）。" }
+        {
+          "src": "site/figs/adc_pipeline_stage.svg",
+          "caption": "图：1.5-bit/级流水线 MDAC 结构与余差传输曲线（标注 $\\pm V_{\\text{ref}}/8$ 子比较器失调冗余窗口）。"
+        },
+        {
+          "src": "book/figs/fig_v3_7-pipeline-1p5bit.svg",
+          "caption": "图：1.5-bit/级流水线子级电路与 MDAC 残差曲线对 ±V_ref/4 巨型比较器失调的冗余吸收。"
+        }
       ],
       "worked_example": {
         "title": "例题 · 1.5-bit 流水线余差计算",
         "problem": "$V_{\\text{ref}} = 1.0\\text{ V}$（阈值 $\\pm 0.25\\text{ V}$）。分别计算 $V_{\\text{in}} = +0.30\\text{ V}$ 和 $V_{\\text{in}} = -0.40\\text{ V}$ 时的判决 $d$ 与余差 $V_{\\text{res}}$。",
         "solution": "(a) $+0.30 > +0.25 \\implies d = +1$，$V_{\\text{res}} = 0.60 - 0.50 = \\mathbf{+0.10\\text{ V}}$（稳在 $[-0.5, +0.5]$ 内）。(b) $-0.40 < -0.25 \\implies d = -1$，$V_{\\text{res}} = -0.80 + 0.50 = \\mathbf{-0.30\\text{ V}}$（同样安全）。",
         "remark": "流水线真正吞噬功耗与制约线性度的不是比较器，而是负责精确 $2\\times$ 放大的**余差放大器（MDAC/RA）**！"
+      },
+      "derivation": {
+        "title": "1.5-bit 冗余能救比较器，那第一级 MDAC 自己的运放增益 A_0 要多高才不拖后腿？",
+        "steps": [
+          "冗余纠错的前提是“模拟减法乘 2”跟“数字移位乘 2”严丝合缝；一旦 MDAC 闭环放大倍数偏离 2.0000，跳变点就会留下不可抵消的锯齿断层！",
+          "在第一级输出后面还剩 $(N-1)$ 位待量化，有限开环增益引起的闭环比例误差 $\\frac{1}{A_0 \\beta}$（其中 $\\beta \\approx 1/2$）必须小于后级 $\\frac{1}{4\\,\\text{LSB}} = \\frac{1}{4\\cdot 2^{N-1}} = 2^{-(N+1)}$。",
+          "解得第一级运放硬门槛：$A_0 \\ge \\frac{2^{N+1}}{\\beta} = 2^{N+2}$（例如 $12\\text{ bit}$ 需 $A_0 \\ge 16384 \\approx \\mathbf{84.3\\text{ dB}}$；若用低压低增益动态放大器，则必须配后台数字级间增益校准！）。"
+        ],
+        "check": "分级省电自检：往后每走一级，剩余所需位数递减，因此第 2、3、4 级的采样电容和运放电流都可以按比例逐级缩减（Stage Scaling）大幅省电！"
       }
     },
     {
@@ -102,5 +134,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.interleaving"]
+  "next_ids": [
+    "adc.interleaving"
+  ]
 }

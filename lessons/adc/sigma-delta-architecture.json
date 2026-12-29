@@ -15,9 +15,21 @@
     "foundations.sampling-aliasing-fold"
   ],
   "symbols": [
-    { "symbol": "OSR", "meaning": "过采样比 f_s / (2B)", "unit": "无量纲" },
-    { "symbol": "L", "meaning": "调制器噪声整形阶数", "unit": "无量纲" },
-    { "symbol": "ENOB", "meaning": "理想等效位数", "unit": "bit" }
+    {
+      "symbol": "OSR",
+      "meaning": "过采样比 f_s / (2B)",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "L",
+      "meaning": "调制器噪声整形阶数",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "ENOB",
+      "meaning": "理想等效位数",
+      "unit": "bit"
+    }
   ],
   "sections": [
     {
@@ -25,7 +37,11 @@
       "heading": "1. 只有 1 bit 的“粗糙开关”，凭什么做出 20 bit 音频精度？",
       "body": [
         "1-bit 比较器只能喊“高”或“低”，单次量化误差大得离谱。但如果你以远高于信号带宽的速率飞快采样，并用积分反馈把“这次多算的误差”留到下次扣掉，量化噪声就会被**猛推到高频带外**，最后用数字低通抽取滤波器一刀切光——这就是用**速度换精度**的 **Sigma-Delta（$\\Sigma\\Delta$）调制器**！"
-      ]
+      ],
+      "obstacle": {
+        "q": "1-bit ΣΔ 比较器每一拍吐出来的只有粗暴的 +1 或 -1 两个数字，精细到百万分之一的 20-bit 模拟电压到底藏在哪儿了？",
+        "a": "藏在**一长串 +1 和 -1 的时间平均出现密度**里！积分负反馈逼迫反馈 DAC 的长期平均值必须分毫不差追踪输入电压：如果输入是 $+0.6002\\text{ V}$（满幅 $\\pm 1\\text{ V}$），一万拍输出里就会恰好多出精确对应 $0.6002$ 的 $+1$ 比例，瞬时误差全被环路积分器赶到高频快速翻转里，后级数字抽取低通滤波器一求滑动加权平均，20-bit 真值就水落石出了！"
+      }
     },
     {
       "kind": "section",
@@ -38,7 +54,14 @@
         "- $L=2$（二阶整形）：$+15\\text{ dB/oct}$（2.5 bit）！"
       ],
       "figures": [
-        { "src": "site/figs/adc_sdm_loop.svg", "caption": "图：Sigma-Delta 调制器环路结构（前向积分 + 1-bit 量化 + 反馈 DAC + 数字抽取）及 $L=0/1/2$ 噪声整形概念频谱。" }
+        {
+          "src": "site/figs/adc_sdm_loop.svg",
+          "caption": "图：Sigma-Delta 调制器环路结构（前向积分 + 1-bit 量化 + 反馈 DAC + 数字抽取）及 $L=0/1/2$ 噪声整形概念频谱。"
+        },
+        {
+          "src": "book/figs/fig_v3_9-sdm-ntf-orders.svg",
+          "caption": "图：一阶/二阶/三阶 ΣΔ 噪声传递函数 |NTF(f)| 把带内量化噪声高通铲向高频的频谱塑造曲线。"
+        }
       ],
       "anim_slot": {
         "id": "sigma-delta-shaping",
@@ -51,6 +74,15 @@
         "problem": "1-bit 量化器满摆幅理论 SQNR 约 $7.78\\text{ dB}$。在二阶（$L=2$）、$\\text{OSR} = 64$ 下，用精确公式估算理想带内 SQNR 与 ENOB（未计入热噪声）。",
         "solution": "$\\text{SQNR} = 7.78 - 10\\log_{10}(\\pi^4/5) + 50\\log_{10}(64) = 7.78 - 12.90 + 90.31 \\approx \\mathbf{85.2\\text{ dB}}$，对应 $\\text{ENOB} = (85.2 - 1.76)/6.02 \\approx \\mathbf{13.9\\text{ bit}}$！",
         "remark": "注意！仅靠经验近似 $(6L+3)\\log_2(\\text{OSR}) = 15\\times 6 = 90\\text{ dB}$ 估算略乐观了约 $12.9\\text{ dB}$ 的 $\\pi^4/5$ 常数项——精确设计请对照上方实时仿真公式。"
+      },
+      "derivation": {
+        "title": "三行 z 域代数看清：为什么同一个环路对信号是直通 1，对量化误差却是高通 (1 - z⁻¹)？",
+        "steps": [
+          "列闭环和差方程：积分器 $H(z) = \\frac{z^{-1}}{1 - z^{-1}}$ 放大输入减反馈之差，末端叠入量化器误差 $E(z)$：$Y(z) = H(z)[X(z) - Y(z)] + E(z)$。",
+          "移项同除 $(1 + H(z))$：$Y(z) = \\frac{H(z)}{1 + H(z)}X(z) + \\frac{1}{1 + H(z)}E(z)$。",
+          "代入 $H(z)$ 通分：信号传递函数 $\\text{STF}(z) = z^{-1}$（无损直通！）；噪声传递函数 $\\text{NTF}(z) = \\mathbf{1 - z^{-1}}$（直流 $z\\to 1$ 时 $\\text{NTF}\\to 0$，量化误差在信号带内被积分器无穷大增益压扁清零！）。"
+        ],
+        "check": "过采样杠杆自检：$L$ 阶调制器 $\\text{OSR}$ 每翻一倍，带内 $\\text{SQNR}$ 跃升 $6L + 3\\text{ dB}$（$L=1$ 涨 $9\\text{ dB}/1.5\\text{ bit}$，$L=2$ 涨 $15\\text{ dB}/2.5\\text{ bit}$）。"
       }
     },
     {
@@ -100,11 +132,19 @@
       "id": "q4",
       "type": "mcq",
       "prompt": "单纯把采样率翻倍（无整形 $L=0$）与一阶 ΣΔ 翻倍（$L=1$）分别带来多少 dB/oct 的信噪比增益？",
-      "options": ["都是 +3 dB", "+3 dB 与 +9 dB", "+6 dB 与 +12 dB", "+9 dB 与 +15 dB"],
+      "options": [
+        "都是 +3 dB",
+        "+3 dB 与 +9 dB",
+        "+6 dB 与 +12 dB",
+        "+9 dB 与 +15 dB"
+      ],
       "answer": 1,
       "explanation": "代入 $(6L + 3)\\text{ dB/oct}$：$L=0$ 为 $+3\\text{ dB}$，$L=1$ 为 $+9\\text{ dB}$。"
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.hybrid-architectures", "adc.low-power-iot"]
+  "next_ids": [
+    "adc.hybrid-architectures",
+    "adc.low-power-iot"
+  ]
 }

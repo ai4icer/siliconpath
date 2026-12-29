@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "比较器设计",
   "title_en": "Comparator Design",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -14,9 +14,21 @@
     "foundations.differential-pair-gain"
   ],
   "symbols": [
-    { "symbol": "tau", "meaning": "锁存再生时间常数 C/gm", "unit": "s" },
-    { "symbol": "V_os", "meaning": "输入失调电压", "unit": "V" },
-    { "symbol": "t_dec", "meaning": "判决再生时间", "unit": "s" }
+    {
+      "symbol": "tau",
+      "meaning": "锁存再生时间常数 C/gm",
+      "unit": "s"
+    },
+    {
+      "symbol": "V_os",
+      "meaning": "输入失调电压",
+      "unit": "V"
+    },
+    {
+      "symbol": "t_dec",
+      "meaning": "判决再生时间",
+      "unit": "s"
+    }
   ],
   "sections": [
     {
@@ -24,7 +36,11 @@
       "heading": "1. 把几百微伏的微弱差值，在半个时钟内炸成满摆幅 0/1",
       "body": [
         "比较器只回答一个是非题：输入比阈值大还是小？**动态锁存比较器（StrongARM / 双尾）**靠背靠背交叉耦合正反馈，让哪怕 1 mV 的微小失衡按指数级雪崩放大成满逻辑电平——就像小镇里一条谣言瞬间传遍全城。"
-      ]
+      ],
+      "obstacle": {
+        "q": "为什么不能直接拿一颗高增益开环运放不接反馈当 1 GS/s 比较器用，而非要用带时钟复位的 StrongARM 动态锁存器？",
+        "a": "开环线性运放靠恒流源给负载电容线性充电（$v(t) \\propto t$），想在 $200\\text{ ps}$ 内把 $10\\ \\mu\\text{V}$ 小信号线性放大摆满 $1\\text{ V}$，得常年烧几十毫安直流电！而 StrongARM 锁存器唤醒背靠背交叉耦合反相器后靠**正反馈指数爆炸 $\\exp(+t/\\tau_{\\text{reg}})$**——只花几十飞焦脉冲电荷就在百皮秒内撕裂成轨到轨 `0/1`，且时钟低电平时静态电流严格等于零！"
+      }
     },
     {
       "kind": "section",
@@ -37,7 +53,22 @@
         "problem": "$\\tau = 1.0\\text{ ns}$，需要将 $V_{\\text{initial}} = 1\\text{ mV}$ 拉到 $V_{\\text{logic}} = 1.0\\text{ V}$。求判决时间；若时钟预算仅 5 ns，怎么办？",
         "solution": "$t_{\\text{dec}} = 1.0\\text{ ns} \\times \\ln(1000) \\approx \\mathbf{6.91\\text{ ns}} > 5\\text{ ns}$，存在严重亚稳态风险！把交叉耦合管跨导 $g_m$ 翻倍（$\\tau$ 减半至 0.5 ns），即可把时间压至 $\\mathbf{3.45\\text{ ns}}$。",
         "remark": "此外还须把输入失调 $V_{\\text{os}}$ 控制在远小于 $0.5\\text{ LSB}$ 内，或者配合前端预放大/校准消除。"
-      }
+      },
+      "derivation": {
+        "title": "从正反馈时间常数 τ_reg = C_L/g_m 推导比较器亚稳态误码率（BER）指数规律",
+        "steps": [
+          "正反馈阶段差模输出按 $\\Delta V_{\\text{out}}(t) = \\Delta V_0 \\, e^{t/\\tau_{\\text{reg}}}$ 增长，在有限判决窗 $T_{\\text{latch}}$ 结束时须达到有效逻辑摆幅 $V_{\\text{DD}}$。",
+          "反解临界死区输入压差：$|\\Delta V_0| < \\Delta V_{\\text{crit}} = V_{\\text{DD}}\\,e^{-T_{\\text{latch}}/\\tau_{\\text{reg}}}$ 的采样点将来不及分出胜负（亚稳态）。",
+          "对满量程均匀输入分布，误码概率正比于死区占满量程比例：$\\text{BER} \\propto \\exp\\!\\left(-\\frac{T_{\\text{latch}}}{C_L / g_m}\\right)$！"
+        ],
+        "check": "工艺红利自检：短沟道先进工艺 $g_m/C_L \\sim 2\\pi f_T$ 极高，$\\tau_{\\text{reg}}$ 缩至几皮秒，$T_{\\text{latch}}/\\tau_{\\text{reg}}$ 每增加 $2.3$，亚稳态误码率就暴降 $10$ 倍！"
+      },
+      "figures": [
+        {
+          "src": "site/figs/adc_strongarm_phases.svg",
+          "caption": "图：StrongARM 动态锁存比较器叠层结构与再生时间对数曲线 t_reg ∝ ln(V_DD/|ΔV_in|)。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -64,7 +95,12 @@
       "id": "q2",
       "type": "mcq",
       "prompt": "比较器开关判决瞬间，大摆幅节点电压经寄生电容 $C_{\\text{gd}}$ 反向耦合干扰敏感输入端的现象叫什么？",
-      "options": ["亚稳态", "回踢噪声（Kickback Noise）", "热漂移", "量子隧穿"],
+      "options": [
+        "亚稳态",
+        "回踢噪声（Kickback Noise）",
+        "热漂移",
+        "量子隧穿"
+      ],
       "answer": 1,
       "explanation": "回踢噪声会污染输入采样电容上的电荷，常需加入隔离预放大或中和电容。"
     },
@@ -72,7 +108,12 @@
       "id": "q3",
       "type": "mcq",
       "prompt": "当差分输入电压无限接近 0 V 时，锁存比较器的判决时间 $t_{\\text{dec}}$ 趋近于？",
-      "options": ["0", "$\\tau$", "趋近无穷大（发生亚稳态）", "恒定 1 ns"],
+      "options": [
+        "0",
+        "$\\tau$",
+        "趋近无穷大（发生亚稳态）",
+        "恒定 1 ns"
+      ],
       "answer": 2,
       "explanation": "$\\ln(V_{\\text{logic}}/V_{\\text{initial}}) \\to \\infty$，锁存器会在中间电平犹豫极长时间。"
     },
@@ -80,11 +121,18 @@
       "id": "q4",
       "type": "mcq",
       "prompt": "在不改变节点总电容的前提下，要将比较器再生时间减半，最直接的办法是？",
-      "options": ["把 $g_m$ 翻倍（缩短 $\\tau = C/g_m$）", "把电源关掉", "增加输入电阻", "减小输入电压"],
+      "options": [
+        "把 $g_m$ 翻倍（缩短 $\\tau = C/g_m$）",
+        "把电源关掉",
+        "增加输入电阻",
+        "减小输入电压"
+      ],
       "answer": 0,
       "explanation": "$t_{\\text{dec}}$ 正比于 $\\tau = C/g_m$，$g_m$ 翻倍即可将判决时间减半。"
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.high-speed-gsps"]
+  "next_ids": [
+    "adc.high-speed-gsps"
+  ]
 }

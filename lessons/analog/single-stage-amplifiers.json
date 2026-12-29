@@ -20,9 +20,21 @@
     "foundations.db-voltage-power"
   ],
   "symbols": [
-    { "symbol": "A_v", "meaning": "小信号电压增益", "unit": "V/V" },
-    { "symbol": "R_out", "meaning": "输出电阻", "unit": "Ohm" },
-    { "symbol": "R_S", "meaning": "源极退化电阻", "unit": "Ohm" }
+    {
+      "symbol": "A_v",
+      "meaning": "小信号电压增益",
+      "unit": "V/V"
+    },
+    {
+      "symbol": "R_out",
+      "meaning": "输出电阻",
+      "unit": "Ohm"
+    },
+    {
+      "symbol": "R_S",
+      "meaning": "源极退化电阻",
+      "unit": "Ohm"
+    }
   ],
   "sections": [
     {
@@ -37,7 +49,11 @@
           "src": "book/figs/fig_v1_2-cs-loadline.svg",
           "caption": "图 1 · 共源放大器电路与电阻 / 有源负载线对比（静态点 Q = 0.6 V, 0.2 mA）"
         }
-      ]
+      ],
+      "obstacle": {
+        "q": "共源放大器为什么不能直接把漏极负载电阻 $R_D$ 换成 100 kΩ 来拿超高增益？",
+        "a": "因为电阻同时挡住了直流偏置电流！$200\\ \\mu\\text{A}$ 直流流过 $100\\text{ k}\\Omega$ 要吃掉整整 $20\\text{ V}$ 直流压降，在 $1.2\\text{ V}$ 供电下直接把底部放大管挤死在深线性区。改用有源 PMOS 电流源做负载，直流只占 $0.2\\text{ V}$ 过驱动，交流却呈现几十千欧到兆欧级动态高阻！"
+      }
     },
     {
       "kind": "section",
@@ -57,6 +73,15 @@
         "problem": "同参数参考管（$g_m = 2.00\\text{ mS}, r_o = 50.0\\text{ k}\\Omega$）：(a) 求套筒 Cascode 配匹配 PMOS 负载的增益；(b) 若改搭 NMOS 源极跟随器（体效应比 $\\chi = 0.20$），求空载增益与输出电阻。",
         "solution": "(a) $R_{\\text{out,cas}} = 50\\text{k} + 50\\text{k} + 2\\text{m}\\times(50\\text{k})^2 = 5.10\\text{ M}\\Omega$，并联后 $2.55\\text{ M}\\Omega$，$|A_v| = 2\\text{m} \\times 2.55\\text{M} = \\mathbf{5100}$（$\\mathbf{74.2\\text{ dB}}$）。(b) 空载 $A_{v,\\text{nl}} = 1/(1+0.20) = \\mathbf{0.833}$，$R_{\\text{out,sf}} = 1/(2.40\\text{m} + 0.02\\text{m}) = \\mathbf{413.2\\ \\Omega}$。",
         "remark": "记住一个工程反直觉：即使空载，共享 P 衬底里的 NMOS 源随器也到不了增益 $1.00$，因为它自带体效应电阻分压！"
+      },
+      "derivation": {
+        "title": "共源共栅（Cascode）为什么能把输出阻抗暴增 gm·ro 倍？",
+        "steps": [
+          "在输出端往上施加测试电压 $v_{\\text{test}}$、测流入测试电流 $i_{\\text{test}}$（底部管 $M_1$ 栅极静默，简化为接地电阻 $r_{o1}$）。",
+          "全部测试电流必须穿过底部 $r_{o1}$，故中间屏蔽节点电位被垫高为 $v_x = i_{\\text{test}} r_{o1}$，导致上方共栅管 $M_2$ 的栅源小信号压差变为 $v_{gs2} = 0 - v_x = -i_{\\text{test}} r_{o1}$。",
+          "对 $M_2$ 列欧姆定律：$i_{\\text{test}} = g_{m2} v_{gs2} + \\frac{v_{\\text{test}} - v_x}{r_{o2}}$，移项合并立得 $R_{\\text{out}} = \\frac{v_{\\text{test}}}{i_{\\text{test}}} = r_{o1} + r_{o2} + g_{m2} r_{o2} r_{o1} \\approx (g_{m2} r_{o2}) r_{o1}$！"
+        ],
+        "check": "极限自检：若去掉 $M_2$ 的跨导放大作用（令 $g_{m2}\\to 0$），公式自动退化为两只电阻简单串联 $r_{o1} + r_{o2}$；正是 $M_2$ 死死护住中间节点电位，才把内阻放大了上百倍。"
       }
     },
     {
@@ -134,5 +159,10 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["analog.differential-pairs", "analog.noise-in-analog", "analog.feedback-stability", "analog.gmid-methodology"]
+  "next_ids": [
+    "analog.differential-pairs",
+    "analog.noise-in-analog",
+    "analog.feedback-stability",
+    "analog.gmid-methodology"
+  ]
 }

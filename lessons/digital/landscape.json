@@ -4,16 +4,28 @@
   "stage": 0,
   "title_zh": "数字与系统集成全景：PPA 与 RTL-to-GDSII",
   "title_en": "Digital and SoC Landscape: PPA and RTL-to-GDSII",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
     "foundations.finite-state-machine"
   ],
   "symbols": [
-    { "symbol": "P_tot", "meaning": "芯片总功耗", "unit": "W" },
-    { "symbol": "f_clk", "meaning": "系统主时钟频率", "unit": "Hz" },
-    { "symbol": "V_DD", "meaning": "核心供电电压", "unit": "V" }
+    {
+      "symbol": "P_tot",
+      "meaning": "芯片总功耗",
+      "unit": "W"
+    },
+    {
+      "symbol": "f_clk",
+      "meaning": "系统主时钟频率",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "V_DD",
+      "meaning": "核心供电电压",
+      "unit": "V"
+    }
   ],
   "sections": [
     {
@@ -21,7 +33,11 @@
       "heading": "1. 十亿只开关齐步走：PPA 三角拉锯战",
       "body": [
         "现代片上系统（SoC）把数十亿个 CMOS 数字开关与精密 PLL、ADC、RF 前端塞在同一颗硅片上。每一项数字架构决策都在打一场 **PPA（功耗 Power、性能 Performance、面积 Area）**三角拉锯战——提主频往往炸功耗，省面积往往堵布线，降压省电又会压扁时序裕量！"
-      ]
+      ],
+      "obstacle": {
+        "q": "写芯片 Verilog 代码和写普通 C 语言软件程序，最本质的思维鸿沟在哪儿？",
+        "a": "C 语言是一行接一行排队串行执行的指令；而你写的每一行 Verilog `always` 块和赋值语句，在硅片上都会**物理生长成实实在在并排通着电的晶体管和铜导线，在每一个时钟上升沿几千万个模块同时并发翻转**！你写的不是“步骤”，你画的是“一张每秒跳动三十亿次的纳米硬件电路网”——任何一行代码都直接对应硅片面积（Area）、动态与漏电功耗（Power）以及能不能在半纳秒内跑完的最长路径速度（Performance，合称 **PPA**）！"
+      }
     },
     {
       "kind": "section",
@@ -36,7 +52,22 @@
         "problem": "某数字子系统（模型估算）$C_{\\text{tot}} = 500\\text{ pF}, \\alpha = 0.15, V_{\\text{DD}} = 0.80\\text{ V}, f_{\\text{clk}} = 1.0\\text{ GHz}, I_{\\text{leak}} = 15.0\\text{ mA}$。计算总功耗及降压至 $0.65\\text{ V} / 500\\text{ MHz}$ 后的动态功耗。",
         "solution": "$P_{\\text{dyn}} = 0.15\\times 500\\times 10^{-12}\\times 0.80^2\\times 10^9 = \\mathbf{48.0\\text{ mW}}$，$P_{\\text{leak}} = 0.015\\times 0.80 = \\mathbf{12.0\\text{ mW}}$，总功耗 $\\mathbf{60.0\\text{ mW}}$。降至 $0.65\\text{ V}, 500\\text{ MHz}$ 后，$P_{\\text{dyn}} = \\mathbf{15.8\\text{ mW}}$（骤降约 $3.0\\times$）！",
         "remark": "先进工艺下漏电电流 $I_{\\text{leak}}$ 随温度呈指数暴增，空闲模块必须靠**电源门控（Power Gating）**彻底断电！"
-      }
+      },
+      "derivation": {
+        "title": "衡量一颗数字芯片竞争力的 PPA 三角互锁账本",
+        "steps": [
+          "**Performance（性能 / 主频 $f_{\\max}$）**：受限于两个触发器之间最慢那一条关键路径延迟 $T_{\\text{clk}} \\ge t_{cq} + t_{\\text{comb},\\max} + t_{\\text{setup}}$。",
+          "**Power（功耗 $P_{\\text{tot}}$）**：动态翻转耗能 $\\alpha C V_{\\text{DD}}^2 f$ 与静态亚阈值漏电 $V_{\\text{DD}} I_{\\text{leak}}$ 之和，受限于电池续航与封装散热极限。",
+          "**Area（硅片面积与成本）**：单颗裸片良率随面积指数下降、晶圆切割颗数随面积反比减少——想提速往往要插大驱动缓冲并换高漏电低阈值快管，PPA 三角永远牵一发而动全身！"
+        ],
+        "check": "物理落地自检：RTL 仿真全对只走完了万里长征第一步，必须闯过综合、布局、时钟树、绕线提参、全角 STA/IR-Drop 与 DRC/LVS 物理签核才算真正造出芯片。"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v5_8-rtl-gds-ams-soc.svg",
+          "caption": "图：数字芯片从 Verilog RTL 到 GDSII 光刻版图的六步物理实现闭环与混合信号 SoC 顶层协同。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -96,5 +127,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["digital.cmos-inverter-delay"]
+  "next_ids": [
+    "digital.cmos-inverter-delay"
+  ]
 }

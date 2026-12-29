@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "时间交织",
   "title_en": "Time Interleaving",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -13,9 +13,21 @@
     "foundations.counter-divider"
   ],
   "symbols": [
-    { "symbol": "M", "meaning": "并行交织通道数", "unit": "无量纲" },
-    { "symbol": "f_s,ch", "meaning": "单通道采样率", "unit": "Hz" },
-    { "symbol": "delta_t", "meaning": "通道间采样时钟偏斜", "unit": "s" }
+    {
+      "symbol": "M",
+      "meaning": "并行交织通道数",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "f_s,ch",
+      "meaning": "单通道采样率",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "delta_t",
+      "meaning": "通道间采样时钟偏斜",
+      "unit": "s"
+    }
   ],
   "sections": [
     {
@@ -23,7 +35,11 @@
       "heading": "1. 一支接力赛队伍，把 8 颗 1 GS/s 变成 8 GS/s",
       "body": [
         "单通道 ADC 速度碰到晶体管极限怎么办？**时间交织（Time Interleaving）**让 $M$ 颗子 ADC 轮流上场、相位错开 $T_s/M$ 交替采样，拼出的总数据率飙升到 $f_{s,\\text{eff}} = M \\cdot f_{s,\\text{ch}}$！"
-      ]
+      ],
+      "obstacle": {
+        "q": "4 颗本身都有 11-bit 精度的优秀子 ADC 并联轮流采样拼成 4 倍速 TI-ADC，为什么拼出来的频谱上突然冒出满屏 -45 dBc 的大刺？",
+        "a": "因为“四个人轮流报数”，只要 1 号嗓门比 2 号高 $0.5\\%$（增益失配），或者 3 号每次看表慢 $300\\text{ fs}$（采样时钟偏斜），拼出来的总序列就等于把纯净正弦波乘上了一串周期为 $M=4$ 拍的锯齿调制包络！时域周期调制在频域直接把基波能量搬移到 $k f_s/M$ 和 $k f_s/M \\pm f_{\\text{in}}$ 处炸成离散交织杂散！"
+      }
     },
     {
       "kind": "section",
@@ -35,13 +51,29 @@
         "- **时钟偏斜（Timing Skew）**：误差幅度约 $A \\cdot 2\\pi f_{\\text{in}} \\Delta t$——**输入频率越高越致命！**"
       ],
       "figures": [
-        { "src": "site/figs/adc_ti_spurs.svg", "caption": "图：4 通道时间交织（TI-ADC）轮询架构与失调/增益/偏斜失配杂散频谱分布示意。" }
+        {
+          "src": "site/figs/adc_ti_spurs.svg",
+          "caption": "图：4 通道时间交织（TI-ADC）轮询架构与失调/增益/偏斜失配杂散频谱分布示意。"
+        },
+        {
+          "src": "book/figs/fig_v3_8-ti-adc-spurs.svg",
+          "caption": "图：M 通道时间交织（TI-ADC）轮流采样结构与失调、增益、时钟偏斜三类交织杂散频谱指纹。"
+        }
       ],
       "worked_example": {
         "title": "例题 · 100 fs 的微小偏斜有多可怕？",
         "problem": "8 通道 × 1 GS/s = 8 GS/s 交织 ADC。若通道间存在 $\\Delta t = 100\\text{ fs}$ 时钟偏斜，输入 $f_{\\text{in}} = 1\\text{ GHz}, A = 1\\text{ V}$。估算最大采样电压误差与相对幅度。",
         "solution": "$\\Delta V \\approx 1\\text{ V} \\times 2\\pi \\times 10^9 \\times 10^{-13} \\approx \\mathbf{0.628\\text{ mV}}$，约 **$-64\\text{ dBFS}$**——足以直接毁掉一颗 10 bit（62 dB）系统的无杂散动态范围！",
         "remark": "交织倍增的是**总采样率**，但每一颗子通道仍须独立满足完整输入带宽与精度要求，且必须加后台时钟偏斜校准。"
+      },
+      "derivation": {
+        "title": "一秒区分频谱上的刺到底是失调失配、增益失配还是采样时钟偏斜",
+        "steps": [
+          "**查频点位置**：若杂散死死钉在 $\\frac{k}{M}f_s$（改输入频率 $f_{\\text{in}}$ 它纹丝不动，甚至零输入也在），100% 是各通道**直流失调失配**！",
+          "**扫输入频率看高度**：若杂散跟着信号跑在 $\\frac{k}{M}f_s \\pm f_{\\text{in}}$，把输入频率 $f_{\\text{in}}$ 调高 $10$ 倍观察杂散高度变化——",
+          "高度几乎不变的是**通道增益失配**；高度随 $f_{\\text{in}}$ 猛涨 **$+20\\text{ dB}$（正比于过零斜率 $2\\pi f_{\\text{in}} \\Delta t$）** 的必是头号大敌**采样时刻偏斜（Timing Skew）**！"
+        ],
+        "check": "工程校准自检：失调与增益可在纯数字后台平均相减/相乘轻松抹平；唯独飞秒级时钟偏斜校准最难，需用片上数控延时线微调采样沿或用高阶数字分数延迟导数滤波器补偿。"
       }
     },
     {
@@ -78,7 +110,12 @@
       "id": "q3",
       "type": "mcq",
       "prompt": "交织 ADC 的哪一类通道失配会随输入频率 $f_{\\text{in}}$ 升高而线性恶化？",
-      "options": ["静态直流失调（Offset）", "采样时钟偏斜（Timing Skew）", "封装厚度", "电源引脚数"],
+      "options": [
+        "静态直流失调（Offset）",
+        "采样时钟偏斜（Timing Skew）",
+        "封装厚度",
+        "电源引脚数"
+      ],
       "answer": 1,
       "explanation": "偏斜误差正比于信号斜率 $2\\pi f_{\\text{in}} A \\Delta t$，在高频直采中最为致命。"
     },
@@ -86,11 +123,18 @@
       "id": "q4",
       "type": "mcq",
       "prompt": "通道间的静态直流失调（Offset）失配，会在交织输出频谱的哪些位置制造杂散？",
-      "options": ["仅在 DC 处", "$k \\cdot f_{s,\\text{eff}}/M$ 固定频率倍频处（与 $f_{\\text{in}}$ 无关）", "仅在 $f_{\\text{in}}$ 附近", "不会产生杂散"],
+      "options": [
+        "仅在 DC 处",
+        "$k \\cdot f_{s,\\text{eff}}/M$ 固定频率倍频处（与 $f_{\\text{in}}$ 无关）",
+        "仅在 $f_{\\text{in}}$ 附近",
+        "不会产生杂散"
+      ],
       "answer": 1,
       "explanation": "周期性轮转的直流偏置阶梯相当于在采样率 $f_{s,\\text{eff}}/M$ 处叠加周期序列，形成与输入无关的固定位置杂散。"
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.high-speed-gsps"]
+  "next_ids": [
+    "adc.high-speed-gsps"
+  ]
 }

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="硅片上最娇贵的元件：片上螺旋电感的低 Q 宿命与自谐振频率" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>硅片上最娇贵的元件：片上螺旋电感的低 Q 宿命与自谐振频率</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">硅片上最娇贵的元件：片上螺旋电感的低 Q 宿命与自谐振频率</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">片外电感 Q 轻松上百，片上电感却被薄金属电阻与导电硅衬底涡流夹击，Q 往往只有 10~18</text>
+<rect x="16" y="54" width="344" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#c2410c"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 片上螺旋电感 π 型等效电路与三大损耗黑洞</text>
+<line x1="36.0" y1="126.0" x2="84.0" y2="126.0" stroke="#0f172a" stroke-width="1.7"/>
+<path d="M 84.0 126.0 A 12.8 6 0 0 1 109.5 126.0 A 12.8 6 0 0 1 135.0 126.0 A 12.8 6 0 0 1 160.5 126.0 A 12.8 6 0 0 1 186.0 126.0" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+<text x="135.0" y="116.0" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2563eb">L_s (1~3 nH)</text>
+<line x1="186.0" y1="126.0" x2="213.0" y2="126.0" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="213.0" y="120.0" width="28.0" height="12" rx="2" fill="#ffffff" stroke="#dc2626" stroke-width="1.6"/>
+<line x1="241.0" y1="126.0" x2="268.0" y2="126.0" stroke="#dc2626" stroke-width="1.6"/>
+<text x="227.0" y="116.0" text-anchor="middle" font-size="9.8" font-weight="700" fill="#dc2626">R_metal (趋肤损耗!)</text>
+<line x1="268.0" y1="126.0" x2="326.0" y2="126.0" stroke="#0f172a" stroke-width="1.7"/>
+<line x1="124.0" y1="92.0" x2="174.8" y2="92.0" stroke="#7c3aed" stroke-width="1.6"/>
+<line x1="174.8" y1="84.0" x2="174.8" y2="100.0" stroke="#7c3aed" stroke-width="2.1"/>
+<line x1="181.2" y1="84.0" x2="181.2" y2="100.0" stroke="#7c3aed" stroke-width="2.1"/>
+<line x1="181.2" y1="92.0" x2="232.0" y2="92.0" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="178.0" y="81.0" text-anchor="middle" font-size="9.8" font-weight="700" fill="#7c3aed">C_p (匝间电容→自谐振 f_SR)</text>
+<line x1="124.0" y1="92.0" x2="124.0" y2="126.0" stroke="#7c3aed" stroke-width="1.4"/>
+<line x1="232.0" y1="92.0" x2="232.0" y2="126.0" stroke="#7c3aed" stroke-width="1.4"/>
+<line x1="84.0" y1="126.0" x2="84.0" y2="152.8" stroke="#334155" stroke-width="1.6"/>
+<line x1="76.0" y1="152.8" x2="92.0" y2="152.8" stroke="#334155" stroke-width="2.1"/>
+<line x1="76.0" y1="159.2" x2="92.0" y2="159.2" stroke="#334155" stroke-width="2.1"/>
+<line x1="84.0" y1="159.2" x2="84.0" y2="186.0" stroke="#334155" stroke-width="1.6"/>
+<text x="95.0" y="159.5" text-anchor="start" font-size="9.8" font-weight="700" fill="#334155">C_ox</text>
+<line x1="84.0" y1="186.0" x2="84.0" y2="193.6" stroke="#c2410c" stroke-width="1.6"/>
+<rect x="78.0" y="193.6" width="12" height="22.8" rx="2" fill="#ffffff" stroke="#c2410c" stroke-width="1.6"/>
+<line x1="84.0" y1="216.4" x2="84.0" y2="224.0" stroke="#c2410c" stroke-width="1.6"/>
+<text x="94.0" y="208.5" text-anchor="start" font-size="9.8" font-weight="700" fill="#c2410c">R_sub (硅衬底涡流)</text>
+<line x1="75.0" y1="224.0" x2="93.0" y2="224.0" stroke="#334155" stroke-width="1.7"/>
+<line x1="78.5" y1="228.2" x2="89.5" y2="228.2" stroke="#334155" stroke-width="1.4"/>
+<line x1="81.8" y1="232.4" x2="86.2" y2="232.4" stroke="#334155" stroke-width="1.2"/>
+<line x1="278.0" y1="126.0" x2="278.0" y2="152.8" stroke="#334155" stroke-width="1.6"/>
+<line x1="270.0" y1="152.8" x2="286.0" y2="152.8" stroke="#334155" stroke-width="2.1"/>
+<line x1="270.0" y1="159.2" x2="286.0" y2="159.2" stroke="#334155" stroke-width="2.1"/>
+<line x1="278.0" y1="159.2" x2="278.0" y2="186.0" stroke="#334155" stroke-width="1.6"/>
+<text x="289.0" y="159.5" text-anchor="start" font-size="9.8" font-weight="700" fill="#334155">C_ox</text>
+<line x1="278.0" y1="186.0" x2="278.0" y2="193.6" stroke="#c2410c" stroke-width="1.6"/>
+<rect x="272.0" y="193.6" width="12" height="22.8" rx="2" fill="#ffffff" stroke="#c2410c" stroke-width="1.6"/>
+<line x1="278.0" y1="216.4" x2="278.0" y2="224.0" stroke="#c2410c" stroke-width="1.6"/>
+<text x="288.0" y="208.5" text-anchor="start" font-size="9.8" font-weight="700" fill="#c2410c">R_sub</text>
+<line x1="269.0" y1="224.0" x2="287.0" y2="224.0" stroke="#334155" stroke-width="1.7"/>
+<line x1="272.5" y1="228.2" x2="283.5" y2="228.2" stroke="#334155" stroke-width="1.4"/>
+<line x1="275.8" y1="232.4" x2="280.2" y2="232.4" stroke="#334155" stroke-width="1.2"/>
+<rect x="374" y="54" width="330" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="386" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="395.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 品质因数 Q(f) 钟形曲线与自谐振崩塌</text>
+<line x1="416.0" y1="224.0" x2="682.0" y2="224.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="416.0" y1="224.0" x2="416.0" y2="94.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="682.0" y="238.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">频率 f (GHz)</text>
+<text x="412.0" y="88.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">品质因数 Q</text>
+<polyline points="416.0,224.0 456.0,182.0 506.0,132.0 546.0,114.0 586.0,136.0 626.0,192.0 646.0,224.0" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="546.0" cy="114.0" r="4.2" fill="#15803d" stroke="#ffffff" stroke-width="1.3"/>
+<text x="546.0" y="103.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#15803d">峰值 Q_max ≈ 10~18 (顶层厚铜 + PGS 屏蔽)</text>
+<circle cx="646.0" cy="224.0" r="4.2" fill="#dc2626" stroke="#ffffff" stroke-width="1.3"/>
+<text x="642.0" y="240.0" text-anchor="end" font-size="9.0" font-weight="700" fill="#dc2626">f_SR (自谐振 Q=0，再高变电容!)</text>
+<text x="462.0" y="206.0" text-anchor="start" font-size="8.8" font-weight="400" fill="#64748b">低频受 R_metal 限制</text>
+</svg>

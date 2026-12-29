@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="ΣΔ 调制器（Sigma-Delta）：用时间过采样 + 反馈积分换 20-bit 超高精度" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>ΣΔ 调制器（Sigma-Delta）：用时间过采样 + 反馈积分换 20-bit 超高精度</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">ΣΔ 调制器（Sigma-Delta）：用时间过采样 + 反馈积分换 20-bit 超高精度</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">环路积分器对输入信号是直通低通（STF≈1），对粗糙量化器误差却是高通微分（NTF=(1-z⁻¹)^L）</text>
+<rect x="16" y="54" width="424" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 噪声传递函数 |NTF(f)|：把带内量化噪声“铲”到高频去!</text>
+<line x1="58.0" y1="226.0" x2="418.0" y2="226.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="58.0" y1="226.0" x2="58.0" y2="92.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="418.0" y="240.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">归一化频率 f / fs (0 → 0.5)</text>
+<text x="54.0" y="86.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">带内量化噪声谱 (dB)</text>
+<rect x="58" y="96" width="56" height="130" fill="#f0fdf4" opacity="0.75"/>
+<line x1="114.0" y1="96.0" x2="114.0" y2="226.0" stroke="#15803d" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="86.0" y="110.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#15803d">信号带</text>
+<text x="86.0" y="123.0" text-anchor="middle" font-size="8.6" font-weight="600" fill="#15803d">fs/(2·OSR)</text>
+<line x1="58.0" y1="172.0" x2="408.0" y2="172.0" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="358.0" y="166.0" text-anchor="start" font-size="9.0" font-weight="700" fill="#64748b">纯过采样 L=0 (平坦)</text>
+<polyline points="62.0,216.0 114.0,194.0 210.0,162.0 398.0,140.0" fill="none" stroke="#0d9488" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="272.0" y="158.0" text-anchor="start" font-size="9.1" font-weight="700" fill="#0d9488">一阶 L=1 (+20 dB/dec)</text>
+<polyline points="62.0,224.0 114.0,212.0 210.0,162.0 398.0,116.0" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="262.0" y="126.0" text-anchor="start" font-size="9.3" font-weight="700" fill="#2563eb">二阶 L=2 (+40 dB/dec)</text>
+<polyline points="62.0,225.0 114.0,220.0 210.0,172.0 398.0,100.0" fill="none" stroke="#c2410c" stroke-width="2.0" stroke-dasharray="5 2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="328.0" y="104.0" text-anchor="start" font-size="9.2" font-weight="700" fill="#c2410c">三阶 L=3 (需防失稳!)</text>
+<rect x="454" y="54" width="250" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="466" y="65" width="3.5" height="13" rx="1.5" fill="#0d9488"/>
+<text x="475.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) OSR 每翻一倍赚多少精度？</text>
+<rect x="470.0" y="92.0" width="218.0" height="42.0" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+<text x="579.0" y="110.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#334155">纯过采样 (L=0)</text>
+<text x="579.0" y="125.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">+3 dB SQNR ≈ +0.5 bit</text>
+<rect x="470.0" y="140.0" width="218.0" height="42.0" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="579.0" y="158.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0d9488">一阶 ΣΔ (L=1)</text>
+<text x="579.0" y="173.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">+9 dB SQNR ≈ +1.5 bit</text>
+<rect x="470.0" y="188.0" width="218.0" height="42.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="579.0" y="206.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#2563eb">二阶 ΣΔ (L=2)</text>
+<text x="579.0" y="221.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">+15 dB SQNR ≈ +2.5 bit</text>
+<text x="579.0" y="248.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#15803d">后级数字抽取滤波器一键切掉高频废料!</text>
+</svg>

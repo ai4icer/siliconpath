@@ -148,9 +148,15 @@ def validate_full(repo_root, nodes):
 
     # 1. Book <-> Node Anchors & Topological Order Gate
     vol_specs = [
-        ("pll", sorted(p for p in (repo_root / "book" / "chapters").glob("ch0[1-6]-*.md") if "v1" not in p.name)),
         ("vol1", sorted((repo_root / "book" / "chapters-vol1").glob("ch*.md"))),
+        ("pll", sorted(p for p in (repo_root / "book" / "chapters").glob("ch0[1-6]-*.md") if "v1" not in p.name)),
     ]
+    for vk, dname in [("vol3", "chapters-vol3"), ("vol4", "chapters-vol4"), ("vol5", "chapters-vol5")]:
+        cdir = repo_root / "book" / dname
+        if cdir.is_dir():
+            ch_list = sorted(cdir.glob("ch*.md"))
+            if ch_list:
+                vol_specs.append((vk, ch_list))
     md_anchors = {}
     for vol_key, ch_files in vol_specs:
         order = []
@@ -176,11 +182,15 @@ def validate_full(repo_root, nodes):
                         f"topo order violation in volume '{vol_key}': '{nid}' anchored before hard prereq '{pid}'"
                     )
 
-    # All 18 PLL nodes must be anchored in Vol 2
-    pll_nodes = sorted(k for k in nodes if k.startswith("pll."))
-    for nid in pll_nodes:
-        if nid not in md_anchors or md_anchors[nid][0] != "pll":
-            errors.append(f"PLL concept node '{nid}' is not anchored in book/chapters/")
+    # All 72 concept nodes across all 5 domains must be anchored in their respective volumes
+    expected_vol = {"analog": "vol1", "pll": "pll", "adc": "vol3", "rf": "vol4", "digital": "vol5"}
+    for nid in sorted(nodes):
+        dom = nid.split(".", 1)[0]
+        if dom not in expected_vol:
+            continue
+        ev = expected_vol[dom]
+        if nid not in md_anchors or md_anchors[nid][0] != ev:
+            errors.append(f"Concept node '{nid}' is not anchored in volume '{ev}'")
 
     stats["anchors"] = len(md_anchors)
 
@@ -226,7 +236,11 @@ def validate_full(repo_root, nodes):
         except ET.ParseError as e:
             errors.append(f"invalid SVG XML in {sf}: {e}")
 
-    for typ_name in ("book.typ", "book-vol1.typ"):
+    active_typs = ["book.typ", "book-vol1.typ"]
+    for vk, _ in vol_specs:
+        if vk in ("vol3", "vol4", "vol5"):
+            active_typs.append(f"book-{vk}.typ")
+    for typ_name in active_typs:
         tp = repo_root / "book" / typ_name
         if not tp.exists():
             errors.append(f"missing compiled Typst source: book/{typ_name}")
@@ -303,16 +317,22 @@ def validate_full(repo_root, nodes):
     if anchors_data and state_p.is_file():
         st_txt = state_p.read_text(encoding="utf-8")
         vols = anchors_data.get("volumes") or {}
-        exp_pll = (vols.get("pll") or {}).get("pages")
-        exp_vol1 = (vols.get("vol1") or {}).get("pages")
         exp_tot = sum(int(v.get("pages", 0)) for v in vols.values())
-        m_pll = re.search(r"卷二\s*PLL\s*(\d+)\s*页", st_txt)
-        m_v1 = re.search(r"卷一\s*模拟基础\s*(\d+)\s*页", st_txt)
+        vol_regexes = [
+            ("vol1", r"卷一\s*模拟基础\s*(\d+)\s*页", "Vol 1 Analog"),
+            ("pll", r"卷二\s*PLL\s*(\d+)\s*页", "Vol 2 PLL"),
+            ("vol3", r"卷三\s*(?:ADC(?:/DAC)?|数据转换器)\s*(\d+)\s*页", "Vol 3 ADC"),
+            ("vol4", r"卷四\s*(?:RF\s*前端|射频前端)\s*(\d+)\s*页", "Vol 4 RF"),
+            ("vol5", r"卷五\s*数字与系统\s*(\d+)\s*页", "Vol 5 Digital"),
+        ]
+        for vk, rx, label in vol_regexes:
+            if vk not in vols:
+                continue
+            exp_pg = int(vols[vk].get("pages", 0))
+            m_pg = re.search(rx, st_txt)
+            if not m_pg or int(m_pg.group(1)) != exp_pg:
+                errors.append(f"book/STATE.md {label} pages ({m_pg.group(1) if m_pg else 'missing'}) != anchors.json ({exp_pg})")
         m_tot = re.search(r"总页数[：:]\s*(\d+)", st_txt)
-        if not m_pll or int(m_pll.group(1)) != exp_pll:
-            errors.append(f"book/STATE.md Vol 2 PLL pages ({m_pll.group(1) if m_pll else 'missing'}) != anchors.json ({exp_pll})")
-        if not m_v1 or int(m_v1.group(1)) != exp_vol1:
-            errors.append(f"book/STATE.md Vol 1 pages ({m_v1.group(1) if m_v1 else 'missing'}) != anchors.json ({exp_vol1})")
         if not m_tot or int(m_tot.group(1)) != exp_tot:
             errors.append(f"book/STATE.md total pages ({m_tot.group(1) if m_tot else 'missing'}) != anchors.json ({exp_tot})")
 

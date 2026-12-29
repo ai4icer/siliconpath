@@ -4,7 +4,7 @@
   "stage": 100,
   "title_zh": "行为级建模与验证",
   "title_en": "Behavioral Modeling and Verification",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -19,9 +19,21 @@
     "foundations.variance-psd-integral"
   ],
   "symbols": [
-    { "symbol": "L(f)", "meaning": "闭环输出单边带相位噪声", "unit": "dBc/Hz" },
-    { "symbol": "S_i,CP", "meaning": "电荷泵单边电流噪声功率谱密度", "unit": "A²/Hz" },
-    { "symbol": "sigma_t", "meaning": "积分均方根时间抖动（须注明带宽）", "unit": "s" }
+    {
+      "symbol": "L(f)",
+      "meaning": "闭环输出单边带相位噪声",
+      "unit": "dBc/Hz"
+    },
+    {
+      "symbol": "S_i,CP",
+      "meaning": "电荷泵单边电流噪声功率谱密度",
+      "unit": "A²/Hz"
+    },
+    {
+      "symbol": "sigma_t",
+      "meaning": "积分均方根时间抖动（须注明带宽）",
+      "unit": "s"
+    }
   ],
   "sections": [
     {
@@ -29,7 +41,11 @@
       "heading": "1. 为什么不能全程跑 SPICE 瞬态仿真？",
       "body": [
         "一颗 5 GHz、参考 50 MHz、带宽 1 MHz 的 CP-PLL，载波周期仅 200 ps，而锁定建立长达约 5 μs。若用晶体管级 SPICE 按 5 ps 步长全程硬算，光是单次锁定就得跑 **100 万个非线性时间步**！因此工业界依赖**分层建模 + 分块噪声叠加**。"
-      ]
+      ],
+      "obstacle": {
+        "q": "现在的服务器算力这么强，为什么不直接把整颗小数分频 PLL 的晶体管网表丢进 SPICE 跑 1 毫秒瞬态仿真做 FFT 看相噪？",
+        "a": "算一笔时间跨度账就死心了：$5\\text{ GHz}$ 振荡周期是 $200\\text{ ps}$（仿真步长至少得切到 $2\\text{ ps}$），要想看清 $1\\text{ kHz}$ 频偏的近端相噪和 $\\Sigma\\Delta$ 分数杂散，至少得连续跑 $1\\text{ ms} / 2\\text{ ps} = \\mathbf{5\\times 10^8\\text{（五亿步！）}}$ 非线性矩阵求解，单次仿真就要跑几个月，而且 SPICE 默认瞬态还不带器件热噪声！必须分层：PSS+Pnoise 提模块噪声 $\\to$ 相位域算预算 $\\to$ 事件驱动行为模型验百万周期杂散与 AFC 状态机！"
+      }
     },
     {
       "kind": "section",
@@ -43,6 +59,10 @@
         {
           "src": "book/figs/fig4-noise.svg",
           "caption": "图 1 · 分块噪声建模叠加示意图：实测/仿真各模块曲线按 NTF 合成"
+        },
+        {
+          "src": "book/figs/fig20-pll-verify-hierarchy.svg",
+          "caption": "图：锁相环三级建模与验证金字塔——频域线性相位模型、事件驱动行为模型与晶体管级 PSS/Pnoise。"
         }
       ],
       "worked_example": {
@@ -50,6 +70,15 @@
         "problem": "流片实测时载波旁出现一根 −45 dBc 杂散。接入一只 10 dB 外部衰减器后，载波绝对功率降 10 dB，杂散**相对载波**骤降了 20 dB（绝对功率降 30 dB）。它是真杂散还是仪器假象？",
         "solution": "绝对功率按 **3:1** 规律骤降，完全符合仪表前端混频器过载引发的**三阶互调失真（IM3）**特征——因此这是测量仪器制造的假杂散！",
         "remark": "真实芯片杂散随载波 **1:1 同比例下降**，接入衰减器后相对载波的 dBc 读数应保持不变。"
+      },
+      "derivation": {
+        "title": "实验室频谱仪测出载波旁有一根杂散，怎么一招辨别是芯片真杂散还是仪器被顶爆造出的假杂散？",
+        "steps": [
+          "频谱仪前端自带混频器，若输入时钟功率过大，仪表内部三阶非线性会自己生出假 IM3 边带。",
+          "在频谱仪输入口拧上一只 **$10\\text{ dB}$ 无源固定衰减器**：若杂散是芯片自己发出来的真杂散，它与载波同比例衰减 $10\\text{ dB}$，**相对高度（dBc）纹丝不动**！",
+          "若拧上 $10\\text{ dB}$ 衰减器后，杂散绝对功率骤降 $30\\text{ dB}$（**相对载波高度暴跌 $20\\text{ dB}$**，严格服从 $3:1$ 三阶斜率），恭喜你——芯片很干净，纯粹是仪器前端过载假象！"
+        ],
+        "check": "仿真工具自检：自由振荡器无固定直流工作点，严禁直接跑常规小信号 `.ac/.noise`，必须用周期稳态 `.pss` 搭配周期时变噪声 `.pnoise`！"
       }
     },
     {
@@ -118,5 +147,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.frontier-clocking"]
+  "next_ids": [
+    "pll.frontier-clocking"
+  ]
 }

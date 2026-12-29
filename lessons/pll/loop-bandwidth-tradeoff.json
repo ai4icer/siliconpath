@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "环路带宽的权衡",
   "title_en": "The Loop-Bandwidth Tradeoff",
-  "reading_minutes": 12,
+  "reading_minutes": 15,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -19,9 +19,21 @@
     "foundations.transfer-function-blocks"
   ],
   "symbols": [
-    { "symbol": "f_BW", "meaning": "PLL 闭环环路带宽", "unit": "Hz" },
-    { "symbol": "L_in,eq", "meaning": "折算至参考输入端的等效相噪底", "unit": "dBc/Hz" },
-    { "symbol": "σ_t", "meaning": "积分均方根时间抖动（须注明带宽）", "unit": "s" }
+    {
+      "symbol": "f_BW",
+      "meaning": "PLL 闭环环路带宽",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "L_in,eq",
+      "meaning": "折算至参考输入端的等效相噪底",
+      "unit": "dBc/Hz"
+    },
+    {
+      "symbol": "σ_t",
+      "meaning": "积分均方根时间抖动（须注明带宽）",
+      "unit": "s"
+    }
   ],
   "sections": [
     {
@@ -30,7 +42,11 @@
       "body": [
         "环路带宽 $f_{\\text{BW}}$ 是 PLL 架构师手里最重要的“调音旋钮”。把它拧大，跳频锁定更快、VCO 低频噪声压得更狠，但带内参考/PFD/CP 噪声和参考杂散会大举涌入；把它拧小，杂散干净了、参考噪声滤掉了，但 VCO 近端噪声失控、锁定变慢。",
         "如果暂时只看随机抖动最小化，最优带宽其实有一个极其漂亮的解析锚点：**恰好对准“折算后带内噪底”与“自由振荡 VCO 相噪”两条曲线的交点。**"
-      ]
+      ],
+      "obstacle": {
+        "q": "有人说“PLL 环路带宽越窄滤噪越干净”，也有人说“环路带宽越宽压制 VCO 越强”，到底谁说得对？",
+        "a": "各说对了一半，取决于谁是更脏的那头！PLL 对**参考晶振和电荷泵噪声是低通放行**（带宽越宽放进来的越多），而对 **VCO 自身噪声是高通压制**（带宽越宽把 VCO 脏低频摁得越狠）。只有把带宽恰好定在两条噪声曲线**相等交叉的那一点 $f_{\\text{opt}}$**，积分出来的总抖动面积才是全局最小值！"
+      }
     },
     {
       "kind": "section",
@@ -43,6 +59,10 @@
         {
           "src": "book/figs/fig4-noise.svg",
           "caption": "图 1 · 两条噪声曲线交点即为总积分抖动最小的最优环路带宽"
+        },
+        {
+          "src": "book/figs/fig18-loop-bw-opt.svg",
+          "caption": "图：带内参考/电荷泵噪底与带外自由 VCO 相噪裙边的交点决定全局最低抖动带宽 f_opt。"
         }
       ],
       "anim_slot": {
@@ -56,6 +76,15 @@
         "problem": "$f_{\\text{ref}} = 40\\text{ MHz}, N = 60$，综合输入等效噪底 $-150\\text{ dBc/Hz}$；VCO 在 $1\\text{ MHz}$ 处为 $-120\\text{ dBc/Hz}$（$-20\\text{ dB/dec}$）。求最优带宽与三种带宽下的抖动对比（理想砖墙近似估算）。",
         "solution": "带内折算至输出为 $-150 + 20\\log_{10}(60) \\approx -114.44\\text{ dBc/Hz}$。令 VCO 等于该值解得：$$f_{\\text{BW,opt}} = 1\\text{ MHz}\\times 10^{-5.56/20} \\approx \\mathbf{527\\text{ kHz}}$$在 **10 kHz–20 MHz** 积分带内：100 kHz → **300.6 fs**；527 kHz（最优）→ **180.6 fs**；2 MHz → **258.8 fs**。",
         "remark": "对准交点比偏窄或偏宽降低了 30%–40% 的总抖动！实际三阶环路在交越附近有轻微隆起（Peaking），工程上常略低于交点 10%–20% 选型。"
+      },
+      "derivation": {
+        "title": "为什么同一个闭环里，参考噪声走低通 H/(1+H)，VCO 噪声却走高通 1/(1+H)？",
+        "steps": [
+          "画闭合相位框图：输入端进 $\\Phi_{\\text{ref}}$，经前向开环增益 $G(s)$ 后，在出口叠加 VCO 自身相位噪声 $\\Phi_{\\text{vco}}$ 得总输出 $\\Phi_{\\text{out}} = G(s)\\left[\\Phi_{\\text{ref}} - \\frac{1}{N}\\Phi_{\\text{out}}\\right] + \\Phi_{\\text{vco}}$。",
+          "移项合并 $\\Phi_{\\text{out}}\\left[1 + \\frac{G(s)}{N}\\right]$，记开环环路增益 $T(s) = \\frac{G(s)}{N}$，两边同除 $(1 + T(s))$：",
+          "$$\\Phi_{\\text{out}}(s) = N\\cdot\\underbrace{\\frac{T(s)}{1 + T(s)}}_{\\text{低通 (带内=1)}} \\Phi_{\\text{ref}}(s) + \\underbrace{\\frac{1}{1 + T(s)}}_{\\text{高通 (带内}\\to 0\\text{)}} \\Phi_{\\text{vco}}(s)$$"
+        ],
+        "check": "互补恒等式自检：归一化低通 $\\frac{T}{1+T}$ 与高通 $\\frac{1}{1+T}$ 相加恒等于 $1$！在 $|T(j2\\pi f_{\\text{opt}})| = 1$ 交越处，一边退潮一边接棒。"
       }
     },
     {
@@ -120,5 +149,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.injection-locking", "pll.modeling-verification"]
+  "next_ids": [
+    "pll.injection-locking",
+    "pll.modeling-verification"
+  ]
 }

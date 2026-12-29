@@ -93,7 +93,9 @@ $$\omega_L = \frac{\omega_0}{2Q}\cdot\frac{I_{\text{inj}}}{I_{\text{osc}}}, \qqu
 - **相位域线性模型**：在锁定附近把各模块抽象为线性传递函数（PFD/CP 增益 $I_{\text{CP}}/(2\pi)$，VCO 为 $K_{\text{VCO}}/s$），用 Python 或 MATLAB 在秒级验证带宽、相位裕度与闭环噪声传递函数。
 - **事件驱动行为模型**：用 SystemVerilog 或 Verilog-A 在时钟过零沿触发更新（`@(cross)`），VCO 核心用离散相位累加表达为：
   $$\phi[k] = \phi[k-1] + 2\pi f_{\text{VCO}}(V_{\text{ctrl}})\,\Delta t_k$$
-  在保证仿真速度比 SPICE 快 $3 \sim 4$ 个数量级的同时，完整保留了电荷泵失配、复位脉冲死区、分频器延迟与 $\Sigma\Delta$ 序列等非线性动态。
+  在保证仿真速度比 SPICE 快 $3 \sim 4$ 个数量级的同时，完整保留了电荷泵失配、复位脉冲死区、分频器延迟与 $\Sigma\Delta$ 序列等非线性动态（三级建模金字塔分工对照见图 20）。
+
+@FIG20
 
 ### 6.3.2 相位噪声仿真方法
 

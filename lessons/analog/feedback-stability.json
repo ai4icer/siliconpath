@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "负反馈、频率补偿与稳定性",
   "title_en": "Negative Feedback, Compensation, and Stability",
-  "reading_minutes": 12,
+  "reading_minutes": 15,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -16,9 +16,21 @@
     "foundations.rc-transient-response"
   ],
   "symbols": [
-    { "symbol": "T(s)", "meaning": "开环环路增益", "unit": "无量纲" },
-    { "symbol": "PM", "meaning": "相位裕度", "unit": "deg" },
-    { "symbol": "C_c", "meaning": "米勒补偿电容", "unit": "F" }
+    {
+      "symbol": "T(s)",
+      "meaning": "开环环路增益",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "PM",
+      "meaning": "相位裕度",
+      "unit": "deg"
+    },
+    {
+      "symbol": "C_c",
+      "meaning": "米勒补偿电容",
+      "unit": "F"
+    }
   ],
   "sections": [
     {
@@ -27,7 +39,11 @@
       "body": [
         "开环增益 $A$ 随温度和工艺乱飘 30%，根本没法直接做精密放大。套上一层精确无源反馈网络 $\\beta$ 后：$$A_{\\text{cl}}(s) = \\frac{A(s)}{1 + A(s)\\beta} \\approx \\frac{1}{\\beta} \\quad (|T| \\gg 1)$$只要环路增益 $|T(s)| = |A(s)\\beta|$ 足够大，闭环增益就牢牢锁死在精准的电容/电阻比值上。",
         "但代价是**相位滞后**：如果在环路增益跌到 1（交越频率）时相移恰好到达 $-180^\\circ$，负反馈就变脸成正反馈——放大器瞬间起振变成振荡器！"
-      ]
+      ],
+      "obstacle": {
+        "q": "加电容不是应该让电路所有节点变慢吗？为什么跨接一只小小米勒电容 $C_c$，第一级主极点变慢，第二级次极点反而往高频跑快了（极点分裂）？",
+        "a": "分低频和高频两帧看就豁然开朗：低频时第二级反相放大 $-g_{m2}R_2$ 倍，让第一级看到 $(1+g_{m2}R_2)C_c$ 的巨型密勒倍增电容，把主极点狠狠压低；而到了高频交越区，$C_c$ 近似交流短路，直接把第二级放大管的栅极和漏极绑成一只低阻 $1/g_{m2}$ 二极管连接管！负载电容 $C_L$ 看到的驱动内阻从高阻 $R_2$ 骤降成百欧姆级 $1/g_{m2}$，次极点自然一飞冲天推向 $g_{m2}/(2\\pi C_L)$！"
+      }
     },
     {
       "kind": "section",
@@ -41,7 +57,26 @@
         "problem": "两级运放 $g_{m1} = 1.0\\text{ mS}, C_c = 2.0\\text{ pF}, C_L = 10.0\\text{ pF}$，单位增益负反馈（$\\beta = 1$）。估算 $\\text{UGBW}$、为获 $\\text{PM} \\ge 60^\\circ$ 所需的最小 $g_{m2}$ 及消零电阻 $R_z$。",
         "solution": "$\\text{UGBW} \\approx \\frac{1.0\\text{ mS}}{2\\pi \\times 2.0\\text{ pF}} = \\mathbf{79.6\\text{ MHz}}$；令 $f_{p2} \\ge 2.2\\,\\text{UGBW}$ 得 $g_{m2} \\ge 2.2 \\times 1.0\\text{ mS} \\times (10/2) = \\mathbf{11.0\\text{ mS}}$；消零电阻 $R_z = 1/g_{m2} = \\mathbf{90.9\\ \\Omega}$。",
         "remark": "若不加 $R_z$，RHP 零点落在 $875\\text{ MHz}$，仅这一项就在 $79.6\\text{ MHz}$ 交越处白白啃掉约 $5.2^\\circ$ 相位裕度！"
-      }
+      },
+      "derivation": {
+        "title": "为什么米勒电容会偷带一个讨厌的右半平面（RHP）零点，而串联 R_z = 1/g_m2 刚好消灭它？",
+        "steps": [
+          "高频下第一级节点电压 $v_1$ 有两条路通往输出：正常经第二级跨导产生反相电流 $-g_{m2} v_1$，同时经电容 $C_c$ 直接前馈漏过去一股同相电流 $+s C_c v_1$。",
+          "令输出净电流为零（零点定义）：$s C_c v_1 - g_{m2} v_1 = 0 \\implies s_z = +\\frac{g_{m2}}{C_c} > 0$（落在复平面右半边！抬高增益的同时倒扣负相移）。",
+          "串联电阻 $R_z$ 后前馈支路重算平衡，零点变为 $s_z = \\frac{1}{C_c(1/g_{m2} - R_z)}$：只要令 $R_z = 1/g_{m2}$，分母归零把零点轰向无穷远（若取 $R_z > 1/g_{m2}$ 甚至翻身变成救命的左半平面正相移零点！）。"
+        ],
+        "check": "量纲与极限自检：$1/g_{m2}$ 单位恰为欧姆（如 $g_{m2}=10\\text{ mS} \\implies R_z=100\\ \\Omega$）；当 $R_z \\to 0$ 时退回原始右半平面零点 $+g_{m2}/C_c$。"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_11-feedback-loop.svg",
+          "caption": "图 1：负反馈闭环框图、STB 环路断点位置与波特图相位裕度（PM）几何定义。"
+        },
+        {
+          "src": "book/figs/fig_v1_12-miller-split.svg",
+          "caption": "图 2：两级运放跨接米勒电容 C_c 实现极点反向分裂及消零电阻 R_z 消除 RHP 零点。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -105,5 +140,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["analog.ota-and-opamp"]
+  "next_ids": [
+    "analog.ota-and-opamp"
+  ]
 }

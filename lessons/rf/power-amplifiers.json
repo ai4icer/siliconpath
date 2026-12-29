@@ -4,16 +4,28 @@
   "stage": 50,
   "title_zh": "射频功率放大器（PA）：类别、效率与负载牵引",
   "title_en": "RF Power Amplifiers: Classes, Efficiency, and Load-Pull",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
     "foundations.lc-tank-resonance-q"
   ],
   "symbols": [
-    { "symbol": "eta_D", "meaning": "漏极效率", "unit": "%" },
-    { "symbol": "PAE", "meaning": "功率附加效率", "unit": "%" },
-    { "symbol": "R_opt", "meaning": "最佳负载线电阻", "unit": "Ω" }
+    {
+      "symbol": "eta_D",
+      "meaning": "漏极效率",
+      "unit": "%"
+    },
+    {
+      "symbol": "PAE",
+      "meaning": "功率附加效率",
+      "unit": "%"
+    },
+    {
+      "symbol": "R_opt",
+      "meaning": "最佳负载线电阻",
+      "unit": "Ω"
+    }
   ],
   "sections": [
     {
@@ -21,7 +33,11 @@
       "heading": "1. 既要把几百毫瓦推上天线，又不能把手机电池烧成暖手宝",
       "body": [
         "LNA 像钟表匠一样精雕细琢皮瓦微信号；**功率放大器（PA）**则像大力士要把几百毫瓦甚至数瓦射频功率泵向天线。想提高效率，核心只有一句话：**尽量别让漏极电压和电流同时很大！** 从 Class-A 缩导通角到 Class-B/C，再到把晶体管当纯开关用的 Class-D/E/F，本质全都在减少交叠发热。"
-      ]
+      ],
+      "obstacle": {
+        "q": "1.2 V 低压 CMOS 漏极正弦摆幅顶多 1 V，按 V²/(2R) 推 50 Ω 天线最多只能发出 10 mW（+10 dBm），手机芯片到底是怎么发得出 200 mW（+23 dBm）大功率的？",
+        "a": "**绝不直接拿 50 Ω 接功放漏极，而是靠输出匹配网络做“负载牵引下变换（Load-Pull）”！** 用低损变压器或 LC 匹配网络把门外的 $50\\ \\Omega$ 天线在功率管漏极处等效缩小成 **$R_{\\text{opt}} = \\frac{V_{\\max}^2}{2 P_{\\max}} = 2.5\\ \\Omega$**！在 $1\\text{ V}$ 摆幅下让宽大功率管吐出 $0.4\\text{ A}$ 大电流凑足 $200\\text{ mW}$，再由无损变压器升压降流送上 $50\\ \\Omega$ 天线（或用多路变压器空间/电路功率合成）！"
+      }
     },
     {
       "kind": "section",
@@ -32,13 +48,29 @@
         "理想无损谐振条件下：Class-A 峰值 $\\eta_D = 50\\%$，Class-B 峰值 $\\pi/4 \\approx 78.5\\%$，且随输出电压包络线性下跌——在 **6 dB 功率回退（OBO）**处 Class-B 跌至 $39.3\\%$！"
       ],
       "figures": [
-        { "src": "site/figs/rf_pa_classes.svg", "caption": "图：Class-A/B 漏极电流电压波形交叠对比，以及 Class-A/B 与 Doherty 双峰结构在 0–12 dB 输出功率回退下的效率曲线。" }
+        {
+          "src": "site/figs/rf_pa_classes.svg",
+          "caption": "图：Class-A/B 漏极电流电压波形交叠对比，以及 Class-A/B 与 Doherty 双峰结构在 0–12 dB 输出功率回退下的效率曲线。"
+        },
+        {
+          "src": "book/figs/fig_v4_6-pa-classes-backoff.svg",
+          "caption": "图：A/B/AB/E 类功放导通角波形效率阶梯，以及 OFDM 功率回退效率崩塌与 Doherty 双效率峰救赎。"
+        }
       ],
       "worked_example": {
         "title": "例题 · +23 dBm CMOS PA 的负载线与 PAE 速算",
         "problem": "单端 CMOS PA 工作于 $V_{\\text{DD}} = 1.8\\text{ V}, V_k = 0.2\\text{ V}$（$V_{\\max} = 1.6\\text{ V}$），输出 $P_{\\text{out}} = +23.0\\text{ dBm}$（$200\\text{ mW}$），输入驱动 $P_{\\text{in}} = 10\\text{ mW}$（$G=13\\text{ dB}$），直流耗散 $P_{\\text{DC}} = 480\\text{ mW}$。求 $R_{\\text{opt}}$、$\\eta_D$ 与 PAE。",
         "solution": "$R_{\\text{opt}} = 1.6^2 / (2\\times 0.200) = \\mathbf{6.4\\ \\Omega}$（必须通过巴伦/匹配网络把 $50\\ \\Omega$ 天线向下变换约 $7.8:1$）；$\\eta_D = 200/480 = \\mathbf{41.7\\%}$；$\\text{PAE} = (200 - 10)/480 = \\mathbf{39.6\\%}$。",
         "remark": "现代 5G/Wi-Fi OFDM 波形峰均比（PAPR）高达 $6\\text{–}10\\text{ dB}$，PA 大部分时间都在回退区工作——**平均回退效率**而非饱和峰值才真正决定续航！"
+      },
+      "derivation": {
+        "title": "为什么高线性 Wi-Fi / 5G 调制信号会让传统功放效率暴跌，而 Doherty 能救命？",
+        "steps": [
+          "B 类功放任意输出电压振幅 $V_p \\le V_{\\text{DD}}$ 下的漏极效率正比于电压摆幅利用率：$\\eta(V_p) = \\frac{\\pi}{4}\\frac{V_p}{V_{\\text{DD}}}$（满摆幅时达峰值 $78.5\\%$）。",
+          "OFDM 多载波信号峰均比高达 $6\\sim 9\\text{ dB}$，为防峰值削顶，平时平均工作在 $-6\\text{ dB}$ 功率回退处（电压减半 $V_p = 0.5\\,V_{\\text{DD}}$），传统 B 类效率腰斩至 $39.3\\%$（A 类更是惨跌至 $12.5\\%$）！",
+          "Doherty 并联主、辅两路功放：在 $-6\\text{ dB}$ 平均功率处关停辅助功放，主功放看出去负载阻抗翻倍为 $2 R_{\\text{opt}}$，**用一半电流就提前把漏极电压顶满 $V_{\\text{DD}}$**，在 $-6\\text{ dB}$ 回退点重夺近 $78.5\\%$ 高效率！"
+        ],
+        "check": "省电第一性原理自检：管子自身发热等于 $\\int v_{\\text{DS}}(t)i_D(t)\\,\\mathrm{d}t$——缩窄导通角（B/C 类）或整形零电压开关（E/F 类）都是在避免高电压与大电流同时出现！"
       }
     },
     {
@@ -99,5 +131,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["rf.link-budget-system"]
+  "next_ids": [
+    "rf.link-budget-system"
+  ]
 }

@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "SNR、SNDR 与 ENOB",
   "title_en": "SNR, SNDR and ENOB",
-  "reading_minutes": 9,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -14,9 +14,21 @@
     "foundations.quantization-noise-floor"
   ],
   "symbols": [
-    { "symbol": "SNR", "meaning": "信噪比（不含谐波失真）", "unit": "dB" },
-    { "symbol": "SNDR", "meaning": "信纳比（含噪声与全部谐波）", "unit": "dB" },
-    { "symbol": "ENOB", "meaning": "有效位数", "unit": "bit" }
+    {
+      "symbol": "SNR",
+      "meaning": "信噪比（不含谐波失真）",
+      "unit": "dB"
+    },
+    {
+      "symbol": "SNDR",
+      "meaning": "信纳比（含噪声与全部谐波）",
+      "unit": "dB"
+    },
+    {
+      "symbol": "ENOB",
+      "meaning": "有效位数",
+      "unit": "bit"
+    }
   ],
   "sections": [
     {
@@ -24,7 +36,11 @@
       "heading": "1. 标称 12 bit 的尺子，到底有几位是诚实的？",
       "body": [
         "一把标着 12 位的尺子，如果刻度本身歪斜（失真）或背景模糊不清（噪声），它实际能信任的精度就远低于 12 位。**ENOB（Effective Number of Bits）**就是把随机噪声与谐波失真一并折算后，诚实汇报芯片究竟“值几位”的黄金指标。"
-      ]
+      ],
+      "obstacle": {
+        "q": "SNR、THD、SFDR、SNDR 四个分贝指标摆在一张表里，怎么一眼看出这颗 ADC 到底病在“热噪声抖动”还是病在“电路非线性”？",
+        "a": "只对比 **SNR** 和 **SNDR** 的差值就秒懂！SNR 故意挖掉了谐波只算随机噪底，SNDR 把随机噪底和谐波失真全算进分母：① 如果 `SNR = 72 dB` 而 `SNDR = 56 dB`，说明随机噪底很干净，全是被 **THD 谐波失真**（开关或放大器非线性）毁掉的；② 如果 `SNR = 58 dB` 且 `SNDR = 57.8 dB`，说明线性度极佳，全是被**热噪声或时钟抖动**卡住了脖子！"
+      }
     },
     {
       "kind": "section",
@@ -40,7 +56,22 @@
         "problem": "某标称 10 bit ADC 实测 SNR = 60.5 dB、SNDR = 59.8 dB。对比理想 10 bit 上限，算它真实损失了多少 bit？",
         "solution": "理想 10 bit $\\text{SQNR} = 61.96\\text{ dB}$。实测 $\\text{ENOB} = (59.8 - 1.76)/6.02 = \\mathbf{9.64\\text{ bit}}$，相比标称 10 bit 共损失了 **$0.36\\text{ bit}$**（分别由热噪声与谐波失真吞噬）。",
         "remark": "任何 ENOB 数据都必须附带输入频率 $f_{\\text{in}}$、幅度与温度——高频输入下失真与抖动抬头，ENOB 会明显下滑。"
-      }
+      },
+      "derivation": {
+        "title": "已知独立测出的 SNR 与 THD（dB），如何精确合成总 SNDR 与有效位数 ENOB？",
+        "steps": [
+          "分贝不能直接相加减，必须先还原成相对于基波的线性误差功率比：$\\frac{P_{\\text{noise}}}{P_{\\text{sig}}} = 10^{-\\text{SNR}/10}$，$\\frac{P_{\\text{harm}}}{P_{\\text{sig}}} = 10^{\\text{THD}/10}$（注：THD 常记负数如 $-68\\text{ dB}$）。",
+          "独立误差功率相加再取负对数：$\\text{SNDR}_{\\text{dB}} = -10\\log_{10}\\!\\left(10^{-\\text{SNR}/10} + 10^{\\text{THD}/10}\\right)$。",
+          "代回理想满幅正弦标尺反解“诚实有效位数”：$\\text{ENOB} = \\frac{\\text{SNDR}_{\\text{dB}} - 1.76}{6.02}$（每掉 $6.02\\text{ dB}$ 整整丢掉 $1\\text{ bit}$！）。"
+        ],
+        "check": "特殊点自检：若某芯片恰满足随机噪声功率等于谐波总功率（例如 $\\text{SNR} = 65\\text{ dB}$ 且 $-\\text{THD} = 65\\text{ dB}$），总误差翻倍使 $\\text{SNDR}$ 精确等于 $65 - 3.01 = 62.0\\text{ dB}$！"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v3_2-fft-snr-enob.svg",
+          "caption": "图：单音相干 FFT 频谱上基波、谐波失真（THD）、最大杂散（SFDR）与随机噪底（SNR）的界定。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -67,7 +98,12 @@
       "id": "q2",
       "type": "mcq",
       "prompt": "SNR 与 SNDR（SINAD）最核心的区别在于 SNDR 额外计入了哪一项？",
-      "options": ["直流电源电压", "谐波失真功率", "芯片面积", "封装寄生"],
+      "options": [
+        "直流电源电压",
+        "谐波失真功率",
+        "芯片面积",
+        "封装寄生"
+      ],
       "answer": 1,
       "explanation": "SNR 剔除各次谐波只看随机噪底，SNDR 则同时把谐波失真算进分母。"
     },
@@ -95,5 +131,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.calibration-dnl-inl", "adc.modeling-verification"]
+  "next_ids": [
+    "adc.calibration-dnl-inl",
+    "adc.modeling-verification"
+  ]
 }

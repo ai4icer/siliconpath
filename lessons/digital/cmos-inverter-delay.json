@@ -4,16 +4,28 @@
   "stage": 1,
   "title_zh": "CMOS 逻辑门延时、逻辑努力与动态功耗",
   "title_en": "CMOS Gate Delay, Logical Effort, and Dynamic Power",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
     "foundations.rc-transient-response"
   ],
   "symbols": [
-    { "symbol": "t_pd", "meaning": "门传播延时", "unit": "s" },
-    { "symbol": "g", "meaning": "逻辑努力（Logical Effort）", "unit": "无量纲" },
-    { "symbol": "F", "meaning": "路径总努力", "unit": "无量纲" }
+    {
+      "symbol": "t_pd",
+      "meaning": "门传播延时",
+      "unit": "s"
+    },
+    {
+      "symbol": "g",
+      "meaning": "逻辑努力（Logical Effort）",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "F",
+      "meaning": "路径总努力",
+      "unit": "无量纲"
+    }
   ],
   "sections": [
     {
@@ -21,7 +33,11 @@
       "heading": "1. 一个小个子推不动货运列车：用“逐级放大接力”跑出极限速度",
       "body": [
         "让一颗最小尺寸的反相器直接拖巨大的时钟树或片外焊盘负载（$H = 81$ 倍电容），延时慢到让人崩溃。**逻辑努力（Logical Effort）**用一条极简手算公式告诉你：插几级缓冲、每级放大多少倍，才能让信号跑得最快！"
-      ]
+      ],
+      "obstacle": {
+        "q": "给负载电容 $C_L$ 充电必须流过顶部 PMOS 的导通电阻 $R_p$，为什么动态功耗公式 $P_{\\text{dyn}} = \\alpha C_L V_{\\text{DD}}^2 f$ 里居然连电阻 $R_p$ 的影子都没有？",
+        "a": "因为无论水管（电阻 $R_p$）是粗是细，要把水桶（电容 $C_L$）灌满到水位 $V_{\\text{DD}}$，电源水塔必须吐出的总电荷永远是 $Q = C_L V_{\\text{DD}}$，总做功永远是 $C_L V_{\\text{DD}}^2$（一半存进电容电场、一半在充电电阻上烧成热；下半拍放电时电容里存的那一半也在 NMOS 电阻上烧成热）！电阻 $R_p$ 只决定**烧得快还是烧得慢（即门延迟 $0.69 R C_L$）**，完全不改变每翻转一轮消耗的总焦耳数！"
+      }
     },
     {
       "kind": "section",
@@ -36,7 +52,22 @@
         "problem": "已知 $G=1, B=1, p_{\\text{inv}}=1$，目标负载电容是最小反相器输入的 $H = 81$ 倍。对比单级直驱与 4 级最优放大链的归一化延时。",
         "solution": "单级直驱：$D_1 = 1\\times 81 + 1 = \\mathbf{82.0\\,\\tau}$；4 级缓冲链：$f_{\\text{opt}} = 81^{1/4} = \\mathbf{3.0}$（尺寸序列 $1\\to 3\\to 9\\to 27$），最小总延时 $D_4 = 4\\times 3.0 + 4\\times 1.0 = \\mathbf{16.0\\,\\tau}$，足足快了 **$5.1\\times$**！",
         "remark": "计入片上连线寄生与面积/功耗约束后，工程最佳级间扇出比通常略高于 $e$，落在约 $3.6\\text{–}4$（即著名的 `FO4` 基准尺）。"
-      }
+      },
+      "derivation": {
+        "title": "推动 64 倍大电容负载时，为什么不能拿一颗小反相器硬推，而要按“逻辑努力 e~3~4 倍”逐级放大级联？",
+        "steps": [
+          "若拿输入电容为 $C_{\\text{in}}$ 的最小反相器直接推 $64 C_{\\text{in}}$ 巨型负载，单级扇出比 $h = 64$，延迟正比于 $1 + 64 = 65$ 个本征单位，慢如蜗牛！",
+          "改为串接 $N$ 级尺寸依次放大 $f = 64^{1/N}$ 倍的反相器链（例如取 $N = 3$ 级，每级尺寸放大 $f = 4$ 倍：$1\\times \\to 4\\times \\to 16\\times \\to 64$ 负载）。",
+          "每级只面对温和的扇出 $h = 4$，总延迟骤降为 $3 \\times (1 + 4) = \\mathbf{15}$ 个单位（比单级硬推快了 **$4.3$ 倍**！理论最优单级扇出比在 $3.6\\sim 4$ 即 FO4 附近）。"
+        ],
+        "check": "调压调频（DVFS）自检：同时把供电 $V_{\\text{DD}}$ 和频率 $f$ 降为一半，动态功耗按 $0.5^2 \\times 0.5 = \\mathbf{1/8}$（立减 $87.5\\%$）立方暴降！"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v5_1-cmos-vtc-delay.svg",
+          "caption": "图：CMOS 互补反相器电压传输曲线（VTC）、翻转瞬间短路电流与 0.69·R_eq·C_L 充放电延迟。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -96,5 +127,10 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["digital.static-timing-analysis", "digital.interconnect-rc-crosstalk", "digital.power-integrity-ir-drop", "digital.memory-sram-basics"]
+  "next_ids": [
+    "digital.static-timing-analysis",
+    "digital.interconnect-rc-crosstalk",
+    "digital.power-integrity-ir-drop",
+    "digital.memory-sram-basics"
+  ]
 }

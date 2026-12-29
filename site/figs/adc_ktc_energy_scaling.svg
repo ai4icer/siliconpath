@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" width="720" height="276" role="img" aria-label="低功耗 IoT 转换器物理边界：kT/C 热噪声抵消奇迹与 4× 能耗陡墙" style="font-family:-apple-system, BlinkMacSystemFont, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;background:#ffffff">
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="274.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">低功耗 IoT 转换器物理边界：kT/C 热噪声抵消奇迹与 4× 能耗陡墙</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">电阻只决定采样快慢，不决定采样总热噪声；跨过 11~12 bit 分水岭后，每多要 1 位精度就得付 4 倍电容与能耗</text>
+<rect x="16" y="54" width="344" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) kT/C 热噪声定理：为什么大电阻 R 从公式里消失了？</text>
+<text x="32.0" y="108.0" text-anchor="start" font-size="9.8" font-weight="700" fill="#c2410c">R 变大 → 热噪声谱密度 4kTR 变大 (↑)</text>
+<text x="32.0" y="132.0" text-anchor="start" font-size="9.8" font-weight="700" fill="#0d9488">R 变大 → RC 低通等效噪声带宽 1/(4RC) 同比例缩窄 (↓)</text>
+<rect x="32.0" y="152.0" width="312.0" height="46.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="188.0" y="172.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#2563eb">两者完美抵消! 总积分噪声方差：</text>
+<text x="188.0" y="187.0" text-anchor="middle" font-size="9.4" font-weight="400" fill="#64748b">v_n,rms² = (4kTR) × [1 / (4RC)] = kT / C_S</text>
+<text x="188.0" y="226.0" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0f172a">室温 T=300 K：C_S=1 pF → √(kT/C) ≈ 64 μV_rms</text>
+<text x="188.0" y="246.0" text-anchor="middle" font-size="9.4" font-weight="700" fill="#dc2626">想把热噪声压半(-6 dB / +1 bit) → 采样电容 C_S 必须 ×4!</text>
+<rect x="374" y="54" width="330" height="210" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="386" y="65" width="3.5" height="13" rx="1.5" fill="#c2410c"/>
+<text x="395.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 低位数开关支配 vs 高位数热噪声支配能耗墙</text>
+<line x1="416.0" y1="220.0" x2="682.0" y2="220.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="416.0" y1="220.0" x2="416.0" y2="96.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="682.0" y="234.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">有效位数 ENOB (6 → 18 bit)</text>
+<text x="412.0" y="90.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">log10(单次转换能耗)</text>
+<polyline points="424.0,206.0 484.0,198.0 536.0,184.0 588.0,146.0 656.0,96.0" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="536.0" y1="98.0" x2="536.0" y2="220.0" stroke="#e2e8f0" stroke-width="1.3" stroke-dasharray="3 3"/>
+<text x="478.0" y="166.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0d9488">≤10 bit 工艺电容限</text>
+<text x="478.0" y="181.0" text-anchor="middle" font-size="8.8" font-weight="600" fill="#64748b">(每 +1 bit 约 ×2)</text>
+<text x="608.0" y="176.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#dc2626">≥12 bit kT/C 热噪限!</text>
+<text x="608.0" y="191.0" text-anchor="middle" font-size="9.0" font-weight="700" fill="#dc2626">(每 +1 bit 严酷 ×4!)</text>
+</svg>

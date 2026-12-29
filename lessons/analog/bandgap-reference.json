@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "带隙基准源与温度补偿",
   "title_en": "Bandgap Voltage References",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -13,9 +13,21 @@
     "foundations.current-mirror-matching"
   ],
   "symbols": [
-    { "symbol": "V_BE", "meaning": "基极-发射极正偏压降（CTAT）", "unit": "V" },
-    { "symbol": "V_T", "meaning": "热电压 kT/q", "unit": "V" },
-    { "symbol": "V_ref", "meaning": "零温漂基准电压", "unit": "V" }
+    {
+      "symbol": "V_BE",
+      "meaning": "基极-发射极正偏压降（CTAT）",
+      "unit": "V"
+    },
+    {
+      "symbol": "V_T",
+      "meaning": "热电压 kT/q",
+      "unit": "V"
+    },
+    {
+      "symbol": "V_ref",
+      "meaning": "零温漂基准电压",
+      "unit": "V"
+    }
   ],
   "sections": [
     {
@@ -23,7 +35,11 @@
       "heading": "1. 芯片温度从 −40 °C 飙到 +125 °C，怎么造一把不变的“电压尺子”？",
       "body": [
         "电阻会温漂，MOS 阈值电压会下降，电池电量更在不停掉压。**带隙基准（Bandgap Reference）**的绝招是“以毒攻毒”：把一个随温度**下降**的电压（CTAT：双极型管 $V_{\\text{BE}}$，约 $-1.6\\text{ mV/K}$）和一个随温度**上升**的电压（PTAT：$K\\cdot \\Delta V_{\\text{BE}} = K V_T \\ln M$）按精准比例相加，一阶温度系数完美抵消在硅带隙能量对应的 $\\sim 1.16\\text{–}1.20\\text{ V}$ 附近！"
-      ]
+      ],
+      "obstacle": {
+        "q": "硅片上每个二极管的饱和电流 $I_S$ 都随温度指数狂飘几万倍，凭什么把一大一小两只二极管电压相减就能得到绝对干净的热电压 $\\Delta V_{\\text{BE}} = V_T \\ln M$？",
+        "a": "全靠对数相减变除法！两只紧挨着同工艺制造、面积比严格为 $1:M$（如 $1:8$ 共质心九宫格）的寄生 PNP 灌入相等电流时，面积 $M$ 倍的管子电流密度是 $1/M$，相减 $\\ln(I/I_S) - \\ln(I/(M I_S)) = \\ln(M)$——狂飘的脏工艺项 $I_S$ 和偏置电流 $I$ 在分子分母里连根约消，只剩下玻尔兹曼常数 $k$、电子电荷 $q$ 和数出来的整数 $M$！"
+      }
     },
     {
       "kind": "section",
@@ -37,7 +53,22 @@
         "problem": "$T = 300\\text{ K}$，$V_{\\text{BE}} = 0.68\\text{ V}$，$\\partial V_{\\text{BE}}/\\partial T = -1.60\\text{ mV/K}$，发射极面积比 $M = 8$（$\\ln 8 = 2.0794$）。求抵消一阶温漂所需的 $R_2 / R_1$ 与输出 $V_{\\text{ref}}$。",
         "solution": "$\\frac{R_2}{R_1} = \\frac{1.60\\text{ mV/K}}{0.0862\\text{ mV/K} \\times 2.0794} = \\mathbf{8.93}$；输出基准电压 $V_{\\text{ref}} = 0.68 + 8.93 \\times 0.02585 \\times 2.0794 = \\mathbf{1.160\\text{ V}}$。",
         "remark": "注意若采用 $0.9\\text{ V}$ 超低压供电，常规 $1.16\\text{ V}$ 输出放不下，需改用 Banba 电流模架构（把 $I_{\\text{CTAT}} + I_{\\text{PTAT}}$ 求和流过一只缩放电阻，输出如 $0.60\\text{ V}$）。"
-      }
+      },
+      "derivation": {
+        "title": "为什么零温漂合成出来的电压总是神秘地落在 ~1.20 V 附近？",
+        "steps": [
+          "写出室温 $300\\text{ K}$ 下的正负斜率：单个 PN 结 $\\partial V_{\\text{BE}}/\\partial T \\approx -1.60\\text{ mV/K}$；提纯出的热电压 $\\partial V_T/\\partial T = +k/q = +0.08617\\text{ mV/K}$。",
+          "令合成基准 $V_{\\text{ref}}(T) = V_{\\text{BE}}(T) + K \\cdot V_T(T)$ 对温度求导为零：$-1.60 + 0.08617\\,K = 0 \\implies K \\approx 18.57$（即 $\\frac{R_2}{R_1}\\ln M = 18.57$）。",
+          "代回室温 $V_T = 25.85\\text{ mV}$ 与 $V_{\\text{BE}} \\approx 0.72\\text{ V}$：$V_{\\text{ref}} \\approx 0.72 + 18.57\\times 0.02585 \\approx 1.20\\text{ V}$（恰对应硅外推至 $0\\text{ K}$ 的带隙能量 $E_{g0}/q$！）。"
+        ],
+        "check": "失调警示：误差运放输入失调 $V_{\\text{os}}$ 直接加在仅 $54\\text{ mV}$ 的 $\\Delta V_{\\text{BE}}$ 上，会被同一电阻比放大约 $9\\sim 10$ 倍，故运放输入对必须大面积低失调或斩波消偏！"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_14-bandgap-ptat-ctat.svg",
+          "caption": "图：负温漂 V_BE 与正温漂 K·ΔV_BE 互补合成 1.20 V 零温漂带隙基准及简并死点启动机制。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -101,5 +132,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["analog.ldo-regulator"]
+  "next_ids": [
+    "analog.ldo-regulator"
+  ]
 }

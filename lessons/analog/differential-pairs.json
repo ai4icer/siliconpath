@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "差分对与共模抑制",
   "title_en": "Differential Pairs and Common-Mode Rejection",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -13,9 +13,21 @@
     "foundations.current-mirror-matching"
   ],
   "symbols": [
-    { "symbol": "A_dm", "meaning": "差模电压增益", "unit": "V/V" },
-    { "symbol": "A_cm", "meaning": "共模电压增益", "unit": "V/V" },
-    { "symbol": "CMRR", "meaning": "共模抑制比", "unit": "dB" }
+    {
+      "symbol": "A_dm",
+      "meaning": "差模电压增益",
+      "unit": "V/V"
+    },
+    {
+      "symbol": "A_cm",
+      "meaning": "共模电压增益",
+      "unit": "V/V"
+    },
+    {
+      "symbol": "CMRR",
+      "meaning": "共模抑制比",
+      "unit": "dB"
+    }
   ],
   "sections": [
     {
@@ -23,7 +35,11 @@
       "heading": "1. “地”在芯片上并不安静，为什么差分能救命？",
       "body": [
         "高速数字电路每次翻转都会让片上电源和地线一起弹跳几十毫伏。单端放大器把信号电压和噪声地线混在一起放大；**差分对**把两只完全相同的管子并排共用一只尾电流源 $I_{\\text{SS}}$——两输入同升同降（共模噪声）时电流无处分流，只有**差值**信号才把电流从一边拨向另一边！"
-      ]
+      ],
+      "obstacle": {
+        "q": "差分对的公共源极节点明明悬在尾电流源顶上、没接芯片地线，为什么算差模增益时能直接把它画成“接地（交流虚地）”？",
+        "a": "因为左右输入施加的是**一正一负对称反相小信号**（$+v_{id}/2$ 和 $-v_{id}/2$）：左管多抽 $+\\Delta i$ 的同一瞬间，右管恰好少抽 $-\\Delta i$，一加一减在公共源极汇合处净交流电流恒为零，尾节点电位纹丝不动（$\\Delta v_s = 0$），在交流小信号意义下跟接了地线完全等价！"
+      }
     },
     {
       "kind": "section",
@@ -48,6 +64,15 @@
         "problem": "差分对每侧 $I_D = 200\\ \\mu\\text{A}, g_m = 2.00\\text{ mS}, r_o = 50\\text{ k}\\Omega, R_D = 3.0\\text{ k}\\Omega$，尾电流源 $R_{\\text{SS}} = 50\\text{ k}\\Omega$。求单端 $|A_{\\text{dm}}|, |A_{\\text{cm}}|$ 与 CMRR；若升级为 Cascode 尾源（$R_{\\text{SS}} = 5.1\\text{ M}\\Omega$），理想 CMRR 提升多少 dB？",
         "solution": "$|A_{\\text{dm}}| = 2.00\\text{m} \\times (3\\text{k}\\parallel 50\\text{k}) = 5.66\\text{ V/V}$（$15.1\\text{ dB}$）；$|A_{\\text{cm}}| \\approx 3\\text{k} / 100\\text{k} = 0.030\\text{ V/V}$（$-30.5\\text{ dB}$），故单端 CMRR $= \\mathbf{45.6\\text{ dB}}$。换成 $5.1\\text{ M}\\Omega$ 尾源后，理想 CMRR 再提升 $20\\log_{10}(5.1\\text{M}/50\\text{k}) \\approx \\mathbf{40.2\\text{ dB}}$！",
         "remark": "不过在真实硅片上，哪怕尾源阻抗高达几兆欧，1% 左右的电阻或管子失配很快就会把最终 CMRR 封顶。"
+      },
+      "derivation": {
+        "title": "有限尾电流阻抗 R_tail 存在失配时，共模干扰是怎么泄漏成差模假信号的？",
+        "steps": [
+          "沿对称轴竖切共模半边电路：总尾阻抗 $R_{\\text{tail}}$ 被左右两半平分电流，故每半边源极串联的退化电阻必须翻倍写为 $2 R_{\\text{tail}}$。",
+          "代入源极退化增益公式得左右单端共模增益：$A_{\\text{cm1}} \\approx -\\frac{R_{D1}}{2 R_{\\text{tail}}}$，$A_{\\text{cm2}} \\approx -\\frac{R_{D2}}{2 R_{\\text{tail}}}$。",
+          "取全差分输出相减：$v_{\\text{od,leak}} = (A_{\\text{cm1}} - A_{\\text{cm2}})v_{\\text{ic}} \\approx -\\frac{\\Delta R_D}{2 R_{\\text{tail}}}v_{\\text{ic}}$——失配 $\\Delta R_D$ 乘共模干扰就变成了假差模信号，唯有把 $R_{\\text{tail}}$ 做极大才能锁死它！"
+        ],
+        "check": "极限自检：当尾电流源绝对理想（$R_{\\text{tail}} \\to \\infty$）或左右版图 $100\\%$ 零失配（$\\Delta R_D = 0$）时，共模转差模泄漏严格归零（$\\text{CMRR} \\to \\infty$）。"
       }
     },
     {
@@ -112,5 +137,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["analog.ota-and-opamp", "analog.layout-matching-pvt"]
+  "next_ids": [
+    "analog.ota-and-opamp",
+    "analog.layout-matching-pvt"
+  ]
 }

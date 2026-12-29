@@ -4,7 +4,7 @@
   "stage": 100,
   "title_zh": "物理实现与签核闭环：综合、布局布线、多角 STA 与 DRC/LVS",
   "title_en": "Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.pvt-variation"
   ],
   "symbols": [
-    { "symbol": "Util", "meaning": "标准单元摆放利用率", "unit": "%" },
-    { "symbol": "OCV", "meaning": "片内工艺偏差折减系数", "unit": "%" },
-    { "symbol": "CPPR", "meaning": "公共时钟路径悲观消除", "unit": "s" }
+    {
+      "symbol": "Util",
+      "meaning": "标准单元摆放利用率",
+      "unit": "%"
+    },
+    {
+      "symbol": "OCV",
+      "meaning": "片内工艺偏差折减系数",
+      "unit": "%"
+    },
+    {
+      "symbol": "CPPR",
+      "meaning": "公共时钟路径悲观消除",
+      "unit": "s"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 把代码变成十亿栋楼房的超级城市规划：全签核过关才准流片",
       "body": [
         "综合、布局规划、摆放、时钟树（CTS）、布线、寄生提取（PEX）——RTL 到 GDSII 的每一步都要同时满足时序、拥塞、动态 IR 压降、电迁移与几何规则。只要还有一个角亮红灯，就得回炉做 ECO 迭代，直至 **MCMM STA + DRC/LVS + Antenna + EM/IR** 全部转绿！"
-      ]
+      ],
+      "obstacle": {
+        "q": "综合完看时序报告明明还富余 +80 ps，为什么做完详细绕线提取寄生（SPEF）之后，突然爆出上千条 -120 ps 的严重时序违例？",
+        "a": "因为逻辑综合阶段还没有真实版图坐标，工具只能按经验线负载模型**盲猜**每根连线有多长！等几百万颗门真正在硅片上摆开绕完十层金属迷宫后，有些跨宏模块走线被迫绕了远路（分布式 RC 延迟平方增长），还有些关键线跟高翻转总线贴着并排跑吃进了双倍密勒耦合电容 $2 C_c$——只有在提取真实 `SPEF` 寄生网表并跑完**多模式多工艺角（MMMC）物理签核 STA** 全绿之后，时序才真正算数！"
+      }
     },
     {
       "kind": "section",
@@ -31,13 +47,29 @@
         "实际芯片内部晶体管也有微小的片内快慢差。传统平面 **OCV** 在 Setup 检查中对发射数据路径施加**变慢折减（$+\\delta\\%$）**，对捕获时钟路径施加**变快折减（$-\\delta\\%$）**；但两条路径共享的公共时钟主干物理上是同一串缓冲器，绝不可能同时又快又慢——因此必须加回 **CPPR（公共时钟路径悲观消除）**信用！"
       ],
       "figures": [
-        { "src": "site/figs/dig_rtl_to_gds.svg", "caption": "图：数字全芯片 RTL-to-GDSII 物理实现流与 MCMM STA / EM-IR / DRC-LVS 多角签核闭环。" }
+        {
+          "src": "site/figs/dig_rtl_to_gds.svg",
+          "caption": "图：数字全芯片 RTL-to-GDSII 物理实现流与 MCMM STA / EM-IR / DRC-LVS 多角签核闭环。"
+        },
+        {
+          "src": "book/figs/fig_v5_8-rtl-gds-ams-soc.svg",
+          "caption": "图：从逻辑综合、布局规划、时钟树、绕线寄生提取到多角 STA/PI 与 DRC/LVS 的完整物理签核闭环。"
+        }
       ],
       "worked_example": {
         "title": "例题 · ±6% OCV 折减与 CPPR 回收的 Setup 裕量",
         "problem": "平面 $\\pm 6\\%$ OCV 折减下，数据路径标称 $880\\text{ ps}$、捕获时钟路径标称 $300\\text{ ps}$，公共主干 CPPR 信用为 $12.0\\text{ ps}$。求净被 OCV 吃掉的 Setup 裕量。",
         "solution": "数据路径变慢惩罚：$+0.06\\times 880 = +52.8\\text{ ps}$；捕获时钟变快惩罚：$-0.06\\times 300 = -18.0\\text{ ps}$；扣回公共主干 CPPR 信用：$-12.0\\text{ ps}$；净吞噬 Setup 裕量 $= 52.8 + 18.0 - 12.0 = \\mathbf{58.8\\text{ ps}}$！",
         "remark": "先进节点正从平面 OCV 升级为基于高斯统计的 **POCV（参数化片内偏差）**，避免过度悲观浪费功耗与面积。"
+      },
+      "derivation": {
+        "title": "流片前夜发现一处小逻辑 Bug 怎么办？预先埋伏备用门（Spare Cells）与金属层改版（Metal-Only ECO）",
+        "steps": [
+          "一套先进工艺全层光刻掩膜（Mask Set，共 $60\\sim 80$ 层）造价高达数百万至上千万美元，其中最昂贵、制造周期最长的是底下造晶体管的基底层（FEOL）。",
+          "物理实现时预先在芯片空白处均匀撒满未激活的**备用与非门/触发器（Spare Cells，输入接地保安全）**。",
+          "万一回片发现局部状态机逻辑小瑕疵，无需重做底下几十层晶体管掩膜，只需重开顶上 1~2 层廉价金属连线掩膜（**Metal-Only ECO**）把旁边的备用门借过来改接即可，省下数百万美元和两个月流片周期！"
+        ],
+        "check": "物理三铁关自检：交付晶圆厂前必须 100% 绿灯集齐 **DRC 几何/天线零违例** + **LVS 版图网表零差异** + **全角 MMMC STA（Setup/Hold）与动态 IR/EM 签核**！"
       }
     },
     {
@@ -102,5 +134,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["digital.ams-soc-verification"]
+  "next_ids": [
+    "digital.ams-soc-verification"
+  ]
 }

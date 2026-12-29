@@ -7,9 +7,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "校准、DNL 与 INL",
    "title_en": "Calibration, DNL and INL",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "2.4 内置 DAC、基准抽流建立与 DNL / INL 数字校准",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 10
+   },
    "micro_ids": [
     "foundations.device-mismatch",
     "foundations.pvt-variation",
@@ -38,7 +43,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 每天的步子准不准（DNL），以及走远了歪没歪（INL）",
      "body": [
       "**DNL（Differential Nonlinearity）**问的是“这一格的台阶宽不宽？”；**INL（Integral Nonlinearity）**问的是“把前面所有误差累加起来，整体曲线离理想直线跑偏了多远？”。当某格 $\\text{DNL}(k) \\le -1\\text{ LSB}$ 时，该码字就彻底消失——发生**跳码（Missing Code）**！"
-     ]
+     ],
+     "obstacle": {
+      "q": "为什么数据手册说 `DNL = +1.5 LSB` 不会丢码，而 `DNL = -1.0 LSB` 就百分之百丢码了？",
+      "a": "代入定义 $\\text{DNL}[k] = \\frac{\\text{实际台阶宽 } W[k] - \\Delta}{\\Delta}$ 一算就透亮！理想台阶宽是 $1\\Delta$：`DNL = +1.5 LSB` 意味着这格台阶胖成了 $2.5\\Delta$（码字不仅没丢，反而占了更宽的地盘！）；而因为物理台阶宽度不可能小于 $0$，当某格台阶被两边挤没、宽度缩成 **$W[k] = 0$** 时，$\\text{DNL}[k] = \\frac{0 - \\Delta}{\\Delta} = \\mathbf{-1.0\\,\\text{LSB}}$——没有任何输入电压能停在这一格，这个数字码字在输出里彻底人间蒸发（丢码）！"
+     }
     },
     {
      "kind": "section",
@@ -51,7 +60,22 @@ const SILICONPATH_LESSONS = {
       "problem": "理想 LSB = 0.50 V，实测连续 7 级码宽为 `[0.55, 0.45, 0.50, 0.60, 0.40, 0.50, 0.50] V`。求 DNL 序列与 INL 峰值。",
       "solution": "逐级减 0.50 再除 0.50 得 **DNL = `[+0.1, −0.1, 0, +0.2, −0.2, 0, 0]` LSB**；累加得 **INL = `[+0.1, 0, 0, +0.2, 0, 0, 0]` LSB**，峰值 $+0.2\\text{ LSB}$，全部大于 $-1\\text{ LSB}$ 故无跳码。",
       "remark": "记住一个边界：**校准主要修正静态失配与增益误差**，它救不了随机热噪声、时钟抖动或高频动态建立不足！"
-     }
+     },
+     "derivation": {
+      "title": "亚二元冗余（Sub-Radix < 2）数字权重校准是如何救活失配大电容的？",
+      "steps": [
+       "若坚持严格 2 倍二进制权重，一旦高位电容偏大导致中点跨出不可弥补的宽缝（超量程死区），后端怎么乘系数都救不回丢失的电压区间。",
+       "故意把各级电容按小于 2 的基数缩放（如 $1.85$ 倍递减，多走 1~2 拍冗余位让试探区间彼此重叠覆盖死区）。",
+       "片上测出每一位的真实电容权重 $w_i$ 存入寄存器，后端输出不再按 $2^i$ 死算，而是用数字加法器实数求和 $D_{\\text{out}} = \\sum_{i=1}^{N_{\\text{raw}}} b_i w_i$——哪怕模拟电容歪了 $2\\%$，数字算出的 INL 照样拉直进 $\\pm 0.5\\,\\text{LSB}$！"
+      ],
+      "check": "累加关系自检：$\\text{INL}[k] = \\sum_{i=1}^k \\text{DNL}[i]$——局部 DNL 决定单格噪声与丢码，全局累积弓背 INL 直接决定正弦大信号的总谐波失真（THD）！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v3_6-dnl-inl-transfer.svg",
+       "caption": "图：ADC 静态阶梯曲线上单格宽度偏差（DNL）、丢码判据（DNL=-1 LSB）与累积弯曲（INL）。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -126,9 +150,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "比较器设计",
    "title_en": "Comparator Design",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "2.2 动态锁存比较器（StrongARM Latch）：零静态功耗的正反馈撕裂机",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 8
+   },
    "micro_ids": [
     "foundations.comparator-regeneration",
     "foundations.metastability",
@@ -158,7 +187,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 把几百微伏的微弱差值，在半个时钟内炸成满摆幅 0/1",
      "body": [
       "比较器只回答一个是非题：输入比阈值大还是小？**动态锁存比较器（StrongARM / 双尾）**靠背靠背交叉耦合正反馈，让哪怕 1 mV 的微小失衡按指数级雪崩放大成满逻辑电平——就像小镇里一条谣言瞬间传遍全城。"
-     ]
+     ],
+     "obstacle": {
+      "q": "为什么不能直接拿一颗高增益开环运放不接反馈当 1 GS/s 比较器用，而非要用带时钟复位的 StrongARM 动态锁存器？",
+      "a": "开环线性运放靠恒流源给负载电容线性充电（$v(t) \\propto t$），想在 $200\\text{ ps}$ 内把 $10\\ \\mu\\text{V}$ 小信号线性放大摆满 $1\\text{ V}$，得常年烧几十毫安直流电！而 StrongARM 锁存器唤醒背靠背交叉耦合反相器后靠**正反馈指数爆炸 $\\exp(+t/\\tau_{\\text{reg}})$**——只花几十飞焦脉冲电荷就在百皮秒内撕裂成轨到轨 `0/1`，且时钟低电平时静态电流严格等于零！"
+     }
     },
     {
      "kind": "section",
@@ -171,7 +204,22 @@ const SILICONPATH_LESSONS = {
       "problem": "$\\tau = 1.0\\text{ ns}$，需要将 $V_{\\text{initial}} = 1\\text{ mV}$ 拉到 $V_{\\text{logic}} = 1.0\\text{ V}$。求判决时间；若时钟预算仅 5 ns，怎么办？",
       "solution": "$t_{\\text{dec}} = 1.0\\text{ ns} \\times \\ln(1000) \\approx \\mathbf{6.91\\text{ ns}} > 5\\text{ ns}$，存在严重亚稳态风险！把交叉耦合管跨导 $g_m$ 翻倍（$\\tau$ 减半至 0.5 ns），即可把时间压至 $\\mathbf{3.45\\text{ ns}}$。",
       "remark": "此外还须把输入失调 $V_{\\text{os}}$ 控制在远小于 $0.5\\text{ LSB}$ 内，或者配合前端预放大/校准消除。"
-     }
+     },
+     "derivation": {
+      "title": "从正反馈时间常数 τ_reg = C_L/g_m 推导比较器亚稳态误码率（BER）指数规律",
+      "steps": [
+       "正反馈阶段差模输出按 $\\Delta V_{\\text{out}}(t) = \\Delta V_0 \\, e^{t/\\tau_{\\text{reg}}}$ 增长，在有限判决窗 $T_{\\text{latch}}$ 结束时须达到有效逻辑摆幅 $V_{\\text{DD}}$。",
+       "反解临界死区输入压差：$|\\Delta V_0| < \\Delta V_{\\text{crit}} = V_{\\text{DD}}\\,e^{-T_{\\text{latch}}/\\tau_{\\text{reg}}}$ 的采样点将来不及分出胜负（亚稳态）。",
+       "对满量程均匀输入分布，误码概率正比于死区占满量程比例：$\\text{BER} \\propto \\exp\\!\\left(-\\frac{T_{\\text{latch}}}{C_L / g_m}\\right)$！"
+      ],
+      "check": "工艺红利自检：短沟道先进工艺 $g_m/C_L \\sim 2\\pi f_T$ 极高，$\\tau_{\\text{reg}}$ 缩至几皮秒，$T_{\\text{latch}}/\\tau_{\\text{reg}}$ 每增加 $2.3$，亚稳态误码率就暴降 $10$ 倍！"
+     },
+     "figures": [
+      {
+       "src": "site/figs/adc_strongarm_phases.svg",
+       "caption": "图：StrongARM 动态锁存比较器叠层结构与再生时间对数曲线 t_reg ∝ ln(V_DD/|ΔV_in|)。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -245,9 +293,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "DAC 与基准设计",
    "title_en": "DAC and Reference Design",
-   "reading_minutes": 9,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "2.4 内置 DAC、基准抽流建立与 DNL / INL 数字校准",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 10
+   },
    "micro_ids": [
     "foundations.capacitor-array-dac",
     "foundations.current-mirror-matching",
@@ -279,7 +332,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 比较器只喊大小，DAC 才是那把真正的尺子",
      "body": [
       "无论是 SAR、Pipeline 还是 $\\Sigma\\Delta$，内部都藏着一颗决定精度的 **DAC** 与它依赖的**参考电压 $V_{\\text{ref}}$**。尺子的刻度哪怕歪了一丝，再完美的比较器也量不准！"
-     ]
+     ],
+     "obstacle": {
+      "q": "基准电压源 $V_{\\text{ref}}$ 在万用表直流档量出来稳如泰山是 1.2000 V，为什么连上高速 SAR ADC 跑起来后信噪比却掉了一大截？",
+      "a": "万用表量的是**慢速平均值**，看不见纳秒级的惊涛骇浪！SAR 每试探一次大电容，就会在几百皮秒内从 $V_{\\text{ref}}$ 猛抽一团脉冲电荷让基准瞬间跌个十几毫伏。如果驱动 $V_{\\text{ref}}$ 的片上缓冲器太慢，在**当拍比较器锁存拍板之前**还没回弹到 $0.5\\,\\text{LSB}$ 以内，就等于“边称重边换缩水砝码”，当场炸出严重的非线性码间失真！"
+     }
     },
     {
      "kind": "section",
@@ -293,7 +350,22 @@ const SILICONPATH_LESSONS = {
       "problem": "(a) 12 bit、$V_{\\text{ref}} = 1.0\\text{ V}$：求 LSB 与 0.5 LSB 建立目标（ppm）及 1 mV 温漂的增益误差。(b) 10 bit、$V_{\\text{ref}} = 2.5\\text{ V}$：求 LSB 与 0.5 LSB 目标。",
       "solution": "(a) LSB $= 244\\ \\mu\\text{V}$，半 LSB $= \\mathbf{122\\ \\mu\\text{V}}$（**122 ppm**）；1 mV 温漂带来 $0.1\\%$ 增益误差。(b) LSB $= 2.5/1024 \\approx \\mathbf{2.44\\text{ mV}}$，半 LSB 建立目标 $= \\mathbf{1.22\\text{ mV}}$。",
       "remark": "直流电压准得像教科书远远不够！开关切换瞬间的参考振铃如果没在判决沿前平息，依然会造成跳码与严重谐波失真。"
-     }
+     },
+     "derivation": {
+      "title": "为什么把高 M 位拆成温度计码（Segmented DAC）能从物理结构上锁死单调性？",
+      "steps": [
+       "纯二进制 DAC 在半量程 `0111...1` $\\to$ `1000...0` 时关掉全部低位 $511C$、单开最高位 $512C$，两拨大电容的微小工艺失配相减可轻易超过 $1\\,\\text{LSB}$ 造成电压倒退（非单调/丢码）。",
+       "把最高 $M$ 位改成 $2^M - 1$ 路等权重单元（温度计码）：数字码每增加 $1$，**先前已经打开的旧单元原封不动，仅仅多合上 1 路新单元**！",
+       "由于任何物理电容/电流源权重恒为正数（$C_k > 0$），累加输出必满足 $V_{\\text{DAC}}(D+1) - V_{\\text{DAC}}(D) = +V_{\\text{unit},k} > 0$，**从拓扑结构上 100% 杜绝了中点电压倒退与大换血毛刺**！"
+      ],
+      "check": "折中自检：温度计位数 $M$ 每加 1 位译码连线翻倍，工业界黄金分割点通常取**高 $3\\sim 5$ 位温度计码 + 其余低位二进制码**。"
+     },
+     "figures": [
+      {
+       "src": "site/figs/adc_cdac_ref_droop.svg",
+       "caption": "图：高 M 位温度计 + 低 L 位二进制分段 DAC 架构与基准源 V_ref 当拍回弹建立死线。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -363,9 +435,14 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "Flash ADC 架构",
    "title_en": "Flash ADC Architecture",
-   "reading_minutes": 9,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "第 2 章 并行冲刺与二分天平：Flash、动态比较器、SAR ADC 与静态校准",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 8
+   },
    "micro_ids": [
     "foundations.comparator-regeneration",
     "foundations.adc-dac-basics"
@@ -393,7 +470,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 把所有问题在同一瞬间问完",
      "body": [
       "如果你想用最快速度猜一个 0–7 之间的数字，最暴力的办法是同时雇 7 位裁判，每人举一个阈值牌一起问“比你大吗？”——**一个时钟周期出结果**，这就是 **Flash（全并行）ADC**！"
-     ]
+     ],
+     "obstacle": {
+      "q": "Flash ADC 一拍就能出结果、延迟低到极致，为什么市面上几乎买不到单级 12-bit Flash ADC？",
+      "a": "算一下 $2^N - 1$ 指数爆炸账就明白了：$6\\text{ bit}$ 只需 $63$ 个比较器，而 **$12\\text{ bit}$ 需要整整 $4095$ 个并行比较器**！不仅面积和功耗翻了 64 倍，更绝望的是每个比较器的失调还必须压小 64 倍（按 Pelgrom 定律单颗比较器面积又要放大 $64^2 = 4096$ 倍！），输入端挂上几万皮法栅极电容连信号源都推不动了！"
+     }
     },
     {
      "kind": "section",
@@ -406,7 +487,22 @@ const SILICONPATH_LESSONS = {
       "problem": "(a) 3 bit、$V_{\\text{ref}} = 1.0\\text{ V}$ Flash ADC 需要几个比较器，阈值从多少到多少？(b) 6 bit、$V_{\\text{ref}} = 2.4\\text{ V}$ 呢？",
       "solution": "(a) $2^3 - 1 = \\mathbf{7}$ 个比较器，LSB $= 125\\text{ mV}$，阈值在 $62.5\\text{ mV} \\sim 812.5\\text{ mV}$；$V_{\\text{in}} = 0.300\\text{ V}$ 时前两个翻转，输出 `010`（$250\\text{ mV}$）。(b) $2^6 - 1 = \\mathbf{63}$ 个比较器，LSB $= 2400/64 = \\mathbf{37.5\\text{ mV}}$。",
       "remark": "推到 8 bit 就是 255 个比较器、10 bit 就是 1023 个！因此现代芯片里 Flash 很少单独做高位数，而是退居 Pipeline 内部的 2–4 bit 子 ADC。"
-     }
+     },
+     "derivation": {
+      "title": "温度计码里混进一颗“气泡（Bubble Error）”为什么会炸出半量程火花码？如何根治？",
+      "steps": [
+       "正常 4-bit 温度计码应是下半截全 `1`、上半截全 `0`，如码 7 为 `00000000 01111111`，全列只有**唯一一处** `0→1` 相邻分界点。",
+       "若高速亚稳态或时钟偏斜使第 8 号比较器误提前翻 `1`、第 7 号慢半拍仍为 `0`（出现气泡 `...10111...`），简单边界检测器会同时激活两条译码字线并按位相或（例如 `0111 | 1000 = 1111`），输出瞬间从 7 蹿到 15！",
+       "插入三输入多数表决门（`maj(a,b,c)` 消孤立气泡）并先转相邻仅变 1 位的**格雷码**再锁存转二进制，可将最坏气泡误差死死限制在 $1\\,\\text{LSB}$ 以内。"
+      ],
+      "check": "架构定位自检：纯 Flash 最佳领地在 $4\\sim 6\\text{ bit}$ 超高速段，以及充当 Pipeline 与多比特 $\\Sigma\\Delta$ 内部的快速子量化核。"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v3_4-flash-strongarm.svg",
+       "caption": "图：Flash 温度计码气泡误码与 StrongARM 动态比较器正反馈再生劈叉过程。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -477,9 +573,14 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "前沿数据转换器",
    "title_en": "Frontier Data Converters",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "4.3 相干采样验证铁律与前沿时域转换器（VCO-Based ADC）",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 19
+   },
    "micro_ids": [
     "foundations.pvt-variation"
    ],
@@ -506,7 +607,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 速度与精度地图上的边界线：前沿芯片是怎么向外推的？",
      "body": [
       "走到 ADC 路径的最后一站，你会发现前沿顶会论文不再靠某一个单点奇技淫巧，而是把整条路线里的武器全部拼装在一起：**多通道交织 + 噪声整形 + 混合量化 + 低压时间域电路 + 数字辅助校准**。要客观比较它们，先得握紧正确的那把尺子。"
-     ]
+     ],
+     "obstacle": {
+      "q": "在 5 nm / 3 nm 先进工艺里电源只剩 0.75 V、模拟运放摆幅窄得可怜，模拟-数字转换往哪条新维度找活路？",
+      "a": "**向时间域与相位域搬家（Time-Domain / VCO-Based ADC）！** 工艺越先进，电压天花板虽然越矮，但反相器翻转得越快、时间刻度越精细。拿输入电压去调一颗微型数字环形振荡器的转速，每拍用数字触发器读它转到了第几格相位并做前后两拍相减——全程几乎全是纯数字反相器和触发器，一滴静态运放电流不用，还自带一阶 $\\Sigma\\Delta$ 噪声整形！"
+     }
     },
     {
      "kind": "section",
@@ -521,7 +626,22 @@ const SILICONPATH_LESSONS = {
       "problem": "转换器在 $\\text{SNDR} = 70\\text{ dB}$、$\\text{BW} = 100\\text{ MHz}$、$P = 1\\text{ mW}$ 时 $\\text{FoM}_S$ 是多少？若性能不变但功耗翻倍，变化多少？（注：公式示意，对比真实芯片须同口径。）",
       "solution": "$\\text{BW}/P = 10^8 / 10^{-3} = 10^{11}\\text{ Hz/W}$，故 $\\text{FoM}_S = 70 + 10\\log_{10}(10^{11}) = \\mathbf{180\\text{ dB}}$；若功耗翻倍至 $2\\text{ mW}$，$10\\log_{10}(0.5) \\approx -3.0\\text{ dB}$，优值跌至 $\\mathbf{177\\text{ dB}}$。",
       "remark": "先进工艺下模拟晶体管增益和匹配变差，**数字辅助校准**正在接管模拟失配修正；时间域量化（VCO-based / TDC）与混合 NS-SAR 正不断把前沿边界推向 $<5\\text{ fJ/step}$ 与 $>190\\text{ dB}$ Schreier。"
-     }
+     },
+     "derivation": {
+      "title": "VCO-Based ADC 为什么不用一颗运放就能天然白赚一阶 (1 - z⁻¹) ΣΔ 噪声整形？",
+      "steps": [
+       "输入电压调制环振瞬时角频率 $\\omega(t) = \\omega_0 + K_v v_{\\text{in}}(t)$，而振荡器积累的物理相位天生是频率的连续时间积分：$\\phi(t) = \\int_{-\\infty}^t \\omega(\\tau)\\,\\mathrm{d}\\tau$。",
+       "在离散时刻 $n T_s$ 用多相触发器量化读出数字相位码：$\\hat{\\Phi}[n] = \\phi(n T_s) + e_q[n]$（含相位量化误差 $e_q[n]$）。",
+       "后端用一行数字减法求本拍转过的净相角：$D_{\\text{out}}[n] = \\hat{\\Phi}[n] - \\hat{\\Phi}[n-1] = \\underbrace{\\int_{(n-1)T_s}^{n T_s}\\omega(\\tau)\\,\\mathrm{d}\\tau}_{\\text{平均输入信号直通！}} + \\underbrace{(e_q[n] - e_q[n-1])}_{(1 - z^{-1})\\text{ 一阶高通整形！}}$！"
+      ],
+      "check": "软肋与闭环自检：开环环振的压控曲线 $K_v(v_{\\text{in}})$ 存在较强非线性（限制大信号 THD），前沿架构常将 VCO 嵌进闭环负反馈（充当相位积分器+量化器二合一）一举兼得高线性与高阶整形！"
+     },
+     "figures": [
+      {
+       "src": "site/figs/adc_vco_tdc_quant.svg",
+       "caption": "图：面向 0.7 V 先进工艺的 VCO-Based 时域 ADC——利用振荡相位连续积分天然实现一阶 (1-z⁻¹) 噪声整形。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -589,9 +709,14 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "GS/s 高速转换器",
    "title_en": "GS/s High-Speed Converters",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 14
+   },
    "micro_ids": [
     "foundations.setup-hold-time",
     "foundations.clock-skew",
@@ -621,7 +746,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 给蜂鸟拍高速照片：决定清晰度的是快门抖动，不是像素数",
      "body": [
       "当你把信号频率推到数 GHz、采样率推到 GS/s 量级时，最大的瓶颈往往不再是量化器有多少位，而是**采样时刻到底准不准**。哪怕输入端只偏了几十飞秒（$\\text{fs}$），高速斜率 $dV/dt$ 都会把时间误差瞬间翻译成巨大的电压误差——这就是孔径抖动（Aperture Jitter）天花板。"
-     ]
+     ],
+     "obstacle": {
+      "q": "假如我造出了一颗零热噪声、零非线性、位数高达 20-bit 的神仙采样芯片，用一颗抖动 1 ps 的普通晶振时钟在 5 GHz 射频输入下采它，能拿到 20-bit 吗？",
+      "a": "连 **5-bit** 都拿不到！在 $5\\text{ GHz}$ 正弦波过零点处，电压每秒钟狂飙数百亿伏特；采样快门只要早按或晚按 $1\\text{ ps}$，切出来的电压就已经偏了满幅的百分之三（$\\text{SNR}_{\\text{jit}} = -20\\lg(2\\pi\\times 5\\times 10^9\\times 10^{-12}) \\approx \\mathbf{30\\text{ dB} \\approx 4.7\\text{ bit}}$）！这就是锁死一切 GSPS 高速转换器的**孔径抖动（Aperture Jitter）天花板**。"
+     }
     },
     {
      "kind": "section",
@@ -636,7 +765,22 @@ const SILICONPATH_LESSONS = {
       "problem": "假设量化器为理想 12 bit（$\\text{SQNR} = 74\\text{ dB}$），输入正弦波频率 $f_{\\text{in}} = 1\\text{ GHz}$。分别计算 $t_j = 50\\text{ fs}$ 和 $t_j = 200\\text{ fs}$ 时的抖动信噪比上限 $\\text{SNR}_j$ 及等效位数（理想公式估算，未计入热噪声与失真）。",
       "solution": "$t_j = 50\\text{ fs}$ 时：$2\\pi f_{\\text{in}} t_j = 2\\pi \\times 10^9 \\times 50\\times 10^{-15} \\approx 3.14\\times 10^{-4}$，故 $\\text{SNR}_j \\approx \\mathbf{70.1\\text{ dB}}$（$\\text{ENOB} \\approx 11.3\\text{ bit}$）；而 $t_j = 200\\text{ fs}$ 时抖动放大 4 倍，恶化 $12.0\\text{ dB}$，跌到 $\\mathbf{58.0\\text{ dB}}$（$\\text{ENOB} \\approx 9.3\\text{ bit}$），不管后端接多少位量化器都救不回来。",
       "remark": "想在多 GHz 输入下守住 10 bit 以上精度，前端时钟与采样缓冲器的飞秒级积分抖动预算必须与 PLL 卷的相位噪声指标联合分配。"
-     }
+     },
+     "derivation": {
+      "title": "三步推出支配全人类射频直采 ADC 的孔径抖动公式 SNR_jit = -20·lg(2π·f_in·σ_t)",
+      "steps": [
+       "输入正弦波 $v(t) = A\\sin(2\\pi f_{\\text{in}} t)$（信号平均功率 $P_{\\text{sig}} = A^2/2$），瞬时斜率为 $\\frac{\\mathrm{d}v}{\\mathrm{d}t} = 2\\pi f_{\\text{in}} A\\cos(2\\pi f_{\\text{in}} t)$。",
+       "微小采样时间抖动 $\\Delta t$（方差 $\\sigma_t^2$）引起采样电压误差 $\\Delta v \\approx \\frac{\\mathrm{d}v}{\\mathrm{d}t}\\Delta t$，对全周期求均方平均（$\\overline{\\cos^2} = 1/2$）：$P_{\\text{jit}} = \\overline{\\Delta v^2} = 2\\pi^2 f_{\\text{in}}^2 A^2 \\sigma_t^2$。",
+       "信号功率除抖动噪声功率（振幅 $A^2$ 完美消掉！）：$\\frac{P_{\\text{sig}}}{P_{\\text{jit}}} = \\frac{1}{(2\\pi f_{\\text{in}} \\sigma_t)^2}$，取对数即得 $\\text{SNR}_{\\text{jit}} = -20\\log_{10}(2\\pi f_{\\text{in}} \\sigma_t)$！"
+      ],
+      "check": "工程红线锚点：想在 $f_{\\text{in}} = 4\\text{ GHz}$ 射频直采下守住 $60\\text{ dB}$（10-bit 级）抖动信噪比，驱动采样开关的锁相环总抖动必须压进 **$\\sigma_t < 40\\text{ fs}$**！"
+     },
+     "figures": [
+      {
+       "src": "site/figs/adc_gsps_jitter_aperture.svg",
+       "caption": "图：高频陡斜率放大采样时刻抖动与孔径抖动极限天花板曲线 SNR_jit = -20·lg(2π·f_in·σ_t)。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -706,9 +850,14 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "混合架构与噪声整形 SAR",
    "title_en": "Hybrid and Noise-Shaping SAR",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "4.2 低功耗能效标尺（Walden vs Schreier FoM）与现代混合架构浪潮",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 18
+   },
    "micro_ids": [
     "foundations.noise-shaping-intuition",
     "foundations.z-transform-delay-intuition"
@@ -736,7 +885,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 把 SAR 丢掉的“残差边角料”回收利用，省电又能多拿 2–3 bit！",
      "body": [
       "普通 SAR 转换结束时，电容阵上还留着一小截没被量化完的电压——**残差** $e_q = V_{\\text{in}} - D_{\\text{out}}$。噪声整形 SAR（NS-SAR）干了一件特别聪明的事：用模拟滤波器把这次的残差攒下来，加到下一次采样上！这样量化噪声就被推向高频，只靠很小的过采样比（如 $\\text{OSR} = 4\\text{–}16$）就能白赚好几位精度，同时保留 SAR 的高能效。"
-     ]
+     ],
+     "obstacle": {
+      "q": "SAR 已经够省电了、ΣΔ 已经够准了、Pipeline 已经够快了，为什么近十年顶会 ISSCC 上拿奖的几乎全是“流水线 SAR”和“噪声整形 SAR”这类混血架构？",
+      "a": "因为纯血架构在边界处撞墙了：纯 SAR 做 14-bit 要连跑 14 个串行拍且电容阵列达 $16384C$ 太慢太大；纯 $\\Sigma\\Delta$ 和纯 Pipeline 又依赖在低压下耗电凶猛的连续高增益模拟运放！**混血架构专挑各家长处嫁接**：拿无运放 SAR 当积木块，或把 SAR 顶板原本白白扔掉的残差电荷循环积分做成 **NS-SAR**，一滴静态运放电流不花就冲上了 14~16 bit 超高能效巅峰！"
+     }
     },
     {
      "kind": "section",
@@ -757,7 +910,22 @@ const SILICONPATH_LESSONS = {
       "problem": "一颗 10-bit SAR 在 $\\text{OSR} = 4$ 下工作。比较纯过采样与一阶噪声整形各自相对于奈奎斯特工作的理想 SQNR 增益（忽略热噪声上限）。",
       "solution": "纯过采样（$L=0$）：$10\\log_{10}(4) \\approx \\mathbf{6.0\\text{ dB}}$（约 $+1.0\\text{ bit}$）；一阶噪声整形（$L=1$）：$10\\log_{10}\\!\\left(\\dfrac{3\\times 4^3}{\\pi^2}\\right) = 10\\log_{10}(19.45) \\approx \\mathbf{12.9\\text{ dB}}$（约 $\\mathbf{+2.1\\text{ bit}}$）。在热噪声允许前，10-bit 核可获得约 12-bit 级的有效量化分辨率。",
       "remark": "对照上方动画：把阶数从 $L=0$ 切到 $L=1$ 并把 OSR 拉到 4 或 8，可以直接看到绿色信号带内的噪声底明显下陷！"
-     }
+     },
+     "derivation": {
+      "title": "流水线 SAR（Pipelined-SAR）如何同时砍掉串行拍数与电容面积指数墙？",
+      "steps": [
+       "若硬做单级 14-bit 二进制 SAR：每采样点需串行比较 $14$ 拍，单边电容总数高达 $2^{14}C = 16384\\,C$！",
+       "拆成“第一级 7-bit 粗 SAR + 动态残差放大器（放大 $32\\sim 64$ 倍，留 1-bit 级间冗余）+ 第二级 8-bit 细 SAR”两级流水并发：",
+       "两级同时干活使单拍串行等待缩短近一半（速度翻倍破百 $\\text{MS/s}$），且两级电容总和骤降为 $(2^7 + 2^8)C = \\mathbf{384\\,C}$（电容面积缩小超过 **$40$ 倍**），中间动态放大器只在脉冲放大窗耗电！"
+      ],
+      "check": "残差宝藏自检：普通 SAR 第 $N$ 拍比完后，悬空顶板上留着的电压 $V_X[N]$ 分毫不差就是本次转换的量化误差 $-e[n]$——NS-SAR 直接把它耦合进下一拍就实现了免费噪声整形！"
+     },
+     "figures": [
+      {
+       "src": "site/figs/adc_ns_sar_pipelined.svg",
+       "caption": "图：无静态运放的噪声整形 SAR（NS-SAR）与动态放大接力的流水线 SAR（Pipelined-SAR）混合架构。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -827,9 +995,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "时间交织",
    "title_en": "Time Interleaving",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 14
+   },
    "micro_ids": [
     "foundations.clock-skew",
     "foundations.stochastic-averaging-spur",
@@ -858,7 +1031,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 一支接力赛队伍，把 8 颗 1 GS/s 变成 8 GS/s",
      "body": [
       "单通道 ADC 速度碰到晶体管极限怎么办？**时间交织（Time Interleaving）**让 $M$ 颗子 ADC 轮流上场、相位错开 $T_s/M$ 交替采样，拼出的总数据率飙升到 $f_{s,\\text{eff}} = M \\cdot f_{s,\\text{ch}}$！"
-     ]
+     ],
+     "obstacle": {
+      "q": "4 颗本身都有 11-bit 精度的优秀子 ADC 并联轮流采样拼成 4 倍速 TI-ADC，为什么拼出来的频谱上突然冒出满屏 -45 dBc 的大刺？",
+      "a": "因为“四个人轮流报数”，只要 1 号嗓门比 2 号高 $0.5\\%$（增益失配），或者 3 号每次看表慢 $300\\text{ fs}$（采样时钟偏斜），拼出来的总序列就等于把纯净正弦波乘上了一串周期为 $M=4$ 拍的锯齿调制包络！时域周期调制在频域直接把基波能量搬移到 $k f_s/M$ 和 $k f_s/M \\pm f_{\\text{in}}$ 处炸成离散交织杂散！"
+     }
     },
     {
      "kind": "section",
@@ -873,6 +1050,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "site/figs/adc_ti_spurs.svg",
        "caption": "图：4 通道时间交织（TI-ADC）轮询架构与失调/增益/偏斜失配杂散频谱分布示意。"
+      },
+      {
+       "src": "book/figs/fig_v3_8-ti-adc-spurs.svg",
+       "caption": "图：M 通道时间交织（TI-ADC）轮流采样结构与失调、增益、时钟偏斜三类交织杂散频谱指纹。"
       }
      ],
      "worked_example": {
@@ -880,6 +1061,15 @@ const SILICONPATH_LESSONS = {
       "problem": "8 通道 × 1 GS/s = 8 GS/s 交织 ADC。若通道间存在 $\\Delta t = 100\\text{ fs}$ 时钟偏斜，输入 $f_{\\text{in}} = 1\\text{ GHz}, A = 1\\text{ V}$。估算最大采样电压误差与相对幅度。",
       "solution": "$\\Delta V \\approx 1\\text{ V} \\times 2\\pi \\times 10^9 \\times 10^{-13} \\approx \\mathbf{0.628\\text{ mV}}$，约 **$-64\\text{ dBFS}$**——足以直接毁掉一颗 10 bit（62 dB）系统的无杂散动态范围！",
       "remark": "交织倍增的是**总采样率**，但每一颗子通道仍须独立满足完整输入带宽与精度要求，且必须加后台时钟偏斜校准。"
+     },
+     "derivation": {
+      "title": "一秒区分频谱上的刺到底是失调失配、增益失配还是采样时钟偏斜",
+      "steps": [
+       "**查频点位置**：若杂散死死钉在 $\\frac{k}{M}f_s$（改输入频率 $f_{\\text{in}}$ 它纹丝不动，甚至零输入也在），100% 是各通道**直流失调失配**！",
+       "**扫输入频率看高度**：若杂散跟着信号跑在 $\\frac{k}{M}f_s \\pm f_{\\text{in}}$，把输入频率 $f_{\\text{in}}$ 调高 $10$ 倍观察杂散高度变化——",
+       "高度几乎不变的是**通道增益失配**；高度随 $f_{\\text{in}}$ 猛涨 **$+20\\text{ dB}$（正比于过零斜率 $2\\pi f_{\\text{in}} \\Delta t$）** 的必是头号大敌**采样时刻偏斜（Timing Skew）**！"
+      ],
+      "check": "工程校准自检：失调与增益可在纯数字后台平均相减/相乘轻松抹平；唯独飞秒级时钟偏斜校准最难，需用片上数控延时线微调采样沿或用高阶数字分数延迟导数滤波器补偿。"
      }
     },
     {
@@ -950,9 +1140,14 @@ const SILICONPATH_LESSONS = {
    "stage": 0,
    "title_zh": "ADC 全景与分类",
    "title_en": "ADC Landscape and Converter Taxonomy",
-   "reading_minutes": 8,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "第 1 章 从连续世界到数字码字：采样、量化、频谱指标与采样保持",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 3
+   },
    "micro_ids": [
     "foundations.adc-dac-basics",
     "foundations.sampling-aliasing-fold",
@@ -986,7 +1181,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 没有哪一种 ADC 能赢下所有角落",
      "body": [
       "模数转换器（ADC）把连续电压变成数字码。音频麦克风需要 20 bit 超高精度但只需几十 kS/s；5G 射频直采和光通信需要数十 GS/s 极速却只要 6–8 bit；物联网传感器则只给微瓦级电池预算。不同约束催生出完全不同的架构家族。"
-     ]
+     ],
+     "obstacle": {
+      "q": "为什么世上没有一种“既能采样 50 GS/s、又能做到 24-bit 精度、还只耗 1 微瓦电量”的万能终极 ADC？",
+      "a": "被两堵基础物理学铁墙死死封住：往高频右上角冲撞上的是**孔径抖动墙**（哪怕只有 $50\\text{ fs}$ 时钟微颤，在 $10\\text{ GHz}$ 输入下也切不出 10-bit 以上电压精度）；往高精度左上角冲撞上的是**室温 $kT/C$ 热力学噪声墙**（每多要 1-bit 精度，采样电容与驱动能耗在物理定律上必须暴增 4 倍）！不同架构只是在三角形边界内的不同甜点区各显神通。"
+     }
     },
     {
      "kind": "section",
@@ -1001,7 +1200,22 @@ const SILICONPATH_LESSONS = {
       "problem": "芯片 A：10 bit、100 MS/s、10 mW（假设 ENOB = 10）；芯片 B：16 bit、1 MS/s、10 mW（假设 ENOB = 16）。分别估算两者的 Walden FoM。",
       "solution": "A：$\\text{FoM}_W = 0.01 / (1024 \\times 10^8) \\approx \\mathbf{97.7\\text{ fJ/step}}$；B：$\\text{FoM}_W = 0.01 / (65536 \\times 10^6) \\approx \\mathbf{152.6\\text{ fJ/step}}$。",
       "remark": "两者能效同属百飞焦量级，却服务于完全相反的应用场景。只报“多少位”而不报速率、功耗与输入频率，没有任何工程意义。"
-     }
+     },
+     "derivation": {
+      "title": "为什么低位数看 Walden FoM（乘 2^ENOB），高位数必须换 Schreier FoM（乘 4^ENOB）？",
+      "steps": [
+       "在 $\\le 10\\text{ bit}$ 中低精度区，工艺最小单元电容的热噪声 $\\sqrt{kT/C}$ 远小于量化台阶，功耗受数字开关与比较次数支配，每多 1 bit 约翻 2 倍 $\\implies$ 用 $\\text{FoM}_W = \\frac{P}{f_s \\cdot 2^{\\text{ENOB}}}\\ (\\text{fJ/step})$。",
+       "一旦进入 $\\ge 12\\text{ bit}$ 高精度区，为压低 $\\sqrt{kT/C}$ 热噪声一半（$+6.02\\text{ dB}$ SNDR），电容 $C$ 必须 $\\times 4$，充放电功率 $P$ 必然跟着 $\\times 4$（$+6.02\\text{ dB}$）！",
+       "Schreier 优值 $\\text{FoM}_S = \\text{SNDR}_{\\text{dB}} + 10\\log_{10}(f_{\\text{BW}}/P)$ 中，$+6\\text{ dB}$ 精度刚好抵消 $4\\times$ 功耗（$-6\\text{ dB}$），才能公平衡量高精度架构离热力学极限的距离！"
+      ],
+      "check": "记住符号方向：Walden $\\text{FoM}_W$ 是每步耗多少飞焦耳（**越小越好**）；Schreier $\\text{FoM}_S$ 是能效分贝数（**越大越好**，顶尖约 $180+\\text{ dB}$）。"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v3_10-walden-schreier-fom.svg",
+       "caption": "图：四大主力 ADC 架构的速度-精度领地分布与 Walden / Schreier 双优值标尺分水岭。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -1075,9 +1289,14 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "超低功耗转换器",
    "title_en": "Ultra-Low-Power Converters",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "4.2 低功耗能效标尺（Walden vs Schreier FoM）与现代混合架构浪潮",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 18
+   },
    "micro_ids": [
     "foundations.thermal-noise-ktc",
     "foundations.flicker-noise-corner"
@@ -1105,7 +1324,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 每秒只醒一次的传感器，需要的是“啜饮能量”，不是百米冲刺",
      "body": [
       "植入式医疗传感器、无线物联网节点靠纽扣电池或环境取能工作十年。在这类场景里，**SAR ADC** 几乎统治全场：它靠电容阵重新分配电荷完成逐次逼近，两次转换之间没有静态偏置电流，天然适配休眠-突发（Burst Mode）工作模式。"
-     ]
+     ],
+     "obstacle": {
+      "q": "从 8-bit 升到 9-bit 功耗大概只涨了不到 2 倍，为什么从 14-bit 升到 15-bit 功耗突然要暴涨整整 4 倍？",
+      "a": "因为你在 12-bit 附近跨过了**工艺最小电容受限 $\\to$ 物理 $kT/C$ 热噪声受限**的分水岭！8-bit 时热噪声远小于粗糙的量化格，只需用工艺允许的最小飞法级小电容；到了 14-bit 以上，必须靠大电容硬压 $\\sqrt{kT/C}$ 热噪声：想多拿 $+1\\text{ bit}$（把热噪声均方根电压压到 $1/2$），根号里的电容 $C$ 必须放大 **$2^2 = 4$ 倍**，充放电功耗自然铁定跟着翻 **4 倍**！"
+     }
     },
     {
      "kind": "section",
@@ -1120,7 +1343,22 @@ const SILICONPATH_LESSONS = {
       "problem": "一颗面向传感器节点的 SAR ADC 在 $\\text{ENOB} = 8$、$f_s = 100\\text{ kS/s}$ 下功耗 $P = 1\\ \\mu\\text{W}$。求其 Walden 优值 $\\text{FoM}_W$；若能优化到 $10\\text{ fJ/step}$，同样任务只需多少功耗？（条件：假设总功耗口径含基准/时钟或仅核内功耗需在比较时统一注明。）",
       "solution": "$\\text{FoM}_W = \\dfrac{1\\times 10^{-6}}{2^8 \\times 10^5} = \\dfrac{10^{-6}}{2.56\\times 10^7} \\approx \\mathbf{39.1\\text{ fJ/step}}$；若优化到 $10\\text{ fJ/step}$，则所需功耗为 $P = 10\\times 10^{-15} \\times 256 \\times 10^5 = \\mathbf{0.256\\ \\mu\\text{W}}$。",
       "remark": "先进低功耗 SAR 设计可在文献中达到 $10\\text{ fJ/step}$ 以下，但对比时必须问清是否把基准缓冲器、内部时钟与数字校准功耗计入 $P$。"
-     }
+     },
+     "derivation": {
+      "title": "超低功耗 IoT SAR 省电三连招：动态门控 + 合并电容切换 + 按需唤醒",
+      "steps": [
+       "全动态化（零静态偏置电流）：采用电荷再分配 CDAC + StrongARM 动态比较器 + 异步自定时逻辑，转换完立刻自动休眠，功耗严格正比于实际采样率 $f_s$！",
+       "共模参考合并电容切换（MCS / 单调切换）：采样后第一步直接拿顶板电压判最高位符号，免去给最大 $2^{N-1}C$ 电容盲目充电再退回的冤枉功，CDAC 开关能耗直降 $80\\%\\sim 93\\%$。",
+       "事件驱动自适应采样：心电/语音静默期降速至百赫兹微瓦级巡航，捕捉到突发活动包络才切入高采样率高精度挡。"
+      ],
+      "check": "量级自检：室温 $C_S = 1\\text{ pF}$ 对应单端 $\\sqrt{kT/C} \\approx 64\\ \\mu\\text{V}_{\\text{rms}}$，做 10-bit $1\\text{ V}$ SAR（$1\\text{ LSB}\\approx 977\\ \\mu\\text{V}$）绰绰有余，做 16-bit（$1\\text{ LSB}\\approx 15\\ \\mu\\text{V}$）则必须扩大上百倍电容或借过采样平均！"
+     },
+     "figures": [
+      {
+       "src": "site/figs/adc_ktc_energy_scaling.svg",
+       "caption": "图：kT/C 热噪声带宽抵消原理与 ≤10 bit 开关受限区到 ≥12 bit 热噪声受限区（4×/bit）的能耗陡墙。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -1190,9 +1428,14 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "行为建模与验证",
    "title_en": "Behavioral Modeling and Verification",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "4.3 相干采样验证铁律与前沿时域转换器（VCO-Based ADC）",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 19
+   },
    "micro_ids": [
     "foundations.fourier-spectrum-tones",
     "foundations.fixed-point-arithmetic"
@@ -1220,7 +1463,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 先在电脑里做碰撞测试，别拿流片当试验场",
      "body": [
       "如果用晶体管级 Spectre/瞬态仿真跑完 4096 个采样点的 FFT，动辄耗费数小时甚至几天；而用**行为级模型**（理想量化器 + 失调 + 增益误差 + DNL 表 + 孔径抖动），几秒钟就能扫完误差预算、拉通整条数字/射频信号链。"
-     ]
+     ],
+     "obstacle": {
+      "q": "我在仿真器里给一颗理想无噪的 14-bit ADC 喂了干净的 10 MHz 正弦波（采样率 100 MS/s，跑 1024 点 FFT），为什么算出来的有效位数居然只有惨不忍睹的 7.5 bit？！",
+      "a": "你踩中了 ADC 测试第一大坑——**非相干采样频谱泄漏 + 周期公约数退化**！$1024 \\times (10 / 100) = 102.4$ 个正弦周期（拖着 $0.4$ 个周期的半截尾巴！），FFT 默认首尾相连，接口处出现硬生生的电压断崖，能量哗啦啦洒满整个频底盖住了 $-90\\text{ dB}$ 真噪底；而且 $10/100=1/10$ 让 1024 次采样翻来覆去只踩了 10 个相位点！必须按**互质奇素数公式 $f_{\\text{in}} = \\frac{M_{\\text{prime}}}{N_{\\text{FFT}}}f_s$**（例如 $M=103 \\implies 10.05859375\\text{ MHz}$）设频点！"
+     }
     },
     {
      "kind": "section",
@@ -1235,7 +1482,22 @@ const SILICONPATH_LESSONS = {
       "problem": "某 12-bit ADC 行为模型（理想 $\\text{SQNR} = 74.0\\text{ dB}$）初始仿真只得到 $\\text{SNDR} = 58.8\\text{ dB}$。求此时 ENOB；若把模型中的时钟抖动从 $1\\text{ ps}$ 压到 $100\\text{ fs}$ 后 SNDR 飙升回 $72\\text{ dB}$，说明什么？（假设条件：模型仿真数，非硅测结果。）",
       "solution": "$\\text{ENOB} = \\dfrac{58.8 - 1.76}{6.02} \\approx \\mathbf{9.48\\text{ bit}}$，足足丢了约 2.5 bit；把抖动压低 10 倍（理论上抖动噪声降 $20\\text{ dB}$）后 SNDR 回到 $72\\text{ dB}$（接近 11.7 bit），证明此场景下**孔径抖动是压倒量化与静态失配的主导误差源**，应优先收紧时钟抖动预算。",
       "remark": "行为模型与晶体管级仿真要分层互验：行为模型帮你定预算、验算法；晶体管级仿真负责抓住模型里容易漏掉的亚稳态、建立不完全与电荷注入非线性。"
-     }
+     },
+     "derivation": {
+      "title": "为什么相干采样公式 f_in / fs = M / N_FFT 里的周期数 M 既要是整数、又必须与 N_FFT 互质？",
+      "steps": [
+       "**条件一（$M$ 必须是正整数）**：保证 $N_{\\text{FFT}}$ 个采样点刚好装下整整 $M$ 圈正弦波，第 $N_{\\text{FFT}}$ 点与第 $0$ 点无缝衔接，**彻底归零矩形截断频谱泄漏（无需乘窗函数）**！",
+       "**条件二（$\\gcd(M, N_{\\text{FFT}}) = 1$，由于 $N_{\\text{FFT}}=2^k$，即 $M$ 必须取奇数/奇素数）**：",
+       "由数论模同余定理，当且仅当 $M$ 与 $N_{\\text{FFT}}$ 互质时，采样相位序列 $(2\\pi M n / N_{\\text{FFT}}) \\bmod 2\\pi$ 才会在 $N_{\\text{FFT}}$ 拍内**绝不重复地均匀踏遍圆周上全部 $N_{\\text{FFT}}$ 个不同水位**，把所有量化台阶检验个遍！"
+      ],
+      "check": "实验室铁律自检：实测台架上信号源与采样时钟源背后必须连上同一根 **$10\\text{ MHz}$ 参考同步同轴线**，否则两台仪器晶振微漂 $1\\text{ ppm}$ 就会立刻破坏相干整数周期！"
+     },
+     "figures": [
+      {
+       "src": "site/figs/adc_coherent_fft_leak.svg",
+       "caption": "图：非相干截断引起的频谱泄漏宽裙边 vs 奇素数周期相干采样 f_in/fs = M_prime/N_FFT 针尖谱。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -1305,9 +1567,14 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "流水线 ADC 架构",
    "title_en": "Pipeline ADC Architecture",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "第 3 章 流水线并发与超高速交织：Pipeline ADC、1.5-bit 冗余纠错与 GSPS 天花板",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 13
+   },
    "micro_ids": [
     "foundations.mos-small-signal-gm-ro",
     "foundations.cascode-output-resistance"
@@ -1335,7 +1602,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 把转换变成工厂流水线：每个时钟吐出一个结果",
      "body": [
       "Flash 太费电、SAR 要串行等 $N$ 拍。**Pipeline（流水线）ADC** 把 $N$ 位拆成一串粗量化级：每级只判 1–3 位，把猜错的**余差（Residue）**放大后交给下一级继续细量。就像汽车装配线，每辆车都要经过所有工位（有流水延迟），但**每个时钟周期都能下线一辆完整结果**！"
-     ]
+     ],
+     "obstacle": {
+      "q": "1.5-bit/级流水线里的两只粗比较器哪怕阈值歪了整整 100 mV，为什么最后拼出来的 12-bit 数字结果居然一丁点都不错？",
+      "a": "秘诀在于**级间只放大 2 倍（而不是满格 4 倍），故意在上下各留了一半满量程当“防过载安全气囊”**！只要比较器歪得不超过 $\\pm V_{\\text{ref}}/4$（$1\\text{ V}$ 基准下高达 $\\pm 250\\text{ mV}$！），就算本级粗码少判了 `1`（少算 $0.5\\text{ V}$），放大后的残差电压也不会撞穿后级天花板，而是忠实地多留了 $+1.0\\text{ V}$（折回本级正好是 $+0.5\\text{ V}$）交给下一级如数捡回来——错位二进制一相加，比较器错误 $100\\%$ 抵消归零！"
+     }
     },
     {
      "kind": "section",
@@ -1347,6 +1618,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "site/figs/adc_pipeline_stage.svg",
        "caption": "图：1.5-bit/级流水线 MDAC 结构与余差传输曲线（标注 $\\pm V_{\\text{ref}}/8$ 子比较器失调冗余窗口）。"
+      },
+      {
+       "src": "book/figs/fig_v3_7-pipeline-1p5bit.svg",
+       "caption": "图：1.5-bit/级流水线子级电路与 MDAC 残差曲线对 ±V_ref/4 巨型比较器失调的冗余吸收。"
       }
      ],
      "worked_example": {
@@ -1354,6 +1629,15 @@ const SILICONPATH_LESSONS = {
       "problem": "$V_{\\text{ref}} = 1.0\\text{ V}$（阈值 $\\pm 0.25\\text{ V}$）。分别计算 $V_{\\text{in}} = +0.30\\text{ V}$ 和 $V_{\\text{in}} = -0.40\\text{ V}$ 时的判决 $d$ 与余差 $V_{\\text{res}}$。",
       "solution": "(a) $+0.30 > +0.25 \\implies d = +1$，$V_{\\text{res}} = 0.60 - 0.50 = \\mathbf{+0.10\\text{ V}}$（稳在 $[-0.5, +0.5]$ 内）。(b) $-0.40 < -0.25 \\implies d = -1$，$V_{\\text{res}} = -0.80 + 0.50 = \\mathbf{-0.30\\text{ V}}$（同样安全）。",
       "remark": "流水线真正吞噬功耗与制约线性度的不是比较器，而是负责精确 $2\\times$ 放大的**余差放大器（MDAC/RA）**！"
+     },
+     "derivation": {
+      "title": "1.5-bit 冗余能救比较器，那第一级 MDAC 自己的运放增益 A_0 要多高才不拖后腿？",
+      "steps": [
+       "冗余纠错的前提是“模拟减法乘 2”跟“数字移位乘 2”严丝合缝；一旦 MDAC 闭环放大倍数偏离 2.0000，跳变点就会留下不可抵消的锯齿断层！",
+       "在第一级输出后面还剩 $(N-1)$ 位待量化，有限开环增益引起的闭环比例误差 $\\frac{1}{A_0 \\beta}$（其中 $\\beta \\approx 1/2$）必须小于后级 $\\frac{1}{4\\,\\text{LSB}} = \\frac{1}{4\\cdot 2^{N-1}} = 2^{-(N+1)}$。",
+       "解得第一级运放硬门槛：$A_0 \\ge \\frac{2^{N+1}}{\\beta} = 2^{N+2}$（例如 $12\\text{ bit}$ 需 $A_0 \\ge 16384 \\approx \\mathbf{84.3\\text{ dB}}$；若用低压低增益动态放大器，则必须配后台数字级间增益校准！）。"
+      ],
+      "check": "分级省电自检：往后每走一级，剩余所需位数递减，因此第 2、3、4 级的采样电容和运放电流都可以按比例逐级缩减（Stage Scaling）大幅省电！"
      }
     },
     {
@@ -1428,9 +1712,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "采样保持与输入驱动",
    "title_en": "Sample-and-Hold and Input Driving",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、自举开关与底板关断",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 5
+   },
    "micro_ids": [
     "foundations.thermal-noise-ktc",
     "foundations.switch-charge-injection",
@@ -1459,7 +1748,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 把奔跑的电压定格在电容上，要交哪两笔“物理税”？",
      "body": [
       "在 ADC 逐位判决期间，输入电压必须“站着别动”。采样保持（S/H）电路用一只开关把信号充进电容 $C$ 再断开——就在断开的瞬间，两笔不可逃避的账单同时到来：**充电需要时间（$R_{\\text{on}} C$ 建立误差）**，以及**冻结电压上自带不可消除的 $kT/C$ 热噪声！**"
-     ]
+     ],
+     "obstacle": {
+      "q": "把采样开关管做窄一点（导通电阻 $R_{\\text{on}}$ 变大 5 倍），电阻热噪声谱密度 $4kTR_{\\text{on}}$ 明明涨了 5 倍，为什么采样电容冻住的总热噪声电压 $\\sqrt{kT/C_S}$ 居然一毫伏都没变？",
+      "a": "因为开关电阻 $R_{\\text{on}}$ 和采样电容 $C_S$ 自己就组成了一只 RC 低通滤波器！电阻变大 $5$ 倍虽然让每赫兹热噪声涨了 $5$ 倍，却**同时把 RC 滤波器的等效噪声通带带宽 $\\Delta f_n = \\frac{1}{4 R_{\\text{on}} C_S}$ 压窄到了 $1/5$**！一乘一除 $R_{\\text{on}}$ 完美抵消，总积分噪声永远只听电容大小的话：$\\overline{v_n^2} = kT/C_S$！"
+     }
     },
     {
      "kind": "section",
@@ -1472,7 +1765,22 @@ const SILICONPATH_LESSONS = {
       "problem": "$T = 300\\text{ K}$（$kT = 4.14\\times 10^{-21}\\text{ J}$），$V_{\\text{FS}} = 1.0\\text{ V}$。(a) $C = 1\\text{ pF}$ 时 $kT/C$ SNR 上限是多少？(b) $C = 4\\text{ pF}$ 时 RMS 采样噪声是多少 $\\mu\\text{V}$？",
       "solution": "(a) $kT/C = 4.14\\times 10^{-9}\\text{ V}^2$，满摆幅正弦功率 $0.125\\text{ V}^2$，故 $\\text{SNR} = 10\\log_{10}(0.125/4.14\\times 10^{-9}) = \\mathbf{74.8\\text{ dB}}$（刚够 12 bit 的 74.0 dB，几乎零余量！）。(b) $C = 4\\text{ pF}$ 时 $\\sigma_n = \\sqrt{4.14\\times 10^{-21}/4\\times 10^{-12}} \\approx \\mathbf{32.2\\ \\mu\\text{V}_{\\text{rms}}}$。",
       "remark": "这就是高精度 ADC 输入前端既占面积又难驱动的根源：大电容换低噪声，却逼着前级缓冲器烧大电流去快速建立！"
-     }
+     },
+     "derivation": {
+      "title": "N 位采样跟踪窗口至少要留几个 RC 时间常数 τ = R_on·C_S 才不算欠建立？",
+      "steps": [
+       "最坏满量程跳变 $V_{\\text{FS}}$ 经一阶 RC 指数充电后，跟踪窗口 $T_{\\text{track}}$ 结束瞬间的残余未充饱误差为 $v_{\\text{err}} = V_{\\text{FS}}\\,e^{-T_{\\text{track}}/\\tau}$。",
+       "要求该残差不超过四分之一最小刻度：$\\frac{v_{\\text{err}}}{V_{\\text{FS}}} = e^{-T_{\\text{track}}/\\tau} \\le \\frac{0.25}{2^N} = 2^{-(N+2)}$。",
+       "两边取自然对数立得设计黄金不等式：$\\frac{T_{\\text{track}}}{R_{\\text{on}}C_S} \\ge (N + 2)\\ln 2 \\approx 0.693(N + 2)$！"
+      ],
+      "check": "口算核验：$12\\text{ bit}$ 采样至少需留 **$9.7\\,\\tau$**；$16\\text{ bit}$ 采样至少需留 **$12.5\\,\\tau$**，且必须用自举开关维持 $V_{\\text{GS}}=V_{\\text{DD}}$ 恒定，防止 $\\tau(V_{\\text{in}})$ 随电压波动产生三次谐波！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v3_3-bootstrapped-sh.svg",
+       "caption": "图：栅源恒压自举采样开关线性化 R_on 与底板优先关断（Bottom-Plate Sampling）防非线性电荷注入。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -1548,7 +1856,12 @@ const SILICONPATH_LESSONS = {
    "title_en": "Sampling and Quantization",
    "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "1.1 采样定理与混叠：为什么电影里的马车轮子会倒着转？",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 3
+   },
    "micro_ids": [
     "foundations.sampling-aliasing-fold",
     "foundations.quantization-noise-floor",
@@ -1591,7 +1904,11 @@ const SILICONPATH_LESSONS = {
       "现实世界里的声音、无线电波、传感器电压都是**连续**的：时间轴上无穷密，幅度轴上无穷细。可数字芯片只认识离散的 0 和 1。要把一条模拟曲线搬进芯片，必须连砍两刀：",
       "- **时间离散化（采样，Sampling）**：像电影胶片按固定帧率给奔跑的车轮拍照。帧率不够快，高速正转的车轮反而看起来在倒转——这就是**混叠（Aliasing）**。",
       "- **幅度离散化（量化，Quantization）**：像用最小刻度固定为 $\\Delta$ 的尺子量身高，把每次拍到的电压四舍五入到最近的刻度线，由此引入不可逆的**量化误差**。"
-     ]
+     ],
+     "obstacle": {
+      "q": "高频干扰混叠进基带之后，我用后端算力超强的 256 阶数字低通滤波器能把它滤出去吗？",
+      "a": "**绝对滤不出去！** 一旦在模拟采样开关按快门的那一瞬间发生了混叠（例如 $50\\text{ MS/s}$ 采 $62\\text{ MHz}$，每个采样点电压跟 $12\\text{ MHz}$ 百分之百重合），进到数字域里的那串数字**就已经是货真价实的 $12\\text{ MHz}$ 正弦波**，跟真信号共享同一个频点。防混叠的唯一机会是在采样开关**之前**加连续时间模拟抗混叠滤波器（AAF）！"
+     }
     },
     {
      "kind": "section",
@@ -1600,6 +1917,21 @@ const SILICONPATH_LESSONS = {
       "以采样率 $f_s$ 采样的瞬间，原始信号的频谱会在频域上以 $f_s$ 的整数倍周期复制搬移。若信号最高带宽为 $B$，唯有满足**奈奎斯特条件**：$$f_s > 2B$$各份频谱副本才不会互相重叠，基带 $[0, f_s/2]$（第一奈奎斯特区）才能无损保留全部信息。",
       "一旦输入单音频率越过半采样率 $f_s/2$，高频能量就会像折纸一样折进基带，伪装成表观频率：$$f_{\\text{alias}} = |f_{\\text{in}} - k f_s| \\in [0, f_s/2]$$其中 $k$ 取使结果落入第一奈奎斯特区的整数。处于偶数奈奎斯特区（如 $(f_s/2, f_s)$）时，折叠后的波形还会**相位倒转**——这就是车轮倒转的数学本质。",
       "**工程红线**：一旦混叠发生，假信号与真信号在基带里已经彻底叠加，再强大的数字滤波器也无法分开。因此**抗混叠低通滤波器（AAF）必须放在采样器之前**的模拟域！"
+     ],
+     "derivation": {
+      "title": "四步算穿黄金公式 SQNR = 6.02·N + 1.76 dB（从此不再死记硬背 1.76）",
+      "steps": [
+       "误差 $e$ 均匀分布在 $[-\\Delta/2, +\\Delta/2]$（概率高度 $1/\\Delta$），积分求方差：$\\sigma_q^2 = \\int_{-\\Delta/2}^{+\\Delta/2} \\frac{e^2}{\\Delta}\\,\\mathrm{d}e = \\frac{\\Delta^2}{12}$。",
+       "顶满 $V_{\\text{FS}} = 2^N\\Delta$ 的满幅正弦波振幅为 $A = 2^{N-1}\\Delta$，平均功率为 $P_{\\text{sig}} = \\frac{A^2}{2} = \\frac{2^{2N}\\Delta^2}{8}$。",
+       "相除消去 $\\Delta^2$ 得功率比 $\\frac{P_{\\text{sig}}}{\\sigma_q^2} = \\frac{12}{8}\\cdot 2^{2N} = 1.5\\times 2^{2N}$，取 $10\\log_{10}(\\cdot)$ 即得 $20N\\lg 2 + 10\\lg(1.5) = \\mathbf{6.02N + 1.76\\text{ dB}}$！"
+      ],
+      "check": "前提边界自检：$1.76\\text{ dB}$ 仅对**满幅正弦波**成立；若输入信号比满幅低 $-6\\text{ dBFS}$（半幅），实际 $\\text{SQNR}$ 立刻减掉 $6\\text{ dB}$！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v3_1-nyquist-aliasing.svg",
+       "caption": "图：频谱周期复制与欠采样混叠折叠机制，以及均匀分布量化误差方差 Δ²/12 积分推导。"
+      }
      ]
     },
     {
@@ -1704,9 +2036,14 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "SAR ADC 架构",
    "title_en": "SAR ADC Architecture",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "2.3 逐次逼近（SAR）ADC：电荷守恒再分配的无运放魔法",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 9
+   },
    "micro_ids": [
     "foundations.capacitor-array-dac",
     "foundations.finite-state-machine",
@@ -1735,7 +2072,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 用“猜数字对半砍”的智慧，省掉 254 个比较器",
      "body": [
       "8 bit Flash 要 255 个比较器同时喊话；而 **SAR（逐次逼近寄存器）ADC** 只用 **1 个比较器**玩“二十个问题”：先猜中间值 $V_{\\text{ref}}/2$，比较一次就把范围砍半；$N$ 次试探确定 $N$ 位，**几乎零静态功耗**，成为低功耗传感与现代混合架构的绝对主角！"
-     ]
+     ],
+     "obstacle": {
+      "q": "CDAC 采样完断开顶板接地开关后，顶板明明悬空没连任何电源，为什么只切换底下电容底板就能让顶板精准算加减法？",
+      "a": "就靠**孤立导体总电荷守恒**！采样相顶板吸住了总电荷 $-C_{\\text{tot}} V_{\\text{in}}$ 后被彻底锁进保险箱；到了比较相把其中占一半权重的最高位电容 $C_{\\text{tot}}/2$ 底板抬高 $+V_{\\text{ref}}$，为了维持总束缚电荷一粒电子都不变，悬空顶板电位 $V_X$ 就被迫自动跳到 $-V_{\\text{in}} + \\frac{1}{2}V_{\\text{ref}}$——不花一颗运放，纯靠电容分压就完成了减法比大小！"
+     }
     },
     {
      "kind": "section",
@@ -1747,6 +2088,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "site/figs/adc_sar_cdac.svg",
        "caption": "图：4-bit 二进制权重电容阵列（CDAC）电荷重分配架构与 $V_{\\text{in}} = 1.0\\text{ V}$ 逐拍二分试探波形（理想模型示意）。"
+      },
+      {
+       "src": "book/figs/fig_v3_5-sar-cdac-flow.svg",
+       "caption": "图：4-bit 二进制电容阵列（CDAC）顶板悬空电荷守恒与二分法逐拍试探电压轨迹。"
       }
      ],
      "worked_example": {
@@ -1754,6 +2099,15 @@ const SILICONPATH_LESSONS = {
       "problem": "4 bit SAR，$V_{\\text{ref}} = 1.6\\text{ V}$，输入 $V_{\\text{in}} = 1.0\\text{ V}$。写出 4 拍的试探电压与最终码字。",
       "solution": "第 1 拍试 $0.8\\text{ V} < 1.0$ → 置 `1`；第 2 拍试 $0.8+0.4 = 1.2\\text{ V} > 1.0$ → 置 `0`；第 3 拍试 $0.8+0.2 = 1.0\\text{ V}$ → 置 `1`（视相等规则）；第 4 拍试 $1.1\\text{ V} > 1.0$ → 置 `0`。最终码字 **`1010`**（精确代表 $1.0\\text{ V}$）。",
       "remark": "算法本身完全精确；限制真实 SAR 性能的是电容失配、比较器热噪声以及每拍内 CDAC 与基准电压的建立速度。"
+     },
+     "derivation": {
+      "title": "手推 N-bit 电荷再分配 SAR 悬空顶板通项电压公式",
+      "steps": [
+       "采样结束瞬间（顶板接共模 $0\\text{ V}$ 先断开，底板全接 $V_{\\text{in}}$），锁死顶板总电荷 $Q_{\\text{top}} = -C_{\\text{tot}} V_{\\text{in}}$（其中 $C_{\\text{tot}} = 2^N C$）。",
+       "第 $k$ 拍试探组合中，凡判为 $b_i = 1$ 的位电容 $2^{N-i}C$ 底板接 $V_{\\text{ref}}$，其余底板接 $0\\text{ V}$，重算顶板总电荷：$Q_{\\text{top}} = \\sum_{i=1}^N 2^{N-i}C(V_X - b_i V_{\\text{ref}}) + C(V_X - 0) = C_{\\text{tot}} V_X - V_{\\text{ref}}\\sum_{i=1}^N b_i 2^{N-i}C$。",
+       "令两式相等同除 $C_{\\text{tot}}$：$V_X = -V_{\\text{in}} + \\left(\\sum_{i=1}^N \\frac{b_i}{2^i}\\right)V_{\\text{ref}}$！比较器每拍只看 $V_X \\lessgtr 0$ 决定该位留 `1` 还是退 `0`。"
+      ],
+      "check": "节能演进自检：采用共模电平单调切换或合并电容切换（MCS，$V_{\\text{cm}}$-based switching）试探 MSB 无需先充 $8C$，可比传统切法省下 $>90\\%$ 的 CDAC 开关电容动态能耗！"
      }
     },
     {
@@ -1832,7 +2186,12 @@ const SILICONPATH_LESSONS = {
    "title_en": "Sigma-Delta ADC Architecture",
    "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "第 4 章 过采样噪声整形、混合架构与能效边界：从 ΣΔ 到时域转换器",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 17
+   },
    "micro_ids": [
     "foundations.noise-shaping-intuition",
     "foundations.z-transform-delay-intuition",
@@ -1863,7 +2222,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 只有 1 bit 的“粗糙开关”，凭什么做出 20 bit 音频精度？",
      "body": [
       "1-bit 比较器只能喊“高”或“低”，单次量化误差大得离谱。但如果你以远高于信号带宽的速率飞快采样，并用积分反馈把“这次多算的误差”留到下次扣掉，量化噪声就会被**猛推到高频带外**，最后用数字低通抽取滤波器一刀切光——这就是用**速度换精度**的 **Sigma-Delta（$\\Sigma\\Delta$）调制器**！"
-     ]
+     ],
+     "obstacle": {
+      "q": "1-bit ΣΔ 比较器每一拍吐出来的只有粗暴的 +1 或 -1 两个数字，精细到百万分之一的 20-bit 模拟电压到底藏在哪儿了？",
+      "a": "藏在**一长串 +1 和 -1 的时间平均出现密度**里！积分负反馈逼迫反馈 DAC 的长期平均值必须分毫不差追踪输入电压：如果输入是 $+0.6002\\text{ V}$（满幅 $\\pm 1\\text{ V}$），一万拍输出里就会恰好多出精确对应 $0.6002$ 的 $+1$ 比例，瞬时误差全被环路积分器赶到高频快速翻转里，后级数字抽取低通滤波器一求滑动加权平均，20-bit 真值就水落石出了！"
+     }
     },
     {
      "kind": "section",
@@ -1879,6 +2242,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "site/figs/adc_sdm_loop.svg",
        "caption": "图：Sigma-Delta 调制器环路结构（前向积分 + 1-bit 量化 + 反馈 DAC + 数字抽取）及 $L=0/1/2$ 噪声整形概念频谱。"
+      },
+      {
+       "src": "book/figs/fig_v3_9-sdm-ntf-orders.svg",
+       "caption": "图：一阶/二阶/三阶 ΣΔ 噪声传递函数 |NTF(f)| 把带内量化噪声高通铲向高频的频谱塑造曲线。"
       }
      ],
      "anim_slot": {
@@ -1892,6 +2259,15 @@ const SILICONPATH_LESSONS = {
       "problem": "1-bit 量化器满摆幅理论 SQNR 约 $7.78\\text{ dB}$。在二阶（$L=2$）、$\\text{OSR} = 64$ 下，用精确公式估算理想带内 SQNR 与 ENOB（未计入热噪声）。",
       "solution": "$\\text{SQNR} = 7.78 - 10\\log_{10}(\\pi^4/5) + 50\\log_{10}(64) = 7.78 - 12.90 + 90.31 \\approx \\mathbf{85.2\\text{ dB}}$，对应 $\\text{ENOB} = (85.2 - 1.76)/6.02 \\approx \\mathbf{13.9\\text{ bit}}$！",
       "remark": "注意！仅靠经验近似 $(6L+3)\\log_2(\\text{OSR}) = 15\\times 6 = 90\\text{ dB}$ 估算略乐观了约 $12.9\\text{ dB}$ 的 $\\pi^4/5$ 常数项——精确设计请对照上方实时仿真公式。"
+     },
+     "derivation": {
+      "title": "三行 z 域代数看清：为什么同一个环路对信号是直通 1，对量化误差却是高通 (1 - z⁻¹)？",
+      "steps": [
+       "列闭环和差方程：积分器 $H(z) = \\frac{z^{-1}}{1 - z^{-1}}$ 放大输入减反馈之差，末端叠入量化器误差 $E(z)$：$Y(z) = H(z)[X(z) - Y(z)] + E(z)$。",
+       "移项同除 $(1 + H(z))$：$Y(z) = \\frac{H(z)}{1 + H(z)}X(z) + \\frac{1}{1 + H(z)}E(z)$。",
+       "代入 $H(z)$ 通分：信号传递函数 $\\text{STF}(z) = z^{-1}$（无损直通！）；噪声传递函数 $\\text{NTF}(z) = \\mathbf{1 - z^{-1}}$（直流 $z\\to 1$ 时 $\\text{NTF}\\to 0$，量化误差在信号带内被积分器无穷大增益压扁清零！）。"
+      ],
+      "check": "过采样杠杆自检：$L$ 阶调制器 $\\text{OSR}$ 每翻一倍，带内 $\\text{SQNR}$ 跃升 $6L + 3\\text{ dB}$（$L=1$ 涨 $9\\text{ dB}/1.5\\text{ bit}$，$L=2$ 涨 $15\\text{ dB}/2.5\\text{ bit}$）。"
      }
     },
     {
@@ -1963,9 +2339,14 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "SNR、SNDR 与 ENOB",
    "title_en": "SNR, SNDR and ENOB",
-   "reading_minutes": 9,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "1.3 动态频谱体检：SNR、THD、SFDR、SNDR 与诚实标尺 ENOB",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 4
+   },
    "micro_ids": [
     "foundations.db-voltage-power",
     "foundations.fourier-spectrum-tones",
@@ -1995,7 +2376,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 标称 12 bit 的尺子，到底有几位是诚实的？",
      "body": [
       "一把标着 12 位的尺子，如果刻度本身歪斜（失真）或背景模糊不清（噪声），它实际能信任的精度就远低于 12 位。**ENOB（Effective Number of Bits）**就是把随机噪声与谐波失真一并折算后，诚实汇报芯片究竟“值几位”的黄金指标。"
-     ]
+     ],
+     "obstacle": {
+      "q": "SNR、THD、SFDR、SNDR 四个分贝指标摆在一张表里，怎么一眼看出这颗 ADC 到底病在“热噪声抖动”还是病在“电路非线性”？",
+      "a": "只对比 **SNR** 和 **SNDR** 的差值就秒懂！SNR 故意挖掉了谐波只算随机噪底，SNDR 把随机噪底和谐波失真全算进分母：① 如果 `SNR = 72 dB` 而 `SNDR = 56 dB`，说明随机噪底很干净，全是被 **THD 谐波失真**（开关或放大器非线性）毁掉的；② 如果 `SNR = 58 dB` 且 `SNDR = 57.8 dB`，说明线性度极佳，全是被**热噪声或时钟抖动**卡住了脖子！"
+     }
     },
     {
      "kind": "section",
@@ -2011,7 +2396,22 @@ const SILICONPATH_LESSONS = {
       "problem": "某标称 10 bit ADC 实测 SNR = 60.5 dB、SNDR = 59.8 dB。对比理想 10 bit 上限，算它真实损失了多少 bit？",
       "solution": "理想 10 bit $\\text{SQNR} = 61.96\\text{ dB}$。实测 $\\text{ENOB} = (59.8 - 1.76)/6.02 = \\mathbf{9.64\\text{ bit}}$，相比标称 10 bit 共损失了 **$0.36\\text{ bit}$**（分别由热噪声与谐波失真吞噬）。",
       "remark": "任何 ENOB 数据都必须附带输入频率 $f_{\\text{in}}$、幅度与温度——高频输入下失真与抖动抬头，ENOB 会明显下滑。"
-     }
+     },
+     "derivation": {
+      "title": "已知独立测出的 SNR 与 THD（dB），如何精确合成总 SNDR 与有效位数 ENOB？",
+      "steps": [
+       "分贝不能直接相加减，必须先还原成相对于基波的线性误差功率比：$\\frac{P_{\\text{noise}}}{P_{\\text{sig}}} = 10^{-\\text{SNR}/10}$，$\\frac{P_{\\text{harm}}}{P_{\\text{sig}}} = 10^{\\text{THD}/10}$（注：THD 常记负数如 $-68\\text{ dB}$）。",
+       "独立误差功率相加再取负对数：$\\text{SNDR}_{\\text{dB}} = -10\\log_{10}\\!\\left(10^{-\\text{SNR}/10} + 10^{\\text{THD}/10}\\right)$。",
+       "代回理想满幅正弦标尺反解“诚实有效位数”：$\\text{ENOB} = \\frac{\\text{SNDR}_{\\text{dB}} - 1.76}{6.02}$（每掉 $6.02\\text{ dB}$ 整整丢掉 $1\\text{ bit}$！）。"
+      ],
+      "check": "特殊点自检：若某芯片恰满足随机噪声功率等于谐波总功率（例如 $\\text{SNR} = 65\\text{ dB}$ 且 $-\\text{THD} = 65\\text{ dB}$），总误差翻倍使 $\\text{SNDR}$ 精确等于 $65 - 3.01 = 62.0\\text{ dB}$！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v3_2-fft-snr-enob.svg",
+       "caption": "图：单音相干 FFT 频谱上基波、谐波失真（THD）、最大杂散（SFDR）与随机噪底（SNR）的界定。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -2082,9 +2482,14 @@ const SILICONPATH_LESSONS = {
    "stage": 1,
    "title_zh": "ADC 到底在做什么",
    "title_en": "What an ADC Does",
-   "reading_minutes": 8,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "第 1 章 从连续世界到数字码字：采样、量化、频谱指标与采样保持",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 3
+   },
    "micro_ids": [
     "foundations.adc-dac-basics",
     "foundations.quantization-noise-floor"
@@ -2112,7 +2517,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 用一把固定刻度的尺子量水位",
      "body": [
       "想象每 1 cm 刻一条线的直尺：你在某一瞬间盯住水面（**采样**），读出最近的刻度编号（**量化**），再报出一个整数。ADC 对电压做的就是完全相同的事。"
-     ]
+     ],
+     "obstacle": {
+      "q": "“采样（Sampling）”和“量化（Quantization）”常常被连在一起说，它俩到底谁丢信息、谁不丢信息？",
+      "a": "这是最关键的概念分界线！只要信号带宽严格小于 $f_s/2$，理想无噪**采样本身是 100% 可逆、一丁点信息都不丢的**（能用 $\\text{sinc}$ 插值分毫不差还原整条连续模拟曲线）；真正造成不可逆信息损失的是第二步**量化**——把无限精细的连续电压四舍五入进 $2^N$ 格台阶，落进同一格里的微伏差异从此永远抹平，变成了 $\\pm 0.5\\,\\text{LSB}$ 的量化噪声！"
+     }
     },
     {
      "kind": "section",
@@ -2125,7 +2534,22 @@ const SILICONPATH_LESSONS = {
       "problem": "8 bit、$V_{\\text{ref}} = 2.5\\text{ V}$，输入 $V_{\\text{in}} = 1.234\\text{ V}$。求 LSB、输出码字 $D$ 及量化误差。",
       "solution": "$\\text{LSB} = 2.5 / 256 \\approx \\mathbf{9.77\\text{ mV}}$；$1.234 / 0.009766 \\approx 126.4$，向下取整 $D = \\mathbf{126}$，代表电压 $126 \\times 9.766\\text{ mV} \\approx \\mathbf{1.231\\text{ V}}$，量化误差约 $3.5\\text{ mV}$。",
       "remark": "记住码字只是无量纲整数编号，必须乘以 $\\text{LSB}$ 才能还原出真实电压。"
-     }
+     },
+     "derivation": {
+      "title": "快速心算任意 N 位 ADC 的最小分辨率台阶 1 LSB = V_FS / 2^N",
+      "steps": [
+       "确定输入满量程峰峰值跨度 $V_{\\text{FS}}$（例如差分 $\\pm 1.0\\text{ V}$ 满量程总跨度为 $V_{\\text{FS}} = 2.0\\text{ V}$）。",
+       "$N$ 位二进制码共有 $2^N$ 个不同的数字台阶（如 $10\\text{ bit} \\to 1024$ 格，$12\\text{ bit} \\to 4096$ 格，$16\\text{ bit} \\to 65536$ 格）。",
+       "相除即得单格电压刻度 $\\Delta = 1\\,\\text{LSB} = \\frac{V_{\\text{FS}}}{2^N}$；采用居中四舍五入量化时，任意输入离最近刻度的最大绝对偏差不超过半格 $|\\epsilon_{\\max}| \\le \\frac{\\Delta}{2}$。"
+      ],
+      "check": "量级速记锚点：$1\\text{ V}$ 满量程下，$10\\text{ bit} \\approx 1\\text{ mV/LSB}$，$12\\text{ bit} \\approx 244\\ \\mu\\text{V/LSB}$，$16\\text{ bit} \\approx 15\\ \\mu\\text{V/LSB}$，$20\\text{ bit} \\approx 1\\ \\mu\\text{V/LSB}$！"
+     },
+     "figures": [
+      {
+       "src": "site/figs/adc_staircase_quant.svg",
+       "caption": "图：时间采样 + 幅度阶梯量化两步翻译机制及 ±0.5 LSB 四舍五入锯齿量化误差。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -2195,9 +2619,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "带隙基准源与温度补偿",
    "title_en": "Bandgap Voltage References",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "第 4 章 带隙基准与低压差稳压器（LDO）：打造芯片里的定海神针",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 31
+   },
    "micro_ids": [
     "foundations.pn-junction",
     "foundations.temperature-coefficient",
@@ -2226,7 +2655,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 芯片温度从 −40 °C 飙到 +125 °C，怎么造一把不变的“电压尺子”？",
      "body": [
       "电阻会温漂，MOS 阈值电压会下降，电池电量更在不停掉压。**带隙基准（Bandgap Reference）**的绝招是“以毒攻毒”：把一个随温度**下降**的电压（CTAT：双极型管 $V_{\\text{BE}}$，约 $-1.6\\text{ mV/K}$）和一个随温度**上升**的电压（PTAT：$K\\cdot \\Delta V_{\\text{BE}} = K V_T \\ln M$）按精准比例相加，一阶温度系数完美抵消在硅带隙能量对应的 $\\sim 1.16\\text{–}1.20\\text{ V}$ 附近！"
-     ]
+     ],
+     "obstacle": {
+      "q": "硅片上每个二极管的饱和电流 $I_S$ 都随温度指数狂飘几万倍，凭什么把一大一小两只二极管电压相减就能得到绝对干净的热电压 $\\Delta V_{\\text{BE}} = V_T \\ln M$？",
+      "a": "全靠对数相减变除法！两只紧挨着同工艺制造、面积比严格为 $1:M$（如 $1:8$ 共质心九宫格）的寄生 PNP 灌入相等电流时，面积 $M$ 倍的管子电流密度是 $1/M$，相减 $\\ln(I/I_S) - \\ln(I/(M I_S)) = \\ln(M)$——狂飘的脏工艺项 $I_S$ 和偏置电流 $I$ 在分子分母里连根约消，只剩下玻尔兹曼常数 $k$、电子电荷 $q$ 和数出来的整数 $M$！"
+     }
     },
     {
      "kind": "section",
@@ -2240,7 +2673,22 @@ const SILICONPATH_LESSONS = {
       "problem": "$T = 300\\text{ K}$，$V_{\\text{BE}} = 0.68\\text{ V}$，$\\partial V_{\\text{BE}}/\\partial T = -1.60\\text{ mV/K}$，发射极面积比 $M = 8$（$\\ln 8 = 2.0794$）。求抵消一阶温漂所需的 $R_2 / R_1$ 与输出 $V_{\\text{ref}}$。",
       "solution": "$\\frac{R_2}{R_1} = \\frac{1.60\\text{ mV/K}}{0.0862\\text{ mV/K} \\times 2.0794} = \\mathbf{8.93}$；输出基准电压 $V_{\\text{ref}} = 0.68 + 8.93 \\times 0.02585 \\times 2.0794 = \\mathbf{1.160\\text{ V}}$。",
       "remark": "注意若采用 $0.9\\text{ V}$ 超低压供电，常规 $1.16\\text{ V}$ 输出放不下，需改用 Banba 电流模架构（把 $I_{\\text{CTAT}} + I_{\\text{PTAT}}$ 求和流过一只缩放电阻，输出如 $0.60\\text{ V}$）。"
-     }
+     },
+     "derivation": {
+      "title": "为什么零温漂合成出来的电压总是神秘地落在 ~1.20 V 附近？",
+      "steps": [
+       "写出室温 $300\\text{ K}$ 下的正负斜率：单个 PN 结 $\\partial V_{\\text{BE}}/\\partial T \\approx -1.60\\text{ mV/K}$；提纯出的热电压 $\\partial V_T/\\partial T = +k/q = +0.08617\\text{ mV/K}$。",
+       "令合成基准 $V_{\\text{ref}}(T) = V_{\\text{BE}}(T) + K \\cdot V_T(T)$ 对温度求导为零：$-1.60 + 0.08617\\,K = 0 \\implies K \\approx 18.57$（即 $\\frac{R_2}{R_1}\\ln M = 18.57$）。",
+       "代回室温 $V_T = 25.85\\text{ mV}$ 与 $V_{\\text{BE}} \\approx 0.72\\text{ V}$：$V_{\\text{ref}} \\approx 0.72 + 18.57\\times 0.02585 \\approx 1.20\\text{ V}$（恰对应硅外推至 $0\\text{ K}$ 的带隙能量 $E_{g0}/q$！）。"
+      ],
+      "check": "失调警示：误差运放输入失调 $V_{\\text{os}}$ 直接加在仅 $54\\text{ mV}$ 的 $\\Delta V_{\\text{BE}}$ 上，会被同一电阻比放大约 $9\\sim 10$ 倍，故运放输入对必须大面积低失调或斩波消偏！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v1_14-bandgap-ptat-ctat.svg",
+       "caption": "图：负温漂 V_BE 与正温漂 K·ΔV_BE 互补合成 1.20 V 零温漂带隙基准及简并死点启动机制。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -2314,7 +2762,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "电流镜与偏置网络",
    "title_en": "Current Mirrors and Biasing Networks",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
    "book_anchor": {
     "volume": "卷一 模拟基础（草稿）",
@@ -2358,7 +2806,11 @@ const SILICONPATH_LESSONS = {
        "src": "book/figs/fig_v1_5-current-mirror.svg",
        "caption": "图 1 · 基本电流镜 vs 宽摆幅共源共栅电流镜精度与顺从电压对比"
       }
-     ]
+     ],
+     "obstacle": {
+      "q": "既然放大器输入管喜欢高 $g_m/I_D$（小过驱动 $V_{\\text{ov}}$）省电，为什么电流镜偏偏反过来要用大 $V_{\\text{ov}}$ 和长沟道 $L$？",
+      "a": "因为两者的任务完全相反！输入对管要把小电压放大成大电流（要高 $g_m$）；而电流镜最怕两管随机阈值失配 $\\Delta V_{\\text{th}}$ 变成虚假的电流误差 $\\Delta I / I = (g_m / I_D)\\Delta V_{\\text{th}} = \\frac{2}{V_{\\text{ov}}}\\Delta V_{\\text{th}}$！把 $V_{\\text{ov}}$ 做大、沟道 $L$ 拉长，才能对阈值抖动最“迟钝”、复印最准！"
+     }
     },
     {
      "kind": "section",
@@ -2372,6 +2824,15 @@ const SILICONPATH_LESSONS = {
       "problem": "$1:1$ 电流镜，$W = 12.5\\ \\mu\\text{m}, L = 0.25\\ \\mu\\text{m}, I_{\\text{REF}} = 200\\ \\mu\\text{A}, V_{\\text{ov}} = 0.20\\text{ V}, \\lambda = 0.10\\ \\text{V}^{-1}, A_{VT} = 4\\text{ mV}\\cdot\\mu\\text{m}$。当 $V_{\\text{DS1}}=0.60\\text{ V}, V_{\\text{DS2}}=1.00\\text{ V}$ 时求两种 CLM 误差与随机失配。",
       "solution": "基本镜 CLM 误差：$(1.10/1.06) - 1 = \\mathbf{+3.77\\%}$；Cascode 镜（$R_{\\text{out}} = 5.10\\text{ M}\\Omega$）误差仅 $0.40/(5.10\\text{M}\\times 200\\mu) = \\mathbf{+0.039\\%}$（压低近百倍！）。随机失配：$\\sigma(V_{\\text{th}}) = 4/\\sqrt{3.125} = \\mathbf{2.26\\text{ mV}}$，$\\sigma(\\Delta I/I) = 10 \\times 2.26\\text{ mV} = \\mathbf{2.26\\%}$。",
       "remark": "想要把失配 $2.26\\%$ 压到 $1.13\\%$，保持 $W/L$ 不变需把 $W, L$ 各自翻倍——即面积扩大 **$4$ 倍**！"
+     },
+     "derivation": {
+      "title": "二极管连接参考管是如何自动“自洽”出精确栅压并按比例复印电流的？",
+      "steps": [
+       "参考管 $M_1$ 栅漏短接（$V_{\\text{DS1}} = V_{\\text{GS}}$），只要导通就满足 $V_{\\text{DS1}} > V_{\\text{GS}} - V_{\\text{th}}$，**永远稳坐饱和区**，迫使自身栅压稳定在能吞下 $I_{\\text{REF}}$ 的唯一水位。",
+       "输出管 $M_2$ 共享同一根栅源母线（$V_{\\text{GS2}} = V_{\\text{GS1}}$），采用 $K$ 倍个完全相同的单位晶体管并联。",
+       "两式相除消去工艺常数：$\\frac{I_{\\text{OUT}}}{I_{\\text{REF}}} = K \\cdot \\frac{1 + \\lambda V_{\\text{DS2}}}{1 + \\lambda V_{\\text{DS1}}}$；再叠一层宽摆幅 Cascode 钳平两管漏压差（$V_{\\text{DS2}} \\approx V_{\\text{DS1}}$），系统性复印误差立即从百分之几暴跌至万分之几！"
+      ],
+      "check": "版图自检：做 $1:4$ 电流镜必须画 $1$ 颗加 $4$ 颗同尺寸单元管共质心交错并补齐边缘哑元，严禁只把单管宽度 $W$ 乘 4（边缘刻蚀与应力失配会毁掉比例）。"
      }
     },
     {
@@ -2443,7 +2904,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "差分对与共模抑制",
    "title_en": "Differential Pairs and Common-Mode Rejection",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
    "book_anchor": {
     "volume": "卷一 模拟基础（草稿）",
@@ -2479,7 +2940,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. “地”在芯片上并不安静，为什么差分能救命？",
      "body": [
       "高速数字电路每次翻转都会让片上电源和地线一起弹跳几十毫伏。单端放大器把信号电压和噪声地线混在一起放大；**差分对**把两只完全相同的管子并排共用一只尾电流源 $I_{\\text{SS}}$——两输入同升同降（共模噪声）时电流无处分流，只有**差值**信号才把电流从一边拨向另一边！"
-     ]
+     ],
+     "obstacle": {
+      "q": "差分对的公共源极节点明明悬在尾电流源顶上、没接芯片地线，为什么算差模增益时能直接把它画成“接地（交流虚地）”？",
+      "a": "因为左右输入施加的是**一正一负对称反相小信号**（$+v_{id}/2$ 和 $-v_{id}/2$）：左管多抽 $+\\Delta i$ 的同一瞬间，右管恰好少抽 $-\\Delta i$，一加一减在公共源极汇合处净交流电流恒为零，尾节点电位纹丝不动（$\\Delta v_s = 0$），在交流小信号意义下跟接了地线完全等价！"
+     }
     },
     {
      "kind": "section",
@@ -2504,6 +2969,15 @@ const SILICONPATH_LESSONS = {
       "problem": "差分对每侧 $I_D = 200\\ \\mu\\text{A}, g_m = 2.00\\text{ mS}, r_o = 50\\text{ k}\\Omega, R_D = 3.0\\text{ k}\\Omega$，尾电流源 $R_{\\text{SS}} = 50\\text{ k}\\Omega$。求单端 $|A_{\\text{dm}}|, |A_{\\text{cm}}|$ 与 CMRR；若升级为 Cascode 尾源（$R_{\\text{SS}} = 5.1\\text{ M}\\Omega$），理想 CMRR 提升多少 dB？",
       "solution": "$|A_{\\text{dm}}| = 2.00\\text{m} \\times (3\\text{k}\\parallel 50\\text{k}) = 5.66\\text{ V/V}$（$15.1\\text{ dB}$）；$|A_{\\text{cm}}| \\approx 3\\text{k} / 100\\text{k} = 0.030\\text{ V/V}$（$-30.5\\text{ dB}$），故单端 CMRR $= \\mathbf{45.6\\text{ dB}}$。换成 $5.1\\text{ M}\\Omega$ 尾源后，理想 CMRR 再提升 $20\\log_{10}(5.1\\text{M}/50\\text{k}) \\approx \\mathbf{40.2\\text{ dB}}$！",
       "remark": "不过在真实硅片上，哪怕尾源阻抗高达几兆欧，1% 左右的电阻或管子失配很快就会把最终 CMRR 封顶。"
+     },
+     "derivation": {
+      "title": "有限尾电流阻抗 R_tail 存在失配时，共模干扰是怎么泄漏成差模假信号的？",
+      "steps": [
+       "沿对称轴竖切共模半边电路：总尾阻抗 $R_{\\text{tail}}$ 被左右两半平分电流，故每半边源极串联的退化电阻必须翻倍写为 $2 R_{\\text{tail}}$。",
+       "代入源极退化增益公式得左右单端共模增益：$A_{\\text{cm1}} \\approx -\\frac{R_{D1}}{2 R_{\\text{tail}}}$，$A_{\\text{cm2}} \\approx -\\frac{R_{D2}}{2 R_{\\text{tail}}}$。",
+       "取全差分输出相减：$v_{\\text{od,leak}} = (A_{\\text{cm1}} - A_{\\text{cm2}})v_{\\text{ic}} \\approx -\\frac{\\Delta R_D}{2 R_{\\text{tail}}}v_{\\text{ic}}$——失配 $\\Delta R_D$ 乘共模干扰就变成了假差模信号，唯有把 $R_{\\text{tail}}$ 做极大才能锁死它！"
+      ],
+      "check": "极限自检：当尾电流源绝对理想（$R_{\\text{tail}} \\to \\infty$）或左右版图 $100\\%$ 零失配（$\\Delta R_D = 0$）时，共模转差模泄漏严格归零（$\\text{CMRR} \\to \\infty$）。"
      }
     },
     {
@@ -2579,9 +3053,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "负反馈、频率补偿与稳定性",
    "title_en": "Negative Feedback, Compensation, and Stability",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "第 3 章 负反馈、频率补偿与运算放大器",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 25
+   },
    "micro_ids": [
     "foundations.negative-feedback-loop",
     "foundations.bode-magnitude-phase",
@@ -2614,7 +3093,11 @@ const SILICONPATH_LESSONS = {
      "body": [
       "开环增益 $A$ 随温度和工艺乱飘 30%，根本没法直接做精密放大。套上一层精确无源反馈网络 $\\beta$ 后：$$A_{\\text{cl}}(s) = \\frac{A(s)}{1 + A(s)\\beta} \\approx \\frac{1}{\\beta} \\quad (|T| \\gg 1)$$只要环路增益 $|T(s)| = |A(s)\\beta|$ 足够大，闭环增益就牢牢锁死在精准的电容/电阻比值上。",
       "但代价是**相位滞后**：如果在环路增益跌到 1（交越频率）时相移恰好到达 $-180^\\circ$，负反馈就变脸成正反馈——放大器瞬间起振变成振荡器！"
-     ]
+     ],
+     "obstacle": {
+      "q": "加电容不是应该让电路所有节点变慢吗？为什么跨接一只小小米勒电容 $C_c$，第一级主极点变慢，第二级次极点反而往高频跑快了（极点分裂）？",
+      "a": "分低频和高频两帧看就豁然开朗：低频时第二级反相放大 $-g_{m2}R_2$ 倍，让第一级看到 $(1+g_{m2}R_2)C_c$ 的巨型密勒倍增电容，把主极点狠狠压低；而到了高频交越区，$C_c$ 近似交流短路，直接把第二级放大管的栅极和漏极绑成一只低阻 $1/g_{m2}$ 二极管连接管！负载电容 $C_L$ 看到的驱动内阻从高阻 $R_2$ 骤降成百欧姆级 $1/g_{m2}$，次极点自然一飞冲天推向 $g_{m2}/(2\\pi C_L)$！"
+     }
     },
     {
      "kind": "section",
@@ -2628,7 +3111,26 @@ const SILICONPATH_LESSONS = {
       "problem": "两级运放 $g_{m1} = 1.0\\text{ mS}, C_c = 2.0\\text{ pF}, C_L = 10.0\\text{ pF}$，单位增益负反馈（$\\beta = 1$）。估算 $\\text{UGBW}$、为获 $\\text{PM} \\ge 60^\\circ$ 所需的最小 $g_{m2}$ 及消零电阻 $R_z$。",
       "solution": "$\\text{UGBW} \\approx \\frac{1.0\\text{ mS}}{2\\pi \\times 2.0\\text{ pF}} = \\mathbf{79.6\\text{ MHz}}$；令 $f_{p2} \\ge 2.2\\,\\text{UGBW}$ 得 $g_{m2} \\ge 2.2 \\times 1.0\\text{ mS} \\times (10/2) = \\mathbf{11.0\\text{ mS}}$；消零电阻 $R_z = 1/g_{m2} = \\mathbf{90.9\\ \\Omega}$。",
       "remark": "若不加 $R_z$，RHP 零点落在 $875\\text{ MHz}$，仅这一项就在 $79.6\\text{ MHz}$ 交越处白白啃掉约 $5.2^\\circ$ 相位裕度！"
-     }
+     },
+     "derivation": {
+      "title": "为什么米勒电容会偷带一个讨厌的右半平面（RHP）零点，而串联 R_z = 1/g_m2 刚好消灭它？",
+      "steps": [
+       "高频下第一级节点电压 $v_1$ 有两条路通往输出：正常经第二级跨导产生反相电流 $-g_{m2} v_1$，同时经电容 $C_c$ 直接前馈漏过去一股同相电流 $+s C_c v_1$。",
+       "令输出净电流为零（零点定义）：$s C_c v_1 - g_{m2} v_1 = 0 \\implies s_z = +\\frac{g_{m2}}{C_c} > 0$（落在复平面右半边！抬高增益的同时倒扣负相移）。",
+       "串联电阻 $R_z$ 后前馈支路重算平衡，零点变为 $s_z = \\frac{1}{C_c(1/g_{m2} - R_z)}$：只要令 $R_z = 1/g_{m2}$，分母归零把零点轰向无穷远（若取 $R_z > 1/g_{m2}$ 甚至翻身变成救命的左半平面正相移零点！）。"
+      ],
+      "check": "量纲与极限自检：$1/g_{m2}$ 单位恰为欧姆（如 $g_{m2}=10\\text{ mS} \\implies R_z=100\\ \\Omega$）；当 $R_z \\to 0$ 时退回原始右半平面零点 $+g_{m2}/C_c$。"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v1_11-feedback-loop.svg",
+       "caption": "图 1：负反馈闭环框图、STB 环路断点位置与波特图相位裕度（PM）几何定义。"
+      },
+      {
+       "src": "book/figs/fig_v1_12-miller-split.svg",
+       "caption": "图 2：两级运放跨接米勒电容 C_c 实现极点反向分裂及消零电阻 R_z 消除 RHP 零点。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -2702,7 +3204,7 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "gm/Id 设计方法学与器件定尺",
    "title_en": "The gm/Id Design Methodology",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
    "book_anchor": {
     "volume": "卷一 模拟基础（草稿）",
@@ -2744,7 +3246,11 @@ const SILICONPATH_LESSONS = {
        "src": "book/figs/fig_v1_6-gmid-tradeoff.svg",
        "caption": "图 1 · gm/Id 权衡趋势：往右更省电更高增益，往左更快面积更小（教学趋势示意）"
       }
-     ]
+     ],
+     "obstacle": {
+      "q": "到了 28 nm / 7 nm 短沟道工艺，课本里的平方律公式全算不准了，工程师难道靠在仿真器里瞎猜 $W$ 和 $L$ 凑指标吗？",
+      "a": "绝不瞎猜！工业界把对单个晶体管的仿真扫描提前存成以**跨导效率 $g_m/I_D$（每投 1 毫安电流能换回多少毫西门子跨导，单位 $\\text{V}^{-1}$）**为横轴的无量纲通用查表曲线——不管沟长和电流怎么缩放，同一 $g_m/I_D$ 严格对应同一个反型工作区（$20\\ \\text{V}^{-1}$ 弱反型省电高增益、$10\\ \\text{V}^{-1}$ 强反型高速抗失配），查表三步就能一次定准 $W$ 和 $I_D$！"
+     }
     },
     {
      "kind": "section",
@@ -2757,6 +3263,15 @@ const SILICONPATH_LESSONS = {
       "problem": "保持输入折算热噪声 $v_{n,\\text{in}} = 2.35\\text{ nV}/\\sqrt{\\text{Hz}}$（即固定 $g_m = 2.00\\text{ mS}$），比较 $g_m/I_D = 10$ 与 $18\\ \\text{V}^{-1}$ 下的偏置电流与功耗节省比例。",
       "solution": "$10\\ \\text{V}^{-1}$ 时 $I_D = 2.00 / 10 = \\mathbf{200.0\\ \\mu\\text{A}}$（$240\\ \\mu\\text{W}$）；$18\\ \\text{V}^{-1}$ 时 $I_D = 2.00 / 18 = \\mathbf{111.1\\ \\mu\\text{A}}$（$133.3\\ \\mu\\text{W}$）。静态功耗骤降 **44.4%**！",
       "remark": "代价是 $I_D/W$ 下降导致 $W$ 和栅电容 $C_{\\text{gg}}$ 明显变大、$f_T$ 下降。真实工程必须核查是否拖累非主极点！"
+     },
+     "derivation": {
+      "title": "四步 gm/Id 查表定尺流水线（告别失效的 μ·Cox 手算常数）",
+      "steps": [
+       "第 1 步（由带宽/噪声定 $g_m$）：例如折叠 OTA 驱动 $C_L$ 要达目标 $\\text{UGBW}$，直接锁死 $g_m = 2\\pi\\,\\text{UGBW}\\cdot C_L$。",
+       "第 2 步（选工作区定 $g_m/I_D$ 算电流）：权衡增益 $g_m r_o$ 与速度 $f_T$ 选定甜点（如中反型 $g_m/I_D = 15\\ \\text{V}^{-1}$），立刻解出所需偏置电流 $I_D = \\frac{g_m}{(g_m/I_D)}$！",
+       "第 3 步（查电流密度 $J_D = I_D/W$ 定管宽）：从该沟长 $L$ 查表读出对应电流密度 $I_D/W$，一除即得精确晶体管总宽度 $W = \\frac{I_D}{(I_D/W)}$！"
+      ],
+      "check": "边界自检：热力学极限限制任何室温硅基 MOSFET 跨导效率不可能超过双极型管斜率 $q/(kT) \\approx 38.7\\ \\text{V}^{-1}$（实际弱反型天花板约 $25\\sim 28\\ \\text{V}^{-1}$）。"
      }
     },
     {
@@ -2831,7 +3346,7 @@ const SILICONPATH_LESSONS = {
    "stage": 0,
    "title_zh": "模拟集成电路全景与设计方法",
    "title_en": "Analog IC Landscape and Design Methodology",
-   "reading_minutes": 8,
+   "reading_minutes": 13,
    "status": "draft",
    "book_anchor": {
     "volume": "卷一 模拟基础（草稿）",
@@ -2867,7 +3382,11 @@ const SILICONPATH_LESSONS = {
      "body": [
       "一颗 MEMS 麦克风在安静房间里的输出只有约 $1\\text{ mV}$，无线天线接到的远端射频电压甚至只有几十微伏；可 ADC 满摆幅却是 $1\\text{ V}$。如果直接量化，微弱信号连半格刻度都掀不动，立刻淹没在底噪里。",
       "模拟集成电路的核心使命，就是在**增益、带宽、噪声、线性度、摆幅裕量与静态功耗**六大指标之间做出最合理的物理折中，让微弱连续信号被干净地放大、偏置和传递。"
-     ]
+     ],
+     "obstacle": {
+      "q": "为什么不能跳过模拟电路，直接把麦克风或天线的微弱电压接进数字芯片引脚？",
+      "a": "数字逻辑门的翻转门槛高达几百毫伏，而麦克风/天线信号只有几十微伏到一毫伏——直接送进去连一个 0 和 1 都掀不动，还会被电源纹波和量化台阶彻底淹没。模拟前端就是替数字大脑把微弱物理信号干净放大、滤除干扰并配好稳压基准的“感官放大镜”。"
+     }
     },
     {
      "kind": "section",
@@ -2884,7 +3403,22 @@ const SILICONPATH_LESSONS = {
       "problem": "约定教学长沟道参考工艺：$V_{\\text{DD}} = 1.2\\text{ V}, V_{\\text{th}} = 0.40\\text{ V}, \\mu_n C_{\\text{ox}} = 200\\ \\mu\\text{A/V}^2, \\lambda = 0.10\\ \\text{V}^{-1}$（$L = 0.25\\ \\mu\\text{m}, T = 300\\text{ K}$）。某 NMOS 偏置在 $I_D = 200\\ \\mu\\text{A}, V_{\\text{ov}} = 0.20\\text{ V}$，求其功耗与本征增益。",
       "solution": "静态功耗 $P = V_{\\text{DD}} I_D = 1.2 \\times 200\\ \\mu\\text{A} = 240\\ \\mu\\text{W}$；$g_m = 2 I_D / V_{\\text{ov}} = 2.00\\text{ mS}$，$r_o = 1 / (\\lambda I_D) = 50.0\\text{ k}\\Omega$，故本征增益 $g_m r_o = 100$（$40.0\\text{ dB}$）。",
       "remark": "记住这组数字：它相当于模拟设计里的“1 米尺子”。后面我们看的所有放大器、电流镜和噪声预算，都站在这一量级锚点上横向对比。"
-     }
+     },
+     "derivation": {
+      "title": "单管本征增益天花板是怎么由跨导与输出电阻拼出来的？",
+      "steps": [
+       "把饱和区 MOS 管在偏置点局部拉直：栅极每动 $\\Delta v_{gs}$，漏极就多抽电流 $i_d = g_m v_{gs}$（跨导 $g_m = 2I_D/V_{\\text{ov}}$）。",
+       "假如漏极接的是理想无穷大恒流源负载，这股电流无处可去，只能全部流过管子自己的沟道有限内阻 $r_o \\approx 1/(\\lambda I_D)$。",
+       "两者相乘即得单管所能挤出的理论极限电压放大倍数：$|A_{v,\\max}| = g_m r_o \\approx \\frac{2I_D}{V_{\\text{ov}}}\\cdot\\frac{1}{\\lambda I_D} = \\frac{2}{\\lambda V_{\\text{ov}}}$（偏置电流 $I_D$ 约消！）。"
+      ],
+      "check": "当过驱动 $V_{\\text{ov}}$ 压小或沟长 $L$ 加长（$\\lambda$ 减小）时本征增益上升，但管子寄生电容变大、速度变慢——这就是六角折中的第一对跷跷板。"
+     },
+     "figures": [
+      {
+       "src": "site/figs/ana_hexagon_map.svg",
+       "caption": "图：模拟集成电路六角形指标相互约束与真实前端信号链角色分工。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -2962,9 +3496,14 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "模拟版图匹配、寄生与 PVT 签核",
    "title_en": "Analog Layout Matching, Parasitics, and PVT Sign-Off",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "第 5 章 模拟版图匹配、寄生提取与全角 PVT 签核",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 37
+   },
    "micro_ids": [
     "foundations.device-mismatch",
     "foundations.pvt-variation",
@@ -2994,7 +3533,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. TT 27 °C 仿真很完美，为什么流片回来还是挂了一半？",
      "body": [
       "原理图生活在零电阻走线、绝对均匀温度的童话世界里；真实硅片则充满了掺杂梯度、刻蚀边缘应力、金属寄生电阻电容和 $-40^\\circ\\text{C} \\sim +125^\\circ\\text{C}$ 的温差。**模拟版图匹配与 PVT 签核**是把“实验室偶然跑通”变成“百万颗芯片量产合格”的最后一道铁门！"
-     ]
+     ],
+     "obstacle": {
+      "q": "我已经辛辛苦苦跑完了全部 45 个极端 PVT 工艺角仿真，为什么测运放失调还是 0 μV，非得再跑 200 次蒙特卡洛（Monte Carlo）不可？",
+      "a": "因为 **PVT 全局角假设整块芯片同甘共苦**：在 SS 慢角里左管和右管一起变慢完全相同的幅度，两管依然是 $100\\%$ 克隆双胞胎，永远测不出失调！只有**局部随机失配蒙特卡洛（Mismatch MC）**才会按 Pelgrom 定律给相邻每根管子独立掷骰子扰动 $\\Delta V_{\\text{th}}$，抓出真实的芯片内失调分布 $\\sigma$ 与量产良率 $C_{pk}$！"
+     }
     },
     {
      "kind": "section",
@@ -3009,6 +3552,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "book/figs/fig_v1_10-pelgrom.svg",
        "caption": "图 1 · Pelgrom 失配定律：σ(ΔV_th) 随 1/√(W·L) 缩放（与卷一第 2 章同源）"
+      },
+      {
+       "src": "book/figs/fig_v1_16-common-centroid-pvt.svg",
+       "caption": "图：共质心（ABBA）阵列、两端陪跑哑元与保护环版图，以及 PVT 全局角 + 蒙特卡洛 Cpk 签核。"
       }
      ],
      "worked_example": {
@@ -3016,6 +3563,15 @@ const SILICONPATH_LESSONS = {
       "problem": "差分输入对单管 $\\sigma(V_{\\text{th}}) = 2.26\\text{ mV}$，产品规范要求输入失调 $|V_{\\text{os}}| \\le 10\\text{ mV}$ 且 $C_{pk} \\ge 1.33$。当前设计是否达标？若不达标，面积需扩大几倍？",
       "solution": "差分对失调标准差 $\\sigma(V_{\\text{os}}) = \\sqrt{2}\\times 2.26 = \\mathbf{3.20\\text{ mV}}$。当前 $C_{pk} = 10 / (3 \\times 3.20) = \\mathbf{1.04 < 1.33}$（**不达标**！）。为达 $C_{pk} \\ge 1.33$，需 $\\sigma(V_{\\text{os}}) \\le 10 / (3\\times 1.33) = 2.51\\text{ mV}$，故栅极面积 $W L$ 至少需扩大 $(3.20 / 2.51)^2 \\approx \\mathbf{1.63\\text{ 倍}}$！",
       "remark": "若面积受限无法再扩大，就只能引入失调校准 DAC 或斩波稳定（Chopper）电路。"
+     },
+     "derivation": {
+      "title": "为什么把版图从 AABB 改成共质心 ABBA，任意线性温度/应力梯度失调都能 100% 归零？",
+      "steps": [
+       "设四只等距排开的单位管坐标为 $x \\in \\{-1.5d, -0.5d, +0.5d, +1.5d\\}$，硅片存在线性阈值斜坡 $V_{\\text{th}}(x) = V_0 + g\\cdot x$。",
+       "若按 `A1 B1 B2 A2`（ABBA）对称摆放：A 组取最外两颗，平均质心坐标 $\\bar{x}_A = \\frac{-1.5d + 1.5d}{2} = 0$；B 组取正中两颗，平均质心坐标 $\\bar{x}_B = \\frac{-0.5d + 0.5d}{2} = 0$。",
+       "两组平均阈值之差 $\\Delta V_{\\text{os}} = g(\\bar{x}_A - \\bar{x}_B) = g(0 - 0) \\equiv 0$！线性梯度斜率 $g$ 再大也被几何对称性彻底抵消（再在两端补齐 Dummy 管消除边缘刻蚀与 STI 应力不对称）。"
+      ],
+      "check": "量产门线自检：过程能力指数 $C_{pk} = \\min(\\text{USL}-\\mu, \\mu-\\text{LSL})/(3\\sigma) \\ge 1.33$ 对应规格线留足 $\\pm 4\\sigma$ 安全垫（良率 $>99.99\\%$）。"
      }
     },
     {
@@ -3092,9 +3648,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "低压差线性稳压器与 PSRR",
    "title_en": "Low-Dropout Regulators and PSRR",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "4.3 低压差线性稳压器（LDO）：移动的双极点与中频 PSRR 谷底",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 33
+   },
    "micro_ids": [
     "foundations.supply-noise-coupling",
     "foundations.negative-feedback-loop",
@@ -3124,7 +3685,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 开关电源省电却太吵，LDO 如何当 PLL 的“静音保镖”？",
      "body": [
       "Buck 开关电源效率高，但几十毫伏的开关纹波直接灌给 VCO 就会变成刺耳的杂散边带。**低压差线性稳压器（LDO）**像一只受负反馈高速调节的可变电阻：误差放大器盯紧 $V_{\\text{OUT}}$ 与带隙基准 $V_{\\text{ref}}$ 的差值，实时调节 PMOS 功率管栅压，把电源纹波和负载电流突变都悄悄吞掉。"
-     ]
+     ],
+     "obstacle": {
+      "q": "为什么一颗 LDO 数据手册封面上写着“PSRR 高达 70 dB”，接在 2 MHz 开关电源后面却连 15 dB 纹波都挡不住？",
+      "a": "封面上写的 70 dB 只是**直流和极低频**下误差放大器靠高环路增益硬顶出来的成绩！到了 $1\\sim 10\\text{ MHz}$ 中频段，误差放大器带宽早已耗尽（环路增益跌破 1，主动抑制能力归零），而输出去耦电容的容抗（加封装寄生电感）还没小到能把纹波短路接地——正好掉进图右最脆弱的**中频 PSRR 死亡谷底**！"
+     }
     },
     {
      "kind": "section",
@@ -3140,7 +3705,22 @@ const SILICONPATH_LESSONS = {
       "problem": "$V_{\\text{IN}} = 1.2\\text{ V}, V_{\\text{OUT}} = 1.0\\text{ V}, I_{\\text{load}} = 10\\text{ mA}, I_Q = 100\\ \\mu\\text{A}, V_{\\text{ref}} = 0.60\\text{ V}$。求反馈电阻比 $R_1/R_2$、功率效率、以及 $V_{\\text{DO}} \\le 150\\text{ mV}$ 所需的功率管导通电阻上限。",
       "solution": "$R_1/R_2 = 1.0/0.60 - 1 = \\mathbf{0.667}$；效率 $\\eta = (1.0 \\times 10)/(1.2 \\times 10.1) = \\mathbf{82.5\\%}$（发热 $2.12\\text{ mW}$）；$R_{\\text{on,pass}} \\le 0.15\\text{ V} / 10\\text{ mA} = \\mathbf{15\\ \\Omega}$。",
       "remark": "为了把 $R_{\\text{on}}$ 做到 $15\\ \\Omega$，PMOS 功率管必须画得很宽，其巨大的栅电容 $C_{\\text{gg}}$ 往往成为误差放大器输出端棘手的次极点。"
-     }
+     },
+     "derivation": {
+      "title": "负载电流突发跳变 ΔI 时，LDO 输出瞬间跌落 ΔV_droop 到底由谁决定？",
+      "steps": [
+       "当数字核或射频功放在 $0.1\\text{ ns}$ 内突然猛抽电流 $\\Delta I_{\\text{load}}$ 时，带宽为 $f_u$ 的误差放大器存在反应死区时间 $t_{\\text{resp}} \\approx \\frac{1}{2\\pi f_u}$。",
+       "在环路来得及拉低大尺寸 PMOS 功率管栅极之前，功率管维持原电流不动，新增电荷缺口 $\\Delta Q \\approx \\Delta I_{\\text{load}} \\cdot t_{\\text{resp}}$ 只能 $100\\%$ 靠输出去耦电容 $C_L$ 割肉放电硬扛。",
+       "由电容定义立得瞬态电压深坑：$\\Delta V_{\\text{droop}} \\approx \\frac{\\Delta I_{\\text{load}}}{2\\pi f_u C_L} + \\Delta I_{\\text{load}} R_{\\text{ESR}}$。"
+      ],
+      "check": "量级锚定：片上无片外大电容（Capless）LDO 的 $C_L$ 仅百皮法级，若不把局域环路带宽推上数十至上百 MHz（或加动态快速下拉支路），$20\\text{ mA}$ 阶跃就能瞬间把电源抽塌！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v1_15-ldo-loop-psrr.svg",
+       "caption": "图：LDO 随负载剧烈游移的双极点结构与低/中/高频三段式电源抑制比（PSRR）曲线。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -3214,7 +3794,7 @@ const SILICONPATH_LESSONS = {
    "stage": 1,
    "title_zh": "MOS 器件物理与工作区直觉",
    "title_en": "MOS Device Physics and Operating Regions",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
    "book_anchor": {
     "volume": "卷一 模拟基础（草稿）",
@@ -3264,7 +3844,11 @@ const SILICONPATH_LESSONS = {
        "src": "book/figs/fig_v1_1-mos-iv.svg",
        "caption": "图 1 · NMOS 输出特性曲线（教学长沟道模型）：抛物线 V_DS = V_ov 分隔线性区与饱和区"
       }
-     ]
+     ],
+     "obstacle": {
+      "q": "小信号等效电路里，为什么明明挂着 1.2 V 的直流电源 $V_{\\text{DD}}$，画小信号图时却直接把 $V_{\\text{DD}}$ 画成“接地”？",
+      "a": "小信号图只关心**相对于静态偏置点的微小变化量 $\\Delta v$**！理想直流电源无论电流怎么变，它的电压恒定死锁在 $1.200\\text{ V}$，变化量 $\\Delta V_{\\text{DD}} \\equiv 0\\text{ V}$。在小信号眼里，“电压变化恒为零的点”就叫做**交流地（AC Ground）**！"
+     }
     },
     {
      "kind": "section",
@@ -3278,6 +3862,15 @@ const SILICONPATH_LESSONS = {
       "problem": "教学工艺（$\\mu_n C_{\\text{ox}} = 200\\ \\mu\\text{A/V}^2, V_{\\text{th}} = 0.40\\text{ V}, \\lambda = 0.10\\ \\text{V}^{-1}$，$L = 0.25\\ \\mu\\text{m}$）下，偏置 $I_D = 200\\ \\mu\\text{A}, V_{\\text{ov}} = 0.20\\text{ V}$。求 $W/L, g_m, r_o$ 与 $g_m r_o$。",
       "solution": "$W/L = 2 I_D / (\\mu_n C_{\\text{ox}} V_{\\text{ov}}^2) = 400 / (200 \\times 0.04) = \\mathbf{50}$（$W = 12.5\\ \\mu\\text{m}$）；$g_m = 2\\times 200/0.20 = \\mathbf{2.00\\text{ mS}}$；$r_o = 1/(0.10 \\times 200\\ \\mu\\text{A}) = \\mathbf{50.0\\text{ k}\\Omega}$；$g_m r_o = \\mathbf{100}$（$40.0\\text{ dB}$）。",
       "remark": "若保持 $W/L$ 不变把 $I_D$ 翻倍，$g_m$ 只涨 $\\sqrt{2}$ 倍而 $r_o$ 缩水一半，单管本征增益反而下降到 $70.7$！"
+     },
+     "derivation": {
+      "title": "从平方律电流公式一步步求导推出跨导 gm 的三种等价写法",
+      "steps": [
+       "写出饱和区直流方程：$I_D = \\frac{1}{2}\\mu_n C_{\\text{ox}}\\frac{W}{L}(V_{\\text{GS}} - V_{\\text{th}})^2 = \\frac{1}{2}\\beta V_{\\text{ov}}^2$。",
+       "对 $V_{\\text{GS}}$ 求一阶偏导得写法一：$g_m \\equiv \\frac{\\partial I_D}{\\partial V_{\\text{GS}}} = \\mu_n C_{\\text{ox}}\\frac{W}{L} V_{\\text{ov}}$（固定过驱动调尺寸时最好用）。",
+       "把 $V_{\\text{ov}}$ 或 $\\beta$ 代换进 $I_D$，立即得到写法二 $g_m = \\frac{2I_D}{V_{\\text{ov}}}$（算跨导效率 $g_m/I_D$ 最快）与写法三 $g_m = \\sqrt{2\\mu_n C_{\\text{ox}}\\frac{W}{L}I_D}$（固定电流改宽长比时看趋势最准）。"
+      ],
+      "check": "量纲自检：电流 $\\text{A}$ 除以电压 $\\text{V}$ 等于电导单位西门子 $\\text{S}$（毫安除以伏特即 $\\text{mS}$，倒数 $1/g_m$ 就是欧姆量级阻抗，如 $2\\text{ mS} \\leftrightarrow 500\\ \\Omega$）。"
      }
     },
     {
@@ -3349,7 +3942,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "模拟电路噪声分析与输入折算",
    "title_en": "Noise Analysis and Input-Referred Noise",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
    "book_anchor": {
     "volume": "卷一 模拟基础（草稿）",
@@ -3386,7 +3979,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 为什么不能只看“输出噪声有多大”？",
      "body": [
       "一台放大 100 倍的优秀放大器，输出噪声看起来肯定比一台增益只有 1 倍的垃圾放大器更大！要想和微弱输入信号放在同一把尺子上公平比拼信噪比，必须把输出噪声除以增益平方再折算回输入端，得到**输入折算噪声 $v_{n,\\text{in}}$**。"
-     ]
+     ],
+     "obstacle": {
+      "q": "噪声明明发生在放大器内部的沟道和负载管里，为什么工程师非要把它除回输入端变成“输入等效噪声（Input-Referred Noise）”？",
+      "a": "如果只看输出端噪声：一个断了线的死放大器（增益 $=0$）输出噪声几乎为零，难道它比增益 100 倍的好放大器更优秀吗？当然不是！只有把输出总噪声除以放大倍数折回输入门口，才能直接跟门口微伏级的真实传感器信号同台比大小，一眼看出信噪比还剩多少！"
+     }
     },
     {
      "kind": "section",
@@ -3409,6 +4006,15 @@ const SILICONPATH_LESSONS = {
       "problem": "在 $T = 300\\text{ K}, \\gamma = 2/3, g_{m1} = 2.00\\text{ mS}$ 下：(a) 忽略负载求 $v_{n,\\text{in}}$ 与 1 MHz 平坦带宽内的 RMS 噪声；(b) 若有源负载 $g_{m2} = g_{m1}$，输入噪声电压变为多少？",
       "solution": "(a) $v_{n,\\text{in}} = \\sqrt{4 k T \\gamma / g_{m1}} = \\mathbf{2.35\\text{ nV}/\\sqrt{\\text{Hz}}}$，1 MHz 内 $v_{n,\\text{rms}} = 2.35\\text{ nV} \\times \\sqrt{10^6} = \\mathbf{2.35\\ \\mu\\text{V}_{\\text{rms}}}$（堪比 $333\\ \\Omega$ 电阻热噪声！）。(b) 噪声功率翻倍（+3 dB），电压乘 $\\sqrt{2}$ 升至 $\\mathbf{3.33\\text{ nV}/\\sqrt{\\text{Hz}}}$。",
       "remark": "切记独立噪声源必须按**功率（平方）相加**再开方，绝不能直接把 nV 数值线性相加。"
+     },
+     "derivation": {
+      "title": "有源负载放大器中，为什么放大管跨导要大、而负载电流源管跨导反而要小？",
+      "steps": [
+       "汇总输出端两路独立不相关热噪声电流方差：输入管贡献 $4kT\\gamma g_{m,\\text{in}}$，有源负载管贡献 $4kT\\gamma g_{m,\\text{load}}$，功率相加为 $S_{i,\\text{out}} = 4kT\\gamma(g_{m,\\text{in}} + g_{m,\\text{load}})$。",
+       "折算回输入端栅极电压噪声功率谱密度，需除以输入跨导平方 $g_{m,\\text{in}}^2$：",
+       "$$S_{v,\\text{in}} = \\frac{S_{i,\\text{out}}}{g_{m,\\text{in}}^2} = \\frac{4kT\\gamma}{g_{m,\\text{in}}}\\left(1 + \\frac{g_{m,\\text{load}}}{g_{m,\\text{in}}}\\right)$$"
+      ],
+      "check": "趋势自检：输入管 $g_{m,\\text{in}}$ 在分母（越大越安静！）；负载电流源 $g_{m,\\text{load}}$ 在括号分子（应当压低 $g_{m,\\text{load}}/I_D$ 即取大过驱动、长沟道，让负载管别添乱！）。"
      }
     },
     {
@@ -3479,9 +4085,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "跨导运放与两级米勒运放",
    "title_en": "Operational Transconductance Amplifiers and Two-Stage Op-Amps",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "3.3 OTA 与运算放大器：单级折叠 vs 两级米勒怎么选？",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 28
+   },
    "micro_ids": [
     "foundations.differential-pair-gain",
     "foundations.ideal-opamp-integrator",
@@ -3510,7 +4121,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. OTA 和 Op-Amp 到底差在哪儿？",
      "body": [
       "**OTA（跨导运算放大器）**输出阻抗极高，本质是压控电流源（$i_{\\text{out}} = G_m v_{\\text{in}}$），专门用来驱动片上电容负载（如开关电容滤波器、PLL 电荷泵周边）；典型 **Op-Amp（两级米勒运放）** 在高增益差分输入级后再接一级大摆幅共源输出级（甚至 AB 类缓冲），同时拿下 $>70\\text{ dB}$ 直流增益和接近轨到轨的输出摆幅！"
-     ]
+     ],
+     "obstacle": {
+      "q": "同样接上大电容负载 $C_L$，为什么单级折叠式 OTA 负载电容越大越稳定，而两级米勒运放负载电容越大越容易自激振荡？",
+      "a": "看 $C_L$ 坐在主极点还是次极点上！单级折叠式 OTA 全场只有输出端一个高阻节点，$C_L$ 自己就是主补偿电容（$C_L$ 越大，$\\text{UGBW}=g_{m1}/(2\\pi C_L)$ 越往低频缩，离内部极点越远越稳！）；而两级米勒运放的 $\\text{UGBW}=g_{m1}/(2\\pi C_c)$ 被 $C_c$ 钉死不动，$C_L$ 坐在次极点 $f_{p2}=g_{m2}/(2\\pi C_L)$ 分母里——$C_L$ 越大次极点越往回撞向交越频率，直接吞光相位裕度！"
+     }
     },
     {
      "kind": "section",
@@ -3525,7 +4140,22 @@ const SILICONPATH_LESSONS = {
       "problem": "两级米勒运放第一级尾电流 $I_{\\text{SS1}} = 100\\ \\mu\\text{A}$，补偿电容 $C_c = 2.0\\text{ pF}$，负载电容 $C_L = 10.0\\text{ pF}$。求理论压摆率 $\\text{SR}$ 以及不发生内部限流所需的最小第二级电流 $I_{D6}$。",
       "solution": "$\\text{SR} = \\frac{I_{\\text{SS1}}}{C_c} = \\frac{100\\ \\mu\\text{A}}{2.0\\text{ pF}} = \\mathbf{50\\text{ V/}\\mu\\text{s}}$；第二级在满压摆时必须同时充放电 $C_c + C_L = 12.0\\text{ pF}$，故 $I_{D6} \\ge 50\\text{ V/}\\mu\\text{s} \\times 12.0\\text{ pF} = \\mathbf{600\\ \\mu\\text{A}}$！",
       "remark": "看这笔功耗账：第一级只花了 100 μA，第二级却要烧掉 **600 μA（6 倍！）** 才不会拖慢建立且把次极点推远——这就是工业界在高速 ADC 里偏爱折叠 Cascode 或 AB 类输出级的原因。"
-     }
+     },
+     "derivation": {
+      "title": "全差分运放为什么少了共模反馈（CMFB）一上电必撞轨死机？",
+      "steps": [
+       "全差分输出节点上下分别由高阻 PMOS 恒流源 $I_P$ 与 NMOS 恒流支路 $I_N$ 对顶，外部主反馈只认差值 $(V_{\\text{out}+}-V_{\\text{out}-})$，对平均值 $V_{\\text{cm}}$ 完全失明。",
+       "工艺上哪怕只有 $0.5\\%$ 微小电流失配（例如 $\\Delta I = 0.5\\ \\mu\\text{A}$），也只能流过输出节点数兆欧姆的高阻抗 $R_{\\text{out}} = 2\\text{ M}\\Omega$。",
+       "欧姆定律算出共模漂移 $\\Delta V_{\\text{cm}} = \\Delta I \\cdot R_{\\text{out}} = +1.0\\text{ V}$，瞬间把两路输出同时顶死在 $1.2\\text{ V}$ 电源天花板上！必须加独立 CMFB 环路实时采样共模水位并闭环调平上下电流（且 CMFB 自身也须满足 $\\text{PM}\\ge 60^\\circ$）。"
+      ],
+      "check": "选型口诀：纯片上小电容高速采样选折叠式 Cascode；$1.0\\text{ V}$ 低压要大输出摆幅（$V_{\\text{DD}}-2V_{\\text{ov}}$）或推阻容负载选两级米勒运放。"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v1_13-folded-vs-twostage.svg",
+       "caption": "图：单级折叠式共源共栅（Folded-Cascode）OTA 与两级米勒运放拓扑及低压摆幅对比。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -3642,7 +4272,11 @@ const SILICONPATH_LESSONS = {
        "src": "book/figs/fig_v1_2-cs-loadline.svg",
        "caption": "图 1 · 共源放大器电路与电阻 / 有源负载线对比（静态点 Q = 0.6 V, 0.2 mA）"
       }
-     ]
+     ],
+     "obstacle": {
+      "q": "共源放大器为什么不能直接把漏极负载电阻 $R_D$ 换成 100 kΩ 来拿超高增益？",
+      "a": "因为电阻同时挡住了直流偏置电流！$200\\ \\mu\\text{A}$ 直流流过 $100\\text{ k}\\Omega$ 要吃掉整整 $20\\text{ V}$ 直流压降，在 $1.2\\text{ V}$ 供电下直接把底部放大管挤死在深线性区。改用有源 PMOS 电流源做负载，直流只占 $0.2\\text{ V}$ 过驱动，交流却呈现几十千欧到兆欧级动态高阻！"
+     }
     },
     {
      "kind": "section",
@@ -3662,6 +4296,15 @@ const SILICONPATH_LESSONS = {
       "problem": "同参数参考管（$g_m = 2.00\\text{ mS}, r_o = 50.0\\text{ k}\\Omega$）：(a) 求套筒 Cascode 配匹配 PMOS 负载的增益；(b) 若改搭 NMOS 源极跟随器（体效应比 $\\chi = 0.20$），求空载增益与输出电阻。",
       "solution": "(a) $R_{\\text{out,cas}} = 50\\text{k} + 50\\text{k} + 2\\text{m}\\times(50\\text{k})^2 = 5.10\\text{ M}\\Omega$，并联后 $2.55\\text{ M}\\Omega$，$|A_v| = 2\\text{m} \\times 2.55\\text{M} = \\mathbf{5100}$（$\\mathbf{74.2\\text{ dB}}$）。(b) 空载 $A_{v,\\text{nl}} = 1/(1+0.20) = \\mathbf{0.833}$，$R_{\\text{out,sf}} = 1/(2.40\\text{m} + 0.02\\text{m}) = \\mathbf{413.2\\ \\Omega}$。",
       "remark": "记住一个工程反直觉：即使空载，共享 P 衬底里的 NMOS 源随器也到不了增益 $1.00$，因为它自带体效应电阻分压！"
+     },
+     "derivation": {
+      "title": "共源共栅（Cascode）为什么能把输出阻抗暴增 gm·ro 倍？",
+      "steps": [
+       "在输出端往上施加测试电压 $v_{\\text{test}}$、测流入测试电流 $i_{\\text{test}}$（底部管 $M_1$ 栅极静默，简化为接地电阻 $r_{o1}$）。",
+       "全部测试电流必须穿过底部 $r_{o1}$，故中间屏蔽节点电位被垫高为 $v_x = i_{\\text{test}} r_{o1}$，导致上方共栅管 $M_2$ 的栅源小信号压差变为 $v_{gs2} = 0 - v_x = -i_{\\text{test}} r_{o1}$。",
+       "对 $M_2$ 列欧姆定律：$i_{\\text{test}} = g_{m2} v_{gs2} + \\frac{v_{\\text{test}} - v_x}{r_{o2}}$，移项合并立得 $R_{\\text{out}} = \\frac{v_{\\text{test}}}{i_{\\text{test}}} = r_{o1} + r_{o2} + g_{m2} r_{o2} r_{o1} \\approx (g_{m2} r_{o2}) r_{o1}$！"
+      ],
+      "check": "极限自检：若去掉 $M_2$ 的跨导放大作用（令 $g_{m2}\\to 0$），公式自动退化为两只电阻简单串联 $r_{o1} + r_{o2}$；正是 $M_2$ 死死护住中间节点电位，才把内阻放大了上百倍。"
      }
     },
     {
@@ -3752,9 +4395,14 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "数模混合（AMS）全芯片协同验证、DFT 与 AI 辅助设计",
    "title_en": "AMS SoC Co-Verification, DFT, and AI-Assisted Design",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "3.3 数模混合 SoC 顶层协同验证：实数建模（RNM）与五卷知识闭环",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 16
+   },
    "micro_ids": [
     "foundations.fixed-point-arithmetic"
    ],
@@ -3781,7 +4429,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 五卷终章：把模拟、PLL、ADC、RF 与数字拧成一颗能出货的真芯片！",
      "body": [
       "只用晶体管级 SPICE 仿真整颗带 CPU、PLL、ADC、SerDes 的芯片，跑完一次上电启动可能要到你退休。走完 **SiliconPath 五卷闭环**的最后一步，是用**分层协同验证**（SV-RNM 加速全芯片 + SPICE/DSPF 锁死模拟签核）、**DFT 良率测试**（压低漏检 DPM）以及**机器可校验的知识/AI 工作流**把指标一路闭环到量产芯片！"
-     ]
+     ],
+     "obstacle": {
+      "q": "模拟团队的 PLL/ADC 跑 SPICE 拿了满分，数字团队的控制核跑 Verilog 仿真也 100% 通过，为什么拼成一颗 SoC 流片回来一通电却直接变砖头？",
+      "a": "工业界超过一半的流片惨案都死在**数模交界那堵没人管的“三不管围墙”上**！数字仿真里把模拟模块当成空盒子（Stub），模拟仿真里拿理想直流电压源喂控制字——结果没人发现**模拟画的电容阵列码字 `0000` 是最高频、数字写的校准状态机却以为 `1111` 是最高频（极性反接）**，或者休眠信号 `pd_n` 低有效接反成高有效、模拟掉电悬空脚没加隔离钳位烧穿数字门！"
+     }
     },
     {
      "kind": "section",
@@ -3796,7 +4448,22 @@ const SILICONPATH_LESSONS = {
       "problem": "(a) 典型混合信号上电 $20\\ \\mu\\text{s}$：SPICE 需 $36\\text{ h}$ vs SV-RNM 需 $18\\text{ s}$，求加速比；(b) 制造良率 $Y = 0.85$，对比故障覆盖率 $\\text{FC} = 95.0\\%$ 与 $99.2\\%$ 时的出厂缺陷率 DPM（模型估算）。",
       "solution": "(a) $36\\times 3600 / 18 = \\mathbf{7,200\\times}$；(b) $\\text{FC}=95\\%$：$\\text{DL} = 1 - 0.85^{0.05} = 0.00809 \\to \\mathbf{8,092\\text{ DPM}}$（每千颗漏 8 颗坏片）；升至 $\\text{FC}=99.2\\%$：$\\text{DL} = 1 - 0.85^{0.008} = 0.00130 \\to \\mathbf{1,299\\text{ DPM}}$（**漏检暴降 $6.2\\times$**）。",
       "remark": "记住这正是 SiliconPath 的工程哲学：**概念图谱可校验 + 行为模型快迭代 + 原生仿真严签核 + 隐私与回归 CI 自动守门**！"
-     }
+     },
+     "derivation": {
+      "title": "实数行为级建模（RNM / SV-real）是如何把“算几年”的全芯片混合仿真压缩到“几分钟”的？",
+      "steps": [
+       "传统晶体管级 SPICE 每皮秒都要对全电路解庞大基尔霍夫非线性微分方程矩阵，跑 $1\\text{ ms}$ 芯片完整上电校准序列根本跑不动。",
+       "**实数建模（RNM）**在数字事件驱动仿真器里直接传递双精度实数浮点电压/电流/频率值（如 `real vref = 1.205; real fout = f0 + Kv * vctrl;`），只在输入事件变化或采样时钟沿才触发代数更新，完全免去连续矩阵求解！",
+       "仿真速度比 SPICE 暴增 **$1000\\sim 10000$ 倍**，可在几分钟内完整跑通“上电斜坡 $\\to$ 带隙/LDO 建立 $\\to$ SPI 下发配置 $\\to$ PLL 自动选带锁定 $\\to$ ADC 校准采样 $\\to$ DSP 解调闭环”，把所有极性反接、大小端颠倒、跨电源域漏电移位器与握手死锁在流片前彻底揪光！"
+      ],
+      "check": "模型可信度自检：RNM 行为模型绝不允许拍脑袋手写假参数，必须与晶体管级后仿真数据做**交叉引脚与传递函数自动对账（Model-vs-Schematic Pin & Transfer Equivalence）**！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v5_8-rtl-gds-ams-soc.svg",
+       "caption": "图：数模混合 SoC 顶层实数行为级建模（RNM）协同验证与高频跨界致命接口故障清单。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -3864,9 +4531,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "时钟数据恢复（CDR）、抖动传递与抖动容限",
    "title_en": "Clock and Data Recovery, Jitter Transfer, and Jitter Tolerance",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "3.2 时钟数据恢复（CDR）与 10^{-12} 抖动预算：在没有钟的河流里稳踩浪尖",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 15
+   },
    "micro_ids": [
     "foundations.clock-skew"
    ],
@@ -3893,7 +4565,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 没有单独的时钟线，接收机靠“踩数据鼓点”找回眼图正中心！",
      "body": [
       "高速 SerDes 为了省引脚、避偏斜，只送数据不送时钟。**时钟数据恢复（CDR）**就像一名老练鼓手，盯着数据边沿随时微调本地采样相位，死死踩进张开眼图的正中央——同时跟踪慢漂移，滤掉急躁的高频抖动！"
-     ]
+     ],
+     "obstacle": {
+      "q": "PCIe 和 USB 高速线里只拉了一对传数据的差分线、压根没拉时钟线，接收芯片是怎么在每秒 280 亿次的狂流里精准对齐皮秒级眼图正中心的？",
+      "a": "秘密全在数据自己的**`0 ↔ 1` 跳变过零沿**里！接收端的**时钟数据恢复（CDR）**每拍不仅在眼中心采一次数据，还专门派一个相差半拍的“边沿侦察兵”踩在两拍交界处采样：如果数据刚从 `0` 翻成 `1`，而边沿侦察兵采到的还是 `0`，说明本地时钟**跑早了**；采到了 `1` 说明**跑晚了**！负反馈环路每拍微调相位插值器，就把采样点死死钉在眼图正中央！（这也解释了为什么高速协议必须用扰码或编码**严禁连发一万个不翻转的纯 `0` 或纯 `1`**，否则没了跳变沿 CDR 就彻底瞎眼漂飞了！）"
+     }
     },
     {
      "kind": "section",
@@ -3914,7 +4590,22 @@ const SILICONPATH_LESSONS = {
       "problem": "$25\\text{ Gb/s}$ NRZ（$1\\text{ UI} = 40.0\\text{ ps}$），测得确定性抖动 $\\text{DJ} = 14.0\\text{ ps}$、随机抖动 $\\text{RJ}_{\\text{rms}} = 0.80\\text{ ps}$（积分带注明如 $100\\text{ kHz–}20\\text{ MHz}$）。计算总抖动 TJ 与剩余水平眼宽。",
       "solution": "$\\text{TJ} = 14.0 + 14.06\\times 0.80 = \\mathbf{25.25\\text{ ps}}$（$0.631\\text{ UI}$）；剩余水平眼宽 $= 40.0 - 25.25 = \\mathbf{14.75\\text{ ps}}$（**$0.369\\text{ UI}$**）。",
       "remark": "看这恐怖的 **14.06 倍放大效应**：从 PLL 上哪怕抠出 $0.20\\text{ ps}$ 随机抖动，就能白白赢回 **$2.81\\text{ ps}$（7% UI）**的水平眼图安全余量！"
-     }
+     },
+     "derivation": {
+      "title": "万亿分之一误码率（BER = 10⁻¹²）下的双狄拉克总抖动方程 TJ = DJ + 14.07·σ_RJ",
+      "steps": [
+       "把总时间不确定度拆成有界峰峰值的**确定性抖动 $\\text{DJ}_{\\text{pp}}$**（残余 ISI、占空比失真、周期杂散）与无界高斯分布的**随机热噪声抖动 $\\sigma_{\\text{RJ}}$**（来自发送 PLL 与接收 CDR 热噪声）。",
+       "高斯分布单侧尾部积分小于 $10^{-12}$ 要求留足约 $7.035\\,\\sigma$，左右两侧边沿合起来侵占眼宽的倍数为 $2 \\times 7.035 = \\mathbf{14.07\\,\\sigma_{\\text{RJ}}}$！",
+       "因此 $1\\,\\text{UI}$ 眼宽铁律为：$\\text{TJ}(10^{-12}) = \\text{DJ}_{\\text{pp}} + 14.07\\,\\sigma_{\\text{RJ}} \\le 1\\,\\text{UI} - t_{\\text{setup+hold}}$！"
+      ],
+      "check": "带宽双面性自检：CDR 环路带宽以内的慢频漂（如扩频时钟 SSC）被 CDR 同步跟随抵消（提高**抖动容限**）；高于 CDR 带宽的快速抖动才需要靠收窄带宽滤除！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v5_7-serdes-ctle-dfe-cdr.svg",
+       "caption": "图：无伴随时钟串行流中的眼图张开与时钟数据恢复（CDR）采样眼中心及边沿鉴相机制。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -3984,9 +4675,14 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "时钟树综合（CTS）、抖动预算与跨时钟域（CDC）",
    "title_en": "Clock Tree Synthesis, Jitter, and Clock-Domain Crossing",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "第 2 章 时钟与跨时钟域、供电完整性、SRAM 存储器与 RTL-to-GDSII 签核流水线",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 8
+   },
    "micro_ids": [
     "foundations.metastability",
     "foundations.clock-skew"
@@ -4014,7 +4710,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 把硬币立在桌沿上：没人能预测它到底晃多久才倒下",
      "body": [
       "当信号从一个 PLL 时钟域跨进另一个完全无关的时钟域（CDC），它迟早会撞进建立/保持禁区，让触发器陷入非 0 非 1 的**亚稳态（Metastability）**。我们消灭不了它，但能用 **2-FF 同步器**留足一个整周期给它慢慢倒稳，把出错概率压到**几百万年一次**！"
-     ]
+     ],
+     "obstacle": {
+      "q": "单根异步信号打两拍（2-FF 同步器）能稳稳过跨时钟域，为什么 8 位并行数据总线绝对严禁“8 根线各自打两拍”传过去？",
+      "a": "这是无数初级 RTL 工程师流片翻车的血泪头号大坑！当 8 位二进制总线从 `0111_1111` 加一跳到 `1000_0000` 时，**8 根线在同一瞬间集体翻转**！由于每根线走线差几十飞秒，异步接收时钟咔嚓一拍踩进跳变沿，有的位采到了新值、有的位还留着旧值，当场拼出一个莫须有的**鬼影假数据（如 `1101_0010`）**！多比特跨钟域必须把数据存进双口 RAM，只把**相邻永远只翻 1 位的格雷码读写指针**打两拍跨过去（异步 FIFO）！"
+     }
     },
     {
      "kind": "section",
@@ -4028,6 +4728,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "site/figs/dig_cdc_fifo.svg",
        "caption": "图：单比特 2-FF 同步器、亚稳态势能脊与多位总线格雷码异步 FIFO 结构。"
+      },
+      {
+       "src": "book/figs/fig_v5_4-cdc-metastability-fifo.svg",
+       "caption": "图：跨时钟域（CDC）亚稳态双稳势垒顶停滞、2-FF 同步器指数增寿与格雷码异步 FIFO。"
       }
      ],
      "worked_example": {
@@ -4035,6 +4739,15 @@ const SILICONPATH_LESSONS = {
       "problem": "2-FF 同步器（模型参数）：$f_{\\text{clk}} = 500\\text{ MHz}$（$T_{\\text{clk}}=2000\\text{ ps}$），$f_{\\text{data}} = 50\\text{ MHz}$，$\\tau_m = 40\\text{ ps}$，$T_0 = 20\\text{ ps}$。对比纯净直连（$T_{\\text{res}}=1840\\text{ ps}$）与误插组合逻辑（$T_{\\text{res}}=400\\text{ ps}$）的 MTBF。",
       "solution": "纯净直连：$T_{\\text{res}}/\\tau_m = 46 \\implies \\text{MTBF} \\approx \\mathbf{1.90\\times 10^{14}\\text{ s}}$（约 **602 万年**！）；误插逻辑后：$T_{\\text{res}}/\\tau_m = 10 \\implies \\text{MTBF} \\approx \\mathbf{0.044\\text{ s}}$（每秒死机 **22 次**！）。",
       "remark": "这就是为什么所有 CDC 检查脚本都把“FF1 到 FF2 之间严禁任何组合逻辑”当成铁律！"
+     },
+     "derivation": {
+      "title": "为什么多等一拍（2-FF 同步器）没消灭亚稳态，却能让芯片几百亿年不死机？",
+      "steps": [
+       "异步边沿踩中第一级触发器采样禁区的概率无法归零，中招后内部锁存对卡在半高势垒顶，靠正反馈按 $\\exp(+t/\\tau)$ 指数滚落。",
+       "第二级触发器不隔任何组合逻辑紧贴在后，强行腾出整整一拍净恢复时间 $T_{\\text{res}} = T_{\\text{clk}} - t_{\\text{setup}} - t_{cq}$ 让第一级彻底滚落到稳态 `0` 或 `1`。",
+       "平均无故障间隔 $\\text{MTBF} = \\frac{\\exp(T_{\\text{res}}/\\tau)}{T_0 f_{\\text{clk}} f_{\\text{data}}}$：由于再生常数 $\\tau$ 仅 $\\sim 10\\sim 20\\text{ ps}$，一拍 $1\\text{ ns}$ 包含 $50\\sim 100$ 个 $\\tau$，$e^{60} \\approx 10^{26}$ 直接把失效率压到宇宙寿命之外！"
+      ],
+      "check": "CDC 静态检查自检：跨钟域无法靠 STA 查，流片前必须跑专用 **CDC 结构与协议形式化检查**（严禁同步前组合逻辑合流毛刺、快到慢窄脉冲必须转电平翻转握手）。"
      }
     },
     {
@@ -4109,9 +4822,14 @@ const SILICONPATH_LESSONS = {
    "stage": 1,
    "title_zh": "CMOS 逻辑门延时、逻辑努力与动态功耗",
    "title_en": "CMOS Gate Delay, Logical Effort, and Dynamic Power",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与静态时序分析（STA）",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 3
+   },
    "micro_ids": [
     "foundations.rc-transient-response"
    ],
@@ -4138,7 +4856,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 一个小个子推不动货运列车：用“逐级放大接力”跑出极限速度",
      "body": [
       "让一颗最小尺寸的反相器直接拖巨大的时钟树或片外焊盘负载（$H = 81$ 倍电容），延时慢到让人崩溃。**逻辑努力（Logical Effort）**用一条极简手算公式告诉你：插几级缓冲、每级放大多少倍，才能让信号跑得最快！"
-     ]
+     ],
+     "obstacle": {
+      "q": "给负载电容 $C_L$ 充电必须流过顶部 PMOS 的导通电阻 $R_p$，为什么动态功耗公式 $P_{\\text{dyn}} = \\alpha C_L V_{\\text{DD}}^2 f$ 里居然连电阻 $R_p$ 的影子都没有？",
+      "a": "因为无论水管（电阻 $R_p$）是粗是细，要把水桶（电容 $C_L$）灌满到水位 $V_{\\text{DD}}$，电源水塔必须吐出的总电荷永远是 $Q = C_L V_{\\text{DD}}$，总做功永远是 $C_L V_{\\text{DD}}^2$（一半存进电容电场、一半在充电电阻上烧成热；下半拍放电时电容里存的那一半也在 NMOS 电阻上烧成热）！电阻 $R_p$ 只决定**烧得快还是烧得慢（即门延迟 $0.69 R C_L$）**，完全不改变每翻转一轮消耗的总焦耳数！"
+     }
     },
     {
      "kind": "section",
@@ -4153,7 +4875,22 @@ const SILICONPATH_LESSONS = {
       "problem": "已知 $G=1, B=1, p_{\\text{inv}}=1$，目标负载电容是最小反相器输入的 $H = 81$ 倍。对比单级直驱与 4 级最优放大链的归一化延时。",
       "solution": "单级直驱：$D_1 = 1\\times 81 + 1 = \\mathbf{82.0\\,\\tau}$；4 级缓冲链：$f_{\\text{opt}} = 81^{1/4} = \\mathbf{3.0}$（尺寸序列 $1\\to 3\\to 9\\to 27$），最小总延时 $D_4 = 4\\times 3.0 + 4\\times 1.0 = \\mathbf{16.0\\,\\tau}$，足足快了 **$5.1\\times$**！",
       "remark": "计入片上连线寄生与面积/功耗约束后，工程最佳级间扇出比通常略高于 $e$，落在约 $3.6\\text{–}4$（即著名的 `FO4` 基准尺）。"
-     }
+     },
+     "derivation": {
+      "title": "推动 64 倍大电容负载时，为什么不能拿一颗小反相器硬推，而要按“逻辑努力 e~3~4 倍”逐级放大级联？",
+      "steps": [
+       "若拿输入电容为 $C_{\\text{in}}$ 的最小反相器直接推 $64 C_{\\text{in}}$ 巨型负载，单级扇出比 $h = 64$，延迟正比于 $1 + 64 = 65$ 个本征单位，慢如蜗牛！",
+       "改为串接 $N$ 级尺寸依次放大 $f = 64^{1/N}$ 倍的反相器链（例如取 $N = 3$ 级，每级尺寸放大 $f = 4$ 倍：$1\\times \\to 4\\times \\to 16\\times \\to 64$ 负载）。",
+       "每级只面对温和的扇出 $h = 4$，总延迟骤降为 $3 \\times (1 + 4) = \\mathbf{15}$ 个单位（比单级硬推快了 **$4.3$ 倍**！理论最优单级扇出比在 $3.6\\sim 4$ 即 FO4 附近）。"
+      ],
+      "check": "调压调频（DVFS）自检：同时把供电 $V_{\\text{DD}}$ 和频率 $f$ 降为一半，动态功耗按 $0.5^2 \\times 0.5 = \\mathbf{1/8}$（立减 $87.5\\%$）立方暴降！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v5_1-cmos-vtc-delay.svg",
+       "caption": "图：CMOS 互补反相器电压传输曲线（VTC）、翻转瞬间短路电流与 0.69·R_eq·C_L 充放电延迟。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -4226,9 +4963,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "高速信道损耗、码间串扰（ISI）与脉冲响应",
    "title_en": "High-Speed Channel Loss, ISI, and Pulse Response",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "第 3 章 高速串行链路（SerDes）与数模混合 SoC 顶层闭环：全书五卷大会师",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 14
+   },
    "micro_ids": [
     "foundations.layout-parasitics-intuition"
    ],
@@ -4255,7 +4997,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 在长石洞里快速念绕口令：前一个音的回声会糊死下一个音！",
      "body": [
       "在 $10\\text{–}112\\text{ Gb/s}$ 高速铜走线上，高频趋肤效应和介质损耗把原本方方正正的 $1\\text{ UI}$ 脉冲拉成一条拖泥带水的长尾巴——上一拍的能量直接泼到下一拍的判决点上，这就是让眼图啪嗒闭合的头号杀手：**码间串扰（ISI）**！"
-     ]
+     ],
+     "obstacle": {
+      "q": "直流万用表量主板上一根 20 cm 长的铜走线明明只有 0.5 Ω、畅通无阻，为什么发 28 Gb/s 数字方波过去，另一头收到的眼图却彻底闭死成一团浆糊？",
+      "a": "因为 $28\\text{ Gb/s}$ 方波的基频高达 **$14\\text{ GHz}$**！在 $14\\text{ GHz}$ 下电流只贴着粗糙铜箔最外层零点几微米薄皮跑（趋肤效应），更要命的是铜线周围的电路板玻璃纤维树脂分子跟着每秒翻滚上百亿次剧烈摩擦生热（介质损耗），在 $14\\text{ GHz}$ 把信号幅度砍掉近九成（$-18\\text{ dB}$）！高频棱角全被削平后，只宽 $35.7\\text{ ps}$ 的单个窄脉冲被摊成了拖着四五拍长尾巴的烂泥坡，前面几个比特的尾巴全叠在当前比特头上（码间串扰 ISI），把眼睛彻底糊死了！"
+     }
     },
     {
      "kind": "section",
@@ -4276,7 +5022,22 @@ const SILICONPATH_LESSONS = {
       "problem": "$28\\text{ Gb/s}$ NRZ（$\\text{UI} = 35.7\\text{ ps}, f_{\\text{Nyq}} = 14\\text{ GHz}$），脉冲游标 $h_0 = 0.28\\text{ V}, h_{-1} = 0.04\\text{ V}, h_1 = 0.11\\text{ V}, h_2 = 0.05\\text{ V}$。求最坏垂直眼高 $\\text{EH}_{\\text{wc}}$。",
       "solution": "ISI 游标绝对值之和 $= 0.04 + 0.11 + 0.05 = 0.20\\text{ V}$，故 $\\text{EH}_{\\text{wc}} = 2\\times (0.28 - 0.20) = \\mathbf{0.16\\text{ V}_{\\text{pp}}}$！若 $h_1$ 涨到 $0.19\\text{ V}$，眼高就彻底归零。",
       "remark": "看清一点：**直流电阻只有 $0.5\\ \\Omega$ 的 PCB 走线，在 14 GHz 处照样能衰减 20–30 dB**！"
-     }
+     },
+     "derivation": {
+      "title": "用单比特脉冲响应游标 {h_{-1}, h_0, h_{+1}, ...} 精确算出最坏闭合眼高",
+      "steps": [
+       "在线性时不变信道中，发送双极性序列 $d[n] \\in \\{-1, +1\\}$ 时，接收端在第 $n$ 拍采样中心叠加的总电压为 $y[n] = h_0 d[n] + \\sum_{k \\neq 0} h_k d[n - k]$。",
+       "当我们要发 $d[n] = +1$ 时，最倒霉的历史/相邻码型是所有干扰项恰好全部取反号拖后腿（即每项都以 $-|h_k|$ 往下拽主标 $h_0$）！",
+       "正负对称合算，最坏码型下残留的差分垂直内眼张开高度精确等于：$\\text{Eye Height}_{\\text{worst}} = 2\\left(h_0 - \\sum_{k \\neq 0}|h_k|\\right)$（一旦 $\\sum_{k\\neq 0}|h_k| \\ge h_0$，眼图彻底闭死为 $0$）！"
+      ],
+      "check": "基频速算自检：NRZ 两电平每符号传 $1\\text{ bit}$，最高交替码 `101010...` 每两比特构成一个正弦周期，故信道评估核心频点永远看**奈奎斯特基频 $f_N = R_b / 2$**（$28\\text{ Gb/s}$ 看 $14\\text{ GHz}$）！"
+     },
+     "figures": [
+      {
+       "src": "site/figs/dig_channel_isi_pulse.svg",
+       "caption": "图：PCB 铜走线高频趋肤/介质损耗滚降与单比特脉冲拖尾造成的前后标码间串扰（ISI）。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -4346,9 +5107,14 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "片上互连 RC 延迟、串扰与中继器插入",
    "title_en": "On-Chip Interconnect RC Delay, Crosstalk, and Repeaters",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "1.2 当导线比晶体管还慢：分布式 RC 平方灾难、中继器分段与邻线串扰",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 4
+   },
    "micro_ids": [
     "foundations.rc-transient-response",
     "foundations.layout-parasitics-intuition"
@@ -4376,7 +5142,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 在泥地里跑长跑：金属线长度翻一倍，延时直接变 4 倍！",
      "body": [
       "先进工艺里晶体管越来越快，但挤得越来越细的金属线却变得**又窄又阻**。一根没有缓冲的长连线同时变长了电阻 $R$ 和电容 $C$，因此延时呈**可怕的平方律 $L^2$ 暴涨**——唯一的解药是在半路每隔一段插一颗**中继器（Repeater）**，把它砍回线性 $L$！"
-     ]
+     ],
+     "obstacle": {
+      "q": "一根 4 mm 长的片上金属导线嫌太慢，往中间多插了 3 颗缓冲器（明明多经过了 3 道逻辑门！），为什么总延迟非但没变慢，反而快了一倍多？",
+      "a": "因为裸长导线患的是**长度平方癌（$t_{\\text{wire}} \\propto L^2$）**：4 mm 长线的远端电容必须隔着整整 4 mm 的大电阻慢慢喂电！把 4 mm 均切成 4 小段（每段 1 mm）并插上高驱动缓冲器隔断后，**每一小段的导线延迟骤降为原来的 $(1/4)^2 = 1/16$**！4 小段加起来导线只占 $4 \\times \\frac{1}{16} = \\frac{1}{4}$，哪怕算上缓冲器自己的几皮秒开销，总延迟也被从恐怖的抛物线硬生生掰成了平缓直线！"
+     }
     },
     {
      "kind": "section",
@@ -4391,7 +5161,22 @@ const SILICONPATH_LESSONS = {
       "problem": "全局连线 $L = 4.0\\text{ mm}$，$r = 250\\ \\Omega/\\text{mm}$，$c = 200\\text{ fF/mm}$（总 $R_w = 1000\\ \\Omega, C_w = 800\\text{ fF}$）。比较无缓冲与等距插 4 段中继器（单级 $t_{\\text{buf}} = 19\\text{ ps}$）的延时。",
       "solution": "无缓冲：$t_{\\text{wire}} = 0.38\\times 1000\\times 800\\times 10^{-15} = \\mathbf{304\\text{ ps}}$；分为 $M = 4$ 段（每段 $1.0\\text{ mm}$）：每段线延时骤降 $16\\times$ 至 $19.0\\text{ ps}$，总延时 $t_{\\text{tot}} = 4\\times (19.0 + 19.0) = \\mathbf{152\\text{ ps}}$（提速 **$2.0\\times$**）！",
       "remark": "因此现代高层厚金属（Global Metal）专门留给长距离时钟、总线与低阻供电干道。"
-     }
+     },
+     "derivation": {
+      "title": "为什么隔壁平行走线跟你“反向同时翻转”时，耦合电容会突然翻倍成 2·C_c？",
+      "steps": [
+       "深亚微米金属线截面如高耸薄刀片，相邻平行线侧壁耦合电容为 $C_c$。",
+       "若隔壁线静止不动（$\\Delta V_{\\text{agg}} = 0$），你的线从 $0 \\to +V_{\\text{DD}}$ 需给 $C_c$ 充入电荷 $\\Delta Q = C_c V_{\\text{DD}}$。",
+       "若你的线从 $0 \\to +V_{\\text{DD}}$ 的同一瞬间，隔壁攻击线恰好从 $+V_{\\text{DD}} \\to 0$ 反向猛跳，电容两端相对压差从 $-V_{\\text{DD}}$ 翻到 $+V_{\\text{DD}}$（总跨度 **$2 V_{\\text{DD}}$**！），你必须多掏一倍电荷 $\\Delta Q = \\mathbf{2 C_c} V_{\\text{DD}}$，等效负载电容当场翻倍拖慢时序（导致 Setup 违例）！"
+      ],
+      "check": "版图防护自检：时钟与敏感高速线两侧伴随铺设接地屏蔽线（VSS Shielding），或跳层错开长距离平行走线，即可切断侧壁 $C_c$ 耦合。"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v5_2-elmore-repeater.svg",
+       "caption": "图：分布式 RC 长金属线 L² 平方延迟爆炸、均匀插入中继器线性化与邻线反向翻转 2C_c 密勒串扰。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -4461,9 +5246,14 @@ const SILICONPATH_LESSONS = {
    "stage": 0,
    "title_zh": "数字与系统集成全景：PPA 与 RTL-to-GDSII",
    "title_en": "Digital and SoC Landscape: PPA and RTL-to-GDSII",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与静态时序分析（STA）",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 3
+   },
    "micro_ids": [
     "foundations.finite-state-machine"
    ],
@@ -4490,7 +5280,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 十亿只开关齐步走：PPA 三角拉锯战",
      "body": [
       "现代片上系统（SoC）把数十亿个 CMOS 数字开关与精密 PLL、ADC、RF 前端塞在同一颗硅片上。每一项数字架构决策都在打一场 **PPA（功耗 Power、性能 Performance、面积 Area）**三角拉锯战——提主频往往炸功耗，省面积往往堵布线，降压省电又会压扁时序裕量！"
-     ]
+     ],
+     "obstacle": {
+      "q": "写芯片 Verilog 代码和写普通 C 语言软件程序，最本质的思维鸿沟在哪儿？",
+      "a": "C 语言是一行接一行排队串行执行的指令；而你写的每一行 Verilog `always` 块和赋值语句，在硅片上都会**物理生长成实实在在并排通着电的晶体管和铜导线，在每一个时钟上升沿几千万个模块同时并发翻转**！你写的不是“步骤”，你画的是“一张每秒跳动三十亿次的纳米硬件电路网”——任何一行代码都直接对应硅片面积（Area）、动态与漏电功耗（Power）以及能不能在半纳秒内跑完的最长路径速度（Performance，合称 **PPA**）！"
+     }
     },
     {
      "kind": "section",
@@ -4505,7 +5299,22 @@ const SILICONPATH_LESSONS = {
       "problem": "某数字子系统（模型估算）$C_{\\text{tot}} = 500\\text{ pF}, \\alpha = 0.15, V_{\\text{DD}} = 0.80\\text{ V}, f_{\\text{clk}} = 1.0\\text{ GHz}, I_{\\text{leak}} = 15.0\\text{ mA}$。计算总功耗及降压至 $0.65\\text{ V} / 500\\text{ MHz}$ 后的动态功耗。",
       "solution": "$P_{\\text{dyn}} = 0.15\\times 500\\times 10^{-12}\\times 0.80^2\\times 10^9 = \\mathbf{48.0\\text{ mW}}$，$P_{\\text{leak}} = 0.015\\times 0.80 = \\mathbf{12.0\\text{ mW}}$，总功耗 $\\mathbf{60.0\\text{ mW}}$。降至 $0.65\\text{ V}, 500\\text{ MHz}$ 后，$P_{\\text{dyn}} = \\mathbf{15.8\\text{ mW}}$（骤降约 $3.0\\times$）！",
       "remark": "先进工艺下漏电电流 $I_{\\text{leak}}$ 随温度呈指数暴增，空闲模块必须靠**电源门控（Power Gating）**彻底断电！"
-     }
+     },
+     "derivation": {
+      "title": "衡量一颗数字芯片竞争力的 PPA 三角互锁账本",
+      "steps": [
+       "**Performance（性能 / 主频 $f_{\\max}$）**：受限于两个触发器之间最慢那一条关键路径延迟 $T_{\\text{clk}} \\ge t_{cq} + t_{\\text{comb},\\max} + t_{\\text{setup}}$。",
+       "**Power（功耗 $P_{\\text{tot}}$）**：动态翻转耗能 $\\alpha C V_{\\text{DD}}^2 f$ 与静态亚阈值漏电 $V_{\\text{DD}} I_{\\text{leak}}$ 之和，受限于电池续航与封装散热极限。",
+       "**Area（硅片面积与成本）**：单颗裸片良率随面积指数下降、晶圆切割颗数随面积反比减少——想提速往往要插大驱动缓冲并换高漏电低阈值快管，PPA 三角永远牵一发而动全身！"
+      ],
+      "check": "物理落地自检：RTL 仿真全对只走完了万里长征第一步，必须闯过综合、布局、时钟树、绕线提参、全角 STA/IR-Drop 与 DRC/LVS 物理签核才算真正造出芯片。"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v5_8-rtl-gds-ams-soc.svg",
+       "caption": "图：数字芯片从 Verilog RTL 到 GDSII 光刻版图的六步物理实现闭环与混合信号 SoC 顶层协同。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -4575,9 +5384,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "6T SRAM 单元、读写裕度（SNM）与外围灵敏放大",
    "title_en": "6T SRAM Cell, Read/Write Margin, and Sense Amplifiers",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "2.3 片上存储器（6T SRAM）：读稳定与写翻转的蝴蝶曲线拔河",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 10
+   },
    "micro_ids": [
     "foundations.device-mismatch",
     "foundations.differential-pair-gain"
@@ -4605,7 +5419,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 让几微安的小单元去拉干整根位线太慢了，灵敏放大器听“耳语”就够！",
      "body": [
       "一颗现代 SoC 的缓存里塞着数千万个极小尺寸的 **6T SRAM** 比特单元。如果每次读数据都傻等这颗小管子把重重的位线电容 $C_{\\text{BL}}$ 从 $0.8\\text{ V}$ 放光到 $0\\text{ V}$，速度和功耗都会直接爆炸。外围的**差分灵敏放大器（Sense Amplifier）**只要听到一对互补位线拉开 **$60\\text{–}100\\text{ mV}$** 的微小压差，瞬间就能把它正反馈拉到满摆幅！"
-     ]
+     ],
+     "obstacle": {
+      "q": "读 SRAM 只是去看一眼里面存的是 0 还是 1，又没往里写新数，为什么看一眼也会把里面原本存好的 0 给误翻成 1（读干扰 Read Disturb）？",
+      "a": "因为 6T SRAM 没有独立的只读隔离输出脚！读之前必须先把外部高大沉重的位线 `BL` 预充到满电源 $V_{\\text{DD}}$；字线 `WL` 一打开访问管 `PG`，外面高高在上的位线电流就顺着 `PG` 冲进来跟底下的下拉管 `PD` 拔河，**把内部原本是 $0\\text{ V}$ 的存储节点硬生生往上垫高了一截**！如果 `PD` 不够强壮、没摁住，垫高的电压一旦越过对面反相器的翻转门槛，正反馈瞬间锁死反转——看一眼就把记忆彻底篡改了！"
+     }
     },
     {
      "kind": "section",
@@ -4621,7 +5439,22 @@ const SILICONPATH_LESSONS = {
       "problem": "$V_{\\text{DD}} = 0.80\\text{ V}$、$C_{\\text{BL}} = 120\\text{ fF}$、单元读电流 $I_{\\text{cell}} = 24\\ \\mu\\text{A}$。比较满摆幅放电与灵敏放大器在 $\\Delta V_{\\text{BL}} = 80\\text{ mV}$ 触发的位线建立时间。",
       "solution": "满摆幅：$t_{\\text{full}} = 120\\times 10^{-15}\\times 0.80 / (24\\times 10^{-6}) = \\mathbf{4.0\\text{ ns}}$；灵敏放大器：$t_{\\text{sa}} = 120\\times 10^{-15}\\times 0.080 / (24\\times 10^{-6}) = \\mathbf{400\\text{ ps}}$（提速 **$10\\times$** 且位线动态功耗同步骤降）。",
       "remark": "SRAM 位单元面积接近工艺极限，阈值失配（Pelgrom 定律）直接卡住千万比特阵列里的 $>6\\sigma$ **静态噪声裕度（SNM）良率**！"
-     }
+     },
+     "derivation": {
+      "title": "解开 6T SRAM 三种晶体管强弱排序铁律：为什么必须是 PD > PG > PU？",
+      "steps": [
+       "**第一场拔河（读操作防误翻）**：位线 `1` 经访问管 `PG` 往上拽内部 `'0'` 节点，下拉管 `PD` 往地摁 $\\implies$ 要摁得住，**下拉 NMOS `PD` 必须强于访问管 `PG`**（单元比 $\\text{CR} > 1.5$）！",
+       "**第二场拔河（写操作要写进）**：外部写驱动把位线拉到 `'0'`，经访问管 `PG` 往下拽内部原本存 `'1'` 的节点，顶上上拉 PMOS `PU` 往上护 $\\implies$ 要拽得翻，**访问管 `PG` 必须强于上拉 PMOS `PU`**！",
+       "两场拔河合二为一，锁定唯一合法强弱秩序：**下拉管 `PD`（最强） $>$ 访问管 `PG`（居中） $>$ 上拉管 `PU`（最弱）**！"
+      ],
+      "check": "大数良率自检：一颗处理器含上亿个最小尺寸 SRAM 单元，Pelgrom 阈值涨落极宽，必须满足 **$6\\sigma$ 稀有事件良率**（十亿分之一失效率）及外围灵敏放大器（Sense Amp）失调预算！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v5_6-sram-6t-margins.svg",
+       "caption": "图：6T SRAM 单元读不扰（PD>PG）与写得进（PG>PU）尺寸铁三角及蝴蝶曲线内切正方形 SNM。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -4695,9 +5528,14 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "供电网络（PDN）、IR 压降、L·di/dt 地弹与去耦",
    "title_en": "Power Delivery Network, IR Drop, L di/dt Bounce, and Decap",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "2.2 供电完整性（Power Integrity）：静态 IR 压降、L·di/dt 弹跳与多级去耦目标阻抗",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 9
+   },
    "micro_ids": [
     "foundations.supply-noise-coupling"
    ],
@@ -4724,7 +5562,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 全楼同时冲马桶会水压暴跌：芯片供电网络（PDN）同理！",
      "body": [
       "数百万个触发器在同一拍上升沿猛喝电流，供电网格立刻遇到双重夹击：细金属线带来**静态电阻压降 $I R_{\\text{pdn}}$**，封装键合线电感遇到电流突变砸出**电感地弹 $L_{\\text{pkg}}\\cdot di/dt$**！唯一来得及在纳秒内救急的，是贴身摆在门电路旁边的**片上退耦电容（楼顶小水箱）**。"
-     ]
+     ],
+     "obstacle": {
+      "q": "我在电路板芯片脚旁边已经焊了好几颗 10 μF 的大容量陶瓷电容，为什么芯片内部千万门同时唤醒的第一纳秒，片上核心电压还是瞬间塌陷了 150 mV？",
+      "a": "远水救不了近火！板级电容和芯片内核之间隔着几毫米长的封装引线与焊球电感 $L_{\\text{pkg}}$。当电流在 $0.5\\text{ ns}$ 内暴增好几安培（极高 $\\mathrm{d}i/\\mathrm{d}t$）时，电感反电动势 $V = L_{\\text{pkg}}\\frac{\\mathrm{d}i}{\\mathrm{d}t}$ 像一道铁闸瞬间挡死了外部电流支援！**头 $1\\text{ ns}$ 内的救命电荷 100% 只能靠铺在芯片内部晶体管脚边的纳米级片上去耦电容（On-Die Decap）就近秒吐！**"
+     }
     },
     {
      "kind": "section",
@@ -4740,7 +5582,22 @@ const SILICONPATH_LESSONS = {
       "problem": "$V_{\\text{DD}}=0.80\\text{ V}, I_{\\text{avg}}=2.0\\text{ A}, R_{\\text{pdn}}=15\\text{ m}\\Omega, L_{\\text{pkg}}=100\\text{ pH}$；瞬态电流在 $500\\text{ ps}$ 内突增 $\\Delta I = 2.0\\text{ A}$。求静态压降、无缓冲 $L\\,di/dt$，以及 $T_{\\text{resp}}=2.0\\text{ ns}$ 内压住压降 $\\le 40\\text{ mV}$ 所需的 $C_{\\text{decap}}$。",
       "solution": "$\\Delta V_{\\text{IR}} = 2.0\\times 0.015 = \\mathbf{30\\text{ mV}}$（$3.75\\%$）；无缓冲 $L\\,di/dt = 100\\times 10^{-12}\\times (2.0/0.5\\times 10^{-9}) = \\mathbf{400\\text{ mV}}$（足足占了电源一半！）；$C_{\\text{decap}} \\ge (2.0\\times 2\\times 10^{-9}/2)/0.040 = \\mathbf{50.0\\text{ nF}}$。",
       "remark": "电源跌落 5%–10% 会直接拉慢关键路径并制造时钟树 Skew，造成仅在真实负载爆发时才发作的**动态时序违例**！"
-     }
+     },
+     "derivation": {
+      "title": "从最大允许电压纹波推导全频段供电目标阻抗 Z_target 与初始片上去耦电容下限",
+      "steps": [
+       "给定核心电压 $V_{\\text{DD}}$ 与最大允许动态压降比例 $\\epsilon_v$（通常 $\\le 5\\%$），允许最大跌落为 $\\Delta V_{\\max} = \\epsilon_v V_{\\text{DD}}$。",
+       "在频域上，从直流直到吉赫兹开关频段，整个供电网络看出去的阻抗模值必须全程压在目标红线之下：$|Z_{\\text{PDN}}(f)| \\le Z_{\\text{target}} = \\frac{\\Delta V_{\\max}}{\\Delta I_{\\max}}$（数安培大芯片往往严苛至几毫欧！）。",
+       "在封装电感来不及供流的最初唤醒窗口 $\\Delta t$ 内，片上去耦水池必须独立兜住电荷缺口：$C_{\\text{decap,die}} \\ge \\frac{\\Delta Q_{\\text{burst}}}{\\Delta V_{\\max}}$，并留适度阻尼防止 $L_{\\text{pkg}}$ 与 $C_{\\text{die}}$ 在百兆赫兹发生并联反谐振尖峰！"
+      ],
+      "check": "联动时序自检：电压每跌落 $50\\text{ mV}$，低压逻辑门延迟可能变慢 $8\\%\\sim 15\\%$，现代签核必须执行**压降感知静态时序分析（IR-Drop Aware STA）**！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v5_5-pdn-irdrop-decap.svg",
+       "caption": "图：供电网络（PDN）封装电感与网格电阻模型，以及三级去耦电容压平全频段目标阻抗 |Z_PDN(f)|。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -4810,9 +5667,14 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "物理实现与签核闭环：综合、布局布线、多角 STA 与 DRC/LVS",
    "title_en": "Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "2.4 从 Verilog 代码到光刻掩膜：RTL-to-GDSII 物理实现六道铁关",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 11
+   },
    "micro_ids": [
     "foundations.finite-state-machine",
     "foundations.pvt-variation"
@@ -4840,7 +5702,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 把代码变成十亿栋楼房的超级城市规划：全签核过关才准流片",
      "body": [
       "综合、布局规划、摆放、时钟树（CTS）、布线、寄生提取（PEX）——RTL 到 GDSII 的每一步都要同时满足时序、拥塞、动态 IR 压降、电迁移与几何规则。只要还有一个角亮红灯，就得回炉做 ECO 迭代，直至 **MCMM STA + DRC/LVS + Antenna + EM/IR** 全部转绿！"
-     ]
+     ],
+     "obstacle": {
+      "q": "综合完看时序报告明明还富余 +80 ps，为什么做完详细绕线提取寄生（SPEF）之后，突然爆出上千条 -120 ps 的严重时序违例？",
+      "a": "因为逻辑综合阶段还没有真实版图坐标，工具只能按经验线负载模型**盲猜**每根连线有多长！等几百万颗门真正在硅片上摆开绕完十层金属迷宫后，有些跨宏模块走线被迫绕了远路（分布式 RC 延迟平方增长），还有些关键线跟高翻转总线贴着并排跑吃进了双倍密勒耦合电容 $2 C_c$——只有在提取真实 `SPEF` 寄生网表并跑完**多模式多工艺角（MMMC）物理签核 STA** 全绿之后，时序才真正算数！"
+     }
     },
     {
      "kind": "section",
@@ -4852,6 +5718,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "site/figs/dig_rtl_to_gds.svg",
        "caption": "图：数字全芯片 RTL-to-GDSII 物理实现流与 MCMM STA / EM-IR / DRC-LVS 多角签核闭环。"
+      },
+      {
+       "src": "book/figs/fig_v5_8-rtl-gds-ams-soc.svg",
+       "caption": "图：从逻辑综合、布局规划、时钟树、绕线寄生提取到多角 STA/PI 与 DRC/LVS 的完整物理签核闭环。"
       }
      ],
      "worked_example": {
@@ -4859,6 +5729,15 @@ const SILICONPATH_LESSONS = {
       "problem": "平面 $\\pm 6\\%$ OCV 折减下，数据路径标称 $880\\text{ ps}$、捕获时钟路径标称 $300\\text{ ps}$，公共主干 CPPR 信用为 $12.0\\text{ ps}$。求净被 OCV 吃掉的 Setup 裕量。",
       "solution": "数据路径变慢惩罚：$+0.06\\times 880 = +52.8\\text{ ps}$；捕获时钟变快惩罚：$-0.06\\times 300 = -18.0\\text{ ps}$；扣回公共主干 CPPR 信用：$-12.0\\text{ ps}$；净吞噬 Setup 裕量 $= 52.8 + 18.0 - 12.0 = \\mathbf{58.8\\text{ ps}}$！",
       "remark": "先进节点正从平面 OCV 升级为基于高斯统计的 **POCV（参数化片内偏差）**，避免过度悲观浪费功耗与面积。"
+     },
+     "derivation": {
+      "title": "流片前夜发现一处小逻辑 Bug 怎么办？预先埋伏备用门（Spare Cells）与金属层改版（Metal-Only ECO）",
+      "steps": [
+       "一套先进工艺全层光刻掩膜（Mask Set，共 $60\\sim 80$ 层）造价高达数百万至上千万美元，其中最昂贵、制造周期最长的是底下造晶体管的基底层（FEOL）。",
+       "物理实现时预先在芯片空白处均匀撒满未激活的**备用与非门/触发器（Spare Cells，输入接地保安全）**。",
+       "万一回片发现局部状态机逻辑小瑕疵，无需重做底下几十层晶体管掩膜，只需重开顶上 1~2 层廉价金属连线掩膜（**Metal-Only ECO**）把旁边的备用门借过来改接即可，省下数百万美元和两个月流片周期！"
+      ],
+      "check": "物理三铁关自检：交付晶圆厂前必须 100% 绿灯集齐 **DRC 几何/天线零违例** + **LVS 版图网表零差异** + **全角 MMMC STA（Setup/Hold）与动态 IR/EM 签核**！"
      }
     },
     {
@@ -4933,9 +5812,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "SerDes 均衡：TX FFE、RX CTLE 与判决反馈均衡（DFE）",
    "title_en": "SerDes Equalization: TX FFE, RX CTLE, and DFE",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "3.1 损耗信道、码间串扰（ISI）与 CTLE + DFE 双剑张开闭死眼图",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 15
+   },
    "micro_ids": [
     "foundations.setup-hold-time"
    ],
@@ -4962,7 +5846,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 三把互补的声学均衡器，把闭死的铜缆眼图硬生生撬开",
      "body": [
       "信道闷掉了高频，工程师联手打出三记组合拳：**TX FFE** 在发端压低直流长连“1”让跳变锐利；**RX CTLE** 在收端拉高高频（顺手也会放大噪声！）；**RX DFE** 则根据上一拍刚判出的比特，直接减掉它的回声 $d_1$——**零噪声放大**，唯独要求在短短 **$1\\text{ UI}$** 内赶完反馈！"
-     ]
+     ],
+     "obstacle": {
+      "q": "既然信道在 14 GHz 衰减了 18 dB，我直接在接收机门口放一级在 14 GHz 放大 +18 dB 的线性高频放大器（CTLE）把频率曲线拉平不就完了吗，干嘛还要搞复杂的非线性 DFE？",
+      "a": "因为线性放大器 **CTLE 分不清谁是信号、谁是高频热噪声和邻线高频串扰**！如果你硬让 CTLE 在 $14\\text{ GHz}$ 猛拉 $+18\\text{ dB}$（放大 8 倍），接收端的高频热噪声和邻道串扰也会被一视同仁地放大 8 倍，眼图还没拉开就先被噪声糊死了！而**判决反馈均衡器（DFE）**拿的是上一拍**已经拍板判干净的纯数字 `0/1`** 乘系数去精准减掉当前第一后标尾巴 $h_{+1}$——**只砍码间串扰，一分钱高频热噪声都不放大**！"
+     }
     },
     {
      "kind": "section",
@@ -4976,6 +5864,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "site/figs/dig_serdes_link.svg",
        "caption": "图：高速 SerDes 链路（TX FFE → 信道 → RX CTLE → 1-Tap DFE → 判决器与 CDR）协同架构。"
+      },
+      {
+       "src": "book/figs/fig_v5_7-serdes-ctle-dfe-cdr.svg",
+       "caption": "图：损耗信道 ISI 脉冲拖尾与 CTLE 高频提升 + DFE 无噪判决反馈联合张开闭死眼图。"
       }
      ],
      "anim_slot": {
@@ -4989,6 +5881,15 @@ const SILICONPATH_LESSONS = {
       "problem": "3-Tap TX FFE 系数取 $c_{-1}=-0.10, c_0=+0.75, c_1=-0.15$（满足 $\\sum|c_k|=1.0$）。求去加重比 DE；若 RX 配 CTLE $+7.5\\text{ dB}$ 且 1-Tap DFE 抵消 $d_1=65\\text{ mV}$，该 DFE 反馈环路必须在多少 ps 内完成？",
       "solution": "稳态 DC 幅度降至 $0.75 - 0.10 - 0.15 = 0.50$，故 $\\text{DE} = 20\\log_{10}(1.00/0.50) = \\mathbf{6.02\\text{ dB}}$；$25\\text{ Gb/s}$ 对应 $1\\text{ UI} = \\mathbf{40.0\\text{ ps}}$，1-Tap DFE 必须在 **$40\\text{ ps}$ 内**完成判决+求和+建立！",
       "remark": "记住分工：前游标 $h_{-1}$ **只能靠 TX FFE 或线性 CTLE 消除**，DFE 只认识过去的判决，对未来提前漏来的前游标无能为力！"
+     },
+     "derivation": {
+      "title": "高速 SerDes 均衡三剑客（TX FFE + RX CTLE + RX DFE）不可替代的黄金分工",
+      "steps": [
+       "**发送端 FIR 前馈均衡（TX FFE）**：唯一在源头提前知道“下一拍要发什么”的模块，专门负责削平因果律禁止 DFE 触碰的**前标干扰 $h_{-1}$**（代价是受发射峰值摆幅限制会压低直流主幅度）。",
+       "**接收端连续时间线性均衡（RX CTLE）**：靠源极并联 $R_S\\text{-}C_S$ 造高频零点，温和补偿 $6\\sim 9\\text{ dB}$ 信道滚降，负责把跨越许多拍的**漫长远端拖尾**收短。",
+       "**接收端判决反馈均衡（RX DFE）**：$v_{\\text{eq}}[n] = v_{\\text{ctle}}[n] - \\sum_{k=1}^M w_k \\hat{d}[n-k]$，在**零高频噪声放大**下精准剃光最肥大的前几个后标 $h_{+1}, h_{+2}$（硬约束是第 1 抽头反馈环必须在 **$1\\,\\text{UI}$** 内跑完建立！）。"
+      ],
+      "check": "超高速演进自检：冲上 $112\\text{ Gb/s}$ 时采用四电平 **PAM4**（每符号传 $2\\text{ bit}$，把波特率与奈奎斯特基频折半至 $28\\text{ GHz}$），常结合高速 TI-ADC + 数字 DSP 均衡与前向纠错（FEC）闭环！"
      }
     },
     {
@@ -5063,9 +5964,14 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "静态时序分析（STA）：建立、保持与裕量方程",
    "title_en": "Static Timing Analysis: Setup, Hold, and Slack",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "1.3 静态时序分析（STA）：下一拍赶场的 Setup 与同一拍防窜的 Hold",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 5
+   },
    "micro_ids": [
     "foundations.flip-flops",
     "foundations.setup-hold-time",
@@ -5094,7 +6000,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 接力赛交棒：来太晚叫 Setup 违例，跑太快叫 Hold 违例！",
      "body": [
       "同步数字电路每隔 $T_{\\text{clk}}$ 敲一次发令枪交接接力棒：如果前一棒跑太慢，下一棒在时钟沿抓了空，这叫 **建立时间（Setup）违例**；如果前一棒跑得**太快**，同一拍发令枪刚响就把新棒硬塞进后一棒手里，覆盖了上一拍的旧数据，这叫 **保持时间（Hold）违例**！"
-     ]
+     ],
+     "obstacle": {
+      "q": "为什么流片回来的芯片如果犯了 Setup 违例，调低主频就能凑合跑起来；一旦犯了 Hold 违例，哪怕把 1 GHz 主频降到 1 Hz 芯片照样死机报废？",
+      "a": "看两个检查盯的是哪一拍时钟沿！**Setup 防的是数据跑太慢**，查的是“这一拍发出的新数据能不能赶在**下一拍**时钟沿之前到站”——降频拉长两拍间隔 $T_{\\text{clk}}$ 自然给了慢数据充足的赶路时间；而 **Hold 防的是数据跑太快**，查的是“**同一拍**刚发令瞬间，新数据会不会顺着超短快路冲过来，把后级还没锁稳的上一拍老数据当场撞碎”——毛病出在**同一个时钟沿的那几十皮秒内**，跟下一拍隔一纳秒还是一小时半毛钱关系都没有！"
+     }
     },
     {
      "kind": "section",
@@ -5108,6 +6018,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "site/figs/dig_sta_paths.svg",
        "caption": "图：静态时序分析（STA）的发射/捕获路径与 Setup、Hold 合法时间窗口示意。"
+      },
+      {
+       "src": "book/figs/fig_v5_3-sta-setup-hold.svg",
+       "caption": "图：静态时序分析（STA）发射/捕获双路径与下一拍 Setup、同一拍 Hold 时间窗几何对比。"
       }
      ],
      "worked_example": {
@@ -5115,6 +6029,15 @@ const SILICONPATH_LESSONS = {
       "problem": "$T_{\\text{clk}} = 1000\\text{ ps}$，$t_{cq,\\max} = 80\\text{ ps}$，$t_{\\text{comb},\\max} = 760\\text{ ps}$，$t_{\\text{setup}} = 50\\text{ ps}$，$t_{\\text{jitter}} = 30\\text{ ps}$，不利偏斜 $t_{\\text{skew}} = -40\\text{ ps}$。求 $\\text{Slack}_{\\text{setup}}$。",
       "solution": "要求到达时刻：$1000 + (-40) - 30 = 930\\text{ ps}$；实际到达时刻：$80 + 760 + 50 = 890\\text{ ps}$；故 $\\text{Slack}_{\\text{setup}} = 930 - 890 = \\mathbf{+40\\text{ ps}}$（通过）。",
       "remark": "看清公式结构：**正 Skew 帮 Setup 却坑 Hold**；**负 Skew 帮 Hold 却坑 Setup**！STA 用数学遍历所有弧，无需穷举仿真激励。"
+     },
+     "derivation": {
+      "title": "一正一负看透时钟偏斜 t_skew = t_cap - t_launch 对 Setup 与 Hold 的相反作用",
+      "steps": [
+       "**Setup 裕量（慢角最长路）**：$\\text{Slack}_{\\text{setup}} = (T_{\\text{clk}} + t_{\\text{skew}} - t_{\\text{jit}}) - (t_{cq,\\max} + t_{\\text{comb},\\max} + t_{\\text{setup}}) \\ge 0$。",
+       "**Hold 裕量（快角最短路，无 $T_{\\text{clk}}$！）**：$\\text{Slack}_{\\text{hold}} = (t_{cq,\\min} + t_{\\text{comb},\\min}) - (t_{\\text{skew}} + t_{\\text{jit,h}} + t_{\\text{hold}}) \\ge 0$。",
+       "对比 $t_{\\text{skew}}$ 前面的正负号：捕获钟晚到（$t_{\\text{skew}} > 0$）给 Setup **加分**（合法借时），同时给 Hold **扣分**（晚关门易窜拍）！"
+      ],
+      "check": "签核工艺角自检：Setup 在最慢角（SS 低压极端温）最紧；Hold 在最快角（FF 高压极端温，短路径跑得飞快！）最险，修复 Hold 只需在短路径插微型延迟单元。"
      }
     },
     {
@@ -5185,13 +6108,13 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "全数字 PLL 架构",
    "title_en": "All-Digital PLL Architecture",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
     "chapter": "5.1 为什么数字化",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 22
+    "page": 24
    },
    "micro_ids": [
     "foundations.mos-threshold-capacitance",
@@ -5229,7 +6152,11 @@ const SILICONPATH_LESSONS = {
      "body": [
       "进入 28 nm 及以下 FinFET 节点后，电源电压一路跌至 0.7–0.9 V，而阈值电压 $V_{\\text{th}}$ 却卡在 0.3–0.4 V 降不下去——模拟电压裕量严重缩水。更头疼的是传统 CP-PLL 的数百皮法至纳法级积分电容 $C_1$：用薄栅氧 MOS 电容会严重漏电，用低漏电 MIM/MOM 电容（典型密度 $1 \\sim 2\\ \\text{fF}\\cdot\\mu\\text{m}^{-2}$）则要吞噬近 $1\\text{ mm}^2$ 昂贵面积！",
       "于是架构师把整条反馈环路彻底搬进数字域，打造出**全数字锁相环（ADPLL）**。"
-     ]
+     ],
+     "obstacle": {
+      "q": "传统模拟电荷泵 PLL 用得好好的，为什么到了 28 nm / 7 nm / 3 nm 工艺非要大费周章改成全数字锁相环（ADPLL）？",
+      "a": "被纳米工艺两头夹击逼出来的：① 模拟电源降到 $0.8\\text{ V}$ 以下，电荷泵上下叠管只剩零点几伏空间，线性度与匹配急剧恶化；② 模拟环路滤波器那颗几百皮法的巨型积分电容既不随摩尔定律缩小（占掉半块模块面积），换薄栅氧电容又狂漏电！改成 TDC + 数字滤波器寄存器 + 开关电容 DCO 后，滤波器缩成指甲尖大的一团逻辑门、零漏电，还能一行配置实时变速锁定！"
+     }
     },
     {
      "kind": "section",
@@ -5252,6 +6179,15 @@ const SILICONPATH_LESSONS = {
       "problem": "某工艺 MIM/MOM 电容密度为 $1.5\\ \\text{fF}\\cdot\\mu\\text{m}^{-2}$，一颗 1 nF 的主积分电容占用多大面积？",
       "solution": "$\\text{Area} = \\frac{1000\\text{ pF}}{1.5\\text{ fF}/\\mu\\text{m}^2} = \\frac{10^6\\text{ fF}}{1.5\\text{ fF}/\\mu\\text{m}^2} \\approx 0.67\\text{ mm}^2$。",
       "remark": "在现代先进工艺 SoC 里，这比一整颗 CPU 小核还大；而 ADPLL 的数字积分累加器只需几百个触发器，面积缩小数十倍！"
+     },
+     "derivation": {
+      "title": "模拟 CP-PLL 四大件与全数字 ADPLL 四大件的一一物理映射",
+      "steps": [
+       "模拟鉴相+电荷泵（把边沿时间差转成电荷包 $\\frac{I_{\\text{CP}}}{2\\pi}\\Delta\\phi$） $\\longleftrightarrow$ **时间数字转换器 TDC**（用皮秒延迟尺直接把边沿时间差量成数字码）。",
+       "模拟串联 RC 无源滤波器（比例电阻 $R_1$ + 积分电容 $\\frac{1}{sC_1}$） $\\longleftrightarrow$ **数字环路滤波器 DLF**（纯定点乘加器 $\\alpha + \\frac{\\rho}{1 - z^{-1}}$，永不漏电！）。",
+       "模拟变容管 VCO（靠连续电压 $V_{\\text{ctrl}}$ 调电容） $\\longleftrightarrow$ **数控振荡器 DCO**（靠数字码字开关飞法/阿法级微小电容阵列，配高速 $\\Sigma\\Delta$ 抖动细化分辨率）。"
+      ],
+      "check": "新瓶颈自检：数字化消灭了电容面积和漏电，却新引入了 **TDC 时间量化噪底** 与 **DCO 频率台阶量化噪底** 两道数字栅栏。"
      }
     },
     {
@@ -5328,13 +6264,13 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "后台校准",
    "title_en": "Background Calibration",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
     "chapter": "6.1 背景校准",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 26
+    "page": 29
    },
    "micro_ids": [
     "foundations.pvt-variation",
@@ -5368,7 +6304,11 @@ const SILICONPATH_LESSONS = {
      "body": [
       "一颗 5 GHz 射频 LC-VCO 为了覆盖工艺偏差与 $-40^\\circ\\text{C} \\sim 125^\\circ\\text{C}$ 温漂，至少需要覆盖 4.0–6.0 GHz（±20%）。如果只靠一颗大变容管在 0.8 V 摆幅内硬调，所需增益高达 $K_{\\text{VCO}} = 2\\pi\\times 2.5\\text{ GHz/V}$！",
       "后果极其惨烈：控制线上哪怕只有 $10\\text{ nV}/\\sqrt{\\text{Hz}}$ 的白噪声（约等于 300 K 下 6 kΩ 电阻热噪声），在 1 MHz 频偏处就会激起 **−95.1 dBc/Hz** 的恶劣相噪；若把局域 $K_{\\text{VCO}}$ 降到 $2\\pi\\times 100\\text{ MHz/V}$，则骤降至 **−123.0 dBc/Hz**（直接改善 **28 dB**！）。"
-     ]
+     ],
+     "obstacle": {
+      "q": "既然 64 个开关电容子频带在室温测试时刚好首尾无缝接力覆盖 4~6 GHz，为什么手机打游戏发热升温后锁相环突然失锁死机了？",
+      "a": "因为选带校准（AFC）只在开机或切信道那一瞬间跑了一次，随后就把粗调电容开关焊死不动了！芯片升温 $70^\\circ\\text{C}$ 后，整簇 64 条频带曲线一起往低频漂移几十兆赫兹；如果当初相邻子频带没留足 **$30\\%\\sim 50\\%$ 重叠安全垫**，细调小变容管追到 $V_{\\text{DD}}$ 顶头也够不着目标频率，当场撞轨失锁！"
+     }
     },
     {
      "kind": "section",
@@ -5388,6 +6328,15 @@ const SILICONPATH_LESSONS = {
       "problem": "同一组变容管与固定电感下，假定 $\\mathrm{d}C_{\\text{var}}/\\mathrm{d}V_{\\text{ctrl}}$ 近似不变，从 4 GHz 切到 6 GHz 时 $K_{\\text{VCO}}$ 理论增大几倍？",
       "solution": "$$\\frac{K_{\\text{VCO}}(6\\text{ GHz})}{K_{\\text{VCO}}(4\\text{ GHz})} = \\left(\\frac{6}{4}\\right)^3 = 1.5^3 = \\mathbf{3.375\\text{ 倍}}$$",
       "remark": "若不做 $K_{\\text{VCO}}$ 与 $I_{\\text{CP}}$ 的联动校准，高端信道的环路带宽会直接膨大三倍多，轻易侵蚀相位裕度甚至失稳。"
+     },
+     "derivation": {
+      "title": "为什么切成多段子频带把局域 K_VCO 压小 10 倍，控制线热噪引起的相噪能暴降 20 dB？",
+      "steps": [
+       "环路滤波器电阻或电源在控制线上留下噪声电压谱密度 $S_{v,\\text{ctrl}}(\\Delta f)$（单位 $\\text{V}^2/\\text{Hz}$）。",
+       "经 VCO 调频并按相位积分（除以 $\\Delta\\omega = 2\\pi\\Delta f$），折算为单边带相位噪声：$\\mathcal{L}_{\\text{ctrl}}(\\Delta f) = \\frac{1}{2}\\left(\\frac{K_{\\text{VCO}}}{2\\pi\\Delta f}\\right)^2 S_{v,\\text{ctrl}}(\\Delta f)$。",
+       "$K_{\\text{VCO}}$ 在平方括号分子里！靠多比特开关电容粗调担走 $95\\%$ 调谐跨度、把连续细调 $K_{\\text{VCO}}$ 压小 $10$ 倍，控制线热噪转化成的相噪直接下降 $10^2 = 100$ 倍（$-20\\text{ dB}$）！"
+      ],
+      "check": "全频段带宽自检：固定变容管下 $K_{\\text{VCO}} \\propto \\omega_0^3$ 高低频段相差数倍，常同步按频段反向缩放电荷泵电流 $I_{\\text{CP}}$ 保持 $I_{\\text{CP}}K_{\\text{VCO}}/N$ 恒定。"
      }
     },
     {
@@ -5458,7 +6407,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "电荷泵 PLL 架构",
    "title_en": "Charge-Pump PLL Architecture",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
@@ -5509,7 +6458,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 串联电阻的副作用：每周期都在跳变的控制电压",
      "body": [
       "刚在上一节装好 $R_1\\text{-}C_1$ 串联支路解决了稳定性，新的麻烦马上露头：锁定后每周期因失配或漏电，电荷泵仍会开启极短瞬间注入峰值电流 $I_{\\text{CP}}$。电流突变直接砸在电阻 $R_1$ 上，产生矩形电压跳变 $\\Delta V_{\\text{ctrl}} = I_{\\text{CP}} R_1$！这股周期纹波会直接调制 VCO，在载波两侧 $\\pm f_{\\text{ref}}$ 处冒出强烈参考杂散。"
-     ]
+     ],
+     "obstacle": {
+      "q": "加了串联电阻 $R_1$ 稳住了环路后，为什么又必须在整个 $R_1\\text{-}C_1$ 支路外面再并联一只小十倍的第三电容 $C_2$？",
+      "a": "因为每周期电荷泵开关开启瞬间，脉冲电流 $I_{\\text{CP}}$ 直接砸在裸电阻 $R_1$ 上，会在控制电压 $V_{\\text{ctrl}}$ 上炸出幅度高达 $\\Delta V = I_{\\text{CP}} R_1$ 的矩形台阶跳变纹波，直接把 VCO 调频出极强的参考杂散！并联小电容 $C_2 \\approx C_1/10$ 就像门口的瞬态减震海绵，把尖锐电流跳变先吸成平滑缓坡。"
+     }
     },
     {
      "kind": "section",
@@ -5523,6 +6476,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "book/figs/fig7-ripple.svg",
        "caption": "图 1 · 并联小电容 C2 平滑电荷泵电流脉冲在 R1 上引起的电压跳变纹波"
+      },
+      {
+       "src": "book/figs/fig17-cp-nonideal.svg",
+       "caption": "图：电荷泵电流失配在锁定态产生控制电压周期纹波并调制出 ±f_ref 参考杂散。"
       }
      ],
      "worked_example": {
@@ -5530,6 +6487,15 @@ const SILICONPATH_LESSONS = {
       "problem": "$f_{\\text{out}} = 2.4\\text{ GHz}, f_{\\text{ref}} = 20\\text{ MHz} (N=120), I_{\\text{CP}} = 100\\ \\mu\\text{A}, K_{\\text{VCO}} = 2\\pi \\times 400\\text{ MHz/V}$，目标带宽 $f_c = 1\\text{ MHz}$，选 $b = 8$。求 $C_1, C_2, R_1$ 与最大 PM。",
       "solution": "首先 $\\sin(\\text{PM}) = 8/10 = 0.8 \\implies \\text{PM} \\approx 53.1^\\circ$；$\\omega_c = 2\\pi\\times 10^6\\text{ rad/s}$。代入得：$$C_1 \\approx 22.5\\text{ pF}, \\quad C_2 = C_1/8 \\approx 2.81\\text{ pF}, \\quad R_1 = \\frac{3}{\\omega_c C_1} \\approx 21.2\\text{ k}\\Omega$$",
       "remark": "若想更激进地压低参考杂散，可以把 $C_2$ 加大（减小 $b$），但相位裕度立刻下跌——这就是三阶滤波器的经典“纹波 vs 稳定性”跷跷板。"
+     },
+     "derivation": {
+      "title": "二型三阶环路把交越频率放在哪儿能拿到全局最大相位裕度？",
+      "steps": [
+       "计入 $C_2$ 后开环相位函数为 $\\angle H(j\\omega) = -180^\\circ + \\arctan(\\omega/\\omega_z) - \\arctan(\\omega/\\omega_{p3})$，其中 $\\omega_{p3} = (1 + C_1/C_2)\\omega_z = (1+b)\\omega_z$。",
+       "对角频率 $\\omega$ 求导令 $\\frac{\\mathrm{d}\\,\\text{PM}(\\omega)}{\\mathrm{d}\\omega} = 0$，立即解得相位峰顶严格落在零点与三阶极点的**几何中心**：$\\omega_c = \\sqrt{\\omega_z \\omega_{p3}}$！",
+       "代回三角恒等式化简得峰值相位裕度公式：$\\sin(\\text{PM}_{\\max}) = \\frac{b}{b + 2}$（其中电容比 $b = C_1/C_2$）。"
+      ],
+      "check": "设计速算自检：当取 $b = C_1/C_2 = 8$ 时，$\\sin(\\text{PM}_{\\max}) = 8/10 = 0.8 \\implies \\text{PM}_{\\max} = 53.1^\\circ$；若想拿满 $60^\\circ$ 相位裕度，至少需取 $b \\ge 13$！"
      }
     },
     {
@@ -5604,13 +6570,13 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "数控振荡器",
    "title_en": "Digitally Controlled Oscillator",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
     "chapter": "5.3 数控振荡器（DCO）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 23
+    "page": 25
    },
    "micro_ids": [
     "foundations.capacitor-array-dac",
@@ -5655,7 +6621,11 @@ const SILICONPATH_LESSONS = {
        "src": "book/figs/fig10-dco.svg",
        "caption": "图 1 · LC 型 DCO 开关电容阵列控制字与频率的阶梯关系（示意）"
       }
-     ]
+     ],
+     "obstacle": {
+      "q": "光刻机能造出的最小匹配电容开关也有几十阿法（aF），一格跳十几个 kHz，怎么可能合成出误差小于 10 Hz 的精细载波？",
+      "a": "跟小数分频一模一样的“高速时间平均”智慧！拿一颗由 DCO 自己四分频得来的 $600\\text{ MHz}$ 超快时钟去驱动一阶/二阶数字 $\\Sigma\\Delta$ 调制器，以每秒 6 亿次的速度在相邻两格最小电容之间飞速抖动切换（Dithering），时间平均电容就能平滑停在任意小数位置，而高速切换的量化噪声被推到几百 MHz 外由谐振腔自然滤净！"
+     }
     },
     {
      "kind": "section",
@@ -5668,6 +6638,15 @@ const SILICONPATH_LESSONS = {
       "problem": "$f_0 = 2.4\\text{ GHz}, C_{\\text{tot}} = 4.4\\text{ pF}, \\Delta C_{\\min} = 50\\text{ aF}, f_{\\text{dither}} = 600\\text{ MHz}$。计算 $\\Delta f_{\\text{res}}$ 以及 $\\Delta f = 1\\text{ MHz}$ 处无整形 vs 一阶 $\\Sigma\\Delta$ 抖动的量化相噪。",
       "solution": "$\\Delta f_{\\text{res}} = \\frac{2.4\\times 10^9}{2\\times 4.4\\times 10^{-12}}\\times 50\\times 10^{-18} \\approx \\mathbf{13.64\\text{ kHz}}$。无整形白抖动：$\\mathbf{-135.9\\text{ dBc/Hz}}$；一阶 $\\Sigma\\Delta$ 整形（$2\\sin(\\pi\\times 1/600)\\approx 0.01047$）：$\\mathbf{-175.5\\text{ dBc/Hz}}$！",
       "remark": "远低于 LC 腔体自身 −120 dBc/Hz 的热噪声底，DCO 量化噪声瞬间退出主瓶颈列表。"
+     },
+     "derivation": {
+      "title": "开关一小格最小电容 ΔC_min 到底会让 LC-DCO 跳多少赫兹？",
+      "steps": [
+       "从谐振频率公式出发：$f_0 = \\frac{1}{2\\pi\\sqrt{L C_{\\text{tot}}}} = \\frac{1}{2\\pi L^{1/2}} C_{\\text{tot}}^{-1/2}$。",
+       "对总电容 $C_{\\text{tot}}$ 求一阶微分（幂函数 $(x^{-1/2})' = -\\frac{1}{2}x^{-3/2}$）：$\\frac{\\partial f_0}{\\partial C_{\\text{tot}}} = -\\frac{1}{2}\\frac{f_0}{C_{\\text{tot}}}$。",
+       "取绝对值得最小物理频率步进：$\\Delta f_{\\text{res}} \\approx \\frac{f_0}{2 C_{\\text{tot}}}\\Delta C_{\\min}$（注意分母有个来自平方根求导的因子 **2**：电容微增 $0.01\\%$，频率微降 $0.005\\%$！）。"
+      ],
+      "check": "高频挑战自检：频率越高总电容 $C_{\\text{tot}}$ 越小，$\\Delta f_{\\text{res}} \\propto f_0^3 L \\Delta C_{\\min}$ 随频率立方飙升，毫米波 DCO 往往需采用串联分压电容桥把等效 $\\Delta C$ 再缩小十倍。"
      }
     },
     {
@@ -5743,13 +6722,13 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "数字环路滤波器设计",
    "title_en": "Digital Loop Filter Design",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
     "chapter": "5.4 数字环路滤波器（DLF）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 24
+    "page": 27
    },
    "micro_ids": [
     "foundations.z-transform-delay-intuition",
@@ -5789,7 +6768,11 @@ const SILICONPATH_LESSONS = {
        "src": "book/figs/fig15-adpll-arch.svg",
        "caption": "图 1 · DLF（α, ρ + IIR）在 ADPLL 中无缝替代了无源 R1, C1, C2"
       }
-     ]
+     ],
+     "obstacle": {
+      "q": "数字滤波器全是加减乘移位、又不会漏电，为什么我把积分累加器的小数截断位省掉了 4 位，频谱上就冒出了两根巨大的杂散刺？",
+      "a": "这就是数字控制系统特有的**定点截断极限环（Limit-Cycle Oscillation）**！如果数字积分器输出砍掉了过粗的小数尾巴，当相位误差快接近零时，控制字卡在两个粗码之间找不到精准平衡点，只能“左跳两拍、右跳两拍”永无休止地来回周期摆动，直接把 DCO 调频出刺耳的离散杂散！"
+     }
     },
     {
      "kind": "section",
@@ -5802,6 +6785,15 @@ const SILICONPATH_LESSONS = {
       "problem": "对比模拟零点 $\\omega_z = 1/(R_1 C_1)$，数字 PI 滤波器 $H_{\\text{DLF}}(z) = \\alpha + \\frac{\\rho}{1 - z^{-1}}$ 在低频近似（$1 - z^{-1} \\approx s T_{\\text{ref}}$）下的等效零点频率是多少？",
       "solution": "$H_{\\text{DLF}}(s) \\approx \\alpha + \\frac{\\rho}{s T_{\\text{ref}}} = \\alpha\\left(1 + \\frac{\\rho/(\\alpha T_{\\text{ref}})}{s}\\right)$，因此等效零点为：$$\\omega_z \\approx \\frac{\\rho}{\\alpha T_{\\text{ref}}} = \\frac{\\rho}{\\alpha} f_{\\text{ref}}$$",
       "remark": "想切换带宽而不毁掉相位裕度，通常保持 $\\rho/\\alpha$ 按新带宽同比例缩放（同时移位 $\\alpha$ 和 $\\rho$ 往往用 2 的幂次实现，硬件连乘法器都省了！）。"
+     },
+     "derivation": {
+      "title": "两行定点寄存器代码 α + ρ/(1 - z⁻¹) 是如何等价替代大电阻 R1 和大电容 C1 的？",
+      "steps": [
+       "模拟二型滤波器电压由两部分相加：$V_{\\text{ctrl}} = I_{\\text{CP}} R_1 + \\frac{1}{C_1}\\int I_{\\text{CP}}\\,\\mathrm{d}t$（瞬时比例项 + 历史累积积分项）。",
+       "搬进每拍 $T_{\\text{ref}}$ 更新一次的数字域：瞬时误差乘系数 $\\alpha$ 就是比例支路（管阻尼与交越带宽 $\\omega_c$）；",
+       "每拍把误差乘 $\\rho$ 累加进寄存器 $acc[n] = acc[n-1] + \\rho \\cdot e[n]$，取 $z$ 变换即为 $\\frac{\\rho}{1 - z^{-1}}$（直流 $z=1$ 处增益无穷大，彻底消灭静态相位差），动态改写寄存器即可实现“宽带快锁 $\\to$ 窄带低噪”无损齿轮变速！"
+      ],
+      "check": "稳定性自检：积分增益与比例增益比值 $\\rho/\\alpha$ 等效于模拟零点角频率 $\\omega_z T_{\\text{ref}}$，若设得过大越过交越带宽，数字环路同样会相位裕度耗尽起振！"
      }
     },
     {
@@ -5876,7 +6868,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "分频器与鉴频鉴相器基础",
    "title_en": "Frequency Dividers and PFD Basics",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
@@ -5921,7 +6913,11 @@ const SILICONPATH_LESSONS = {
       "第一章里，我们暂且把鉴相器当成一个黑盒（例如最简单的异或门 XOR 或模拟乘法器）。真正搭电路时很快会撞上两堵墙：",
       "- **静态相位误差**：为了维持 0.8 V 的锁定控制电压，RC 滤波器必须收到非零平均值——逼着参考沿与反馈沿永远错开一个固定相位差。",
       "- **捕获范围极窄**：上电瞬间如果分频频率与参考频率差了 20%，异或门吐出的高频拍频直接被低通滤波器拦死，$V_{\\text{ctrl}}$ 纹丝不动，环路永远拉不到锁定点。"
-     ]
+     ],
+     "obstacle": {
+      "q": "锁相环已经完全锁住、两路上升沿分秒不差对齐时，为什么 PFD 的 UP 和 DN 绝对不能真的输出“零宽度脉冲”，而必须故意同时亮起几百皮秒的复位窄脉冲？",
+      "a": "为了消灭致命的**鉴相死区（Dead Zone）**！如果脉冲太窄连后面大尺寸电荷泵开关管的栅极电容都来不及推过阈值，在 $\\Delta\\phi \\approx 0$ 附近就会出现一小段“相位偏了但电荷泵一滴电荷都不吐”的失控瞎眼区，VCO 会在死区里自由乱晃导致抖动暴增。在复位反与门路径故意加微小延迟，让锁定时 UP 和 DN **同时开启一窄条相等脉冲**（一充一放净电荷仍为 0），就能让鉴相增益在零点平滑连续过零！"
+     }
     },
     {
      "kind": "section",
@@ -5944,6 +6940,15 @@ const SILICONPATH_LESSONS = {
       "problem": "若 PFD 复位延迟几乎为零，当相位差小到 ±5 ps 时 `UP/DN` 脉冲窄到电荷泵开关来不及打开，会出现什么现象？",
       "solution": "鉴相曲线在零点附近出现一段增益几乎为 0 的平坦“死区（Dead Zone）”。锁定后相位可以在死区内自由游走而不受纠偏，输出近端抖动急剧飙升！",
       "remark": "经典修法是在复位路径上刻意串入一段约 0.5–1 ns 的小延迟，让两沿对齐时 `UP` 和 `DN` 依然同时开启一小瞬间——牺牲微小的参考杂散换取绝对消除死区。"
+     },
+     "derivation": {
+      "title": "离散开关脉冲是怎么在低频下等效成连续线性增益 K_PD = I_CP / (2π) 的？",
+      "steps": [
+       "设参考沿领先反馈沿相位角 $\\Delta\\phi$（弧度），占参考周期 $T_{\\text{ref}}$ 的时间比例为 $\\frac{\\Delta\\phi}{2\\pi}$，故 UP 脉冲导通时间宽度为 $\\Delta t = \\frac{\\Delta\\phi}{2\\pi} T_{\\text{ref}}$。",
+       "导通期间电荷泵吐出恒定电流 $I_{\\text{CP}}$，这一周期注入滤波电容的净电荷包为 $\\Delta Q = I_{\\text{CP}} \\Delta t = \\frac{I_{\\text{CP}} T_{\\text{ref}}}{2\\pi}\\Delta\\phi$。",
+       "当环路带宽远小于参考频率（$f_c \\le f_{\\text{ref}}/10$）时，把电荷包摊平到整拍 $T_{\\text{ref}}$ 求周期平均电流：$\\overline{i_{\\text{CP}}} = \\frac{\\Delta Q}{T_{\\text{ref}}} = \\frac{I_{\\text{CP}}}{2\\pi}\\Delta\\phi \\implies K_{\\text{PD}} = \\frac{I_{\\text{CP}}}{2\\pi}\\ (\\text{A/rad})$！"
+      ],
+      "check": "量纲自检：电流（$\\text{A}$）除以一圈弧度（$2\\pi\\text{ rad}$），乘输入相位差（$\\text{rad}$）恰好还原平均注入电流（$\\text{A}$）。"
      }
     },
     {
@@ -6029,7 +7034,7 @@ const SILICONPATH_LESSONS = {
     "volume": "卷二 PLL（草稿）",
     "chapter": "第四章 小数分频与 Sigma-Delta 调制",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 18
+    "page": 20
    },
    "micro_ids": [
     "foundations.counter-divider",
@@ -6068,7 +7073,11 @@ const SILICONPATH_LESSONS = {
      "body": [
       "以 2.4 GHz BLE（信道间隔 2 MHz）为例：如果坚持整数分频，$f_{\\text{ref}}$ 最高只能取 2 MHz，合成 2402 MHz 需要 $N = 1201$——带内噪声被暴拉 $20\\log_{10}(1201) \\approx 61.6\\text{ dB}$（$-152\\text{ dBc/Hz}$ 输入底噪骤升至 $-90.4\\text{ dBc/Hz}$！），且 Gardner 极限将带宽压死在 $\\le 200\\text{ kHz}$。",
       "若把 $f_{\\text{ref}}$ 提到 40 MHz（$N \\approx 60$），带内直接赚回 **26 dB**（降至 $-116.4\\text{ dBc/Hz}$），唯一问题是：数字计数器怎么“除以 60.05”？"
-     ]
+     ],
+     "obstacle": {
+      "q": "数字分频器就是一个数脉冲个数的整数计数器，怎么可能数出“60.05 个周期”这种带小数点的分频比？",
+      "a": "单看任何一拍它确实只能数整数（60 或 61）；但只要在连续 20 个参考周期里让它数 **19 次 60、穿插数 1 次 61**，20 拍一共吞掉 $19\\times 60 + 1\\times 61 = 1201$ 个 VCO 周期，平均每拍分频比就分毫不差等于 $1201 / 20 = \\mathbf{60.05}$！再用 $\\Sigma\\Delta$ 调制器打乱固定循环周期并把切换相位误差推向高频，环路低通滤波器一抹平就得到了任意精细的小数频率！"
+     }
     },
     {
      "kind": "section",
@@ -6082,7 +7091,16 @@ const SILICONPATH_LESSONS = {
        "src": "book/figs/fig9-fracn.svg",
        "caption": "图 1 · 小数分频示意（以平均 60.2 为例）：交替切换 60 与 61 平均出小数"
       }
-     ]
+     ],
+     "derivation": {
+      "title": "为什么 L 阶 ΣΔ 分数调制器必须配至少 (L+1) 阶锁相环才能压住带外噪声？",
+      "steps": [
+       "$L$ 阶 $\\Sigma\\Delta$ 调制器对**瞬时分频比（频率域）**施加 $(1 - z^{-1})^L$ 高通整形。",
+       "注意物理转换：分频比跳变到相位误差天然经过一次**频率→相位的离散积分** $(1 - z^{-1})^{-1}$，吃掉了一阶微分，因此折算到相位域的开环量化相噪斜率变为 $(1-z^{-1})^{L-1}$ 的平方，即每十倍频程按 **$+20(L-1)\\text{ dB/dec}$** 往上猛蹿（如三阶 MASH $L=3$ 按 $+40\\text{ dB/dec}$ 蹿升）！",
+       "若锁相环闭环高频滚降只有 $-40\\text{ dB/dec}$（二型三阶环），一正一负抵消成水平高噪平台！故必须多加至少一级极点做成 $(L+1)$ 阶环（$-60\\text{ dB/dec}$）才能把高频量化尾巴彻底摁下去！"
+      ],
+      "check": "实战陷阱自检：电荷泵上下电流失配产生的零点折线非线性会把推到高频的 $\\Sigma\\Delta$ 量化噪声重新整流折叠回低频带内，常配微安级静态偏置电流（Bleed Current）避开零点拐角。"
+     }
     },
     {
      "kind": "section",
@@ -6172,13 +7190,13 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "前沿时钟架构",
    "title_en": "Frontier Clocking Architectures",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
     "chapter": "6.4 前沿时钟综合架构",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 28
+    "page": 32
    },
    "micro_ids": [
     "foundations.supply-noise-coupling",
@@ -6208,7 +7226,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 一眼看懂顶会论文都在攻击哪一块天花板",
      "body": [
       "走到 PLL 知识图谱的第 100 阶，你已经拥有一张清晰的“病根对照表”——近十余年 ISSCC / JSSC 几乎每一篇超低抖动前沿时钟论文，都在精准打击前面学过的某一项经典瓶颈："
-     ]
+     ],
+     "obstacle": {
+      "q": "传统整数/小数 PLL 的带内相噪总逃不掉被乘上 $N^2$（$+20\\lg N\\text{ dB}$），亚采样锁相环（SSPLL）凭什么能把这个讨厌的 $N^2$ 给免掉？",
+      "a": "回想传统 CP-PLL 为什么电荷泵噪声会被乘 $N^2$：因为你先把高频 VCO **除以了 $N$** 降到低速，鉴相斜率变钝了 $N$ 倍，环路为了补偿不得不把鉴相端误差再乘回 $N$ 倍！**亚采样 PLL 直接把反馈分频器从鉴相主路上扔掉了**——拿陡峭的参考时钟边沿直接去采样 GHz VCO 正弦波最陡的过零斜坡，鉴相增益天然拉满，电荷泵噪声从此不再背负 $N^2$ 惩罚！"
+     }
     },
     {
      "kind": "section",
@@ -6230,6 +7252,15 @@ const SILICONPATH_LESSONS = {
       "problem": "某 PLL 仿真估算在 12 kHz–20 MHz 积分带内均方根抖动 $\\sigma_t = 150\\text{ fs}$，总功耗 $P_{\\text{diss}} = 8\\text{ mW}$。求其 $\\text{FoM}_{\\text{jitter}}$。",
       "solution": "$$\\text{FoM}_{\\text{jitter}} = 10\\log_{10}\\left[(150\\times 10^{-15})^2 \\times 8\\right] \\approx \\mathbf{-247.5\\text{ dB}}$$",
       "remark": "注：该数为仿真估算示例，非硅测数据。在公开的千余条硅测 PLL 调研统计中，前沿超低抖动架构已推进至 −250 dB 以下（视积分带与架构而异）。"
+     },
+     "derivation": {
+      "title": "解读顶会论文必背的抖动-功耗综合优值 FoM_jitter",
+      "steps": [
+       "单拼低抖动可以无脑砸十倍功耗把电容电感全并联；单拼低功耗可以把抖动放任到几皮秒。公平对比必须看两者乘积！",
+       "热噪声物理定律决定：电路功耗 $P$ 每扩大 $K$ 倍（并联 $K$ 份谐振腔），相位方差 $\\sigma_t^2$ 恰好同比例缩小 $1/K$ 倍，乘积 $\\sigma_t^2 \\cdot P$ 是衡量架构纯粹先进性的不变量！",
+       "取对数即得国际通用标尺：$\\text{FoM}_{\\text{jitter}} = 10\\log_{10}\\!\\left[\\left(\\frac{\\sigma_t}{1\\text{ s}}\\right)^2 \\cdot \\frac{P}{1\\text{ mW}}\\right]\\ (\\text{dB，越负越强})$。"
+      ],
+      "check": "量级锚定自检：$\\sigma_t = 100\\text{ fs}$、功耗 $P = 10\\text{ mW}$ 对应 $10\\log_{10}(10^{-28}\\times 10) = \\mathbf{-270\\text{ dB}}$（当前国际顶尖硅测水平在 $-250\\sim -260\\text{ dB}$ 区间）。"
      }
     },
     {
@@ -6302,13 +7333,13 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "注入锁定时钟",
    "title_en": "Injection-Locked Clocking",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
     "chapter": "6.2 注入锁定",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 27
+    "page": 30
    },
    "micro_ids": [
     "foundations.phasor-rotation",
@@ -6349,7 +7380,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 不用鉴相器、不用电荷泵，振荡器也能“被拉住”",
      "body": [
       "自由振荡器在幅度方向拥有强恢复力，但在相位方向呈“中性平衡”。当一个弱周期信号注入谐振腔、且频率 $\\omega_{\\text{inj}}$ 足够贴近本征频率 $\\omega_0$ 时，每周期注入的电荷会直接修正过零点时刻，迫使振荡器放弃自由频率、与外来信号严格同步——这就是**注入锁定（Injection Locking）**。"
-     ]
+     ],
+     "obstacle": {
+      "q": "注入锁定连鉴相器、电荷泵和环路滤波器全都不要了，直接往振荡器里打一束脉冲就能锁住相位，那传统 PLL 岂不是白学了？",
+      "a": "天下没有白掉的馅饼！Adler 方程规定注入锁定的最大拉锁窗口只有 $f_L = \\frac{f_0}{2Q}\\frac{I_{\\text{inj}}}{I_{\\text{osc}}}$——对于高 $Q$ 弱注入振荡器，锁定窗口往往只有区区几十兆赫兹！一旦工艺或温度漂移让自由振荡频率偏出这扇窄窗，注入锁定当场脱锁炸出满屏拍频杂散，所以实战中它总得配一条辅助慢速 PLL/FLL 替它先把中心频率牵进窗内！"
+     }
     },
     {
      "kind": "section",
@@ -6370,6 +7405,15 @@ const SILICONPATH_LESSONS = {
       "problem": "$f_0 = 20\\text{ GHz}, Q = 8, I_{\\text{osc}} = 2.5\\text{ mA}, I_{\\text{inj}} = 250\\ \\mu\\text{A}$。求：(a) 单边锁定带宽 $f_L$；(b) 二分频目标落在 $20.08\\text{ GHz}$ 时的稳态相位差 $\\theta_{\\text{ss}}$。",
       "solution": "(a) $f_L = \\frac{20\\text{ GHz}}{2\\times 8}\\times 0.1 = \\mathbf{125\\text{ MHz}}$（双边 19.875–20.125 GHz）；(b) 失谐 $f_0 - f_{\\text{inj}} = -80\\text{ MHz}$，故 $\\sin\\theta_{\\text{ss}} = -80/125 = -0.64 \\implies \\theta_{\\text{ss}} \\approx \\mathbf{-39.8^\\circ\\ (-0.694\\text{ rad})}$。",
       "remark": "ILFD 在毫米波频段省下了高速 D 触发器的巨额功耗，但失谐量直接变成随 PVT 漂移的静态相位误差（多相时钟中表现为 Skew）。"
+     },
+     "derivation": {
+      "title": "从 Adler 方程三步读懂锁定范围与稳态静态相位差 θ_ss",
+      "steps": [
+       "写出弱注入相位动态方程：$\\frac{\\mathrm{d}\\theta}{\\mathrm{d}t} = (\\omega_0 - \\omega_{\\text{inj}}) - \\frac{\\omega_0}{2Q}\\frac{I_{\\text{inj}}}{I_{\\text{osc}}}\\sin\\theta$。",
+       "锁相稳态意味着瞬时相对频差归零（$\\mathrm{d}\\theta/\\mathrm{d}t = 0$），移项得 $\\sin\\theta_{\\text{ss}} = \\frac{\\omega_0 - \\omega_{\\text{inj}}}{\\omega_L}$，其中单边锁定极限 $\\omega_L \\equiv \\frac{\\omega_0}{2Q}\\frac{I_{\\text{inj}}}{I_{\\text{osc}}}$。",
+       "由于实数正弦函数必须满足 $|\\sin\\theta_{\\text{ss}}| \\le 1$，一旦初始失谐 $|\\omega_0 - \\omega_{\\text{inj}}| > \\omega_L$ 方程无实数稳态解，立即失锁滑周！"
+      ],
+      "check": "边界角度自检：中心对准（$\\omega_{\\text{inj}}=\\omega_0$）时 $\\theta_{\\text{ss}}=0^\\circ$；逼近脱锁悬崖边缘（$|\\Delta\\omega|\\to \\omega_L$）时稳态相位差被拉扯至极限 $\\pm 90^\\circ$！"
      }
     },
     {
@@ -6440,7 +7484,7 @@ const SILICONPATH_LESSONS = {
    "stage": 0,
    "title_zh": "PLL 全景与时钟分类",
    "title_en": "PLL Landscape and Clocking Taxonomy",
-   "reading_minutes": 8,
+   "reading_minutes": 13,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
@@ -6479,6 +7523,10 @@ const SILICONPATH_LESSONS = {
      "callout": {
       "title": "三条主线贯通全卷（18 节）",
       "text": "① **经典模拟主线**：整数 CP-PLL → 稳定性 → 参考杂散 → 小数分频 ΣΔ；② **先进数字主线**：ADPLL → TDC → DCO → DLF；③ **高性能前沿主线**：后台校准 → 注入锁定 → 亚采样 / 砰砰 / 毫米波综合。"
+     },
+     "obstacle": {
+      "q": "石英晶振明明又准又干净，为什么不直接买一颗 2.4 GHz 或 10 GHz 的高频石英晶振焊在主板上，省掉整颗复杂的锁相环？",
+      "a": "卡在机械物理厚度极限！基频石英晶片的谐振频率反比于晶片厚度（$f \\approx 1.66\\text{ MHz}\\cdot\\text{mm} / d$）：$40\\text{ MHz}$ 晶片厚约 $41\\ \\mu\\text{m}$ 坚固可靠；若硬切到 $2.4\\text{ GHz}$，石英片薄到只剩 **$0.7\\ \\mu\\text{m}$（不到细菌直径）**，一碰即碎根本造不出来！全人类的高频精准时钟都必须靠 PLL 拿几十 MHz 晶振当锚去倍频驯服片上 GHz 振荡器。"
      }
     },
     {
@@ -6500,6 +7548,15 @@ const SILICONPATH_LESSONS = {
       "problem": "若晶振基准 $f_{\\text{ref}} = 40\\text{ MHz}$，分别需要合成 2.4 GHz Wi-Fi 本振与 28 GHz 5G 毫米波本振，等效倍频比 $N$ 与带内参考噪声放大倍数 $20\\log_{10}N$ 各是多少？",
       "solution": "2.4 GHz：$N = 60$，抬升 $20\\log_{10}(60) \\approx 35.6\\text{ dB}$；28 GHz：$N = 700$，抬升 $20\\log_{10}(700) \\approx 56.9\\text{ dB}$。",
       "remark": "倍率越高，带内噪声惩罚越狠——这就是为什么 28 GHz 毫米波系统往往采用级联倍频、注入锁定或亚采样架构来绕开巨额 $N^2$ 放大。"
+     },
+     "derivation": {
+      "title": "倍频 N 倍为什么逃不掉 20·lg(N) dB 的带内相位噪声铁税？",
+      "steps": [
+       "当锁相环把参考频率 $f_{\\text{ref}}$ 严格倍频 $N$ 倍到 $f_{\\text{out}} = N f_{\\text{ref}}$ 时，假设参考边沿在时间上随机抖晃了 $\\Delta t$（例如 $1\\text{ ps}$），带内低频处输出边沿也忠实跟着晃同样的绝对时间 $\\Delta t$。",
+       "但输出周期 $T_{\\text{out}} = T_{\\text{ref}} / N$ 缩窄了整整 $N$ 倍！同样 $1\\text{ ps}$ 时间晃动占周期的**相位角误差** $\\Delta\\phi_{\\text{out}} = 2\\pi \\Delta t / T_{\\text{out}} = N \\cdot \\Delta\\phi_{\\text{ref}}$ 被硬生生放大了 $N$ 倍！",
+       "功率谱密度正比于相位方差 $\\Delta\\phi^2$，因此带内相位噪声功率严格放大 $N^2$ 倍，取对数即 $+10\\log_{10}(N^2) = +20\\log_{10}(N)\\text{ dB}$（如 $N=60$ 必涨 $+35.6\\text{ dB}$）。"
+      ],
+      "check": "极限自检：当 $N=1$（零倍频锁相缓冲清洁器）时，$20\\log_{10}(1) = 0\\text{ dB}$，带内参考相噪 $1:1$ 原样传递不放大。"
      }
     },
     {
@@ -6574,13 +7631,13 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "环路带宽的权衡",
    "title_en": "The Loop-Bandwidth Tradeoff",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
     "chapter": "3.5 环路带宽的噪声最优",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 16
+    "page": 17
    },
    "micro_ids": [
     "foundations.noise-psd-filtering",
@@ -6612,7 +7669,11 @@ const SILICONPATH_LESSONS = {
      "body": [
       "环路带宽 $f_{\\text{BW}}$ 是 PLL 架构师手里最重要的“调音旋钮”。把它拧大，跳频锁定更快、VCO 低频噪声压得更狠，但带内参考/PFD/CP 噪声和参考杂散会大举涌入；把它拧小，杂散干净了、参考噪声滤掉了，但 VCO 近端噪声失控、锁定变慢。",
       "如果暂时只看随机抖动最小化，最优带宽其实有一个极其漂亮的解析锚点：**恰好对准“折算后带内噪底”与“自由振荡 VCO 相噪”两条曲线的交点。**"
-     ]
+     ],
+     "obstacle": {
+      "q": "有人说“PLL 环路带宽越窄滤噪越干净”，也有人说“环路带宽越宽压制 VCO 越强”，到底谁说得对？",
+      "a": "各说对了一半，取决于谁是更脏的那头！PLL 对**参考晶振和电荷泵噪声是低通放行**（带宽越宽放进来的越多），而对 **VCO 自身噪声是高通压制**（带宽越宽把 VCO 脏低频摁得越狠）。只有把带宽恰好定在两条噪声曲线**相等交叉的那一点 $f_{\\text{opt}}$**，积分出来的总抖动面积才是全局最小值！"
+     }
     },
     {
      "kind": "section",
@@ -6625,6 +7686,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "book/figs/fig4-noise.svg",
        "caption": "图 1 · 两条噪声曲线交点即为总积分抖动最小的最优环路带宽"
+      },
+      {
+       "src": "book/figs/fig18-loop-bw-opt.svg",
+       "caption": "图：带内参考/电荷泵噪底与带外自由 VCO 相噪裙边的交点决定全局最低抖动带宽 f_opt。"
       }
      ],
      "anim_slot": {
@@ -6638,6 +7703,15 @@ const SILICONPATH_LESSONS = {
       "problem": "$f_{\\text{ref}} = 40\\text{ MHz}, N = 60$，综合输入等效噪底 $-150\\text{ dBc/Hz}$；VCO 在 $1\\text{ MHz}$ 处为 $-120\\text{ dBc/Hz}$（$-20\\text{ dB/dec}$）。求最优带宽与三种带宽下的抖动对比（理想砖墙近似估算）。",
       "solution": "带内折算至输出为 $-150 + 20\\log_{10}(60) \\approx -114.44\\text{ dBc/Hz}$。令 VCO 等于该值解得：$$f_{\\text{BW,opt}} = 1\\text{ MHz}\\times 10^{-5.56/20} \\approx \\mathbf{527\\text{ kHz}}$$在 **10 kHz–20 MHz** 积分带内：100 kHz → **300.6 fs**；527 kHz（最优）→ **180.6 fs**；2 MHz → **258.8 fs**。",
       "remark": "对准交点比偏窄或偏宽降低了 30%–40% 的总抖动！实际三阶环路在交越附近有轻微隆起（Peaking），工程上常略低于交点 10%–20% 选型。"
+     },
+     "derivation": {
+      "title": "为什么同一个闭环里，参考噪声走低通 H/(1+H)，VCO 噪声却走高通 1/(1+H)？",
+      "steps": [
+       "画闭合相位框图：输入端进 $\\Phi_{\\text{ref}}$，经前向开环增益 $G(s)$ 后，在出口叠加 VCO 自身相位噪声 $\\Phi_{\\text{vco}}$ 得总输出 $\\Phi_{\\text{out}} = G(s)\\left[\\Phi_{\\text{ref}} - \\frac{1}{N}\\Phi_{\\text{out}}\\right] + \\Phi_{\\text{vco}}$。",
+       "移项合并 $\\Phi_{\\text{out}}\\left[1 + \\frac{G(s)}{N}\\right]$，记开环环路增益 $T(s) = \\frac{G(s)}{N}$，两边同除 $(1 + T(s))$：",
+       "$$\\Phi_{\\text{out}}(s) = N\\cdot\\underbrace{\\frac{T(s)}{1 + T(s)}}_{\\text{低通 (带内=1)}} \\Phi_{\\text{ref}}(s) + \\underbrace{\\frac{1}{1 + T(s)}}_{\\text{高通 (带内}\\to 0\\text{)}} \\Phi_{\\text{vco}}(s)$$"
+      ],
+      "check": "互补恒等式自检：归一化低通 $\\frac{T}{1+T}$ 与高通 $\\frac{1}{1+T}$ 相加恒等于 $1$！在 $|T(j2\\pi f_{\\text{opt}})| = 1$ 交越处，一边退潮一边接棒。"
      }
     },
     {
@@ -6764,7 +7838,11 @@ const SILICONPATH_LESSONS = {
      "body": [
       "为了消除静态相位误差，我们兴冲冲地给 PFD+CP 接了一只纯电容 $C_1$（直流阻抗无穷大，能“记住”任意锁定电压）。然而上电一看，$V_{\\text{ctrl}}$ 根本停不下来，反而像秋千一样无休止地来回摆动！",
       "罪魁祸首很简单：VCO 本身在相位域是一个理想积分器 $\\frac{K_{\\text{VCO}}}{s}$（$-90^\\circ$），电荷泵加纯电容又是第二个积分器 $\\frac{I_{\\text{CP}}}{2\\pi C_1 s}$（再 $-90^\\circ$）。开环传递函数：$$H_{\\text{open}}(s) = \\frac{I_{\\text{CP}} K_{\\text{VCO}}}{2\\pi N C_1 s^2}$$相位死死钉在 $-180^\\circ$，阻尼系数 $\\zeta = 0$，**相位裕度恰好为 $0^\\circ$**——锁相环退化成了调制振荡器。"
-     ]
+     ],
+     "obstacle": {
+      "q": "电荷泵接一只纯滤波电容 $C_1$ 看起来最干净不过了，为什么一闭环上电百分之百变成失控振荡器（相位裕度 = 0°）？",
+      "a": "因为环路里藏着**两只串联的理想积分器**！第一只是电荷泵电流灌纯电容 $V_{\\text{ctrl}}(s)/I(s) = \\frac{1}{s C_1}$（滞后 $-90^\\circ$）；第二只很多人会漏看——**VCO 控制的是频率，而鉴相器查的是相位（频率对时间的积分）**，所以 VCO 自己天生又是 $\\Phi(s)/V_{\\text{ctrl}}(s) = \\frac{K_{\\text{VCO}}}{s}$（再滞后 $-90^\\circ$）！两只 $1/s$ 相乘变成 $1/s^2$，开环相位从直流到无穷远死死钉在 $-180^\\circ$，半度裕量都没有！"
+     }
     },
     {
      "kind": "section",
@@ -6791,6 +7869,15 @@ const SILICONPATH_LESSONS = {
       "problem": "2.4 GHz PLL，$N = 60$（$f_{\\text{ref}} = 40\\text{ MHz}$），$I_{\\text{CP}} = 100\\ \\mu\\text{A}$，$K_{\\text{VCO}} = 2\\pi \\times 200\\text{ MHz/V}$，$C_1 = 100\\text{ pF}$。估算 $\\omega_n$、$f_n$ 与电容面积。",
       "solution": "$$\\omega_n = \\sqrt{\\frac{I_{\\text{CP}} K_{\\text{VCO}}}{2\\pi N C_1}} = \\sqrt{\\frac{10^{-4} \\times 2\\pi\\times 2\\times 10^8}{2\\pi \\times 60 \\times 10^{-10}}} \\approx 1.83\\times 10^6\\text{ rad/s} \\implies f_n \\approx 291\\text{ kHz}$$",
       "remark": "291 kHz 远低于 40 MHz（约 1/137），连续时间近似成立。按 MIM/MOM 电容典型密度约 $2\\text{ fF}\\cdot\\mu\\text{m}^{-2}$ 估算，仅 100 pF 电容就占约 $50{,}000\\ \\mu\\text{m}^2$——环路滤波器往往是面积大户！"
+     },
+     "derivation": {
+      "title": "串联一只电阻 R1（而不是并联！）如何凭空救回 >60° 相位裕度？",
+      "steps": [
+       "若在电容旁**并联**电阻，直流阻抗变有限，维持锁定电压会漏电，逼出静态相位差和巨型参考杂散，绝对不行。",
+       "改为将 $R_1$ 与 $C_1$ **串联**：阻抗变为 $Z_F(s) = R_1 + \\frac{1}{s C_1} = \\frac{1 + s R_1 C_1}{s C_1}$，直流处 $s\\to 0$ 依然保持无穷大积分阻抗（零静态相差）！",
+       "越过左半平面零点 $\\omega_z = \\frac{1}{R_1 C_1}$ 后，分子 $(1 + j\\omega/\\omega_z)$ 注入最高 $+90^\\circ$ 正超前相移，把环路总相位从死亡线 $-180^\\circ$ 硬生生拉回 $-90^\\circ$ 安全区！"
+      ],
+      "check": "极限自检：高频 $\\omega \\gg \\omega_z$ 时电容 $C_1$ 近似短路，滤波器退化为纯电阻 $R_1$，环路交越角频率简化为极好记的 $\\omega_c \\approx \\frac{I_{\\text{CP}} K_{\\text{VCO}} R_1}{2\\pi N}$！"
      }
     },
     {
@@ -6870,13 +7957,13 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "行为级建模与验证",
    "title_en": "Behavioral Modeling and Verification",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
     "chapter": "6.3 建模与验证",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 28
+    "page": 31
    },
    "micro_ids": [
     "foundations.phasor-rotation",
@@ -6907,7 +7994,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 为什么不能全程跑 SPICE 瞬态仿真？",
      "body": [
       "一颗 5 GHz、参考 50 MHz、带宽 1 MHz 的 CP-PLL，载波周期仅 200 ps，而锁定建立长达约 5 μs。若用晶体管级 SPICE 按 5 ps 步长全程硬算，光是单次锁定就得跑 **100 万个非线性时间步**！因此工业界依赖**分层建模 + 分块噪声叠加**。"
-     ]
+     ],
+     "obstacle": {
+      "q": "现在的服务器算力这么强，为什么不直接把整颗小数分频 PLL 的晶体管网表丢进 SPICE 跑 1 毫秒瞬态仿真做 FFT 看相噪？",
+      "a": "算一笔时间跨度账就死心了：$5\\text{ GHz}$ 振荡周期是 $200\\text{ ps}$（仿真步长至少得切到 $2\\text{ ps}$），要想看清 $1\\text{ kHz}$ 频偏的近端相噪和 $\\Sigma\\Delta$ 分数杂散，至少得连续跑 $1\\text{ ms} / 2\\text{ ps} = \\mathbf{5\\times 10^8\\text{（五亿步！）}}$ 非线性矩阵求解，单次仿真就要跑几个月，而且 SPICE 默认瞬态还不带器件热噪声！必须分层：PSS+Pnoise 提模块噪声 $\\to$ 相位域算预算 $\\to$ 事件驱动行为模型验百万周期杂散与 AFC 状态机！"
+     }
     },
     {
      "kind": "section",
@@ -6921,6 +8012,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "book/figs/fig4-noise.svg",
        "caption": "图 1 · 分块噪声建模叠加示意图：实测/仿真各模块曲线按 NTF 合成"
+      },
+      {
+       "src": "book/figs/fig20-pll-verify-hierarchy.svg",
+       "caption": "图：锁相环三级建模与验证金字塔——频域线性相位模型、事件驱动行为模型与晶体管级 PSS/Pnoise。"
       }
      ],
      "worked_example": {
@@ -6928,6 +8023,15 @@ const SILICONPATH_LESSONS = {
       "problem": "流片实测时载波旁出现一根 −45 dBc 杂散。接入一只 10 dB 外部衰减器后，载波绝对功率降 10 dB，杂散**相对载波**骤降了 20 dB（绝对功率降 30 dB）。它是真杂散还是仪器假象？",
       "solution": "绝对功率按 **3:1** 规律骤降，完全符合仪表前端混频器过载引发的**三阶互调失真（IM3）**特征——因此这是测量仪器制造的假杂散！",
       "remark": "真实芯片杂散随载波 **1:1 同比例下降**，接入衰减器后相对载波的 dBc 读数应保持不变。"
+     },
+     "derivation": {
+      "title": "实验室频谱仪测出载波旁有一根杂散，怎么一招辨别是芯片真杂散还是仪器被顶爆造出的假杂散？",
+      "steps": [
+       "频谱仪前端自带混频器，若输入时钟功率过大，仪表内部三阶非线性会自己生出假 IM3 边带。",
+       "在频谱仪输入口拧上一只 **$10\\text{ dB}$ 无源固定衰减器**：若杂散是芯片自己发出来的真杂散，它与载波同比例衰减 $10\\text{ dB}$，**相对高度（dBc）纹丝不动**！",
+       "若拧上 $10\\text{ dB}$ 衰减器后，杂散绝对功率骤降 $30\\text{ dB}$（**相对载波高度暴跌 $20\\text{ dB}$**，严格服从 $3:1$ 三阶斜率），恭喜你——芯片很干净，纯粹是仪器前端过载假象！"
+      ],
+      "check": "仿真工具自检：自由振荡器无固定直流工作点，严禁直接跑常规小信号 `.ac/.noise`，必须用周期稳态 `.pss` 搭配周期时变噪声 `.pnoise`！"
      }
     },
     {
@@ -7006,7 +8110,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "相位噪声与抖动",
    "title_en": "Phase Noise and Jitter",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
@@ -7049,7 +8153,11 @@ const SILICONPATH_LESSONS = {
      "body": [
       "现实中的振荡波形永远不是教科书上的理想正弦波。在示波器余辉模式下，波形的过零点会在理想时刻前后随机晃动，这就是**抖动（Jitter，$\\sigma_t$）**；切到频谱仪上，同一份随机相位起伏会把尖锐的载波谱线涂抹成两侧对称的连续“噪声裙边”，即**相位噪声（$\\mathcal{L}(\\Delta f)$，单位 dBc/Hz）**。",
       "两者之间只有一条精确桥梁——在指定积分频偏带 $[f_1, f_2]$ 内把噪声功率密度积分起来："
-     ]
+     ],
+     "obstacle": {
+      "q": "频谱仪上看到的载波“相位噪声裙边（dBc/Hz）”和示波器上看到的边沿“时间抖动（fs）”，到底是什么关系？",
+      "a": "它们是**同一枚硬币的频域面和时域面**！时域过零点前后随机摇晃得越厉害，拆到傅里叶频域里散落在载波两侧各个频偏 $\\Delta f$ 处的杂散边带能量就越肥厚；把频域单边带相噪曲线在关注频段内的面积积分起来开根号，再除以载波角频率 $2\\pi f_0$，算出来的就是时域均方根抖动 $\\sigma_t$！"
+     }
     },
     {
      "kind": "section",
@@ -7075,6 +8183,15 @@ const SILICONPATH_LESSONS = {
       "problem": "某 5.0 GHz 无线收发机要求总 EVM 不劣于 $-38\\text{ dB}$（1.26%），架构师将总误差功率的一半分配给本振相位噪声（注意需在全信道带宽内积分）。求允许的最大 $\\sigma_\\phi$ 与 $\\sigma_t$。",
       "solution": "相位噪声分配功率为总 EVM 功率的一半，故 $\\sigma_\\phi = \\frac{10^{-38/20}}{\\sqrt{2}} \\approx 0.0089\\text{ rad} \\approx 0.51^\\circ$。5.0 GHz 周期 $T_0 = 200\\text{ ps}$，故允许最大均方根时间抖动为：$$\\sigma_t = \\frac{\\sigma_\\phi}{2\\pi f_0} \\approx \\frac{0.0089}{2\\pi \\times 5\\times 10^9} \\approx 283\\text{ fs}$$",
       "remark": "仅仅 283 fs（不到一皮秒的三分之一！）就是 5 GHz 高阶调制通信留给本振的总抖动预算。理解数量级才能在噪声预算表里对症下药。"
+     },
+     "derivation": {
+      "title": "单音正弦小相位扰动为什么在载波左右各长出一根低 6 dB（1/2 幅度）的边带？",
+      "steps": [
+       "设载波相位混入微小正弦抖动 $\\phi(t) = \\phi_p \\sin(\\omega_m t)$（$\\phi_p \\ll 1\\text{ rad}$）：$v(t) = V_0 \\cos[\\omega_0 t + \\phi_p \\sin(\\omega_m t)]$。",
+       "用余弦和角公式展开并代入小角度近似 $\\cos\\phi_p \\approx 1, \\sin\\phi_p \\approx \\phi_p$：$v(t) \\approx V_0\\cos\\omega_0 t - V_0 \\phi_p \\sin\\omega_0 t \\sin\\omega_m t$。",
+       "积化和差拆开第二项：$v(t) \\approx V_0\\cos\\omega_0 t + \\frac{V_0 \\phi_p}{2}\\cos(\\omega_0+\\omega_m)t - \\frac{V_0 \\phi_p}{2}\\cos(\\omega_0-\\omega_m)t$——单侧边带与载波功率比恰为 $(\\phi_p/2)^2 = \\frac{\\phi_{\\text{rms}}^2}{2}$！"
+      ],
+      "check": "系数 2 自检：单侧边带功率是总相位均方值 $\\phi_{\\text{rms}}^2$ 的一半（$1/2$），所以反过来从单边带相噪 $\\mathcal{L}(\\Delta f)$ 积分求总相位方差时，积分号前面**必须乘回系数 2**！"
      }
     },
     {
@@ -7150,7 +8267,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "参考杂散与非理想效应",
    "title_en": "Reference Spurs and Non-Idealities",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
@@ -7193,7 +8310,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 锁相环明明锁住了，为什么频谱两侧还长着尖刺？",
      "body": [
       "在理想的连续时间相位模型里，锁定后控制电压是一条绝对平坦的直线，输出频谱干净无比。但真实芯片每过一个参考周期 $T_{\\text{ref}}$ 都要做一次鉴相比较——只要存在一丁点周期性扰动，$V_{\\text{ctrl}}$ 就会按 $f_{\\text{ref}}$ 上下抖动，经 VCO 调频在载波两侧 $f_{\\text{out}} \\pm k f_{\\text{ref}}$ 处长出对称尖刺，这就是**参考杂散（Reference Spurs）**。"
-     ]
+     ],
+     "obstacle": {
+      "q": "相位噪声和参考杂散都在载波旁边，为什么工程师把它们分开叫、而且用完全不同的单位（dBc/Hz vs dBc）？",
+      "a": "**相位噪声是随机连续谱**（像风声，必须按每 $1\\text{ Hz}$ 带宽切密度算 $\\text{dBc/Hz}$）；而**参考杂散是严格每隔 $T_{\\text{ref}}$ 重复一次的确定性周期纹波**调制出来的单根离散尖针（像哨音，能量集中在一根谱线上，无论频谱仪分辨率带宽怎么改高度都不变，所以直接报相对载波落差 $\\text{dBc}$）！"
+     }
     },
     {
      "kind": "section",
@@ -7207,6 +8328,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "book/figs/fig7-ripple.svg",
        "caption": "图 1 · 周期性电荷泵电流脉冲在滤波阻抗上产生纹波，加 C2 后显著平滑"
+      },
+      {
+       "src": "book/figs/fig17-cp-nonideal.svg",
+       "caption": "图：电荷泵失配与泄漏导致的控制电压周期性纹波及 ±f_ref 离散参考杂散边带。"
       }
      ],
      "worked_example": {
@@ -7214,6 +8339,15 @@ const SILICONPATH_LESSONS = {
       "problem": "1.2 V 供电下 $V_{\\text{ctrl}}$ 有效线性摆幅 0.8 V，需覆盖 ±120 MHz 漂移。若把 $K_{\\text{VCO}}$ 从最小必需值贸然增大至 $2\\pi\\times 800\\text{ MHz/V}$，当 $V_{\\text{ctrl}}$ 上耦合 $V_m = 0.5\\ \\mu\\text{V}, f_m = 1\\text{ MHz}$ 正弦纹波时，杂散恶化多少 dB？",
       "solution": "最小必需增益 $K_{\\text{VCO,min}} = 2\\pi\\times \\frac{240\\text{ MHz}}{0.8\\text{ V}} = 2\\pi\\times 300\\text{ MHz/V}$。代入窄带调频式（$\\beta \\le 4\\times 10^{-4} \\ll 1$）：$2\\pi\\times 300\\text{ MHz/V}$ 下为 **−82.5 dBc**；$2\\pi\\times 800\\text{ MHz/V}$ 下升至 **−74.0 dBc**，恶化 **$20\\log_{10}(800/300) \\approx 8.5\\text{ dB}$**。",
       "remark": "切记：在 $V_m = 0.5\\text{ mV}$ 时边带已高达 −22.5 dBc 且不再满足窄带近似，实际做杂散预算时务必先核对 $\\beta \\ll 1$！"
+     },
+     "derivation": {
+      "title": "控制线上的微小周期波纹 V_m 是怎么变成 ±f_ref 杂散公式的？",
+      "steps": [
+       "设控制电压叠加了幅度为 $V_m$、角频率为 $\\omega_{\\text{ref}}$ 的微弱余弦纹波：$V_{\\text{ctrl}}(t) = V_0 + V_m \\cos(\\omega_{\\text{ref}} t)$。",
+       "VCO 对控制电压做频率积分得瞬时相位摆动：$\\Delta\\phi(t) = \\int K_{\\text{VCO}} V_m \\cos(\\omega_{\\text{ref}} t)\\,\\mathrm{d}t = \\frac{K_{\\text{VCO}} V_m}{\\omega_{\\text{ref}}}\\sin(\\omega_{\\text{ref}} t)$（峰值调频指数 $\\beta_m = \\frac{K_{\\text{VCO}}V_m}{\\omega_{\\text{ref}}}$）。",
+       "窄带调频（$\\beta_m \\ll 1$）在载波两侧 $\\pm f_{\\text{ref}}$ 各生出一根幅度为 $\\beta_m / 2$ 的边带，相对载波功率即为 $\\text{Spur} = 20\\log_{10}\\!\\left(\\frac{K_{\\text{VCO}} V_m}{2\\omega_{\\text{ref}}}\\right)\\text{ dBc}$！"
+      ],
+      "check": "降杂散四杠杆自检：减小模拟增益 $K_{\\text{VCO}}$、提高参考频率 $\\omega_{\\text{ref}}$、校准电荷泵匹配电流、增大三阶纹波滤波极点衰减压小 $V_m$。"
      }
     },
     {
@@ -7289,13 +8423,13 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "时间数字转换器",
    "title_en": "Time-to-Digital Converter",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 PLL（草稿）",
     "chapter": "5.2 时间数字转换器（TDC）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 22
+    "page": 24
    },
    "micro_ids": [
     "foundations.ring-oscillator-delay",
@@ -7340,7 +8474,11 @@ const SILICONPATH_LESSONS = {
        "src": "book/figs/fig15-adpll-arch.svg",
        "caption": "图 1 · TDC 在 ADPLL 中的位置：把时间差转化为数字相位误差码字"
       }
-     ]
+     ],
+     "obstacle": {
+      "q": "一颗最快反相器的固有门延迟也有 15 ps，TDC 怎么可能量得出比单颗门还小十倍的 1.5 ps 时间差？",
+      "a": "想想中学物理实验室的**游标卡尺**！主尺每格 $1\\text{ mm}$、副尺每格 $0.9\\text{ mm}$，靠两把尺子每走一格追近 $0.1\\text{ mm}$ 就能读出 $0.1\\text{ mm}$。电路里的 **Vernier（游标）TDC** 让先到的信号走慢链（每级 $15.0\\text{ ps}$），后到的信号走快链（每级 $13.5\\text{ ps}$）去追赶——每过一级追近 $1.5\\text{ ps}$，看到第几级触发器刚好反超，就精确读出了 $1.5\\text{ ps}$ 级时间差！"
+     }
     },
     {
      "kind": "section",
@@ -7358,7 +8496,22 @@ const SILICONPATH_LESSONS = {
       "problem": "$f_0 = 2.4\\text{ GHz}, f_{\\text{ref}} = 40\\text{ MHz}, \\Delta t_{\\text{res}} = 20\\text{ ps}$。求带内相噪基底，以及想压到 $-108\\text{ dBc/Hz}$ 需要多细的分辨率（理论估算值）。",
       "solution": "$\\sigma_\\phi^2 = \\frac{(2\\pi\\times 2.4\\times 10^9)^2 (20\\times 10^{-12})^2}{12} \\approx 7.580\\times 10^{-3}\\text{ rad}^2$。代入正确分母 $12 f_{\\text{ref}}$：$$\\mathcal{L}_{\\text{TDC}} = 10\\log_{10}\\left(\\frac{7.580\\times 10^{-3}}{40\\times 10^6}\\right) \\approx \\mathbf{-97.2\\text{ dBc/Hz}}$$想达到 $-108\\text{ dBc/Hz}$ 需再压 10.8 dB，反推 $\\Delta t_{\\text{res}} \\le \\mathbf{5.78\\text{ ps}}$。",
       "remark": "−97.2 dBc/Hz 远不够蜂窝通信与高阶 Wi-Fi 使用。因此高性能 ADPLL 必须采用游标（Vernier）延迟链、时间放大器或噪声整形 TDC，将等效步进推进到皮秒甚至亚皮秒级。"
-     }
+     },
+     "derivation": {
+      "title": "严防 3 dB 错算陷阱：TDC 分辨率 Δt 是怎么折算成带内相噪分母 12·f_ref 的？",
+      "steps": [
+       "时间均匀量化在 $[-\\Delta t/2, +\\Delta t/2]$ 内产生时间方差 $\\sigma_t^2 = \\frac{\\Delta t^2}{12}$。",
+       "乘以输出载波角频率平方 $\\omega_0^2 = (2\\pi f_0)^2$，折算为输出相位误差方差：$\\sigma_\\phi^2 = \\frac{(2\\pi f_0)^2 \\Delta t^2}{12}\\ (\\text{rad}^2)$。",
+       "每参考周期采样一次，总方差均匀铺在双边奈奎斯特带宽 $[-f_{\\text{ref}}/2, +f_{\\text{ref}}/2]$（总宽 $f_{\\text{ref}}$）上，按 IEEE 定义 $\\mathcal{L}(f) \\equiv S_{\\phi,\\text{2s}}(f) = \\frac{\\sigma_\\phi^2}{f_{\\text{ref}}}$，立得 $\\mathcal{L}_{\\text{TDC}} = 10\\log_{10}\\!\\left[\\frac{(2\\pi f_0)^2 \\Delta t^2}{12 f_{\\text{ref}}}\\right]$！"
+      ],
+      "check": "系数量级自检：分母严格是 **$12 f_{\\text{ref}}$**（绝不是误除两次 2 的 $24 f_{\\text{ref}}$！）；$\\Delta t$ 每压小一半，带内 TDC 噪底改善 $6.02\\text{ dB}$。"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig19-tdc-vernier.svg",
+       "caption": "图：单门延迟受限的闪存反相器链 TDC 与借两链延迟差突破门极限的游标（Vernier）TDC。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -7434,7 +8587,7 @@ const SILICONPATH_LESSONS = {
     "volume": "卷二 PLL（草稿）",
     "chapter": "3.1 LC 振荡器如何起振",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 13
+    "page": 14
    },
    "micro_ids": [
     "foundations.lc-tank-resonance-q",
@@ -7480,7 +8633,11 @@ const SILICONPATH_LESSONS = {
        "src": "book/figs/fig12-vco-startup.svg",
        "caption": "图 1 · LC 振荡器等效负阻模型与起振至极限环稳态包络"
       }
-     ]
+     ],
+     "obstacle": {
+      "q": "同样一粒热噪声电荷注入 LC 振荡器，为什么在正弦波波峰注入几乎不产生相位抖动，在过零点注入却会把相位狠狠撞歪？",
+      "a": "想象荡秋千（Hajimiri 冲激灵敏度 ISF 直觉）：秋千荡到最高点（速度为 0，对应正弦电压波峰）时你轻轻推一下高度，只会让摆幅微变一点，到达最低点的时间几乎不变；但秋千正高速冲过最低点（对应电压**过零点**）时你顺向推一把，过零时刻立刻提前或推迟，这个时间偏移会永久保留在后续每一圈相位里！"
+     }
     },
     {
      "kind": "section",
@@ -7494,7 +8651,16 @@ const SILICONPATH_LESSONS = {
        "src": "book/figs/fig8-leeson.svg",
        "caption": "图 2 · 振荡器相位噪声典型三段渐近特征（1/f³、1/f² 与宽带噪声底）"
       }
-     ]
+     ],
+     "derivation": {
+      "title": "交叉耦合对管是怎么变出“负电导 -gm/2”抵消电感发热损耗起振的？",
+      "steps": [
+       "在交叉耦合 NMOS 对管 $M_1, M_2$ 差分漏极端加小测试电压 $v_d = v_X - v_Y$（对称半边令 $v_X = +v_d/2, v_Y = -v_d/2$，虚地源极 $v_s = 0$）。",
+       "因栅漏交叉互连，左管 $M_1$ 的栅极接在右端负电位上：$v_{gs1} = v_Y = -v_d/2$！",
+       "于是流入左端节点的电流为负值 $i_X = g_m v_{gs1} = -\\frac{g_m}{2}v_d \\implies Y_{\\text{in}} = \\frac{i_X}{v_d} = -\\frac{g_m}{2}$（电压升高反而往外泵电流！）。只要 $\\frac{g_m}{2} \\ge (2.5\\sim 3)\\frac{1}{R_p}$ 即可全角可靠起振！"
+      ],
+      "check": "品质因数杠杆自检：Leeson 公式中 $1/f^2$ 区相噪正比于 $\\frac{1}{Q^2 P_{\\text{sig}}}$——把片上电感 $Q$ 值提高一倍（省一分钱电都不多花），相位噪声直接改善 $6\\text{ dB}$！"
+     }
     },
     {
      "kind": "section",
@@ -7651,6 +8817,10 @@ const SILICONPATH_LESSONS = {
      "callout": {
       "title": "先记住这一对数字",
       "text": "2.4 GHz（需要） ÷ 40 MHz（可靠基准） = 60。全章所有方案都围绕着“怎么把 40 MHz 干净、精准地变成 2.4 GHz”展开。"
+     },
+     "obstacle": {
+      "q": "既然我们的目标是让输出频率等于 2.4 GHz，为什么环路里非要比较“相位（边沿对齐）”而不是直接比较“频率高低”？",
+      "a": "因为有限增益的纯鉴频环路想维持一个非零控制电压 $V_{\\text{ctrl}}$，就必须永久残留一点静态频率误差（好比后车只凭肉眼估前车车速，迟早越拉越远）；而相位是频率对时间的累积积分 $\\phi = \\int 2\\pi f\\,\\mathrm{d}t$——只要平均频率还差 $0.0001\\text{ Hz}$，相位差就会随时间无限越攒越大，逼着控制电压一直拧到**平均频差绝对等于零**为止！"
      }
     },
     {
@@ -7676,6 +8846,15 @@ const SILICONPATH_LESSONS = {
       "problem": "片上螺旋电感典型值选 $L = 1\\text{ nH}$，目标谐振频率 $f_0 = 2.4\\text{ GHz}$，求所需总谐振电容 $C$。",
       "solution": "由 $f_0 = \\frac{1}{2\\pi\\sqrt{LC}}$ 反解得：$$C = \\frac{1}{(2\\pi f_0)^2 L} = \\frac{1}{(2\\pi \\times 2.4\\times 10^9)^2 \\times 10^{-9}} \\approx 4.40\\text{ pF}$$",
       "remark": "1 nH 螺旋电感仅占约 150 μm × 150 μm 面积，4.4 pF 电容也很小。这说明片上直接产生 2.4 GHz 在尺寸上完全可行，真正的死结是 PVT 频率漂移。"
+     },
+     "derivation": {
+      "title": "从时间抖动 σ_t 到角度相位误差 σ_φ 与单边带相噪积分的换算链条",
+      "steps": [
+       "一个完整高频振荡周期 $T_0 = 1/f_0$ 对应一整圈相位角 $2\\pi\\text{ rad}$（或 $360^\\circ$）。",
+       "按比例尺换算，均方根时间过零晃动 $\\sigma_t$ 对应的弧度相位标准差即为 $\\sigma_\\phi = 2\\pi f_0 \\sigma_t$。",
+       "在频域里，单边带相噪 $\\mathcal{L}(\\Delta f)$ 只统计了载波右侧单边带功率；双边带对称求和乘 $2$ 并在指定频段 $[f_1, f_2]$ 积分即得总相位方差：$\\sigma_\\phi^2 = 2\\int_{f_1}^{f_2} 10^{\\mathcal{L}(f)/10}\\,\\mathrm{d}f \\implies \\sigma_t = \\frac{\\sigma_\\phi}{2\\pi f_0}$。"
+      ],
+      "check": "工程铁律自检：任何不注明积分起止带宽 $[f_1, f_2]$（如 $12\\text{ kHz}\\sim 20\\text{ MHz}$）的飞秒抖动数字都是无效空话！"
      }
     },
     {
@@ -7805,9 +8984,14 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "毫米波相控阵、Doherty 与数字辅助射频前沿",
    "title_en": "Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "3.3 无线系统链路预算与毫米波（mmWave）相控阵突围",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 15
+   },
    "micro_ids": [
     "foundations.pvt-variation"
    ],
@@ -7834,7 +9018,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 一颗 CMOS 功放喊不远，那就让 16 颗整齐排好“齐声合唱”！",
      "body": [
       "到了 $28\\text{ GHz}$、$60\\text{ GHz}$ 毫米波频段，自由空间损耗暴涨，单颗低压晶体管又挤不出几瓦功率。**相控阵（Phased Array）**的破局思路既优雅又暴力：让 $N$ 颗小天线单元排成阵列，给每一路微调相移，把能量像手电筒光束一样**空间相干聚拢**打向目标！"
-     ]
+     ],
+     "obstacle": {
+      "q": "同样是把 N=16 路毫米波通道合成相控阵，为什么接收端信噪比只赚了 10·lg(16) = +12 dB，而发射端主波束辐射威力（EIRP）却暴赚了 20·lg(16) = +24 dB？",
+      "a": "细算两边的乘法因子就恍然大悟！**接收端**总入射波能量是固定的：$16$ 路有用信号同相相加让信号功率涨 $16^2 = 256$ 倍，但 $16$ 颗 LNA 各自不相关的热噪声功率也非相干加起来涨了 $16$ 倍，一除净赚 $256/16 = 16$ 倍（$+12\\text{ dB}$）；而**发射端**是 $16$ 颗 PA **同时往外掏了 $16$ 份电功率**（总发射功率先 $\\times 16$，即 $+12\\text{ dB}$），紧接着 $16$ 颗天线又把原本散向四面八方的能量聚拢成窄 $1/16$ 的激光式定向波束（空间聚焦方向性增益再 $\\times 16$，再 $+12\\text{ dB}$）——两项相乘在目标方向足足暴涨 $16^2 = 256$ 倍（**$+24\\text{ dB}$**）！"
+     }
     },
     {
      "kind": "section",
@@ -7850,7 +9038,22 @@ const SILICONPATH_LESSONS = {
       "problem": "一个 $16$ 单元理想相控阵，每路单元 PA 输出 $P_{\\text{elem}} = +12.0\\text{ dBm}$（约 $16\\text{ mW}$），单个贴片天线增益 $G_{\\text{ant}} = +5.0\\text{ dBi}$。求发射峰值 EIRP 与接收理想阵列 SNR 增益（无损模型估算）。",
       "solution": "发射相干合成：$20\\log_{10}(16) = +24.08\\text{ dB} \\implies \\text{EIRP} = 12.0 + 5.0 + 24.08 = \\mathbf{+41.1\\text{ dBm}}$（等效超过 $12\\text{ W}$ 全向辐射！）；接收理想 SNR 增益：$10\\log_{10}(16) = \\mathbf{+12.0\\text{ dB}}$。",
       "remark": "随着带宽拉宽到数 GHz，单纯移相器会导致边缘频点波束偏斜（Beam Squint），前沿宽带阵列正转向**真延时（True-Time-Delay, TTD）**与混合数字波束赋形。"
-     }
+     },
+     "derivation": {
+      "title": "相控阵想要把电磁波束精准指向偏角 θ，相邻阵元移相器该拧多少度？",
+      "steps": [
+       "设相邻天线阵元间距为半波长 $d = \\lambda / 2$（防止高角度出现虚假栅瓣 Grating Lobes）。",
+       "对与法线成夹角 $\\theta$ 方向传播的远场平面波，相邻两颗天线到波前的几何路程差为 $\\Delta L = d\\sin\\theta$。",
+       "路程差除以波长乘 $2\\pi$ 即为空间天然相位差，片上移相器只需反向补偿：$\\Delta\\phi = \\frac{2\\pi}{\\lambda} d\\sin\\theta = \\pi\\sin\\theta$（无需任何马达机械转动，改写移相寄存器就能在纳秒内让波束横扫天空！）。"
+      ],
+      "check": "尺寸直觉锚点：在 $28\\text{ GHz}$ 毫米波下自由空间波长 $\\lambda \\approx 10.7\\text{ mm}$，半波长阵元间距仅 **$5.35\\text{ mm}$**，$4\\times 4 = 16$ 元天线阵只有邮票大小，完美嵌入手机边框与车载雷达模组！"
+     },
+     "figures": [
+      {
+       "src": "site/figs/rf_mmwave_beamforming.svg",
+       "caption": "图：毫米波 N 阵元相控阵电调移相补偿空间波前程差 Δd = d·sinθ 与主瓣相干聚焦方向图。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -7918,9 +9121,14 @@ const SILICONPATH_LESSONS = {
    "stage": 1,
    "title_zh": "阻抗匹配、S 参数与史密斯圆图",
    "title_en": "Impedance Matching, S-Parameters, and the Smith Chart",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "第 1 章 射频世界的入场券：50 Ω 阻抗匹配、片上螺旋电感、噪声系数与线性度截点",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 3
+   },
    "micro_ids": [
     "foundations.thevenin-equivalent",
     "foundations.lc-tank-resonance-q"
@@ -7948,7 +9156,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 对着峡谷石壁喊话会弹回回声：高频端口为什么要匹配？",
      "body": [
       "信号频率一上 GHz，走线波长缩小到厘米级。如果天线或传输线与放大器输入阻抗不匹配，一部分入射电磁波会直接**反射回去**，就像喊声撞上岩壁。用无源电感电容搭出的匹配网络就像“声学号角”，在几乎不发热的前提下把高阻和低阻平滑对接。"
-     ]
+     ],
+     "obstacle": {
+      "q": "电感阻抗是 $+j\\omega L$、电容阻抗是 $-j/(\\omega C)$，两个都是纯虚数，为什么一串一并搭成 L 型网络就能把 500 Ω 的实电阻变小成 50 Ω？",
+      "a": "奥秘在于**并联变串联时的分母平方缩放**！给 $500\\ \\Omega$ 大电阻**并联**一只电容后，一部分电流从电容走了近道；从端口求总阻抗倒数化成等效串联形式时，等效串联实部会被狠狠除以 $(1 + Q^2)$ 缩水成 $500/(1+Q^2) = 50\\ \\Omega$（取 $Q=3$）！最后只需在前面**串联**一只电感把顺带生出来的容性负虚部一笔勾销，门口就只剩纯纯粹粹、零热耗的 $50\\ \\Omega$ 实电阻了！"
+     }
     },
     {
      "kind": "section",
@@ -7963,7 +9175,22 @@ const SILICONPATH_LESSONS = {
       "problem": "在 $f_0 = 2.4\\text{ GHz}$（$\\omega_0 = 1.508\\times 10^{10}\\text{ rad/s}$）用理想无损低通 L 型网络将 $R_L = 250\\ \\Omega$ 匹配到 $R_S = 50\\ \\Omega$。求 $Q_m$、串联电感 $L$ 与并联电容 $C$。",
       "solution": "$Q_m = \\sqrt{250/50 - 1} = \\mathbf{2.0}$；靠近 $50\\ \\Omega$ 侧串联感抗 $X_s = 2.0\\times 50 = 100\\ \\Omega \\implies L = 100/\\omega_0 = \\mathbf{6.63\\text{ nH}}$；并联在 $250\\ \\Omega$ 侧容抗 $X_p = 250/2.0 = 125\\ \\Omega \\implies C = 1/(\\omega_0 \\times 125) = \\mathbf{530.5\\text{ fF}}$。",
       "remark": "变阻比越大，$Q_m$ 越高，匹配带宽越窄（约 $1/Q_m$），且电感有限品质因数带来的插入损耗会急剧恶化！"
-     }
+     },
+     "derivation": {
+      "title": "三行公式定出任意高阻 R_P 到低阻 R_S 的 L 型匹配电感与电容",
+      "steps": [
+       "第一步算所需变换品质因数：$1 + Q^2 = \\frac{R_P}{R_S} \\implies Q = \\sqrt{\\frac{R_P}{R_S} - 1}$（注意：**并联元件永远接在阻值更大的 $R_P$ 那一侧，串联元件接在阻值更小的 $R_S$ 那一侧**！）。",
+       "第二步由高阻并联侧 $Q = \\omega_0 R_P C_m$ 解出并联电容：$C_m = \\frac{Q}{\\omega_0 R_P}$（若改为先并电感串电容高通型，则 $L_p = R_P / (\\omega_0 Q)$）。",
+       "第三步由低阻串联侧虚部对消 $\\omega_0 L_m = Q R_S$ 解出串联电感：$L_m = \\frac{Q R_S}{\\omega_0}$！"
+      ],
+      "check": "回波损耗门线自检：反射系数 $\\Gamma = \\frac{Z_{\\text{in}} - Z_0}{Z_{\\text{in}} + Z_0}$，工程标准匹配要求 $S_{11} = 20\\log_{10}|\\Gamma| \\le -10\\text{ dB}$（对应 $|\\Gamma|\\le 0.316$，超过 $90\\%$ 入射能量无反射进芯片）。"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v4_1-lmatch-smith.svg",
+       "caption": "图：L 型无损 LC 串并阻抗缩放网络与史密斯圆图（Smith Chart）两步走回 50 Ω 无反射圆心。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -8035,9 +9262,14 @@ const SILICONPATH_LESSONS = {
    "stage": 0,
    "title_zh": "RF 前端全景与收发机指标地图",
    "title_en": "RF Front-End Landscape and Transceiver Metrics",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "第 1 章 射频世界的入场券：50 Ω 阻抗匹配、片上螺旋电感、噪声系数与线性度截点",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 3
+   },
    "micro_ids": [
     "foundations.db-voltage-power",
     "foundations.thermal-noise-ktc"
@@ -8065,7 +9297,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 天线门口的极致耳力：在雷鸣隔壁听清耳语",
      "body": [
       "射频前端（RF Front-End）是芯片面对自由空间的第一扇门：天线同时灌进来几公里外的皮瓦级（$10^{-12}\\text{ W}$）微弱有用信号，以及隔壁频段毫瓦级的强干扰（阻塞信号）。它既要**安静**（低噪声系数 $NF$），又要**扛揍**（高线性度 $IIP3$），还要用标准 $50\\ \\Omega$ 端口把能量无反射地接进来！"
-     ]
+     ],
+     "obstacle": {
+      "q": "为什么射频电路从来不说“输入电压是几毫伏”，而是一口一个“-85 dBm”？0 dBm 到底是多大能量？",
+      "a": "因为高频下电压和电流沿着传输线像波浪一样起伏，唯有传输的**功率**守恒且好测！`dBm` 就是**以 $1\\text{ mW}$（千分之一瓦特）为基准零点的对数功率标尺**：$P_{\\text{dBm}} = 10\\log_{10}(P / 1\\text{ mW})$。记住三个锚点：`0 dBm = 1 mW`（在 $50\\ \\Omega$ 上峰值摆幅约 $0.316\\text{ V}$），`+20 dBm = 100 mW`（手机 Wi-Fi 发射级），`-100 dBm = 0.1 pW`（十万亿分之一瓦，接收灵敏度微弱耳语级）！"
+     }
     },
     {
      "kind": "section",
@@ -8080,7 +9316,22 @@ const SILICONPATH_LESSONS = {
       "problem": "某接收机工作在 $T = 290\\text{ K}$、等效带宽 $\\text{BW} = 20\\text{ MHz}$、级联总噪声系数 $\\text{NF} = 5.0\\text{ dB}$，解调门限 $\\text{SNR}_{\\min} = 15.0\\text{ dB}$。估算理想灵敏度 $P_{\\text{sens}}$（模型预算，不含实现损耗）。",
       "solution": "带宽因子 $10\\log_{10}(20\\times 10^6) \\approx 73.0\\text{ dB-Hz}$，热噪底为 $-174.0 + 73.0 = -101.0\\text{ dBm}$；加上 $\\text{NF} = 5.0\\text{ dB}$ 得输入等效噪声 $-96.0\\text{ dBm}$；再加 $\\text{SNR}_{\\min} = 15.0\\text{ dB}$ 得 $P_{\\text{sens}} = \\mathbf{-81.0\\text{ dBm}}$。",
       "remark": "若能将 $\\text{NF}$ 降低 $2\\text{ dB}$，灵敏度直接改善 $2\\text{ dB}$，自由空间通信距离理论上约可延长 $26\\%$。"
-     }
+     },
+     "derivation": {
+      "title": "50 Ω 阻抗体系下从功率 dBm 快速换算均方根电压 V_rms 与峰值电压 V_peak",
+      "steps": [
+       "由功率定义 $P = \\frac{V_{\\text{rms}}^2}{R_0}$（其中标准系统阻抗 $R_0 = 50\\ \\Omega$，正弦波 $V_{\\text{peak}} = \\sqrt{2}\\,V_{\\text{rms}}$，故 $P = \\frac{V_{\\text{peak}}^2}{100\\ \\Omega}$！）。",
+       "当 $P = 1\\text{ mW} = 10^{-3}\\text{ W}$（即 $0\\text{ dBm}$）时，心算即得 **$V_{\\text{peak}}(0\\text{ dBm}) = \\sqrt{100 \\times 10^{-3}} = \\sqrt{0.1} \\approx 0.316\\text{ V}$**（$V_{\\text{rms}} \\approx 0.224\\text{ V}$）！",
+       "功率每涨 $+20\\text{ dB}$（$100$ 倍），电压正好涨 $10$ 倍：所以 $+10\\text{ dBm} \\leftrightarrow V_{\\text{peak}} = 1.00\\text{ V}$，$-100\\text{ dBm} \\leftrightarrow V_{\\text{rms}} = 2.24\\ \\mu\\text{V}$！"
+      ],
+      "check": "锚点速查自检：`+10 dBm` 在 $50\\ \\Omega$ 上峰值刚好是整整齐齐的 **$1.0\\text{ V}$**——记住这一个锚点，全射频段任何 dBm 与电压换算三秒内口算搞定！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v4_7-zeroif-link-phased.svg",
+       "caption": "图：现代无线收发机零中频 I/Q 信号链全景与毫米波多通道相控阵空间合成。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -8150,9 +9401,14 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "非线性、1 dB 压缩点与三阶交调 IIP3",
    "title_en": "Nonlinearity, P1dB, and IIP3",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "1.3 接收链的两难拔河：Friis 级联噪声系数 vs 双音三阶截点 IIP3",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 5
+   },
    "micro_ids": [
     "foundations.db-voltage-power",
     "foundations.fourier-spectrum-tones",
@@ -8181,7 +9437,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 两个强邻居同时吵架，怎么就在你房间里冒出了“幽灵信号”？",
      "body": [
       "放大器微弱非线性产生的二次、三次谐波（$2f_1, 3f_1$）远在带外，滤波器轻松切掉；但相邻两个干扰音 $f_1, f_2$ 经过三次项 $a_3 x^3$ 拍打产生的**三阶交调分量 $2f_1 - f_2$ 与 $2f_2 - f_1$**，却能不偏不倚地**空降进你的接收信道**，和真信号一模一样！"
-     ]
+     ],
+     "obstacle": {
+      "q": "二次谐波 2f 和三次谐波 3f 幅度明明比交调更大，为什么窄带射频接收机一点都不怕它们，唯独怕得要死“三阶交调（IM3）”？",
+      "a": "看它们落在哪儿！$2.4\\text{ GHz}$ 信号的二次、三次谐波飞到了 $4.8\\text{ GHz}$ 和 $7.2\\text{ GHz}$，被谐振腔拦得干干净净；但如果有两个紧挨着你的邻道强干扰台 $f_1 = 2401\\text{ MHz}$ 和 $f_2 = 2402\\text{ MHz}$，经过立方非线性拍频生出的 **$2 f_1 - f_2 = 2400\\text{ MHz}$** 不偏不倚**正好砸进你正在收听的 $2400\\text{ MHz}$ 信道正中心**，任何滤波器都救不了你！"
+     }
     },
     {
      "kind": "section",
@@ -8201,7 +9461,22 @@ const SILICONPATH_LESSONS = {
       "problem": "双音输入 $P_{\\text{in}} = -25.0\\text{ dBm/tone}$，测得输出基波高出 IM3 杂散 $\\Delta P = 54.0\\text{ dBc}$。按三次非线性模型估算 $\\text{IIP3}$、$P_{1\\text{dB}}$，以及在 $\\text{MDS} = -100.0\\text{ dBm}$ 时的 $\\text{SFDR}$。",
       "solution": "$\\text{IIP3} = -25.0 + 54.0/2 = \\mathbf{+2.0\\text{ dBm}}$；$P_{1\\text{dB}} \\approx +2.0 - 9.6 = \\mathbf{-7.6\\text{ dBm}}$；$\\text{SFDR} = \\frac{2}{3}(2.0 - (-100.0)) = \\mathbf{68.0\\text{ dB}}$。",
       "remark": "记住：真实芯片永远无法在输入 $+2\\text{ dBm}$ 下直接测到 IIP3，它早在 $-7.6\\text{ dBm}$ 附近就已开始明显压缩——IIP3 是小信号区域的**外推虚拟交点**。"
-     }
+     },
+     "derivation": {
+      "title": "为什么只测一个小信号点的基波与 IM3 落差 ΔP，用 P_in + ΔP/2 就能直接算出远处的 IIP3？",
+      "steps": [
+       "在对数坐标图（$P_{\\text{out}}$ vs $P_{\\text{in}}$，单位均为 dBm）上，线性基波直线斜率为 $1$：$P_{\\text{fund}} = P_{\\text{in}} + G$；三阶交调直线斜率为 $3$：$P_{\\text{IM3}} = 3 P_{\\text{in}} + C$。",
+       "在交点 $P_{\\text{in}} = \\text{IIP3}$ 处两条直线高度相等；而在当前测试点 $P_{\\text{in}}$ 处两线垂直距离为 $\\Delta P = P_{\\text{fund}} - P_{\\text{IM3}}$。",
+       "由于斜率之差等于 $3 - 1 = \\mathbf{2}$（输入每往右走 $1\\text{ dB}$，IM3 往上多追赶 $2\\text{ dB}$！），要追平 $\\Delta P$ 的差距只需向右再走 $\\Delta P / 2$：$\\text{IIP3} = P_{\\text{in}} + \\frac{\\Delta P}{2}$！"
+      ],
+      "check": "动态范围自检：把热噪底 $\\text{MDS}$ 与三阶截点 $\\text{IIP3}$ 合起来，即得接收机同时听见弱信号且不生出超噪底假刺的无杂散动态范围 $\\text{SFDR} = \\frac{2}{3}(\\text{IIP3} - \\text{MDS})$。"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v4_3-friis-iip3-twotone.svg",
+       "caption": "图：Friis 噪声级联与双音测试中 3:1 斜率三阶交调（IM3）追赶 1:1 基波外推定义三阶截点 IIP3。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -8272,9 +9547,14 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_zh": "射频链路预算、EVM 与端到端收发协同",
    "title_en": "RF Link Budget, EVM, and End-to-End Co-Design",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "3.3 无线系统链路预算与毫米波（mmWave）相控阵突围",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 15
+   },
    "micro_ids": [
     "foundations.supply-noise-coupling"
    ],
@@ -8301,7 +9581,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 系统总师眼里的全局账本：把天线、RF、PLL、ADC 拧成一根绳",
      "body": [
       "只盯单个模块刷极限指标，往往会让相邻模块叫苦连天：把 LNA 增益猛拉高，混频器噪声系数确实压下去了，**级联 IIP3 却瞬间腰斩**；把 PLL 抖动省掉一半，PA 与 I/Q 失配的 EVM 预算就立刻紧绷。**链路预算（Link Budget）**与 **EVM 分解**就是全系统的总账本。"
-     ]
+     ],
+     "obstacle": {
+      "q": "做无线系统预算时，那一串“-174 + 10lg(BW) + NF + SNR_min”里的 -174 dBm/Hz 到底是怎么来的常数？会随芯片工艺变吗？",
+      "a": "**永远不会随工艺变！** 它是宇宙热力学在地球标准室温 $T_0 = 290\\text{ K}$（约 $17^\\circ\\text{C}$）下的可用热噪声功率密度常数：$k T_0 = 1.38\\times 10^{-23}\\text{ J/K} \\times 290\\text{ K} = 4.00\\times 10^{-21}\\text{ W/Hz} = 4.00\\times 10^{-18}\\text{ mW/Hz}$。对 $1\\text{ mW}$ 取 $10\\log_{10}(4\\times 10^{-18})$ 算出来分毫不差就是 **$-173.98 \\approx -174\\text{ dBm/Hz}$**！无论你用 $180\\text{ nm}$ 还是 $3\\text{ nm}$，只要天线还在室温地球上，灵敏度账单永远从 $-174\\text{ dBm/Hz}$ 起算！"
+     }
     },
     {
      "kind": "section",
@@ -8324,7 +9608,22 @@ const SILICONPATH_LESSONS = {
       "problem": "(a) LNA（$G_1=15\\text{ dB}\\to 31.62,\\ \\text{IIP3}_1=0\\text{ dBm}\\to 1.0\\text{ mW}$）后接混频器（$\\text{IIP3}_2=+10\\text{ dBm}\\to 10.0\\text{ mW}$），求总 $\\text{IIP3}_{\\text{tot}}$；(b) 64-QAM 要求总 $\\text{EVM} \\le 5.62\\%$（$-25\\text{ dB}$），若 PLL 均方根相位误差为 $1.5^\\circ$（积分带 $10\\text{ kHz–}20\\text{ MHz}$）且信道 $\\text{SNR}=30\\text{ dB}$，留给 PA+I/Q 的 EVM 预算是多少？（模型分配估算）",
       "solution": "(a) $1/P_{\\text{IIP3,tot}} = 1/1.0 + 31.62/10.0 = 4.162\\text{ mW}^{-1} \\implies \\text{IIP3}_{\\text{tot}} = 10\\log_{10}(1/4.162) = \\mathbf{-6.19\\text{ dBm}}$（混频器主导）；(b) $\\text{EVM}_{\\text{PN}} = 1.5^\\circ = 0.02618\\text{ rad} = 2.62\\%$，$\\text{EVM}_{\\text{SNR}} = 10^{-30/20} = 3.16\\%$，剩余 $\\sqrt{5.62^2 - 2.62^2 - 3.16^2} = \\mathbf{3.84\\%}$（$-28.3\\text{ dB}$）。",
       "remark": "切记：在系统级 EVM 预算里，把各项当百分比直接相加会严重高估恶化程度；无相关误差必须按**平方和开根号**分配！"
-     }
+     },
+     "derivation": {
+      "title": "四行分贝加减算透无线通信最远距离与接收灵敏度总账",
+      "steps": [
+       "第 1 步算接收端最低能听清多弱的功率（灵敏度红线）：$P_{\\text{sens}} = -174 + 10\\log_{10}(\\text{BW}) + \\text{NF}_{\\text{tot}} + \\text{SNR}_{\\min}\\ (\\text{dBm})$。",
+       "第 2 步算电磁波飞越距离 $d$ 的自由空间损耗：$\\text{FSPL} = 20\\log_{10}\\!\\left(\\frac{4\\pi d}{\\lambda}\\right)\\ (\\text{dB})$（距离每远一倍，路径多衰减 $6.02\\text{ dB}$！）。",
+       "第 3 步核算接收天线到手功率并留出衰落余量：$M_{\\text{link}} = (P_{\\text{TX}} + G_{\\text{TX}} + G_{\\text{RX}} - \\text{FSPL}) - P_{\\text{sens}} \\ge 10\\text{ dB}$。"
+      ],
+      "check": "EVM 综合体检自检：高阶 QAM 星座图的误差矢量幅度 $\\text{EVM}_{\\text{rms}}$ 是热噪声（SNR）、PLL 积分相位抖动 $\\sigma_\\phi$、PA 非线性压缩与 I/Q 失配四项均方误差的总平方根成绩单！"
+     },
+     "figures": [
+      {
+       "src": "site/figs/rf_link_waterfall.svg",
+       "caption": "图：从天线输入微弱信号到 ADC 解调出口的无线接收链路功率电平、噪底与压缩走廊瀑布图。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -8394,9 +9693,14 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "低噪声放大器（LNA）与源极电感退化",
    "title_en": "Low-Noise Amplifiers and Inductive Source Degeneration",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与本振倒易混频",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 8
+   },
    "micro_ids": [
     "foundations.mos-small-signal-gm-ro",
     "foundations.cascode-output-resistance",
@@ -8427,7 +9731,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 不用物理电阻，怎么凭空变出一个“不发烧、不嘶嘶叫”的 50 Ω？",
      "body": [
       "新手做 RF 输入匹配最直觉的做法是在 MOS 管栅极并联一只 $50\\ \\Omega$ 电阻——结果它自己的热噪声直接让噪声系数从 $3\\text{ dB}$ 起跳！**源极电感退化 LNA** 玩的是一手绝妙的无源戏法：在源极垫一只小电感 $L_s$，它就在栅极端“变魔术”般反射出一个**零热噪声的等效实部电阻 $50\\ \\Omega$**！"
-     ]
+     ],
+     "obstacle": {
+      "q": "源极退化 LNA 里明明只放了电感 $L_g, L_s$ 和晶体管栅源电容 $C_{gs}$，一丁点物理电阻都没放，那个实实在在的 $50\\ \\Omega$ 输入实部电阻是怎么凭空变出来的？",
+      "a": "靠的是**电容滞后 $-90^\\circ$ 与源极电感超前 $+90^\\circ$ 撞在一起负负得正**！注入栅极的交流电流 $i_{\\text{in}}$ 先经栅源电容积分成滞后 $90^\\circ$ 的电压 $v_{gs} = \\frac{i_{\\text{in}}}{j\\omega C_{gs}}$；晶体管跨导立刻按它复制出同相大电流 $g_m v_{gs}$ 灌进底下的源极电感 $L_s$；电感求导乘上超前 $90^\\circ$ 的 $j\\omega L_s$——分子分母的 $j\\omega$ 当场约消成 $(+j)(-j) = +1$，反馈回栅极一股跟输入电流完全同相的反电动势 $\\frac{g_m L_s}{C_{gs}}i_{\\text{in}}$，等效成一只**只接纳功率、绝不发热产热噪**的完美 $50\\ \\Omega$！"
+     }
     },
     {
      "kind": "section",
@@ -8441,6 +9749,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "site/figs/rf_lna_degen.svg",
        "caption": "图：源极电感退化共源共栅（Cascode）LNA 拓扑与 5.0 GHz 阻抗匹配速算。"
+      },
+      {
+       "src": "book/figs/fig_v4_4-lna-inductive-degen.svg",
+       "caption": "图：源极电感退化 Cascode LNA 电路与 (+jωLs)×(gm/jωCgs) 消频变出零热噪 50 Ω 实部的三步推导。"
       }
      ],
      "worked_example": {
@@ -8448,6 +9760,15 @@ const SILICONPATH_LESSONS = {
       "problem": "设计 $5.0\\text{ GHz}$ 的 $50\\ \\Omega$ 匹配 LNA（无损理想模型，$\\omega_0 = 3.142\\times 10^{10}\\text{ rad/s}$），输入管 $g_m = 25.0\\text{ mS}$、$C_{gs} = 200\\text{ fF}$（$f_T \\approx 19.9\\text{ GHz}$）。求 $L_s$ 与 $L_g$。",
       "solution": "实部匹配：$L_s = \\dfrac{R_S C_{gs}}{g_m} = \\dfrac{50\\times 200\\times 10^{-15}}{0.025} = \\mathbf{0.40\\text{ nH}}$；谐振条件：$L_g + L_s = \\dfrac{1}{\\omega_0^2 C_{gs}} = 5.07\\text{ nH} \\implies L_g = \\mathbf{4.67\\text{ nH}}$。",
       "remark": "实际版图里，$0.40\\text{ nH}$ 常常可以直接由封装键合线（Bond-wire）提供；但 $L_g$ 的有限 $Q$ 值和栅极多晶硅电阻会直接叠加进总噪声系数！"
+     },
+     "derivation": {
+      "title": "两步独立公式锁死源极电感退化 LNA 的 L_s 与 L_g",
+      "steps": [
+       "写出栅极看进去的总串联阻抗：$Z_{\\text{in}}(j\\omega) = j\\omega(L_g + L_s) + \\frac{1}{j\\omega C_{gs}} + \\frac{g_m}{C_{gs}}L_s$。",
+       "**第 1 步先锁实部为 $R_S = 50\\ \\Omega$**：令 $\\frac{g_m}{C_{gs}}L_s = \\omega_T L_s = R_S \\implies L_s = \\frac{R_S C_{gs}}{g_m}$（常在 $0.3\\sim 0.6\\text{ nH}$，可直接借用封装键合金线电感！）。",
+       "**第 2 步在载波 $\\omega_0$ 处令虚部谐振归零**：$\\omega_0(L_g + L_s) = \\frac{1}{\\omega_0 C_{gs}} \\implies L_g = \\frac{1}{\\omega_0^2 C_{gs}} - L_s$！"
+      ],
+      "check": "被动升压红利自检：串联谐振时栅源电容上的信号电压被无噪放大了 $Q_{\\text{in}} = \\frac{1}{2\\omega_0 R_S C_{gs}}$ 倍，帮我们压制沟道热噪声，同时拿下功率匹配与极低 NF！"
      }
     },
     {
@@ -8518,9 +9839,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "倒易混频、阻塞与本振相位噪声预算",
    "title_en": "Reciprocal Mixing, Blockers, and LO Phase Noise Budget",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "2.2 下变频混频器与倒易混频（Reciprocal Mixing）：本振裙边如何害死接收机？",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 9
+   },
    "micro_ids": [
     "foundations.dbc-hz-psd",
     "foundations.noise-psd-filtering",
@@ -8549,7 +9875,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 铜管乐队在隔壁狂吹，你的本振“毛边”把鼓声全溅到了耳朵里",
      "body": [
       "哪怕邻道干扰 $P_{\\text{blk}}$ 乖乖站在偏离你 $\\Delta f = 3\\text{ MHz}$ 的频点上，只要本地振荡器（LO）不是一根无限细的数学谱线、而带着相位噪声裙边，**混频（频域卷积）就会把干扰的能量乘着本振毛边直接泼进你的有用信道**！这就是串联 RF 接收机与 PLL/VCO 的核心桥梁——**倒易混频（Reciprocal Mixing）**。"
-     ]
+     ],
+     "obstacle": {
+      "q": "我的锁相环已经把本振中心频率锁得一赫兹都不差，为什么旁边信道开了一台大功率电台后，我自己的信道底噪突然暴涨了 15 dB（倒易混频）？",
+      "a": "因为混频在频域是**整条本振频谱的平移卷积**！你的本振不是一根无限细的针，底下拖着一片宽阔的相位噪声裙边。没有强邻道干扰时裙边低在噪底以下看不见；一旦隔着 $\\Delta f$ 站着一个强 $60\\text{ dB}$ 的大嗓门阻塞台，混频器就会把整条本振裙边原封不动地挂在这个强阻塞台脚下——裙边伸向一旁 $\\Delta f$ 处的尾巴刚好一脚踩进你的中频通带，把微弱有用信号活活盖死！"
+     }
     },
     {
      "kind": "section",
@@ -8565,7 +9895,22 @@ const SILICONPATH_LESSONS = {
       "problem": "信道带宽 $\\text{BW} = 200\\text{ kHz}$（$10\\log_{10}\\text{BW} = 53.0\\text{ dB-Hz}$），弱信号 $P_{\\text{sig}} = -85.0\\text{ dBm}$，要求 $\\text{SNR}_{\\text{req}} = 12.0\\text{ dB}$，偏频 $3.0\\text{ MHz}$ 处有强阻塞 $P_{\\text{blk}} = -25.0\\text{ dBm}$。反推 $\\mathcal{L}(3\\text{ MHz})$。",
       "solution": "$\\mathcal{L}(3\\text{ MHz}) \\le -85.0 - (-25.0) - 12.0 - 53.0 = \\mathbf{-125.0\\text{ dBc/Hz}}$。",
       "remark": "由于 $3\\text{ MHz}$ 远超常规 $100\\text{–}500\\text{ kHz}$ 锁相环带宽，该指标几乎全部由 **PLL 卷里的自由运行 LC-VCO 谐振槽 $Q$ 值与功耗**独自扛起！"
-     }
+     },
+     "derivation": {
+      "title": "三步从通信标准阻塞测试指标反推 PLL 本振相位噪声军令状",
+      "steps": [
+       "频偏 $\\Delta f$ 处功率为 $P_{\\text{blk}}$（dBm）的强干扰与本振单边带相噪 $\\mathcal{L}(\\Delta f)$（dBc/Hz）混频，落入目标带宽 $\\text{BW}$ 内的总噪声功率为 $P_{n,\\text{recip}} = P_{\\text{blk}} + \\mathcal{L}(\\Delta f) + 10\\log_{10}(\\text{BW})$。",
+       "要保证目标微弱信号 $P_{\\text{sig}}$ 仍维持最低解调信噪比 $\\text{SNR}_{\\min}$，须满足 $P_{\\text{sig}} - P_{n,\\text{recip}} \\ge \\text{SNR}_{\\min}$。",
+       "移项即得本振远端相噪硬上限：$\\mathcal{L}(\\Delta f) \\le (P_{\\text{sig}} - P_{\\text{blk}}) - \\text{SNR}_{\\min} - 10\\log_{10}(\\text{BW})\\ (\\text{dBc/Hz})$！"
+      ],
+      "check": "典型量级核验：若信号比强阻塞弱 $-70\\text{ dB}$、解调需 $10\\text{ dB}$ SNR、带宽 $200\\text{ kHz}$（$53\\text{ dB}\\cdot\\text{Hz}$），则 $\\mathcal{L}(\\Delta f) \\le -70 - 10 - 53 = \\mathbf{-133\\text{ dBc/Hz}}$——直接判了环形振荡器死刑，非高 Q LC-VCO 莫属！"
+     },
+     "figures": [
+      {
+       "src": "site/figs/rf_reciprocal_mixing.svg",
+       "caption": "图：倒易混频前后频谱对照——60 dB 强邻道阻塞台如何原样复制本振相噪裙边淹没目标弱信号。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -8635,9 +9980,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "混频器、镜像干扰与本振驱动",
    "title_en": "Mixers, Image Problem, and LO Drive",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "2.2 下变频混频器与倒易混频（Reciprocal Mixing）：本振裙边如何害死接收机？",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 9
+   },
    "micro_ids": [
     "foundations.fourier-spectrum-tones",
     "foundations.differential-pair-gain"
@@ -8665,7 +10015,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 按本振节拍正反翻转信号，怎么把“镜像幽灵”也搬进了房间？",
      "body": [
       "混频器的本质是把高频射频信号乘以一个 $\\pm 1$ 方波本振（LO），瞬间搬移到 $|f_{\\text{RF}} - f_{\\text{LO}}|$ 的低频处。但实数乘法天生“分不清正负”——在 $f_{\\text{LO}}$ 另一侧等距离坐着的**镜像干扰（Image）**，也会分毫不差地叠在同一个中频 $f_{\\text{IF}}$ 上！"
-     ]
+     ],
+     "obstacle": {
+      "q": "为什么以前教科书满篇讲有源吉尔伯特（Gilbert）混频器，而今天最新的手机 5G / Wi-Fi 零中频芯片里却清一色换成了没有放大能力的“无源开关混频器”？",
+      "a": "抓住了零中频接收机的命门——**$1/f$ 闪烁噪声与低压线性度**！有源吉尔伯特混频器里几毫安直流偏置电流长年累月流过本振开关管，开关翻转把剧烈的低频 $1/f$ 闪烁噪声直接砸在 $0\\text{ Hz}$ 基带信号头上；而**无源电流驱动混频器**的四只 MOS 开关管里**直流电流严格等于零**，几乎不生 $1/f$ 噪声，后面紧接虚地跨阻放大器（TIA）不摆电压纯走电流，线性度 IIP3 还高出一大截！"
+     }
     },
     {
      "kind": "section",
@@ -8681,7 +10035,22 @@ const SILICONPATH_LESSONS = {
       "problem": "理想方波 LO 驱动下，有源 Gilbert 单元 $g_m = 10.0\\text{ mS}$、负载 $R_L = 500\\ \\Omega$。求其电压变频增益（dB）；若 $f_{\\text{RF}} = 2.45\\text{ GHz}$ 且低边 $f_{\\text{LO}} = 2.40\\text{ GHz}$，求 $f_{\\text{IF}}$ 与 $f_{\\text{IM}}$。",
       "solution": "$A_c = \\frac{2}{\\pi} \\times 0.010 \\times 500 \\approx 3.18$，折合 $\\mathbf{+10.06\\text{ dB}}$（比理想无源混频器 $-3.92\\text{ dB}$ 高约 $14\\text{ dB}$）。中频 $f_{\\text{IF}} = 50\\text{ MHz}$，镜像频点 $f_{\\text{IM}} = 2.40 - 0.05 = \\mathbf{2.35\\text{ GHz}}$。",
       "remark": "陡峭的方波 LO 沿可以尽量缩短差分开关“同时导通”的交叠窗口，显著压低开关噪声注入和 $1/f$ 噪声搬移！"
-     }
+     },
+     "derivation": {
+      "title": "为什么用理想方波本振做开关切换混频，基波转换系数会出现 2/π（-3.92 dB）？",
+      "steps": [
+       "大幅度本振驱动双平衡差分开关交替翻转正负极性，等效于在时域给射频信号乘以幅值为 $\\pm 1$ 的周期对称方波 $s_{\\text{LO}}(t)$。",
+       "将 $\\pm 1$ 方波展开为傅里叶级数：$s_{\\text{LO}}(t) = \\frac{4}{\\pi}\\left(\\cos\\omega_{\\text{LO}}t - \\frac{1}{3}\\cos 3\\omega_{\\text{LO}}t + \\frac{1}{5}\\cos 5\\omega_{\\text{LO}}t - \\cdots\\right)$。",
+       "与输入 $\\cos\\omega_{\\text{RF}}t$ 相乘并经基带低通滤除高频项后，差频基波幅度恰为 $\\frac{1}{2}\\times\\frac{4}{\\pi} = \\mathbf{\\frac{2}{\\pi} \\approx 0.6366}$（电压/电流折耗 $20\\lg(2/\\pi) = -3.92\\text{ dB}$）！"
+      ],
+      "check": "奇次谐波警示自检：看见方波级数里的 $-\\frac{1}{3}\\cos 3\\omega_{\\text{LO}}t$ 和 $+\\frac{1}{5}\\cos 5\\omega_{\\text{LO}}t$ 了吗？带外 $3f_{\\text{LO}}$、$5f_{\\text{LO}}$ 处的干扰也会被本振三次、五次谐波顺手混进基带（谐波混频），需靠前端选频或多相谐波抑制混频器拦截！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v4_5-gilbert-reciprocal.svg",
+       "caption": "图：本振方波乘法混频频谱搬移机制与强邻道阻塞卷积本振裙边的倒易混频灾难。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -8752,9 +10121,14 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "噪声系数与 Friis 级联预算",
    "title_en": "Noise Figure and Friis Cascade Budget",
-   "reading_minutes": 12,
+   "reading_minutes": 15,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "1.3 接收链的两难拔河：Friis 级联噪声系数 vs 双音三阶截点 IIP3",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 5
+   },
    "micro_ids": [
     "foundations.db-voltage-power",
     "foundations.noise-psd-filtering",
@@ -8783,7 +10157,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 麦克风前面的那块海绵垫，后面接多贵的话放都救不回来",
      "body": [
       "在信号链里，第一级电路拥有绝对的“生杀大权”：只要前级先用高增益把微弱信号托起来，后级再吵也会被前级增益压扁；反过来，如果你在 LNA 前面塞了一只损耗 $1.5\\text{ dB}$ 的滤波器或开关，它不但自己加噪声，还会把后面所有级的噪声一起放大！"
-     ]
+     ],
+     "obstacle": {
+      "q": "用 Friis 级联公式算接收机总噪声系数时，最容易犯的“一眼挂科”低级错误是什么？",
+      "a": "**千万不准直接把分贝（dB）数字塞进 $F_1 + (F_2 - 1)/G_1$ 里算加减除！** Friis 公式里的 $F_i$ 和 $G_i$ 全都是**线性功率倍率**（例如 $\\text{NF}_1 = 3\\text{ dB}$ 必须先化为 $F_1 = 10^{0.3} = 2.00$，增益 $G_1 = 20\\text{ dB}$ 必须先化为 $10^{2.0} = 100$），全部线性算完总和 $F_{\\text{tot}}$ 之后，最后一步才取 $10\\log_{10}(F_{\\text{tot}})$ 变回 dB！"
+     }
     },
     {
      "kind": "section",
@@ -8810,6 +10188,15 @@ const SILICONPATH_LESSONS = {
       "problem": "前级 SAW 滤波器插损 $1.5\\text{ dB}$（$F_1=1.413, G_1=0.708$），LNA $\\text{NF}_2 = 2.0\\text{ dB}$（$F_2=1.585$）、增益 $16.0\\text{ dB}$（$G_2=39.81$），混频器 $\\text{NF}_3 = 11.0\\text{ dB}$（$F_3=12.59$）。求级联总 $\\text{NF}_{\\text{tot}}$。",
       "solution": "$F_{\\text{tot}} = 1.413 + \\dfrac{1.585 - 1}{0.708} + \\dfrac{12.59 - 1}{0.708 \\times 39.81} = 1.413 + 0.826 + 0.411 = \\mathbf{2.650}$，折合 $\\text{NF}_{\\text{tot}} = 10\\log_{10}(2.650) = \\mathbf{4.23\\text{ dB}}$。",
       "remark": "对照上方实时仿真默认值：你可以直接把 `G₁` 从 16 dB 拉到 24 dB，看看 NF 改善了多少、IIP3 又牺牲了多少！"
+     },
+     "derivation": {
+      "title": "为什么天线到 LNA 门口的一颗 2 dB 无源开关插损，会让整机 NF 直接恶化整整 2 dB？",
+      "steps": [
+       "处于室温 $T_0 = 290\\text{ K}$ 热平衡下的无源有耗衰减网络（插损倍数为 $L > 1$，可用功率增益 $G_1 = 1/L < 1$），其自身线性噪声因子严格等于损耗倍数本身：$F_1 = L$！",
+       "将其作为第 1 级、芯片（线性噪声因子 $F_{\\text{chip}}$）作为第 2 级代入 Friis 公式：$F_{\\text{tot}} = F_1 + \\frac{F_{\\text{chip}} - 1}{G_1} = L + \\frac{F_{\\text{chip}} - 1}{1/L} = L \\cdot F_{\\text{chip}}$！",
+       "两边同时取 $10\\log_{10}(\\cdot)$ 对数，乘法变加法：**$\\text{NF}_{\\text{tot,dB}} = L_{\\text{loss,dB}} + \\text{NF}_{\\text{chip,dB}}$**！"
+      ],
+      "check": "架构铁律自检：LNA 之前的每一分贝走线、巴伦与天线开关损耗都 $1:1$ 直接加进整机噪声系数；一旦进了高增益 LNA 之后，后级高噪混频器的 $(F_2 - 1)$ 就会被 $G_{\\text{LNA}}$ 除以几十倍压扁！"
      }
     },
     {
@@ -8881,9 +10268,14 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_zh": "片上螺旋电感、变压器与无源品质因数 Q",
    "title_en": "On-Chip Spiral Inductors, Transformers, and Q",
-   "reading_minutes": 10,
+   "reading_minutes": 13,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "1.2 片上螺旋电感的低 Q 宿命：硅片上最昂贵也最娇贵的元件",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 4
+   },
    "micro_ids": [
     "foundations.lc-tank-resonance-q",
     "foundations.varactor-tuning-cv",
@@ -8912,7 +10304,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 为什么芯片里一圈铜线死活做不到空气线圈的 Q = 100？",
      "body": [
       "在印刷电路板上绕几圈粗铜线，品质因数轻松上 100。可一旦把它拍扁到几微米厚、紧贴着导电硅衬底的片上螺旋线圈，高频趋肤效应与衬底涡流立刻拼命散热——**CMOS 片上电感的典型 $Q_L$ 往往只有 8–20**，面积却大得像一座足球场！"
-     ]
+     ],
+     "obstacle": {
+      "q": "芯片上的纳米晶体管性能比分立元件强一万倍，为什么唯独芯片上的螺旋电感品质因数 Q 只有可怜的 10~15，远远干不过两分钱的板级贴片电感？",
+      "a": "因为 CMOS 硅片原本是为平面晶体管设计的，**天生和电感磁力线八字不合**：① 顶层铜膜厚度只有几微米，GHz 趋肤效应把电流挤在薄皮上电阻很大；② 更致命的是线圈正下方垫着导电的掺杂硅衬底（不像空气或陶瓷绝对绝缘），交变磁场扎进硅衬底感应出涡流白白发烧耗散能量，生生把 $Q$ 值摁在了十位数！"
+     }
     },
     {
      "kind": "section",
@@ -8927,7 +10323,22 @@ const SILICONPATH_LESSONS = {
       "problem": "片上螺旋电感 $L = 2.0\\text{ nH}$，在 $2.4\\text{ GHz}$ 下等效串联损耗 $R_s = 3.0\\ \\Omega$，寄生总电容 $C_p = 125\\text{ fF}$（EM 模型估算）。求 $Q_L$、$R_p$ 与 $f_{\\text{SR}}$。",
       "solution": "$\\omega_0 L = 2\\pi \\times 2.4\\times 10^9 \\times 2\\times 10^{-9} = 30.16\\ \\Omega$，故 $Q_L = 30.16 / 3.0 = \\mathbf{10.05}$；$R_p = 3.0\\times (1 + 10.05^2) \\approx \\mathbf{306\\ \\Omega}$；$f_{\\text{SR}} = \\frac{1}{2\\pi\\sqrt{2\\times 10^{-9}\\times 125\\times 10^{-15}}} = \\mathbf{10.07\\text{ GHz}}$。",
       "remark": "$R_p$ 直接决定 LC 谐振负载增益与 VCO 相位噪声：$Q_L$ 每翻倍，$R_p$ 翻倍，振荡器相位噪声理论改善约 $6\\text{ dB}$。"
-     }
+     },
+     "derivation": {
+      "title": "串联损耗电阻 R_s 是如何折算成 LC 谐振腔等效并联电阻 R_p = Q²·R_s 的？",
+      "steps": [
+       "片上螺旋电感实测模型为电感 $L$ 串联金属损耗小电阻 $R_s$，其无载品质因数定义为 $Q_L \\equiv \\frac{\\omega_0 L}{R_s}$（通常 $Q_L \\gg 1$）。",
+       "求导纳倒数化为与电容并联的等效并联支路：$R_p = R_s(1 + Q_L^2) \\approx Q_L^2 R_s = Q_L \\cdot (\\omega_0 L) = \\frac{Q_L}{\\omega_0 C}$！",
+       "看这个平方杠杆：同样 $L = 1\\text{ nH}$ 在 $2.4\\text{ GHz}$（感抗 $\\omega_0 L \\approx 15\\ \\Omega$），若 $Q_L = 6$ 则 $R_p \\approx 90\\ \\Omega$（增益极难做高）；若换顶层超厚铜加图形化接地屏蔽层（PGS）把 $Q_L$ 提至 $15$，$R_p$ 跃升至 $225\\ \\Omega$，VCO 与 LNA 功耗立刻立减一半以上！"
+      ],
+      "check": "使用禁区自检：必须核查电感匝间电容引发的自谐振频率 $f_{\\text{SR}}$，确保工作频点满足 $f_0 \\le 0.5\\,f_{\\text{SR}}$，否则越过 $f_{\\text{SR}}$ 后电感会反转成电容！"
+     },
+     "figures": [
+      {
+       "src": "book/figs/fig_v4_2-onchip-spiral-q.svg",
+       "caption": "图：片上螺旋电感金属趋肤/硅衬底涡流 π 型损耗模型与品质因数 Q(f) 自谐振崩塌曲线。"
+      }
+     ]
     },
     {
      "kind": "callout_warning",
@@ -8998,9 +10409,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "射频功率放大器（PA）：类别、效率与负载牵引",
    "title_en": "RF Power Amplifiers: Classes, Efficiency, and Load-Pull",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "第 3 章 功率放大器、正交收发架构、链路预算与毫米波相控阵",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 13
+   },
    "micro_ids": [
     "foundations.lc-tank-resonance-q"
    ],
@@ -9027,7 +10443,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 既要把几百毫瓦推上天线，又不能把手机电池烧成暖手宝",
      "body": [
       "LNA 像钟表匠一样精雕细琢皮瓦微信号；**功率放大器（PA）**则像大力士要把几百毫瓦甚至数瓦射频功率泵向天线。想提高效率，核心只有一句话：**尽量别让漏极电压和电流同时很大！** 从 Class-A 缩导通角到 Class-B/C，再到把晶体管当纯开关用的 Class-D/E/F，本质全都在减少交叠发热。"
-     ]
+     ],
+     "obstacle": {
+      "q": "1.2 V 低压 CMOS 漏极正弦摆幅顶多 1 V，按 V²/(2R) 推 50 Ω 天线最多只能发出 10 mW（+10 dBm），手机芯片到底是怎么发得出 200 mW（+23 dBm）大功率的？",
+      "a": "**绝不直接拿 50 Ω 接功放漏极，而是靠输出匹配网络做“负载牵引下变换（Load-Pull）”！** 用低损变压器或 LC 匹配网络把门外的 $50\\ \\Omega$ 天线在功率管漏极处等效缩小成 **$R_{\\text{opt}} = \\frac{V_{\\max}^2}{2 P_{\\max}} = 2.5\\ \\Omega$**！在 $1\\text{ V}$ 摆幅下让宽大功率管吐出 $0.4\\text{ A}$ 大电流凑足 $200\\text{ mW}$，再由无损变压器升压降流送上 $50\\ \\Omega$ 天线（或用多路变压器空间/电路功率合成）！"
+     }
     },
     {
      "kind": "section",
@@ -9041,6 +10461,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "site/figs/rf_pa_classes.svg",
        "caption": "图：Class-A/B 漏极电流电压波形交叠对比，以及 Class-A/B 与 Doherty 双峰结构在 0–12 dB 输出功率回退下的效率曲线。"
+      },
+      {
+       "src": "book/figs/fig_v4_6-pa-classes-backoff.svg",
+       "caption": "图：A/B/AB/E 类功放导通角波形效率阶梯，以及 OFDM 功率回退效率崩塌与 Doherty 双效率峰救赎。"
       }
      ],
      "worked_example": {
@@ -9048,6 +10472,15 @@ const SILICONPATH_LESSONS = {
       "problem": "单端 CMOS PA 工作于 $V_{\\text{DD}} = 1.8\\text{ V}, V_k = 0.2\\text{ V}$（$V_{\\max} = 1.6\\text{ V}$），输出 $P_{\\text{out}} = +23.0\\text{ dBm}$（$200\\text{ mW}$），输入驱动 $P_{\\text{in}} = 10\\text{ mW}$（$G=13\\text{ dB}$），直流耗散 $P_{\\text{DC}} = 480\\text{ mW}$。求 $R_{\\text{opt}}$、$\\eta_D$ 与 PAE。",
       "solution": "$R_{\\text{opt}} = 1.6^2 / (2\\times 0.200) = \\mathbf{6.4\\ \\Omega}$（必须通过巴伦/匹配网络把 $50\\ \\Omega$ 天线向下变换约 $7.8:1$）；$\\eta_D = 200/480 = \\mathbf{41.7\\%}$；$\\text{PAE} = (200 - 10)/480 = \\mathbf{39.6\\%}$。",
       "remark": "现代 5G/Wi-Fi OFDM 波形峰均比（PAPR）高达 $6\\text{–}10\\text{ dB}$，PA 大部分时间都在回退区工作——**平均回退效率**而非饱和峰值才真正决定续航！"
+     },
+     "derivation": {
+      "title": "为什么高线性 Wi-Fi / 5G 调制信号会让传统功放效率暴跌，而 Doherty 能救命？",
+      "steps": [
+       "B 类功放任意输出电压振幅 $V_p \\le V_{\\text{DD}}$ 下的漏极效率正比于电压摆幅利用率：$\\eta(V_p) = \\frac{\\pi}{4}\\frac{V_p}{V_{\\text{DD}}}$（满摆幅时达峰值 $78.5\\%$）。",
+       "OFDM 多载波信号峰均比高达 $6\\sim 9\\text{ dB}$，为防峰值削顶，平时平均工作在 $-6\\text{ dB}$ 功率回退处（电压减半 $V_p = 0.5\\,V_{\\text{DD}}$），传统 B 类效率腰斩至 $39.3\\%$（A 类更是惨跌至 $12.5\\%$）！",
+       "Doherty 并联主、辅两路功放：在 $-6\\text{ dB}$ 平均功率处关停辅助功放，主功放看出去负载阻抗翻倍为 $2 R_{\\text{opt}}$，**用一半电流就提前把漏极电压顶满 $V_{\\text{DD}}$**，在 $-6\\text{ dB}$ 回退点重夺近 $78.5\\%$ 高效率！"
+      ],
+      "check": "省电第一性原理自检：管子自身发热等于 $\\int v_{\\text{DS}}(t)i_D(t)\\,\\mathrm{d}t$——缩窄导通角（B/C 类）或整形零电压开关（E/F 类）都是在避免高电压与大电流同时出现！"
      }
     },
     {
@@ -9118,9 +10551,14 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_zh": "收发机系统架构：零中频、低中频与直接射频采样",
    "title_en": "Transceiver Architectures: Direct-Conversion, Low-IF, and Direct-RF",
-   "reading_minutes": 11,
+   "reading_minutes": 14,
    "status": "draft",
-   "book_anchor": null,
+   "book_anchor": {
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "3.2 收发机架构演进：镜像幽灵、为什么必须分 I / Q 正交两路？",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 14
+   },
    "micro_ids": [
     "foundations.flicker-noise-corner",
     "foundations.device-mismatch"
@@ -9148,7 +10586,11 @@ const SILICONPATH_LESSONS = {
      "heading": "1. 每种收发架构都在决定：复杂度的账单究竟付在哪里？",
      "body": [
       "传统超外差靠笨重的片外 SAW/IF 滤波器换高选择性；**零中频（Zero-IF）**直接让 $f_{\\text{LO}} = f_{\\text{RF}}$ 把信号自身当镜像，彻底省掉片外镜像滤波器；**低中频（Low-IF）**把 $f_{\\text{IF}}$ 略微挪离零点躲开 DC 失调与 $1/f$ 噪声；而**直接射频采样（Direct-RF）**干脆跳过模拟混频，直接用 GS/s ADC 吞掉射频波形！"
-     ]
+     ],
+     "obstacle": {
+      "q": "零中频接收机明明把本振直接设在信号中心频率上了，为什么不能只画一条混频支路，非要花双倍面积画同相 I（乘 cos）和正交 Q（乘 -sin）一模一样的两条路？",
+      "a": "因为实数余弦分不清正频率和负频率（$\\cos(+\\Delta\\omega t) \\equiv \\cos(-\\Delta\\omega t)$）！现代 QAM/OFDM 调制信号在载波左半边和右半边装着完全不同的独立信息；如果只用单路 $\\cos\\omega_{\\text{LO}}t$ 直接搬到 $0\\text{ Hz}$，信号自己的左半边负频谱就会原地翻折拍在右半边正频谱脸上，**自己把自己彻底压碎混叠毁容**！唯有 I 和 Q 正交两路同时看平面旋转矢量的 X、Y 坐标，组成复信号 $I + jQ$，才能完整保住频差正负方向！"
+     }
     },
     {
      "kind": "section",
@@ -9162,6 +10604,10 @@ const SILICONPATH_LESSONS = {
       {
        "src": "site/figs/rf_zero_low_if.svg",
        "caption": "图：传统超外差镜像折叠难题 vs 零中频/低中频 I/Q 正交接收架构对比。"
+      },
+      {
+       "src": "book/figs/fig_v4_7-zeroif-link-phased.svg",
+       "caption": "图：现代单芯片主力零中频（Zero-IF）正交 I/Q 直接变频收发架构。"
       }
      ],
      "worked_example": {
@@ -9169,6 +10615,15 @@ const SILICONPATH_LESSONS = {
       "problem": "某正交接收机未经数字校准，幅度失配 $\\epsilon = 0.02$（$2\\%$），本振正交相位误差 $\\Delta\\theta = 1.5^\\circ$。计算其理论镜像抑制比 $\\text{IRR}$。",
       "solution": "先把角度换算为弧度：$\\Delta\\theta = 1.5\\times \\pi/180 = 0.02618\\text{ rad}$。代入 $(\\epsilon^2 + \\Delta\\theta^2)/4 = (0.000400 + 0.000685)/4 = 2.713\\times 10^{-4}$，故 $\\text{IRR} = -10\\log_{10}(2.713\\times 10^{-4}) = \\mathbf{35.7\\text{ dB}}$。",
       "remark": "若想不靠校准硬做到 $50\\text{ dB}$ IRR，需要幅度匹配 $< 0.45\\%$ 且相位误差 $< 0.25^\\circ$——现代 CMOS 几乎一律依赖**后台数字 I/Q 校准**把 IRR 拉到 $> 60\\text{ dB}$！"
+     },
+     "derivation": {
+      "title": "零中频（Zero-IF）与低中频（Low-IF）各自的软肋与校准清单对照",
+      "steps": [
+       "**零中频（$f_{\\text{LO}} = f_{\\text{RF}}$）最大红利**：有用信号一步搬到 DC，异频镜像频率就是信号自己，免去笨重片外声表镜像滤波器，片上低通滤波器即可选信道，最适合 $20\\sim 160\\text{ MHz}$ 宽带 5G/Wi-Fi。",
+       "**零中频三大拦路虎**：① 本振泄漏自混频产生时变 **DC 失调**；② 器件低频 **$1/f$ 闪烁噪声**与偶次失真 **IIP2** 直接落进基带；③ I/Q 幅相失配造成自身左右边带串扰。",
+       "**低中频（$f_{\\text{IF}} = 1\\sim 2\\text{ MHz}$）巧思**：故意把中频偏开零点一两兆赫兹，完美躲开 $0\\text{ Hz}$ 处的 DC 失调与 $1/f$ 噪声重灾区，极受蓝牙 BLE 等窄带低功耗物联网芯片青睐（代价是异频镜像重现，依赖高匹配复数带通多相滤波器抑制镜像）。"
+      ],
+      "check": "I/Q 匹配量级自检：要获得 $>40\\text{ dB}$ 裸镜像抑制比（IRR），模拟正交本振相位误差须严控在 $<1^\\circ$、幅度失配 $<1\\%$（更高要求靠基带数字自适应校准兜底）。"
      }
     },
     {
@@ -17334,15 +18789,182 @@ const SILICONPATH_LESSONS = {
    "pll": {
     "label": "卷二 PLL（草稿）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "pages": 29
+    "pages": 33
    },
    "vol1": {
     "label": "卷一 模拟基础（草稿）",
     "pdf": "book/siliconpath-vol1-analog.pdf",
-    "pages": 24
+    "pages": 40
+   },
+   "vol3": {
+    "label": "卷三 ADC/DAC（草稿）",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "pages": 21
+   },
+   "vol4": {
+    "label": "卷四 RF 前端（草稿）",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "pages": 17
+   },
+   "vol5": {
+    "label": "卷五 数字与系统（草稿）",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "pages": 18
    }
   },
   "anchors": {
+   "adc.calibration-dnl-inl": {
+    "id": "adc.calibration-dnl-inl",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "2.4 内置 DAC、基准抽流建立与 DNL / INL 数字校准",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 10
+   },
+   "adc.comparator-design": {
+    "id": "adc.comparator-design",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "2.2 动态锁存比较器（StrongARM Latch）：零静态功耗的正反馈撕裂机",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 8
+   },
+   "adc.dac-and-reference": {
+    "id": "adc.dac-and-reference",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "2.4 内置 DAC、基准抽流建立与 DNL / INL 数字校准",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 10
+   },
+   "adc.flash-architecture": {
+    "id": "adc.flash-architecture",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "第 2 章 并行冲刺与二分天平：Flash、动态比较器、SAR ADC 与静态校准",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 8
+   },
+   "adc.frontier-converters": {
+    "id": "adc.frontier-converters",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "4.3 相干采样验证铁律与前沿时域转换器（VCO-Based ADC）",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 19
+   },
+   "adc.high-speed-gsps": {
+    "id": "adc.high-speed-gsps",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 14
+   },
+   "adc.hybrid-architectures": {
+    "id": "adc.hybrid-architectures",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "4.2 低功耗能效标尺（Walden vs Schreier FoM）与现代混合架构浪潮",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 18
+   },
+   "adc.interleaving": {
+    "id": "adc.interleaving",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "3.2 时间交织（TI-ADC）与 GSPS 超高速物理极限：三类失配指纹与飞秒抖动墙",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 14
+   },
+   "adc.landscape": {
+    "id": "adc.landscape",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "第 1 章 从连续世界到数字码字：采样、量化、频谱指标与采样保持",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 3
+   },
+   "adc.low-power-iot": {
+    "id": "adc.low-power-iot",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "4.2 低功耗能效标尺（Walden vs Schreier FoM）与现代混合架构浪潮",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 18
+   },
+   "adc.modeling-verification": {
+    "id": "adc.modeling-verification",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "4.3 相干采样验证铁律与前沿时域转换器（VCO-Based ADC）",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 19
+   },
+   "adc.pipeline-architecture": {
+    "id": "adc.pipeline-architecture",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "第 3 章 流水线并发与超高速交织：Pipeline ADC、1.5-bit 冗余纠错与 GSPS 天花板",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 13
+   },
+   "adc.sample-and-hold": {
+    "id": "adc.sample-and-hold",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "1.4 采样保持前端（S/H）：kT/C 热噪声奇迹、自举开关与底板关断",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 5
+   },
+   "adc.sampling-quantization": {
+    "id": "adc.sampling-quantization",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "1.1 采样定理与混叠：为什么电影里的马车轮子会倒着转？",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 3
+   },
+   "adc.sar-architecture": {
+    "id": "adc.sar-architecture",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "2.3 逐次逼近（SAR）ADC：电荷守恒再分配的无运放魔法",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 9
+   },
+   "adc.sigma-delta-architecture": {
+    "id": "adc.sigma-delta-architecture",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "第 4 章 过采样噪声整形、混合架构与能效边界：从 ΣΔ 到时域转换器",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 17
+   },
+   "adc.snr-enob-metrics": {
+    "id": "adc.snr-enob-metrics",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "1.3 动态频谱体检：SNR、THD、SFDR、SNDR 与诚实标尺 ENOB",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 4
+   },
+   "adc.what-is-an-adc": {
+    "id": "adc.what-is-an-adc",
+    "vol": "vol3",
+    "volume": "卷三 ADC/DAC（草稿）",
+    "chapter": "第 1 章 从连续世界到数字码字：采样、量化、频谱指标与采样保持",
+    "pdf": "book/siliconpath-vol3-adc.pdf",
+    "page": 3
+   },
+   "analog.bandgap-reference": {
+    "id": "analog.bandgap-reference",
+    "vol": "vol1",
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "第 4 章 带隙基准与低压差稳压器（LDO）：打造芯片里的定海神针",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 31
+   },
    "analog.current-mirrors": {
     "id": "analog.current-mirrors",
     "vol": "vol1",
@@ -17358,6 +18980,14 @@ const SILICONPATH_LESSONS = {
     "chapter": "第 2 章 差分对与噪声：拒绝共模，听见微伏",
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 10
+   },
+   "analog.feedback-stability": {
+    "id": "analog.feedback-stability",
+    "vol": "vol1",
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "第 3 章 负反馈、频率补偿与运算放大器",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 25
    },
    "analog.gmid-methodology": {
     "id": "analog.gmid-methodology",
@@ -17375,6 +19005,22 @@ const SILICONPATH_LESSONS = {
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 3
    },
+   "analog.layout-matching-pvt": {
+    "id": "analog.layout-matching-pvt",
+    "vol": "vol1",
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "第 5 章 模拟版图匹配、寄生提取与全角 PVT 签核",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 37
+   },
+   "analog.ldo-regulator": {
+    "id": "analog.ldo-regulator",
+    "vol": "vol1",
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "4.3 低压差线性稳压器（LDO）：移动的双极点与中频 PSRR 谷底",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 33
+   },
    "analog.mos-physics-biasing": {
     "id": "analog.mos-physics-biasing",
     "vol": "vol1",
@@ -17391,6 +19037,14 @@ const SILICONPATH_LESSONS = {
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 17
    },
+   "analog.ota-and-opamp": {
+    "id": "analog.ota-and-opamp",
+    "vol": "vol1",
+    "volume": "卷一 模拟基础（草稿）",
+    "chapter": "3.3 OTA 与运算放大器：单级折叠 vs 两级米勒怎么选？",
+    "pdf": "book/siliconpath-vol1-analog.pdf",
+    "page": 28
+   },
    "analog.single-stage-amplifiers": {
     "id": "analog.single-stage-amplifiers",
     "vol": "vol1",
@@ -17399,13 +19053,109 @@ const SILICONPATH_LESSONS = {
     "pdf": "book/siliconpath-vol1-analog.pdf",
     "page": 4
    },
+   "digital.ams-soc-verification": {
+    "id": "digital.ams-soc-verification",
+    "vol": "vol5",
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "3.3 数模混合 SoC 顶层协同验证：实数建模（RNM）与五卷知识闭环",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 16
+   },
+   "digital.cdr-link-clocking": {
+    "id": "digital.cdr-link-clocking",
+    "vol": "vol5",
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "3.2 时钟数据恢复（CDR）与 10^{-12} 抖动预算：在没有钟的河流里稳踩浪尖",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 15
+   },
+   "digital.clock-tree-cdc": {
+    "id": "digital.clock-tree-cdc",
+    "vol": "vol5",
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "第 2 章 时钟与跨时钟域、供电完整性、SRAM 存储器与 RTL-to-GDSII 签核流水线",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 8
+   },
+   "digital.cmos-inverter-delay": {
+    "id": "digital.cmos-inverter-delay",
+    "vol": "vol5",
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与静态时序分析（STA）",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 3
+   },
+   "digital.high-speed-io-channels": {
+    "id": "digital.high-speed-io-channels",
+    "vol": "vol5",
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "第 3 章 高速串行链路（SerDes）与数模混合 SoC 顶层闭环：全书五卷大会师",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 14
+   },
+   "digital.interconnect-rc-crosstalk": {
+    "id": "digital.interconnect-rc-crosstalk",
+    "vol": "vol5",
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "1.2 当导线比晶体管还慢：分布式 RC 平方灾难、中继器分段与邻线串扰",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 4
+   },
+   "digital.landscape": {
+    "id": "digital.landscape",
+    "vol": "vol5",
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "第 1 章 数字芯片的物理地基：CMOS 反相器、分布式互连延迟与静态时序分析（STA）",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 3
+   },
+   "digital.memory-sram-basics": {
+    "id": "digital.memory-sram-basics",
+    "vol": "vol5",
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "2.3 片上存储器（6T SRAM）：读稳定与写翻转的蝴蝶曲线拔河",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 10
+   },
+   "digital.power-integrity-ir-drop": {
+    "id": "digital.power-integrity-ir-drop",
+    "vol": "vol5",
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "2.2 供电完整性（Power Integrity）：静态 IR 压降、L·di/dt 弹跳与多级去耦目标阻抗",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 9
+   },
+   "digital.rtl-to-gds-flow": {
+    "id": "digital.rtl-to-gds-flow",
+    "vol": "vol5",
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "2.4 从 Verilog 代码到光刻掩膜：RTL-to-GDSII 物理实现六道铁关",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 11
+   },
+   "digital.serdes-equalization": {
+    "id": "digital.serdes-equalization",
+    "vol": "vol5",
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "3.1 损耗信道、码间串扰（ISI）与 CTLE + DFE 双剑张开闭死眼图",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 15
+   },
+   "digital.static-timing-analysis": {
+    "id": "digital.static-timing-analysis",
+    "vol": "vol5",
+    "volume": "卷五 数字与系统（草稿）",
+    "chapter": "1.3 静态时序分析（STA）：下一拍赶场的 Setup 与同一拍防窜的 Hold",
+    "pdf": "book/siliconpath-vol5-digital.pdf",
+    "page": 5
+   },
    "pll.adpll-architecture": {
     "id": "pll.adpll-architecture",
     "vol": "pll",
     "volume": "卷二 PLL（草稿）",
     "chapter": "5.1 为什么数字化",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 22
+    "page": 24
    },
    "pll.background-calibration": {
     "id": "pll.background-calibration",
@@ -17413,7 +19163,7 @@ const SILICONPATH_LESSONS = {
     "volume": "卷二 PLL（草稿）",
     "chapter": "6.1 背景校准",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 26
+    "page": 29
    },
    "pll.cp-pll-architecture": {
     "id": "pll.cp-pll-architecture",
@@ -17429,7 +19179,7 @@ const SILICONPATH_LESSONS = {
     "volume": "卷二 PLL（草稿）",
     "chapter": "5.3 数控振荡器（DCO）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 23
+    "page": 25
    },
    "pll.digital-loop-filter": {
     "id": "pll.digital-loop-filter",
@@ -17437,7 +19187,7 @@ const SILICONPATH_LESSONS = {
     "volume": "卷二 PLL（草稿）",
     "chapter": "5.4 数字环路滤波器（DLF）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 24
+    "page": 27
    },
    "pll.divider-and-pfd": {
     "id": "pll.divider-and-pfd",
@@ -17453,7 +19203,7 @@ const SILICONPATH_LESSONS = {
     "volume": "卷二 PLL（草稿）",
     "chapter": "第四章 小数分频与 Sigma-Delta 调制",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 18
+    "page": 20
    },
    "pll.frontier-clocking": {
     "id": "pll.frontier-clocking",
@@ -17461,7 +19211,7 @@ const SILICONPATH_LESSONS = {
     "volume": "卷二 PLL（草稿）",
     "chapter": "6.4 前沿时钟综合架构",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 28
+    "page": 32
    },
    "pll.injection-locking": {
     "id": "pll.injection-locking",
@@ -17469,7 +19219,7 @@ const SILICONPATH_LESSONS = {
     "volume": "卷二 PLL（草稿）",
     "chapter": "6.2 注入锁定",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 27
+    "page": 30
    },
    "pll.landscape": {
     "id": "pll.landscape",
@@ -17485,7 +19235,7 @@ const SILICONPATH_LESSONS = {
     "volume": "卷二 PLL（草稿）",
     "chapter": "3.5 环路带宽的噪声最优",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 16
+    "page": 17
    },
    "pll.loop-dynamics-stability": {
     "id": "pll.loop-dynamics-stability",
@@ -17501,7 +19251,7 @@ const SILICONPATH_LESSONS = {
     "volume": "卷二 PLL（草稿）",
     "chapter": "6.3 建模与验证",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 28
+    "page": 31
    },
    "pll.phase-noise-and-jitter": {
     "id": "pll.phase-noise-and-jitter",
@@ -17525,7 +19275,7 @@ const SILICONPATH_LESSONS = {
     "volume": "卷二 PLL（草稿）",
     "chapter": "5.2 时间数字转换器（TDC）",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 22
+    "page": 24
    },
    "pll.vco-phase-noise": {
     "id": "pll.vco-phase-noise",
@@ -17533,7 +19283,7 @@ const SILICONPATH_LESSONS = {
     "volume": "卷二 PLL（草稿）",
     "chapter": "3.1 LC 振荡器如何起振",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 13
+    "page": 14
    },
    "pll.what-is-a-pll": {
     "id": "pll.what-is-a-pll",
@@ -17542,6 +19292,102 @@ const SILICONPATH_LESSONS = {
     "chapter": "第一章 为什么需要锁相环",
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 3
+   },
+   "rf.frontier-mmwave": {
+    "id": "rf.frontier-mmwave",
+    "vol": "vol4",
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "3.3 无线系统链路预算与毫米波（mmWave）相控阵突围",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 15
+   },
+   "rf.impedance-matching-smith": {
+    "id": "rf.impedance-matching-smith",
+    "vol": "vol4",
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "第 1 章 射频世界的入场券：50 Ω 阻抗匹配、片上螺旋电感、噪声系数与线性度截点",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 3
+   },
+   "rf.landscape": {
+    "id": "rf.landscape",
+    "vol": "vol4",
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "第 1 章 射频世界的入场券：50 Ω 阻抗匹配、片上螺旋电感、噪声系数与线性度截点",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 3
+   },
+   "rf.linearity-hd-iip3": {
+    "id": "rf.linearity-hd-iip3",
+    "vol": "vol4",
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "1.3 接收链的两难拔河：Friis 级联噪声系数 vs 双音三阶截点 IIP3",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 5
+   },
+   "rf.link-budget-system": {
+    "id": "rf.link-budget-system",
+    "vol": "vol4",
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "3.3 无线系统链路预算与毫米波（mmWave）相控阵突围",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 15
+   },
+   "rf.lna-design": {
+    "id": "rf.lna-design",
+    "vol": "vol4",
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "第 2 章 射频接收核心：源极电感退化 LNA、下变频混频器与本振倒易混频",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 8
+   },
+   "rf.lo-phase-noise-mixing": {
+    "id": "rf.lo-phase-noise-mixing",
+    "vol": "vol4",
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "2.2 下变频混频器与倒易混频（Reciprocal Mixing）：本振裙边如何害死接收机？",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 9
+   },
+   "rf.mixers-downconversion": {
+    "id": "rf.mixers-downconversion",
+    "vol": "vol4",
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "2.2 下变频混频器与倒易混频（Reciprocal Mixing）：本振裙边如何害死接收机？",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 9
+   },
+   "rf.noise-figure-friis": {
+    "id": "rf.noise-figure-friis",
+    "vol": "vol4",
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "1.3 接收链的两难拔河：Friis 级联噪声系数 vs 双音三阶截点 IIP3",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 5
+   },
+   "rf.passive-rlc-onchip": {
+    "id": "rf.passive-rlc-onchip",
+    "vol": "vol4",
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "1.2 片上螺旋电感的低 Q 宿命：硅片上最昂贵也最娇贵的元件",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 4
+   },
+   "rf.power-amplifiers": {
+    "id": "rf.power-amplifiers",
+    "vol": "vol4",
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "第 3 章 功率放大器、正交收发架构、链路预算与毫米波相控阵",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 13
+   },
+   "rf.transceiver-architectures": {
+    "id": "rf.transceiver-architectures",
+    "vol": "vol4",
+    "volume": "卷四 RF 前端（草稿）",
+    "chapter": "3.2 收发机架构演进：镜像幽灵、为什么必须分 I / Q 正交两路？",
+    "pdf": "book/siliconpath-vol4-rf.pdf",
+    "page": 14
    }
   }
  }

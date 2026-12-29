@@ -1,18 +1,18 @@
 # STATE
-- 总页数：53（卷一 模拟基础 24 页 + 卷二 PLL 29 页，2026-12-29；两卷独立输出 PDF，页数与 `book/anchors.json` 自动同步校验）
+- 总页数：129（卷一 模拟基础 40 页 + 卷二 PLL 33 页 + 卷三 ADC/DAC 21 页 + 卷四 RF 前端 17 页 + 卷五 数字与系统 18 页，2026-12-29；五卷独立输出 PDF，总页数从 53 页扩充至 129 页，72/72 概念节点全量双向锚定 `book/anchors.json` 自动同步校验）
 - 已完成：
-  - **教材层（M0 + M3 卷一第 1 章 + Muse 卷一第 2 章 + M4 双向锚点）**：
-    - 卷二 PLL（Ch1–Ch6，`29` 页，16 张代码生成 SVG 全量嵌入，18/18 节点已锚定可点击跳转回网页互动课；原 28 页因增设章节顶部可点击锚点徽标微增 1 页且末尾页均衡）。
-    - 卷一 模拟基础第 1 章（`ch01-single-stage.md`，9 页，6 张代码 SVG `fig_v1_1`–`fig_v1_6`，5 个节点锚定）与第 2 章（`ch02-diffpair-noise.md`，15 页，Muse 起草 + 异模型审阅，4 张代码 SVG `fig_v1_7`–`fig_v1_10`，2 个节点锚定；M4 互审顺手修复 p24 处 `v_{n,in}` / `V_{in}` 触发 Typst `in` 关键字渲染为 `∈` 的问题及 `\frac{\overline{v_{n,\text{in}}^2}}{\Delta f}` 排版）。
-    - 网页 ↔ PDF 双向精确锚定：`book/build_book.py` 通过 `typst query` 自动导出 `book/anchors.json`（**25 个节点** = 18 PLL + 7 模拟基础），`tools/build_site_data.py` 以 `anchors.json` 为唯一页码事实源自动灌入 `data.js`、`site/site-lessons.js` 与 `renderCardFallback`。
-  - **网页层（M1–M8 闭环完成 · 五卷大一统）**：
-    - 三入口极简首屏（模拟基础 / PLL / ADC / RF 前端 / 数字与系统 **5/5 领域全部亮蓝可用**）+ 可缩放/拖拽/点击概念图谱（72 概念节点 + 52 微切片 = **124 节点，116 边**，支持 72 节点五领域分带全景与缩放）。
-    - **72/72 节中文互动详课**（`288` 道课后题，零兜底卡片）+ **52/52 中文微切片**（`52` 道自测）= **340 道自动判分题**；`tools/make_site_figs.py` 维护 12 张纯 Python 矢量配图（`site/figs/*.svg`，含 4 ADC + 4 RF + 4 数字；全仓共 `38` 张有效 XML SVG）。
-    - **6 个纯 Canvas 实时物理仿真动画**（`site/animations.js`，零视频文件、零外部库），同步挂入 `#animations` 实验室与 13 处互动课内（`anim_slot`）。
-    - **#planner 真判分升级（M8）**：五卷 Capstone 一键目标 + 分领域已掌握筛选 + **零自报自动判分诊断跳级** + **轮换题库 1/3/7/21 天自动判分间隔复习**（支持未到期提前交错抽测）；全站 **0 处外跳 GitHub**。
-  - **CI 闭环（M4–M8）**：
-    - `tools/validate.py --full`（L1/L2 DAG + 25 锚点拓扑序 + 38 SVGs + JSON 控制字符防泄露 + `STATE.md` 页数对账 + 加盐 SHA-256 脱敏扫描）+ **`tools/test_platform.js`**（5 卷 Capstone 拓扑测试 + 间隔复习单测 + **6 个 L3 物理模型数值断言** + **340 题题库卫生审计**），已全部接入 `.github/workflows/validate.yml`。
-- 协同留言：按 `docs/COLLAB.md`，M0–M8 网页与图谱全里程碑闭环完成并推 `main`（PDF 页数维持 `53 = 24 + 29` 与 `book/anchors.json` 精确同步）。
+  - **五卷教材层全覆盖扩充（53 页 → 129 页，锚点 25/72 → 72/72）**：
+    - **卷一 模拟基础**（`book/chapters-vol1/ch01~ch05`，`40` 页，16 张代码 SVG `fig_v1_1`–`fig_v1_16`，**12/12 节点全锚定**）：在原有 Ch1–Ch2（24 页）基础上新增第 3 章《负反馈、频率补偿与运算放大器》、第 4 章《带隙基准与低压差稳压器（LDO）》、第 5 章《模拟版图匹配、寄生提取与全角 PVT 签核》，嵌入蓝底「破障慢镜头」推导框、例题点评与每章 6 道梯度练习及答案要点。
+    - **卷二 PLL**（`book/chapters/ch01~ch06`，`33` 页，20 张代码 SVG `fig1`–`fig20`，**18/18 节点全锚定**）：在 Ch2/Ch3/Ch5/Ch6 增补 VCO 相位域积分器、交叉耦合负电导 $-g_m/2$ 破障慢镜头推导，并新增电荷泵失配纹波杂散、最优带宽交点、游标（Vernier）TDC 与三级验证金字塔 4 张多联矢量图（`fig17`–`fig20`）。
+    - **卷三 ADC/DAC**（`book/chapters-vol3/ch01~ch04`，`21` 页，10 张代码 SVG `fig_v3_1`–`fig_v3_10`，**18/18 节点全锚定**）：完整覆盖采样混叠、$\Delta^2/12$ 与 $6.02N+1.76\text{ dB}$ 积分推导、自举与底板采样开关、Flash 与 StrongARM 再生比较器、电荷守恒 SAR 与分段/亚二元校准、1.5-bit 冗余流水线与 TI-ADC 孔径抖动天花板、$\Sigma\Delta$ 噪声整形、Walden/Schreier FoM、相干采样与时域 VCO-ADC。
+    - **卷四 RF 前端**（`book/chapters-vol4/ch01~ch03`，`17` 页，7 张代码 SVG `fig_v4_1`–`fig_v4_7`，**12/12 节点全锚定**）：完整覆盖 $50\ \Omega$ L 型阻抗变换与史密斯圆图、片上螺旋电感损耗与自谐振、Friis 级联与双音 $3:1$ IIP3、源极电感退化 LNA 零热噪实部推导、无源混频与倒易混频、PA 负载牵引与 Doherty 回退效率、零中频/低中频 I/Q 架构、链路预算与毫米波相控阵。
+    - **卷五 数字与系统**（`book/chapters-vol5/ch01~ch03`，`18` 页，8 张代码 SVG `fig_v5_1`–`fig_v5_8`，**12/12 节点全锚定**）：完整覆盖 CMOS 反相器与 $C_L V_{\text{DD}}^2 f$ 能量账、分布式 RC $L^2$ 延迟与中继器分段、STA Setup（下一拍）与 Hold（同一拍）方程、CDC 亚稳态 MTBF 与格雷码异步 FIFO、PDN 目标阻抗与去耦、6T SRAM 蝴蝶曲线、RTL-to-GDSII 六步签核、28–112 Gb/s SerDes（FFE/CTLE/DFE/CDR）与数模混合 SoC 实数建模（RNM）验证。
+  - **图文与破障互动课页升级（SVG 38 张 → 86 张，零无图课页）**：
+    - `book/make_vol_figs.py`（35 张五卷多联矢量原理图/波形/频谱图）+ `tools/make_site_figs.py` & `tools/make_more_site_figs.py`（25 张网页专用矢量图），全仓共 **86 张纯 Python 确定性矢量 SVG**（零 AI 位图，全部通过 `ET.parse` XML 校验）。
+    - `tools/enrich_lessons_pedagogy.py` + `site/lesson.js`：全站 **72/72 节中文互动课 100% 配备矢量原理图**（消除原先 35 节无图课页），且每节课均内置针对新手第一思维断点的**「卡壳点 / 破障」卡片**与分步**「慢镜头推导 + 极限与量纲自检」模块**，以及五卷 PDF 精确页码双向跳转栏。
+  - **CI 门禁升级**：
+    - `tools/validate.py --full` 校验全部五卷（`vol1`/`pll`/`vol3`/`vol4`/`vol5`）共 **72/72 节点锚点与卷内硬先修拓扑序**、86 张 SVG、5 份 Typst 编译源零 LaTeX/`@FIG` 残留、`STATE.md` 五卷页数对账及加盐 SHA-256 隐私扫描；`tools/test_platform.js` 校验 72 课 100% 配图、破障模块与 340 道自动判分题。
+- 协同留言（跨界说明，按 `docs/COLLAB.md` 第 2 条）：为响应用户「教材页数少、不够图文并茂、理解仍有障碍点」的核心需求，Antigravity 先拉取 `origin/main` 最新状态后跨界协助扩充了 `book/chapters-vol1/ch03~05`、`book/chapters-vol{3,4,5}/`、`book/make_vol_figs.py` 与五卷 `book/build_book.py` 编译管线（保留原有 `ch01`、`ch02` 及 `pll` 全部锚点兼容）。Muse 后续每日流水线可继续在此五卷框架上向 200 页/卷（千页总目标）逐章深挖扩写并执行异模型复审。
 - 下一节：
-  - 持续推进（Muse）：按 `book/OUTLINE-1000.md` 每日推进卷一第 3 章起（反馈与稳定性）及 `content/{analog,rf,digital}/` 异模型复审与人工核验；新增章节只需加 `<!-- @node: <id> -->` 并跑 `build_book.py` 即可自动同步双向锚点。
-- 目标：1000+ 页；每日 1 节约 8-15 页（按卷独立输出 PDF，避免卷一扩写影响卷二页码）
+  - 持续深挖（Muse / 双 AI 协同）：按 `book/OUTLINE-1000.md` 逐卷扩写进阶专题章节（如运算放大器全差分折叠/增益自举深挖、电荷泵与分频器晶体管级设计、连续时间 $\Sigma\Delta$ 环路综合、毫米波变压器巴伦与 PAM4 DSP 架构）及人工终审。
+- 目标：1000+ 页；当前已完成五卷全节点基线 129 页（72/72 节点双向锚定，按卷独立输出 PDF）

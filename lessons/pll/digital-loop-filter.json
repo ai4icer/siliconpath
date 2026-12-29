@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "数字环路滤波器设计",
   "title_en": "Digital Loop Filter Design",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -21,9 +21,21 @@
     "foundations.sampling-aliasing-fold"
   ],
   "symbols": [
-    { "symbol": "alpha", "meaning": "比例路径增益（对应模拟 R1）", "unit": "无量纲" },
-    { "symbol": "rho", "meaning": "积分路径增益（对应模拟 1/C1）", "unit": "无量纲" },
-    { "symbol": "H_DLF(z)", "meaning": "数字环路滤波器 z 域传递函数", "unit": "无量纲" }
+    {
+      "symbol": "alpha",
+      "meaning": "比例路径增益（对应模拟 R1）",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "rho",
+      "meaning": "积分路径增益（对应模拟 1/C1）",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "H_DLF(z)",
+      "meaning": "数字环路滤波器 z 域传递函数",
+      "unit": "无量纲"
+    }
   ],
   "sections": [
     {
@@ -38,7 +50,11 @@
           "src": "book/figs/fig15-adpll-arch.svg",
           "caption": "图 1 · DLF（α, ρ + IIR）在 ADPLL 中无缝替代了无源 R1, C1, C2"
         }
-      ]
+      ],
+      "obstacle": {
+        "q": "数字滤波器全是加减乘移位、又不会漏电，为什么我把积分累加器的小数截断位省掉了 4 位，频谱上就冒出了两根巨大的杂散刺？",
+        "a": "这就是数字控制系统特有的**定点截断极限环（Limit-Cycle Oscillation）**！如果数字积分器输出砍掉了过粗的小数尾巴，当相位误差快接近零时，控制字卡在两个粗码之间找不到精准平衡点，只能“左跳两拍、右跳两拍”永无休止地来回周期摆动，直接把 DCO 调频出刺耳的离散杂散！"
+      }
     },
     {
       "kind": "section",
@@ -51,6 +67,15 @@
         "problem": "对比模拟零点 $\\omega_z = 1/(R_1 C_1)$，数字 PI 滤波器 $H_{\\text{DLF}}(z) = \\alpha + \\frac{\\rho}{1 - z^{-1}}$ 在低频近似（$1 - z^{-1} \\approx s T_{\\text{ref}}$）下的等效零点频率是多少？",
         "solution": "$H_{\\text{DLF}}(s) \\approx \\alpha + \\frac{\\rho}{s T_{\\text{ref}}} = \\alpha\\left(1 + \\frac{\\rho/(\\alpha T_{\\text{ref}})}{s}\\right)$，因此等效零点为：$$\\omega_z \\approx \\frac{\\rho}{\\alpha T_{\\text{ref}}} = \\frac{\\rho}{\\alpha} f_{\\text{ref}}$$",
         "remark": "想切换带宽而不毁掉相位裕度，通常保持 $\\rho/\\alpha$ 按新带宽同比例缩放（同时移位 $\\alpha$ 和 $\\rho$ 往往用 2 的幂次实现，硬件连乘法器都省了！）。"
+      },
+      "derivation": {
+        "title": "两行定点寄存器代码 α + ρ/(1 - z⁻¹) 是如何等价替代大电阻 R1 和大电容 C1 的？",
+        "steps": [
+          "模拟二型滤波器电压由两部分相加：$V_{\\text{ctrl}} = I_{\\text{CP}} R_1 + \\frac{1}{C_1}\\int I_{\\text{CP}}\\,\\mathrm{d}t$（瞬时比例项 + 历史累积积分项）。",
+          "搬进每拍 $T_{\\text{ref}}$ 更新一次的数字域：瞬时误差乘系数 $\\alpha$ 就是比例支路（管阻尼与交越带宽 $\\omega_c$）；",
+          "每拍把误差乘 $\\rho$ 累加进寄存器 $acc[n] = acc[n-1] + \\rho \\cdot e[n]$，取 $z$ 变换即为 $\\frac{\\rho}{1 - z^{-1}}$（直流 $z=1$ 处增益无穷大，彻底消灭静态相位差），动态改写寄存器即可实现“宽带快锁 $\\to$ 窄带低噪”无损齿轮变速！"
+        ],
+        "check": "稳定性自检：积分增益与比例增益比值 $\\rho/\\alpha$ 等效于模拟零点角频率 $\\omega_z T_{\\text{ref}}$，若设得过大越过交越带宽，数字环路同样会相位裕度耗尽起振！"
       }
     },
     {
@@ -115,5 +140,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.background-calibration"]
+  "next_ids": [
+    "pll.background-calibration"
+  ]
 }

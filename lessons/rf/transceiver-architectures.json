@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "收发机系统架构：零中频、低中频与直接射频采样",
   "title_en": "Transceiver Architectures: Direct-Conversion, Low-IF, and Direct-RF",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.device-mismatch"
   ],
   "symbols": [
-    { "symbol": "IIP2", "meaning": "输入二阶截距点", "unit": "dBm" },
-    { "symbol": "IRR", "meaning": "镜像抑制比", "unit": "dB" },
-    { "symbol": "epsilon", "meaning": "I/Q 相对幅度失配", "unit": "无量纲" }
+    {
+      "symbol": "IIP2",
+      "meaning": "输入二阶截距点",
+      "unit": "dBm"
+    },
+    {
+      "symbol": "IRR",
+      "meaning": "镜像抑制比",
+      "unit": "dB"
+    },
+    {
+      "symbol": "epsilon",
+      "meaning": "I/Q 相对幅度失配",
+      "unit": "无量纲"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 每种收发架构都在决定：复杂度的账单究竟付在哪里？",
       "body": [
         "传统超外差靠笨重的片外 SAW/IF 滤波器换高选择性；**零中频（Zero-IF）**直接让 $f_{\\text{LO}} = f_{\\text{RF}}$ 把信号自身当镜像，彻底省掉片外镜像滤波器；**低中频（Low-IF）**把 $f_{\\text{IF}}$ 略微挪离零点躲开 DC 失调与 $1/f$ 噪声；而**直接射频采样（Direct-RF）**干脆跳过模拟混频，直接用 GS/s ADC 吞掉射频波形！"
-      ]
+      ],
+      "obstacle": {
+        "q": "零中频接收机明明把本振直接设在信号中心频率上了，为什么不能只画一条混频支路，非要花双倍面积画同相 I（乘 cos）和正交 Q（乘 -sin）一模一样的两条路？",
+        "a": "因为实数余弦分不清正频率和负频率（$\\cos(+\\Delta\\omega t) \\equiv \\cos(-\\Delta\\omega t)$）！现代 QAM/OFDM 调制信号在载波左半边和右半边装着完全不同的独立信息；如果只用单路 $\\cos\\omega_{\\text{LO}}t$ 直接搬到 $0\\text{ Hz}$，信号自己的左半边负频谱就会原地翻折拍在右半边正频谱脸上，**自己把自己彻底压碎混叠毁容**！唯有 I 和 Q 正交两路同时看平面旋转矢量的 X、Y 坐标，组成复信号 $I + jQ$，才能完整保住频差正负方向！"
+      }
     },
     {
       "kind": "section",
@@ -33,13 +49,29 @@
         "此外零中频还必须严控 **DC 失调**（LO 自混频）、基带 **$1/f$ 噪声** 与混频器失配导致的偶次截距 **$IIP2$**（强 AM 干扰自检波掉进基带）。"
       ],
       "figures": [
-        { "src": "site/figs/rf_zero_low_if.svg", "caption": "图：传统超外差镜像折叠难题 vs 零中频/低中频 I/Q 正交接收架构对比。" }
+        {
+          "src": "site/figs/rf_zero_low_if.svg",
+          "caption": "图：传统超外差镜像折叠难题 vs 零中频/低中频 I/Q 正交接收架构对比。"
+        },
+        {
+          "src": "book/figs/fig_v4_7-zeroif-link-phased.svg",
+          "caption": "图：现代单芯片主力零中频（Zero-IF）正交 I/Q 直接变频收发架构。"
+        }
       ],
       "worked_example": {
         "title": "例题 · 2% 幅度失配 + 1.5° 相位误差时的 IRR 上限",
         "problem": "某正交接收机未经数字校准，幅度失配 $\\epsilon = 0.02$（$2\\%$），本振正交相位误差 $\\Delta\\theta = 1.5^\\circ$。计算其理论镜像抑制比 $\\text{IRR}$。",
         "solution": "先把角度换算为弧度：$\\Delta\\theta = 1.5\\times \\pi/180 = 0.02618\\text{ rad}$。代入 $(\\epsilon^2 + \\Delta\\theta^2)/4 = (0.000400 + 0.000685)/4 = 2.713\\times 10^{-4}$，故 $\\text{IRR} = -10\\log_{10}(2.713\\times 10^{-4}) = \\mathbf{35.7\\text{ dB}}$。",
         "remark": "若想不靠校准硬做到 $50\\text{ dB}$ IRR，需要幅度匹配 $< 0.45\\%$ 且相位误差 $< 0.25^\\circ$——现代 CMOS 几乎一律依赖**后台数字 I/Q 校准**把 IRR 拉到 $> 60\\text{ dB}$！"
+      },
+      "derivation": {
+        "title": "零中频（Zero-IF）与低中频（Low-IF）各自的软肋与校准清单对照",
+        "steps": [
+          "**零中频（$f_{\\text{LO}} = f_{\\text{RF}}$）最大红利**：有用信号一步搬到 DC，异频镜像频率就是信号自己，免去笨重片外声表镜像滤波器，片上低通滤波器即可选信道，最适合 $20\\sim 160\\text{ MHz}$ 宽带 5G/Wi-Fi。",
+          "**零中频三大拦路虎**：① 本振泄漏自混频产生时变 **DC 失调**；② 器件低频 **$1/f$ 闪烁噪声**与偶次失真 **IIP2** 直接落进基带；③ I/Q 幅相失配造成自身左右边带串扰。",
+          "**低中频（$f_{\\text{IF}} = 1\\sim 2\\text{ MHz}$）巧思**：故意把中频偏开零点一两兆赫兹，完美躲开 $0\\text{ Hz}$ 处的 DC 失调与 $1/f$ 噪声重灾区，极受蓝牙 BLE 等窄带低功耗物联网芯片青睐（代价是异频镜像重现，依赖高匹配复数带通多相滤波器抑制镜像）。"
+        ],
+        "check": "I/Q 匹配量级自检：要获得 $>40\\text{ dB}$ 裸镜像抑制比（IRR），模拟正交本振相位误差须严控在 $<1^\\circ$、幅度失配 $<1\\%$（更高要求靠基带数字自适应校准兜底）。"
       }
     },
     {
@@ -104,5 +136,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["rf.link-budget-system"]
+  "next_ids": [
+    "rf.link-budget-system"
+  ]
 }

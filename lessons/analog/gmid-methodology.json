@@ -4,7 +4,7 @@
   "stage": 100,
   "title_zh": "gm/Id 设计方法学与器件定尺",
   "title_en": "The gm/Id Design Methodology",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
     "volume": "卷一 模拟基础（M3 草稿）",
@@ -17,9 +17,21 @@
     "foundations.mos-threshold-capacitance"
   ],
   "symbols": [
-    { "symbol": "g_m/I_D", "meaning": "跨导效率", "unit": "V^-1" },
-    { "symbol": "I_D/W", "meaning": "归一化电流密度", "unit": "A/m" },
-    { "symbol": "f_T", "meaning": "本征特征频率", "unit": "Hz" }
+    {
+      "symbol": "g_m/I_D",
+      "meaning": "跨导效率",
+      "unit": "V^-1"
+    },
+    {
+      "symbol": "I_D/W",
+      "meaning": "归一化电流密度",
+      "unit": "A/m"
+    },
+    {
+      "symbol": "f_T",
+      "meaning": "本征特征频率",
+      "unit": "Hz"
+    }
   ],
   "sections": [
     {
@@ -34,7 +46,11 @@
           "src": "book/figs/fig_v1_6-gmid-tradeoff.svg",
           "caption": "图 1 · gm/Id 权衡趋势：往右更省电更高增益，往左更快面积更小（教学趋势示意）"
         }
-      ]
+      ],
+      "obstacle": {
+        "q": "到了 28 nm / 7 nm 短沟道工艺，课本里的平方律公式全算不准了，工程师难道靠在仿真器里瞎猜 $W$ 和 $L$ 凑指标吗？",
+        "a": "绝不瞎猜！工业界把对单个晶体管的仿真扫描提前存成以**跨导效率 $g_m/I_D$（每投 1 毫安电流能换回多少毫西门子跨导，单位 $\\text{V}^{-1}$）**为横轴的无量纲通用查表曲线——不管沟长和电流怎么缩放，同一 $g_m/I_D$ 严格对应同一个反型工作区（$20\\ \\text{V}^{-1}$ 弱反型省电高增益、$10\\ \\text{V}^{-1}$ 强反型高速抗失配），查表三步就能一次定准 $W$ 和 $I_D$！"
+      }
     },
     {
       "kind": "section",
@@ -47,6 +63,15 @@
         "problem": "保持输入折算热噪声 $v_{n,\\text{in}} = 2.35\\text{ nV}/\\sqrt{\\text{Hz}}$（即固定 $g_m = 2.00\\text{ mS}$），比较 $g_m/I_D = 10$ 与 $18\\ \\text{V}^{-1}$ 下的偏置电流与功耗节省比例。",
         "solution": "$10\\ \\text{V}^{-1}$ 时 $I_D = 2.00 / 10 = \\mathbf{200.0\\ \\mu\\text{A}}$（$240\\ \\mu\\text{W}$）；$18\\ \\text{V}^{-1}$ 时 $I_D = 2.00 / 18 = \\mathbf{111.1\\ \\mu\\text{A}}$（$133.3\\ \\mu\\text{W}$）。静态功耗骤降 **44.4%**！",
         "remark": "代价是 $I_D/W$ 下降导致 $W$ 和栅电容 $C_{\\text{gg}}$ 明显变大、$f_T$ 下降。真实工程必须核查是否拖累非主极点！"
+      },
+      "derivation": {
+        "title": "四步 gm/Id 查表定尺流水线（告别失效的 μ·Cox 手算常数）",
+        "steps": [
+          "第 1 步（由带宽/噪声定 $g_m$）：例如折叠 OTA 驱动 $C_L$ 要达目标 $\\text{UGBW}$，直接锁死 $g_m = 2\\pi\\,\\text{UGBW}\\cdot C_L$。",
+          "第 2 步（选工作区定 $g_m/I_D$ 算电流）：权衡增益 $g_m r_o$ 与速度 $f_T$ 选定甜点（如中反型 $g_m/I_D = 15\\ \\text{V}^{-1}$），立刻解出所需偏置电流 $I_D = \\frac{g_m}{(g_m/I_D)}$！",
+          "第 3 步（查电流密度 $J_D = I_D/W$ 定管宽）：从该沟长 $L$ 查表读出对应电流密度 $I_D/W$，一除即得精确晶体管总宽度 $W = \\frac{I_D}{(I_D/W)}$！"
+        ],
+        "check": "边界自检：热力学极限限制任何室温硅基 MOSFET 跨导效率不可能超过双极型管斜率 $q/(kT) \\approx 38.7\\ \\text{V}^{-1}$（实际弱反型天花板约 $25\\sim 28\\ \\text{V}^{-1}$）。"
       }
     },
     {
@@ -111,5 +136,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["analog.layout-matching-pvt"]
+  "next_ids": [
+    "analog.layout-matching-pvt"
+  ]
 }

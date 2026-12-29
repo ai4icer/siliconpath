@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "分频器与鉴频鉴相器基础",
   "title_en": "Frequency Dividers and PFD Basics",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -20,10 +20,26 @@
     "foundations.metastability"
   ],
   "symbols": [
-    { "symbol": "f_vco", "meaning": "VCO 输出频率", "unit": "Hz" },
-    { "symbol": "f_div", "meaning": "分频器输出频率", "unit": "Hz" },
-    { "symbol": "delta_phi", "meaning": "参考与反馈沿之间的相位差", "unit": "rad" },
-    { "symbol": "K_PD", "meaning": "PFD+CP 鉴相增益 I_CP/(2π)", "unit": "A/rad" }
+    {
+      "symbol": "f_vco",
+      "meaning": "VCO 输出频率",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "f_div",
+      "meaning": "分频器输出频率",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "delta_phi",
+      "meaning": "参考与反馈沿之间的相位差",
+      "unit": "rad"
+    },
+    {
+      "symbol": "K_PD",
+      "meaning": "PFD+CP 鉴相增益 I_CP/(2π)",
+      "unit": "A/rad"
+    }
   ],
   "sections": [
     {
@@ -33,7 +49,11 @@
         "第一章里，我们暂且把鉴相器当成一个黑盒（例如最简单的异或门 XOR 或模拟乘法器）。真正搭电路时很快会撞上两堵墙：",
         "- **静态相位误差**：为了维持 0.8 V 的锁定控制电压，RC 滤波器必须收到非零平均值——逼着参考沿与反馈沿永远错开一个固定相位差。",
         "- **捕获范围极窄**：上电瞬间如果分频频率与参考频率差了 20%，异或门吐出的高频拍频直接被低通滤波器拦死，$V_{\\text{ctrl}}$ 纹丝不动，环路永远拉不到锁定点。"
-      ]
+      ],
+      "obstacle": {
+        "q": "锁相环已经完全锁住、两路上升沿分秒不差对齐时，为什么 PFD 的 UP 和 DN 绝对不能真的输出“零宽度脉冲”，而必须故意同时亮起几百皮秒的复位窄脉冲？",
+        "a": "为了消灭致命的**鉴相死区（Dead Zone）**！如果脉冲太窄连后面大尺寸电荷泵开关管的栅极电容都来不及推过阈值，在 $\\Delta\\phi \\approx 0$ 附近就会出现一小段“相位偏了但电荷泵一滴电荷都不吐”的失控瞎眼区，VCO 会在死区里自由乱晃导致抖动暴增。在复位反与门路径故意加微小延迟，让锁定时 UP 和 DN **同时开启一窄条相等脉冲**（一充一放净电荷仍为 0），就能让鉴相增益在零点平滑连续过零！"
+      }
     },
     {
       "kind": "section",
@@ -56,6 +76,15 @@
         "problem": "若 PFD 复位延迟几乎为零，当相位差小到 ±5 ps 时 `UP/DN` 脉冲窄到电荷泵开关来不及打开，会出现什么现象？",
         "solution": "鉴相曲线在零点附近出现一段增益几乎为 0 的平坦“死区（Dead Zone）”。锁定后相位可以在死区内自由游走而不受纠偏，输出近端抖动急剧飙升！",
         "remark": "经典修法是在复位路径上刻意串入一段约 0.5–1 ns 的小延迟，让两沿对齐时 `UP` 和 `DN` 依然同时开启一小瞬间——牺牲微小的参考杂散换取绝对消除死区。"
+      },
+      "derivation": {
+        "title": "离散开关脉冲是怎么在低频下等效成连续线性增益 K_PD = I_CP / (2π) 的？",
+        "steps": [
+          "设参考沿领先反馈沿相位角 $\\Delta\\phi$（弧度），占参考周期 $T_{\\text{ref}}$ 的时间比例为 $\\frac{\\Delta\\phi}{2\\pi}$，故 UP 脉冲导通时间宽度为 $\\Delta t = \\frac{\\Delta\\phi}{2\\pi} T_{\\text{ref}}$。",
+          "导通期间电荷泵吐出恒定电流 $I_{\\text{CP}}$，这一周期注入滤波电容的净电荷包为 $\\Delta Q = I_{\\text{CP}} \\Delta t = \\frac{I_{\\text{CP}} T_{\\text{ref}}}{2\\pi}\\Delta\\phi$。",
+          "当环路带宽远小于参考频率（$f_c \\le f_{\\text{ref}}/10$）时，把电荷包摊平到整拍 $T_{\\text{ref}}$ 求周期平均电流：$\\overline{i_{\\text{CP}}} = \\frac{\\Delta Q}{T_{\\text{ref}}} = \\frac{I_{\\text{CP}}}{2\\pi}\\Delta\\phi \\implies K_{\\text{PD}} = \\frac{I_{\\text{CP}}}{2\\pi}\\ (\\text{A/rad})$！"
+        ],
+        "check": "量纲自检：电流（$\\text{A}$）除以一圈弧度（$2\\pi\\text{ rad}$），乘输入相位差（$\\text{rad}$）恰好还原平均注入电流（$\\text{A}$）。"
       }
     },
     {
@@ -124,5 +153,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.loop-dynamics-stability", "pll.fractional-n-sigma-delta"]
+  "next_ids": [
+    "pll.loop-dynamics-stability",
+    "pll.fractional-n-sigma-delta"
+  ]
 }

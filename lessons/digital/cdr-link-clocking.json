@@ -4,16 +4,28 @@
   "stage": 50,
   "title_zh": "时钟数据恢复（CDR）、抖动传递与抖动容限",
   "title_en": "Clock and Data Recovery, Jitter Transfer, and Jitter Tolerance",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
     "foundations.clock-skew"
   ],
   "symbols": [
-    { "symbol": "f_CDR", "meaning": "CDR 跟踪环路带宽", "unit": "Hz" },
-    { "symbol": "TJ", "meaning": "目标误码率下总抖动", "unit": "s" },
-    { "symbol": "JTOL", "meaning": "抖动容限", "unit": "UI_pp" }
+    {
+      "symbol": "f_CDR",
+      "meaning": "CDR 跟踪环路带宽",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "TJ",
+      "meaning": "目标误码率下总抖动",
+      "unit": "s"
+    },
+    {
+      "symbol": "JTOL",
+      "meaning": "抖动容限",
+      "unit": "UI_pp"
+    }
   ],
   "sections": [
     {
@@ -21,7 +33,11 @@
       "heading": "1. 没有单独的时钟线，接收机靠“踩数据鼓点”找回眼图正中心！",
       "body": [
         "高速 SerDes 为了省引脚、避偏斜，只送数据不送时钟。**时钟数据恢复（CDR）**就像一名老练鼓手，盯着数据边沿随时微调本地采样相位，死死踩进张开眼图的正中央——同时跟踪慢漂移，滤掉急躁的高频抖动！"
-      ]
+      ],
+      "obstacle": {
+        "q": "PCIe 和 USB 高速线里只拉了一对传数据的差分线、压根没拉时钟线，接收芯片是怎么在每秒 280 亿次的狂流里精准对齐皮秒级眼图正中心的？",
+        "a": "秘密全在数据自己的**`0 ↔ 1` 跳变过零沿**里！接收端的**时钟数据恢复（CDR）**每拍不仅在眼中心采一次数据，还专门派一个相差半拍的“边沿侦察兵”踩在两拍交界处采样：如果数据刚从 `0` 翻成 `1`，而边沿侦察兵采到的还是 `0`，说明本地时钟**跑早了**；采到了 `1` 说明**跑晚了**！负反馈环路每拍微调相位插值器，就把采样点死死钉在眼图正中央！（这也解释了为什么高速协议必须用扰码或编码**严禁连发一万个不翻转的纯 `0` 或纯 `1`**，否则没了跳变沿 CDR 就彻底瞎眼漂飞了！）"
+      }
     },
     {
       "kind": "section",
@@ -42,7 +58,22 @@
         "problem": "$25\\text{ Gb/s}$ NRZ（$1\\text{ UI} = 40.0\\text{ ps}$），测得确定性抖动 $\\text{DJ} = 14.0\\text{ ps}$、随机抖动 $\\text{RJ}_{\\text{rms}} = 0.80\\text{ ps}$（积分带注明如 $100\\text{ kHz–}20\\text{ MHz}$）。计算总抖动 TJ 与剩余水平眼宽。",
         "solution": "$\\text{TJ} = 14.0 + 14.06\\times 0.80 = \\mathbf{25.25\\text{ ps}}$（$0.631\\text{ UI}$）；剩余水平眼宽 $= 40.0 - 25.25 = \\mathbf{14.75\\text{ ps}}$（**$0.369\\text{ UI}$**）。",
         "remark": "看这恐怖的 **14.06 倍放大效应**：从 PLL 上哪怕抠出 $0.20\\text{ ps}$ 随机抖动，就能白白赢回 **$2.81\\text{ ps}$（7% UI）**的水平眼图安全余量！"
-      }
+      },
+      "derivation": {
+        "title": "万亿分之一误码率（BER = 10⁻¹²）下的双狄拉克总抖动方程 TJ = DJ + 14.07·σ_RJ",
+        "steps": [
+          "把总时间不确定度拆成有界峰峰值的**确定性抖动 $\\text{DJ}_{\\text{pp}}$**（残余 ISI、占空比失真、周期杂散）与无界高斯分布的**随机热噪声抖动 $\\sigma_{\\text{RJ}}$**（来自发送 PLL 与接收 CDR 热噪声）。",
+          "高斯分布单侧尾部积分小于 $10^{-12}$ 要求留足约 $7.035\\,\\sigma$，左右两侧边沿合起来侵占眼宽的倍数为 $2 \\times 7.035 = \\mathbf{14.07\\,\\sigma_{\\text{RJ}}}$！",
+          "因此 $1\\,\\text{UI}$ 眼宽铁律为：$\\text{TJ}(10^{-12}) = \\text{DJ}_{\\text{pp}} + 14.07\\,\\sigma_{\\text{RJ}} \\le 1\\,\\text{UI} - t_{\\text{setup+hold}}$！"
+        ],
+        "check": "带宽双面性自检：CDR 环路带宽以内的慢频漂（如扩频时钟 SSC）被 CDR 同步跟随抵消（提高**抖动容限**）；高于 CDR 带宽的快速抖动才需要靠收窄带宽滤除！"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v5_7-serdes-ctle-dfe-cdr.svg",
+          "caption": "图：无伴随时钟串行流中的眼图张开与时钟数据恢复（CDR）采样眼中心及边沿鉴相机制。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -102,5 +133,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["digital.ams-soc-verification"]
+  "next_ids": [
+    "digital.ams-soc-verification"
+  ]
 }

@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "6T SRAM 单元、读写裕度（SNM）与外围灵敏放大",
   "title_en": "6T SRAM Cell, Read/Write Margin, and Sense Amplifiers",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.differential-pair-gain"
   ],
   "symbols": [
-    { "symbol": "SNM", "meaning": "静态噪声裕度", "unit": "V" },
-    { "symbol": "C_BL", "meaning": "位线总寄生电容", "unit": "F" },
-    { "symbol": "Delta V_BL", "meaning": "灵敏放大器触发最小差分摆幅", "unit": "V" }
+    {
+      "symbol": "SNM",
+      "meaning": "静态噪声裕度",
+      "unit": "V"
+    },
+    {
+      "symbol": "C_BL",
+      "meaning": "位线总寄生电容",
+      "unit": "F"
+    },
+    {
+      "symbol": "Delta V_BL",
+      "meaning": "灵敏放大器触发最小差分摆幅",
+      "unit": "V"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 让几微安的小单元去拉干整根位线太慢了，灵敏放大器听“耳语”就够！",
       "body": [
         "一颗现代 SoC 的缓存里塞着数千万个极小尺寸的 **6T SRAM** 比特单元。如果每次读数据都傻等这颗小管子把重重的位线电容 $C_{\\text{BL}}$ 从 $0.8\\text{ V}$ 放光到 $0\\text{ V}$，速度和功耗都会直接爆炸。外围的**差分灵敏放大器（Sense Amplifier）**只要听到一对互补位线拉开 **$60\\text{–}100\\text{ mV}$** 的微小压差，瞬间就能把它正反馈拉到满摆幅！"
-      ]
+      ],
+      "obstacle": {
+        "q": "读 SRAM 只是去看一眼里面存的是 0 还是 1，又没往里写新数，为什么看一眼也会把里面原本存好的 0 给误翻成 1（读干扰 Read Disturb）？",
+        "a": "因为 6T SRAM 没有独立的只读隔离输出脚！读之前必须先把外部高大沉重的位线 `BL` 预充到满电源 $V_{\\text{DD}}$；字线 `WL` 一打开访问管 `PG`，外面高高在上的位线电流就顺着 `PG` 冲进来跟底下的下拉管 `PD` 拔河，**把内部原本是 $0\\text{ V}$ 的存储节点硬生生往上垫高了一截**！如果 `PD` 不够强壮、没摁住，垫高的电压一旦越过对面反相器的翻转门槛，正反馈瞬间锁死反转——看一眼就把记忆彻底篡改了！"
+      }
     },
     {
       "kind": "section",
@@ -38,7 +54,22 @@
         "problem": "$V_{\\text{DD}} = 0.80\\text{ V}$、$C_{\\text{BL}} = 120\\text{ fF}$、单元读电流 $I_{\\text{cell}} = 24\\ \\mu\\text{A}$。比较满摆幅放电与灵敏放大器在 $\\Delta V_{\\text{BL}} = 80\\text{ mV}$ 触发的位线建立时间。",
         "solution": "满摆幅：$t_{\\text{full}} = 120\\times 10^{-15}\\times 0.80 / (24\\times 10^{-6}) = \\mathbf{4.0\\text{ ns}}$；灵敏放大器：$t_{\\text{sa}} = 120\\times 10^{-15}\\times 0.080 / (24\\times 10^{-6}) = \\mathbf{400\\text{ ps}}$（提速 **$10\\times$** 且位线动态功耗同步骤降）。",
         "remark": "SRAM 位单元面积接近工艺极限，阈值失配（Pelgrom 定律）直接卡住千万比特阵列里的 $>6\\sigma$ **静态噪声裕度（SNM）良率**！"
-      }
+      },
+      "derivation": {
+        "title": "解开 6T SRAM 三种晶体管强弱排序铁律：为什么必须是 PD > PG > PU？",
+        "steps": [
+          "**第一场拔河（读操作防误翻）**：位线 `1` 经访问管 `PG` 往上拽内部 `'0'` 节点，下拉管 `PD` 往地摁 $\\implies$ 要摁得住，**下拉 NMOS `PD` 必须强于访问管 `PG`**（单元比 $\\text{CR} > 1.5$）！",
+          "**第二场拔河（写操作要写进）**：外部写驱动把位线拉到 `'0'`，经访问管 `PG` 往下拽内部原本存 `'1'` 的节点，顶上上拉 PMOS `PU` 往上护 $\\implies$ 要拽得翻，**访问管 `PG` 必须强于上拉 PMOS `PU`**！",
+          "两场拔河合二为一，锁定唯一合法强弱秩序：**下拉管 `PD`（最强） $>$ 访问管 `PG`（居中） $>$ 上拉管 `PU`（最弱）**！"
+        ],
+        "check": "大数良率自检：一颗处理器含上亿个最小尺寸 SRAM 单元，Pelgrom 阈值涨落极宽，必须满足 **$6\\sigma$ 稀有事件良率**（十亿分之一失效率）及外围灵敏放大器（Sense Amp）失调预算！"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v5_6-sram-6t-margins.svg",
+          "caption": "图：6T SRAM 单元读不扰（PD>PG）与写得进（PG>PU）尺寸铁三角及蝴蝶曲线内切正方形 SNM。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -102,5 +133,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["digital.rtl-to-gds-flow"]
+  "next_ids": [
+    "digital.rtl-to-gds-flow"
+  ]
 }

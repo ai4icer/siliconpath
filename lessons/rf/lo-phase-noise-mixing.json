@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "倒易混频、阻塞与本振相位噪声预算",
   "title_en": "Reciprocal Mixing, Blockers, and LO Phase Noise Budget",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -13,9 +13,21 @@
     "foundations.oscillation-barkhausen-startup"
   ],
   "symbols": [
-    { "symbol": "L(Delta f)", "meaning": "本振单边带相位噪声谱密度", "unit": "dBc/Hz" },
-    { "symbol": "P_blk", "meaning": "邻道强阻塞功率", "unit": "dBm" },
-    { "symbol": "P_sig", "meaning": "期望微弱信号功率", "unit": "dBm" }
+    {
+      "symbol": "L(Delta f)",
+      "meaning": "本振单边带相位噪声谱密度",
+      "unit": "dBc/Hz"
+    },
+    {
+      "symbol": "P_blk",
+      "meaning": "邻道强阻塞功率",
+      "unit": "dBm"
+    },
+    {
+      "symbol": "P_sig",
+      "meaning": "期望微弱信号功率",
+      "unit": "dBm"
+    }
   ],
   "sections": [
     {
@@ -23,7 +35,11 @@
       "heading": "1. 铜管乐队在隔壁狂吹，你的本振“毛边”把鼓声全溅到了耳朵里",
       "body": [
         "哪怕邻道干扰 $P_{\\text{blk}}$ 乖乖站在偏离你 $\\Delta f = 3\\text{ MHz}$ 的频点上，只要本地振荡器（LO）不是一根无限细的数学谱线、而带着相位噪声裙边，**混频（频域卷积）就会把干扰的能量乘着本振毛边直接泼进你的有用信道**！这就是串联 RF 接收机与 PLL/VCO 的核心桥梁——**倒易混频（Reciprocal Mixing）**。"
-      ]
+      ],
+      "obstacle": {
+        "q": "我的锁相环已经把本振中心频率锁得一赫兹都不差，为什么旁边信道开了一台大功率电台后，我自己的信道底噪突然暴涨了 15 dB（倒易混频）？",
+        "a": "因为混频在频域是**整条本振频谱的平移卷积**！你的本振不是一根无限细的针，底下拖着一片宽阔的相位噪声裙边。没有强邻道干扰时裙边低在噪底以下看不见；一旦隔着 $\\Delta f$ 站着一个强 $60\\text{ dB}$ 的大嗓门阻塞台，混频器就会把整条本振裙边原封不动地挂在这个强阻塞台脚下——裙边伸向一旁 $\\Delta f$ 处的尾巴刚好一脚踩进你的中频通带，把微弱有用信号活活盖死！"
+      }
     },
     {
       "kind": "section",
@@ -39,7 +55,22 @@
         "problem": "信道带宽 $\\text{BW} = 200\\text{ kHz}$（$10\\log_{10}\\text{BW} = 53.0\\text{ dB-Hz}$），弱信号 $P_{\\text{sig}} = -85.0\\text{ dBm}$，要求 $\\text{SNR}_{\\text{req}} = 12.0\\text{ dB}$，偏频 $3.0\\text{ MHz}$ 处有强阻塞 $P_{\\text{blk}} = -25.0\\text{ dBm}$。反推 $\\mathcal{L}(3\\text{ MHz})$。",
         "solution": "$\\mathcal{L}(3\\text{ MHz}) \\le -85.0 - (-25.0) - 12.0 - 53.0 = \\mathbf{-125.0\\text{ dBc/Hz}}$。",
         "remark": "由于 $3\\text{ MHz}$ 远超常规 $100\\text{–}500\\text{ kHz}$ 锁相环带宽，该指标几乎全部由 **PLL 卷里的自由运行 LC-VCO 谐振槽 $Q$ 值与功耗**独自扛起！"
-      }
+      },
+      "derivation": {
+        "title": "三步从通信标准阻塞测试指标反推 PLL 本振相位噪声军令状",
+        "steps": [
+          "频偏 $\\Delta f$ 处功率为 $P_{\\text{blk}}$（dBm）的强干扰与本振单边带相噪 $\\mathcal{L}(\\Delta f)$（dBc/Hz）混频，落入目标带宽 $\\text{BW}$ 内的总噪声功率为 $P_{n,\\text{recip}} = P_{\\text{blk}} + \\mathcal{L}(\\Delta f) + 10\\log_{10}(\\text{BW})$。",
+          "要保证目标微弱信号 $P_{\\text{sig}}$ 仍维持最低解调信噪比 $\\text{SNR}_{\\min}$，须满足 $P_{\\text{sig}} - P_{n,\\text{recip}} \\ge \\text{SNR}_{\\min}$。",
+          "移项即得本振远端相噪硬上限：$\\mathcal{L}(\\Delta f) \\le (P_{\\text{sig}} - P_{\\text{blk}}) - \\text{SNR}_{\\min} - 10\\log_{10}(\\text{BW})\\ (\\text{dBc/Hz})$！"
+        ],
+        "check": "典型量级核验：若信号比强阻塞弱 $-70\\text{ dB}$、解调需 $10\\text{ dB}$ SNR、带宽 $200\\text{ kHz}$（$53\\text{ dB}\\cdot\\text{Hz}$），则 $\\mathcal{L}(\\Delta f) \\le -70 - 10 - 53 = \\mathbf{-133\\text{ dBc/Hz}}$——直接判了环形振荡器死刑，非高 Q LC-VCO 莫属！"
+      },
+      "figures": [
+        {
+          "src": "site/figs/rf_reciprocal_mixing.svg",
+          "caption": "图：倒易混频前后频谱对照——60 dB 强邻道阻塞台如何原样复制本振相噪裙边淹没目标弱信号。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -88,11 +119,18 @@
       "id": "q4",
       "type": "mcq",
       "prompt": "当邻道阻塞位于频偏 $3\\text{ MHz}$ 而 PLL 环路带宽仅为 $200\\text{ kHz}$ 时，主要由哪部分电路决定 $\\mathcal{L}(3\\text{ MHz})$？",
-      "options": ["参考晶体本身", "自由运行 VCO 及其谐振槽品质因数 $Q$ 与功耗", "数字抽取滤波器", "ESD 保护管"],
+      "options": [
+        "参考晶体本身",
+        "自由运行 VCO 及其谐振槽品质因数 $Q$ 与功耗",
+        "数字抽取滤波器",
+        "ESD 保护管"
+      ],
       "answer": 1,
       "explanation": "远超环路带宽处 PLL 无法抑制 VCO 相噪，全靠 VCO 本身及干净电源支撑。"
     }
   ],
   "pass_score": 3,
-  "next_ids": ["rf.transceiver-architectures"]
+  "next_ids": [
+    "rf.transceiver-architectures"
+  ]
 }

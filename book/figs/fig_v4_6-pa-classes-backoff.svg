@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="射频耗电大户功率放大器（PA）：导通角分类与功率回退效率保卫战" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>射频耗电大户功率放大器（PA）：导通角分类与功率回退效率保卫战</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">射频耗电大户功率放大器（PA）：导通角分类与功率回退效率保卫战</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">Wi-Fi / 5G 信号绝大部分时间工作在比峰值低 6~9 dB 的平均功率处，回退效率比峰值效率更决定续航</text>
+<rect x="16" y="54" width="344" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 功放导通角 2θ：线性度与理论峰值效率的跷跷板</text>
+<rect x="30.0" y="90.0" width="146.0" height="56.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="103.0" y="115.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#2563eb">A 类 (2θ = 360°)</text>
+<text x="103.0" y="130.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">全程导通 · η_max = 50%</text>
+<rect x="194.0" y="90.0" width="150.0" height="56.0" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="269.0" y="115.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0d9488">B / AB 类 (180°~220°)</text>
+<text x="269.0" y="130.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">半波推挽 · η_max = 78.5%</text>
+<rect x="30.0" y="158.0" width="146.0" height="56.0" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="103.0" y="183.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#c2410c">C 类 (2θ &lt; 180°)</text>
+<text x="103.0" y="198.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">窄脉冲谐振 · 非线性</text>
+<rect x="194.0" y="158.0" width="150.0" height="56.0" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="269.0" y="183.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#7c3aed">E/F 开关类 (V·I 不重叠)</text>
+<text x="269.0" y="198.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">零电压开关 · η→100% 理想</text>
+<text x="188.0" y="242.0" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0f172a">省电秘诀：让管子要么全关(I=0)，要么全通(V≈0)!</text>
+<rect x="374" y="54" width="330" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="386" y="65" width="3.5" height="13" rx="1.5" fill="#c2410c"/>
+<text x="395.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) OFDM 高峰均比（PAPR）6 dB 回退效率崩塌与 Doherty</text>
+<line x1="416.0" y1="224.0" x2="682.0" y2="224.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="416.0" y1="224.0" x2="416.0" y2="96.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="682.0" y="238.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">输出功率回退 P_out (dB)</text>
+<text x="412.0" y="90.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">漏极效率 η (%)</text>
+<polyline points="422.0,222.0 510.0,198.0 596.0,162.0 668.0,102.0" fill="none" stroke="#64748b" stroke-width="2.0" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="554.0" y="192.0" text-anchor="start" font-size="9.0" font-weight="700" fill="#64748b">传统 B 类 (-6 dB 处跌半!)</text>
+<polyline points="422.0,222.0 510.0,174.0 586.0,104.0 626.0,122.0 668.0,102.0" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="586.0" cy="104.0" r="4.2" fill="#15803d" stroke="#ffffff" stroke-width="1.3"/>
+<circle cx="668.0" cy="102.0" r="4.2" fill="#c2410c" stroke="#ffffff" stroke-width="1.3"/>
+<text x="556.0" y="98.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#15803d">Doherty 双效率峰 (-6 dB 仍高效率!)</text>
+<text x="546.0" y="246.0" text-anchor="middle" font-size="8.9" font-weight="600" fill="#334155">主功放先满摆幅高效运行，峰值才唤醒辅助功放有源负载牵引</text>
+</svg>

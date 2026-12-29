@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="数据转换器全景地形图与 Walden / Schreier 双优值标尺" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>数据转换器全景地形图与 Walden / Schreier 双优值标尺</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">数据转换器全景地形图与 Walden / Schreier 双优值标尺</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">高精度受 kT/C 热噪声主宰，每多 1 bit 电容与功耗必须翻 4 倍（而非 2 倍），必须看 Schreier FoM</text>
+<rect x="16" y="54" width="418" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 四大 ADC 架构在“采样率 vs 有效位数”版图上的领地</text>
+<line x1="58.0" y1="226.0" x2="414.0" y2="226.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="58.0" y1="226.0" x2="58.0" y2="92.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="414.0" y="240.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">log10(奈奎斯特带宽 / 采样率 fs)</text>
+<text x="54.0" y="86.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">有效位数 ENOB (bit)</text>
+<rect x="72.0" y="100.0" width="96.0" height="46.0" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="120.0" y="120.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#7c3aed">ΣΔ (过采样)</text>
+<text x="120.0" y="135.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">16~24 bit · Hz~MHz</text>
+<rect x="156.0" y="134.0" width="114.0" height="48.0" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="213.0" y="155.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0d9488">SAR / 混合架构</text>
+<text x="213.0" y="170.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">8~16 bit · kS/s~100MS/s</text>
+<rect x="248.0" y="156.0" width="104.0" height="44.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="300.0" y="175.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#2563eb">Pipeline 流水线</text>
+<text x="300.0" y="190.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">10~14 bit · 百MS/s~GS/s</text>
+<rect x="322.0" y="184.0" width="86.0" height="36.0" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="365.0" y="199.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#c2410c">Flash / TI-ADC</text>
+<text x="365.0" y="214.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">4~10 bit · 10+ GS/s</text>
+<polyline points="76.0,98.0 220.0,128.0 336.0,166.0 404.0,214.0" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="332.0" y="122.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#dc2626">孔径抖动 σ_t 物理包络墙</text>
+<rect x="448" y="54" width="256" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="460" y="65" width="3.5" height="13" rx="1.5" fill="#c2410c"/>
+<text x="469.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 两把能效标尺：千万别用错!</text>
+<rect x="464.0" y="92.0" width="224.0" height="68.0" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="576.0" y="123.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0d9488">中低精度 (&lt;10 bit): Walden FoM_W</text>
+<text x="576.0" y="138.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">P / (fs · 2^ENOB) [fJ/conv-step]</text>
+<text x="576.0" y="174.0" text-anchor="middle" font-size="9.4" font-weight="700" fill="#dc2626">分界线：kT/C 热噪声墙!</text>
+<rect x="464.0" y="184.0" width="224.0" height="68.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="576.0" y="215.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#2563eb">高精度 (≥12 bit): Schreier FoM_S</text>
+<text x="576.0" y="230.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">SNDR + 10·lg(BW / P) [越大约好, dB]</text>
+</svg>

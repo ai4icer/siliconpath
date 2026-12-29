@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="从代码到硅片闭环：RTL-to-GDSII 签核流水线与数模混合 SoC 协同验证" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>从代码到硅片闭环：RTL-to-GDSII 签核流水线与数模混合 SoC 协同验证</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">从代码到硅片闭环：RTL-to-GDSII 签核流水线与数模混合 SoC 协同验证</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">超过一半的混合信号流片翻车并非器件公式算错，而是数模边界上的控制字大小端、使能极性与上电顺序漏验</text>
+<rect x="16" y="54" width="688" height="102" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 数字物理实现闭环：从 Verilog RTL 到流片 GDSII 的六道关卡</text>
+<rect x="28.0" y="88.0" width="96.0" height="52.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="76.0" y="111.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">1. 逻辑综合</text>
+<text x="76.0" y="126.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">RTL→门级网表</text>
+<rect x="140.0" y="88.0" width="96.0" height="52.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="188.0" y="111.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">2. 布局规划</text>
+<text x="188.0" y="126.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">宏单元/电源网</text>
+<rect x="252.0" y="88.0" width="96.0" height="52.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="300.0" y="111.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">3. 布局+CTS</text>
+<text x="300.0" y="126.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">摆标准单元/时钟树</text>
+<rect x="364.0" y="88.0" width="96.0" height="52.0" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="412.0" y="111.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">4. 绕线+RC</text>
+<text x="412.0" y="126.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">金属互连/寄生提取</text>
+<rect x="476.0" y="88.0" width="96.0" height="52.0" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="524.0" y="111.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">5. STA+PI</text>
+<text x="524.0" y="126.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">全角时序/压降收敛</text>
+<rect x="588.0" y="88.0" width="96.0" height="52.0" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="636.0" y="111.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">6. DRC/LVS</text>
+<text x="636.0" y="126.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">物理版图零违例</text>
+<line x1="124.0" y1="114.0" x2="140.0" y2="114.0" stroke="#334155" stroke-width="1.6" marker-end="url(#aK)"/>
+<line x1="236.0" y1="114.0" x2="252.0" y2="114.0" stroke="#334155" stroke-width="1.6" marker-end="url(#aK)"/>
+<line x1="348.0" y1="114.0" x2="364.0" y2="114.0" stroke="#334155" stroke-width="1.6" marker-end="url(#aK)"/>
+<line x1="460.0" y1="114.0" x2="476.0" y2="114.0" stroke="#334155" stroke-width="1.6" marker-end="url(#aK)"/>
+<line x1="572.0" y1="114.0" x2="588.0" y2="114.0" stroke="#334155" stroke-width="1.6" marker-end="url(#aK)"/>
+<rect x="16" y="166" width="688" height="104" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="177" width="3.5" height="13" rx="1.5" fill="#c2410c"/>
+<text x="37.0" y="188.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 数模混合 SoC 顶层验证：实数建模（RNM/SV-real）揪出极性反接与握手死锁</text>
+<rect x="34.0" y="200.0" width="178.0" height="52.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="123.0" y="223.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">数字控制核 (Verilog)</text>
+<text x="123.0" y="238.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">校准状态机 / SPI 寄存器</text>
+<line x1="212.0" y1="218.0" x2="266.0" y2="218.0" stroke="#2563eb" stroke-width="1.8" marker-end="url(#aB)"/>
+<text x="239.0" y="210.0" text-anchor="middle" font-size="8.8" font-weight="700" fill="#2563eb">ctrl[7:0]</text>
+<rect x="268.0" y="200.0" width="204.0" height="52.0" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="370.0" y="223.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">模拟硬核 RNM 实数行为模型</text>
+<text x="370.0" y="238.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">PLL / ADC / LDO (比SPICE快1000×)</text>
+<line x1="268.0" y1="236.0" x2="214.0" y2="236.0" stroke="#c2410c" stroke-width="1.8" marker-end="url(#aO)"/>
+<text x="239.0" y="250.0" text-anchor="middle" font-size="8.8" font-weight="700" fill="#c2410c">lock / dout</text>
+<rect x="492.0" y="200.0" width="196.0" height="52.0" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="590.0" y="223.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#dc2626">顶层必查致命低级 Bug</text>
+<text x="590.0" y="238.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">码字极性反、掉电悬空、复位死锁</text>
+</svg>

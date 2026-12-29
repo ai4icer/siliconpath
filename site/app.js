@@ -76,11 +76,11 @@
   }
 
   const DOMAINS = [
-    { key: "analog", vol: "卷一", name: "模拟基础", desc: "MOS 器件、单级放大、差分对、反馈稳定、带隙基准与 LDO", start: "analog.landscape" },
-    { key: "pll", vol: "卷二", name: "锁相环 PLL", desc: "相位噪声、环路动力学、小数分频与全数字 PLL", start: "pll.what-is-a-pll" },
-    { key: "adc", vol: "卷三", name: "数据转换器 ADC", desc: "采样量化、SAR / 流水线 / ΣΔ、交织与校准", start: "adc.landscape" },
-    { key: "rf", vol: "卷四", name: "RF 前端", desc: "阻抗匹配、噪声系数、LNA、混频器、PA 与收发架构", start: "rf.landscape" },
-    { key: "digital", vol: "卷五", name: "数字与系统", desc: "时序分析、时钟与跨时钟域、供电完整性、SerDes 与签核", start: "digital.landscape" },
+    { key: "analog", vol: "卷一", volKey: "vol1", pdf: "book/siliconpath-vol1-analog.pdf", name: "模拟基础", desc: "MOS 器件、单级放大、差分对、反馈稳定、带隙基准与 LDO", start: "analog.landscape" },
+    { key: "pll", vol: "卷二", volKey: "pll", pdf: "book/siliconpath-pll-book.pdf", name: "锁相环 PLL", desc: "相位噪声、环路动力学、小数分频与全数字 PLL", start: "pll.what-is-a-pll" },
+    { key: "adc", vol: "卷三", volKey: "vol3", pdf: "book/siliconpath-vol3-adc.pdf", name: "数据转换器 ADC", desc: "采样量化、SAR / 流水线 / ΣΔ、交织与校准", start: "adc.landscape" },
+    { key: "rf", vol: "卷四", volKey: "vol4", pdf: "book/siliconpath-vol4-rf.pdf", name: "RF 前端", desc: "阻抗匹配、噪声系数、LNA、混频器、PA 与收发架构", start: "rf.landscape" },
+    { key: "digital", vol: "卷五", volKey: "vol5", pdf: "book/siliconpath-vol5-digital.pdf", name: "数字与系统", desc: "时序分析、时钟与跨时钟域、供电完整性、SerDes 与签核", start: "digital.landscape" },
   ];
 
   function heroArtSvg() {
@@ -133,7 +133,9 @@
     const animCount = window.SiliconAnimations ? window.SiliconAnimations.list().length : 0;
     const edgeCount = data.nodes.reduce((sum, n) => sum + (n.prereqs || []).length, 0);
     const stats = data.meta_stats || {};
-    const vol1Pages = stats.vol1_pdf_pages || 0;
+    const volsMeta = (lessons.anchors && lessons.anchors.volumes) || stats.volumes || {};
+    const totalPdfPages = stats.total_pdf_pages || 0;
+    const volPagesOf = vk => (volsMeta[vk] && volsMeta[vk].pages) || (vk === "pll" ? stats.pll_pdf_pages : stats[`${vk}_pdf_pages`]) || 0;
     const icon = {
       start: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>',
       map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5l3.5 8.5M17 7.5l-3.5 8.5M7.5 6h9"/></svg>',
@@ -151,8 +153,8 @@
             <a class="btn btn-ghost btn-lg" href="#graph?domain=all">浏览知识图谱</a>
           </div>
           <div class="hero-stats">
-            <div class="stat"><b>${DOMAINS.length}</b><span>个领域</span></div>
-            <div class="stat"><b>${data.nodes.length}</b><span>节互动课</span></div>
+            <div class="stat"><b>${DOMAINS.length}</b><span>卷同源教材${totalPdfPages ? ` (${totalPdfPages} 页)` : ""}</span></div>
+            <div class="stat"><b>${data.nodes.length}</b><span>节图文互动课</span></div>
             <div class="stat"><b>${lessonQuiz + microQuiz}</b><span>道判分题</span></div>
             <div class="stat"><b>${animCount}</b><span>个交互仿真</span></div>
           </div>
@@ -197,13 +199,19 @@
             const nodes = data.nodes.filter(n => n.domain === d.key);
             const done = nodes.filter(n => ctx.getNodeStatus(n.id) === "mastered").length;
             const pct = nodes.length ? Math.round((done / nodes.length) * 100) : 0;
+            const vPages = volPagesOf(d.volKey);
+            const vPdf = (volsMeta[d.volKey] && volsMeta[d.volKey].pdf) || d.pdf;
             return `<div class="domain-card" data-d="${d.key}">
-              <div class="dc-vol">${d.vol}</div>
+              <div class="dc-vol">${d.vol}${vPages ? ` · PDF ${vPages} 页` : ""}</div>
               <h3>${M.esc(d.name)}</h3>
               <p>${M.esc(d.desc)}</p>
               <div class="dc-meta"><span>${nodes.length} 节课</span><span>已掌握 ${done}</span></div>
               <div class="progress"><i style="width:${pct}%"></i></div>
-              <div class="dc-links"><a href="#lesson/${d.start}">第一课</a><a href="#graph?domain=${d.key}">图谱</a></div>
+              <div class="dc-links">
+                <a href="#lesson/${d.start}">第一课</a>
+                <a href="#graph?domain=${d.key}">图谱</a>
+                ${vPages ? `<a href="${M.esc(vPdf)}" target="_blank" rel="noopener">教材 ↗</a>` : ""}
+              </div>
             </div>`;
           }).join("")}
         </div>
@@ -222,8 +230,11 @@
         <span>内容由 AI 协作起草、机器校验，尚未经人工终审；数字均注明假设条件，仿真结果不等同硅片实测。</span>
         <span class="links">
           <a href="#animations">动画实验室</a>
-          ${vol1Pages ? `<a href="book/siliconpath-vol1-analog.pdf" target="_blank" rel="noopener">卷一 PDF（${vol1Pages} 页）</a>` : ""}
-          <a href="book/siliconpath-pll-book.pdf" target="_blank" rel="noopener">卷二 PDF（${stats.pll_pdf_pages || ""} 页）</a>
+          ${DOMAINS.map(d => {
+            const vp = volPagesOf(d.volKey);
+            const pdfHref = (volsMeta[d.volKey] && volsMeta[d.volKey].pdf) || d.pdf;
+            return vp ? `<a href="${M.esc(pdfHref)}" target="_blank" rel="noopener">${d.vol} PDF（${vp} 页）</a>` : "";
+          }).join("")}
         </span>
       </div>`;
 

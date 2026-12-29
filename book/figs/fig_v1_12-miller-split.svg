@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="米勒频率补偿为什么能让两个极点“反向分家”？" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>米勒频率补偿为什么能让两个极点“反向分家”？</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">米勒频率补偿为什么能让两个极点“反向分家”？</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">一只小电容 C_c 同时完成两件事：借米勒倍增压低 fp1，高频把第二级变二极管连接推高 fp2</text>
+<rect x="16" y="54" width="336" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 两级运放跨接 C_c + R_z 消除前馈右半平面零点</text>
+<rect x="32.0" y="114.0" width="86.0" height="52.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="75.0" y="137.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">第一级 gm1</text>
+<text x="75.0" y="152.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">高阻 R1, C1</text>
+<line x1="118.0" y1="140.0" x2="198.0" y2="140.0" stroke="#0f172a" stroke-width="1.7"/>
+<circle cx="154.0" cy="140.0" r="3.2" fill="#0f172a"/>
+<rect x="198.0" y="114.0" width="86.0" height="52.0" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="241.0" y="137.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">第二级 -gm2</text>
+<text x="241.0" y="152.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">驱动大负载 CL</text>
+<line x1="284.0" y1="140.0" x2="334.0" y2="140.0" stroke="#0f172a" stroke-width="1.7" marker-end="url(#aK)"/>
+<line x1="314.0" y1="140.0" x2="314.0" y2="169.8" stroke="#334155" stroke-width="1.6"/>
+<line x1="306.0" y1="169.8" x2="322.0" y2="169.8" stroke="#334155" stroke-width="2.1"/>
+<line x1="306.0" y1="176.2" x2="322.0" y2="176.2" stroke="#334155" stroke-width="2.1"/>
+<line x1="314.0" y1="176.2" x2="314.0" y2="206.0" stroke="#334155" stroke-width="1.6"/>
+<text x="325.0" y="176.5" text-anchor="start" font-size="9.8" font-weight="700" fill="#334155">C_L</text>
+<line x1="305.0" y1="206.0" x2="323.0" y2="206.0" stroke="#334155" stroke-width="1.7"/>
+<line x1="308.5" y1="210.2" x2="319.5" y2="210.2" stroke="#334155" stroke-width="1.4"/>
+<line x1="311.8" y1="214.4" x2="316.2" y2="214.4" stroke="#334155" stroke-width="1.2"/>
+<line x1="154.0" y1="140.0" x2="154.0" y2="92.0" stroke="#7c3aed" stroke-width="1.7"/>
+<line x1="154.0" y1="92.0" x2="175.0" y2="92.0" stroke="#15803d" stroke-width="1.6"/>
+<rect x="175.0" y="86.0" width="28.0" height="12" rx="2" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
+<line x1="203.0" y1="92.0" x2="224.0" y2="92.0" stroke="#15803d" stroke-width="1.6"/>
+<text x="189.0" y="82.0" text-anchor="middle" font-size="9.8" font-weight="700" fill="#15803d">R_z = 1/gm2</text>
+<line x1="224.0" y1="92.0" x2="256.8" y2="92.0" stroke="#7c3aed" stroke-width="1.6"/>
+<line x1="256.8" y1="84.0" x2="256.8" y2="100.0" stroke="#7c3aed" stroke-width="2.1"/>
+<line x1="263.2" y1="84.0" x2="263.2" y2="100.0" stroke="#7c3aed" stroke-width="2.1"/>
+<line x1="263.2" y1="92.0" x2="296.0" y2="92.0" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="260.0" y="81.0" text-anchor="middle" font-size="9.8" font-weight="700" fill="#7c3aed">C_c (米勒)</text>
+<line x1="296.0" y1="92.0" x2="296.0" y2="140.0" stroke="#7c3aed" stroke-width="1.7"/>
+<circle cx="296.0" cy="140.0" r="3.2" fill="#7c3aed"/>
+<text x="34.0" y="232.0" text-anchor="start" font-size="9.6" font-weight="400" fill="#334155">• 低频等效：第一级看到 (1+gm2·R2)·C_c 巨型电容</text>
+<text x="34.0" y="250.0" text-anchor="start" font-size="9.6" font-weight="700" fill="#15803d">• 高频等效：C_c 把第二级栅漏短接成 1/gm2 低阻！</text>
+<rect x="366" y="54" width="338" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="378" y="65" width="3.5" height="13" rx="1.5" fill="#c2410c"/>
+<text x="387.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 极点分裂：主极点左移、次极点右推分开！</text>
+<line x1="406.0" y1="224.0" x2="682.0" y2="224.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="406.0" y1="224.0" x2="406.0" y2="96.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="682.0" y="238.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">log f</text>
+<text x="402.0" y="90.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">增益 (dB)</text>
+<polyline points="412.0,110.0 496.0,110.0 546.0,145.0 620.0,224.0" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="536.0" y="126.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">未补偿：两极点挤在一起 (PM&lt;15°)</text>
+<polyline points="412.0,110.0 446.0,110.0 586.0,204.0 636.0,238.0" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="446.0" cy="110.0" r="3.8" fill="#2563eb"/>
+<circle cx="500.0" cy="110.0" r="3.2" fill="#64748b"/>
+<line x1="494.0" y1="102.0" x2="452.0" y2="102.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#aB)"/>
+<text x="472.0" y="95.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2563eb">fp1 左移</text>
+<circle cx="546.0" cy="145.0" r="3.2" fill="#64748b"/>
+<circle cx="618.0" cy="204.0" r="3.8" fill="#15803d"/>
+<line x1="552.0" y1="145.0" x2="612.0" y2="145.0" stroke="#15803d" stroke-width="1.6" marker-end="url(#aG)"/>
+<text x="584.0" y="138.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#15803d">fp2 右推至 gm2/CL</text>
+<line x1="406.0" y1="204.0" x2="676.0" y2="204.0" stroke="#e2e8f0" stroke-width="1.1" stroke-dasharray="3 3"/>
+<text x="552.0" y="217.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2563eb">UGBW = gm1/(2πCc)</text>
+</svg>

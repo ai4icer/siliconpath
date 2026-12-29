@@ -4,16 +4,28 @@
   "stage": 10,
   "title_zh": "供电网络（PDN）、IR 压降、L·di/dt 地弹与去耦",
   "title_en": "Power Delivery Network, IR Drop, L di/dt Bounce, and Decap",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
     "foundations.supply-noise-coupling"
   ],
   "symbols": [
-    { "symbol": "Delta V_IR", "meaning": "静态电阻 IR 压降", "unit": "V" },
-    { "symbol": "L_pkg", "meaning": "封装/键合线寄生电感", "unit": "H" },
-    { "symbol": "C_decap", "meaning": "片上退耦电容", "unit": "F" }
+    {
+      "symbol": "Delta V_IR",
+      "meaning": "静态电阻 IR 压降",
+      "unit": "V"
+    },
+    {
+      "symbol": "L_pkg",
+      "meaning": "封装/键合线寄生电感",
+      "unit": "H"
+    },
+    {
+      "symbol": "C_decap",
+      "meaning": "片上退耦电容",
+      "unit": "F"
+    }
   ],
   "sections": [
     {
@@ -21,7 +33,11 @@
       "heading": "1. 全楼同时冲马桶会水压暴跌：芯片供电网络（PDN）同理！",
       "body": [
         "数百万个触发器在同一拍上升沿猛喝电流，供电网格立刻遇到双重夹击：细金属线带来**静态电阻压降 $I R_{\\text{pdn}}$**，封装键合线电感遇到电流突变砸出**电感地弹 $L_{\\text{pkg}}\\cdot di/dt$**！唯一来得及在纳秒内救急的，是贴身摆在门电路旁边的**片上退耦电容（楼顶小水箱）**。"
-      ]
+      ],
+      "obstacle": {
+        "q": "我在电路板芯片脚旁边已经焊了好几颗 10 μF 的大容量陶瓷电容，为什么芯片内部千万门同时唤醒的第一纳秒，片上核心电压还是瞬间塌陷了 150 mV？",
+        "a": "远水救不了近火！板级电容和芯片内核之间隔着几毫米长的封装引线与焊球电感 $L_{\\text{pkg}}$。当电流在 $0.5\\text{ ns}$ 内暴增好几安培（极高 $\\mathrm{d}i/\\mathrm{d}t$）时，电感反电动势 $V = L_{\\text{pkg}}\\frac{\\mathrm{d}i}{\\mathrm{d}t}$ 像一道铁闸瞬间挡死了外部电流支援！**头 $1\\text{ ns}$ 内的救命电荷 100% 只能靠铺在芯片内部晶体管脚边的纳米级片上去耦电容（On-Die Decap）就近秒吐！**"
+      }
     },
     {
       "kind": "section",
@@ -37,7 +53,22 @@
         "problem": "$V_{\\text{DD}}=0.80\\text{ V}, I_{\\text{avg}}=2.0\\text{ A}, R_{\\text{pdn}}=15\\text{ m}\\Omega, L_{\\text{pkg}}=100\\text{ pH}$；瞬态电流在 $500\\text{ ps}$ 内突增 $\\Delta I = 2.0\\text{ A}$。求静态压降、无缓冲 $L\\,di/dt$，以及 $T_{\\text{resp}}=2.0\\text{ ns}$ 内压住压降 $\\le 40\\text{ mV}$ 所需的 $C_{\\text{decap}}$。",
         "solution": "$\\Delta V_{\\text{IR}} = 2.0\\times 0.015 = \\mathbf{30\\text{ mV}}$（$3.75\\%$）；无缓冲 $L\\,di/dt = 100\\times 10^{-12}\\times (2.0/0.5\\times 10^{-9}) = \\mathbf{400\\text{ mV}}$（足足占了电源一半！）；$C_{\\text{decap}} \\ge (2.0\\times 2\\times 10^{-9}/2)/0.040 = \\mathbf{50.0\\text{ nF}}$。",
         "remark": "电源跌落 5%–10% 会直接拉慢关键路径并制造时钟树 Skew，造成仅在真实负载爆发时才发作的**动态时序违例**！"
-      }
+      },
+      "derivation": {
+        "title": "从最大允许电压纹波推导全频段供电目标阻抗 Z_target 与初始片上去耦电容下限",
+        "steps": [
+          "给定核心电压 $V_{\\text{DD}}$ 与最大允许动态压降比例 $\\epsilon_v$（通常 $\\le 5\\%$），允许最大跌落为 $\\Delta V_{\\max} = \\epsilon_v V_{\\text{DD}}$。",
+          "在频域上，从直流直到吉赫兹开关频段，整个供电网络看出去的阻抗模值必须全程压在目标红线之下：$|Z_{\\text{PDN}}(f)| \\le Z_{\\text{target}} = \\frac{\\Delta V_{\\max}}{\\Delta I_{\\max}}$（数安培大芯片往往严苛至几毫欧！）。",
+          "在封装电感来不及供流的最初唤醒窗口 $\\Delta t$ 内，片上去耦水池必须独立兜住电荷缺口：$C_{\\text{decap,die}} \\ge \\frac{\\Delta Q_{\\text{burst}}}{\\Delta V_{\\max}}$，并留适度阻尼防止 $L_{\\text{pkg}}$ 与 $C_{\\text{die}}$ 在百兆赫兹发生并联反谐振尖峰！"
+        ],
+        "check": "联动时序自检：电压每跌落 $50\\text{ mV}$，低压逻辑门延迟可能变慢 $8\\%\\sim 15\\%$，现代签核必须执行**压降感知静态时序分析（IR-Drop Aware STA）**！"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v5_5-pdn-irdrop-decap.svg",
+          "caption": "图：供电网络（PDN）封装电感与网格电阻模型，以及三级去耦电容压平全频段目标阻抗 |Z_PDN(f)|。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -97,5 +128,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["digital.rtl-to-gds-flow"]
+  "next_ids": [
+    "digital.rtl-to-gds-flow"
+  ]
 }

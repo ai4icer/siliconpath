@@ -4,7 +4,7 @@
   "stage": 100,
   "title_zh": "混合架构与噪声整形 SAR",
   "title_en": "Hybrid and Noise-Shaping SAR",
-  "reading_minutes": 12,
+  "reading_minutes": 15,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.z-transform-delay-intuition"
   ],
   "symbols": [
-    { "symbol": "OSR", "meaning": "过采样比", "unit": "无量纲" },
-    { "symbol": "e_q", "meaning": "单次量化误差（残差）", "unit": "V" },
-    { "symbol": "H(z)", "meaning": "误差反馈环路滤波器", "unit": "无量纲" }
+    {
+      "symbol": "OSR",
+      "meaning": "过采样比",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "e_q",
+      "meaning": "单次量化误差（残差）",
+      "unit": "V"
+    },
+    {
+      "symbol": "H(z)",
+      "meaning": "误差反馈环路滤波器",
+      "unit": "无量纲"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 把 SAR 丢掉的“残差边角料”回收利用，省电又能多拿 2–3 bit！",
       "body": [
         "普通 SAR 转换结束时，电容阵上还留着一小截没被量化完的电压——**残差** $e_q = V_{\\text{in}} - D_{\\text{out}}$。噪声整形 SAR（NS-SAR）干了一件特别聪明的事：用模拟滤波器把这次的残差攒下来，加到下一次采样上！这样量化噪声就被推向高频，只靠很小的过采样比（如 $\\text{OSR} = 4\\text{–}16$）就能白赚好几位精度，同时保留 SAR 的高能效。"
-      ]
+      ],
+      "obstacle": {
+        "q": "SAR 已经够省电了、ΣΔ 已经够准了、Pipeline 已经够快了，为什么近十年顶会 ISSCC 上拿奖的几乎全是“流水线 SAR”和“噪声整形 SAR”这类混血架构？",
+        "a": "因为纯血架构在边界处撞墙了：纯 SAR 做 14-bit 要连跑 14 个串行拍且电容阵列达 $16384C$ 太慢太大；纯 $\\Sigma\\Delta$ 和纯 Pipeline 又依赖在低压下耗电凶猛的连续高增益模拟运放！**混血架构专挑各家长处嫁接**：拿无运放 SAR 当积木块，或把 SAR 顶板原本白白扔掉的残差电荷循环积分做成 **NS-SAR**，一滴静态运放电流不花就冲上了 14~16 bit 超高能效巅峰！"
+      }
     },
     {
       "kind": "section",
@@ -43,7 +59,22 @@
         "problem": "一颗 10-bit SAR 在 $\\text{OSR} = 4$ 下工作。比较纯过采样与一阶噪声整形各自相对于奈奎斯特工作的理想 SQNR 增益（忽略热噪声上限）。",
         "solution": "纯过采样（$L=0$）：$10\\log_{10}(4) \\approx \\mathbf{6.0\\text{ dB}}$（约 $+1.0\\text{ bit}$）；一阶噪声整形（$L=1$）：$10\\log_{10}\\!\\left(\\dfrac{3\\times 4^3}{\\pi^2}\\right) = 10\\log_{10}(19.45) \\approx \\mathbf{12.9\\text{ dB}}$（约 $\\mathbf{+2.1\\text{ bit}}$）。在热噪声允许前，10-bit 核可获得约 12-bit 级的有效量化分辨率。",
         "remark": "对照上方动画：把阶数从 $L=0$ 切到 $L=1$ 并把 OSR 拉到 4 或 8，可以直接看到绿色信号带内的噪声底明显下陷！"
-      }
+      },
+      "derivation": {
+        "title": "流水线 SAR（Pipelined-SAR）如何同时砍掉串行拍数与电容面积指数墙？",
+        "steps": [
+          "若硬做单级 14-bit 二进制 SAR：每采样点需串行比较 $14$ 拍，单边电容总数高达 $2^{14}C = 16384\\,C$！",
+          "拆成“第一级 7-bit 粗 SAR + 动态残差放大器（放大 $32\\sim 64$ 倍，留 1-bit 级间冗余）+ 第二级 8-bit 细 SAR”两级流水并发：",
+          "两级同时干活使单拍串行等待缩短近一半（速度翻倍破百 $\\text{MS/s}$），且两级电容总和骤降为 $(2^7 + 2^8)C = \\mathbf{384\\,C}$（电容面积缩小超过 **$40$ 倍**），中间动态放大器只在脉冲放大窗耗电！"
+        ],
+        "check": "残差宝藏自检：普通 SAR 第 $N$ 拍比完后，悬空顶板上留着的电压 $V_X[N]$ 分毫不差就是本次转换的量化误差 $-e[n]$——NS-SAR 直接把它耦合进下一拍就实现了免费噪声整形！"
+      },
+      "figures": [
+        {
+          "src": "site/figs/adc_ns_sar_pipelined.svg",
+          "caption": "图：无静态运放的噪声整形 SAR（NS-SAR）与动态放大接力的流水线 SAR（Pipelined-SAR）混合架构。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -103,5 +134,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.frontier-converters"]
+  "next_ids": [
+    "adc.frontier-converters"
+  ]
 }

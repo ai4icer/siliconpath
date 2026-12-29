@@ -4,7 +4,7 @@
   "stage": 100,
   "title_zh": "注入锁定时钟",
   "title_en": "Injection-Locked Clocking",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -19,11 +19,31 @@
     "foundations.lc-tank-resonance-q"
   ],
   "symbols": [
-    { "symbol": "f_L", "meaning": "单边注入锁定范围", "unit": "Hz" },
-    { "symbol": "Q", "meaning": "谐振腔有载品质因数", "unit": "无量纲" },
-    { "symbol": "I_inj", "meaning": "注入电流基波幅度", "unit": "A" },
-    { "symbol": "I_osc", "meaning": "振荡器主干基波电流幅度", "unit": "A" },
-    { "symbol": "theta_ss", "meaning": "稳态相位差", "unit": "rad 或 °" }
+    {
+      "symbol": "f_L",
+      "meaning": "单边注入锁定范围",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "Q",
+      "meaning": "谐振腔有载品质因数",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "I_inj",
+      "meaning": "注入电流基波幅度",
+      "unit": "A"
+    },
+    {
+      "symbol": "I_osc",
+      "meaning": "振荡器主干基波电流幅度",
+      "unit": "A"
+    },
+    {
+      "symbol": "theta_ss",
+      "meaning": "稳态相位差",
+      "unit": "rad 或 °"
+    }
   ],
   "sections": [
     {
@@ -31,7 +51,11 @@
       "heading": "1. 不用鉴相器、不用电荷泵，振荡器也能“被拉住”",
       "body": [
         "自由振荡器在幅度方向拥有强恢复力，但在相位方向呈“中性平衡”。当一个弱周期信号注入谐振腔、且频率 $\\omega_{\\text{inj}}$ 足够贴近本征频率 $\\omega_0$ 时，每周期注入的电荷会直接修正过零点时刻，迫使振荡器放弃自由频率、与外来信号严格同步——这就是**注入锁定（Injection Locking）**。"
-      ]
+      ],
+      "obstacle": {
+        "q": "注入锁定连鉴相器、电荷泵和环路滤波器全都不要了，直接往振荡器里打一束脉冲就能锁住相位，那传统 PLL 岂不是白学了？",
+        "a": "天下没有白掉的馅饼！Adler 方程规定注入锁定的最大拉锁窗口只有 $f_L = \\frac{f_0}{2Q}\\frac{I_{\\text{inj}}}{I_{\\text{osc}}}$——对于高 $Q$ 弱注入振荡器，锁定窗口往往只有区区几十兆赫兹！一旦工艺或温度漂移让自由振荡频率偏出这扇窄窗，注入锁定当场脱锁炸出满屏拍频杂散，所以实战中它总得配一条辅助慢速 PLL/FLL 替它先把中心频率牵进窗内！"
+      }
     },
     {
       "kind": "section",
@@ -52,6 +76,15 @@
         "problem": "$f_0 = 20\\text{ GHz}, Q = 8, I_{\\text{osc}} = 2.5\\text{ mA}, I_{\\text{inj}} = 250\\ \\mu\\text{A}$。求：(a) 单边锁定带宽 $f_L$；(b) 二分频目标落在 $20.08\\text{ GHz}$ 时的稳态相位差 $\\theta_{\\text{ss}}$。",
         "solution": "(a) $f_L = \\frac{20\\text{ GHz}}{2\\times 8}\\times 0.1 = \\mathbf{125\\text{ MHz}}$（双边 19.875–20.125 GHz）；(b) 失谐 $f_0 - f_{\\text{inj}} = -80\\text{ MHz}$，故 $\\sin\\theta_{\\text{ss}} = -80/125 = -0.64 \\implies \\theta_{\\text{ss}} \\approx \\mathbf{-39.8^\\circ\\ (-0.694\\text{ rad})}$。",
         "remark": "ILFD 在毫米波频段省下了高速 D 触发器的巨额功耗，但失谐量直接变成随 PVT 漂移的静态相位误差（多相时钟中表现为 Skew）。"
+      },
+      "derivation": {
+        "title": "从 Adler 方程三步读懂锁定范围与稳态静态相位差 θ_ss",
+        "steps": [
+          "写出弱注入相位动态方程：$\\frac{\\mathrm{d}\\theta}{\\mathrm{d}t} = (\\omega_0 - \\omega_{\\text{inj}}) - \\frac{\\omega_0}{2Q}\\frac{I_{\\text{inj}}}{I_{\\text{osc}}}\\sin\\theta$。",
+          "锁相稳态意味着瞬时相对频差归零（$\\mathrm{d}\\theta/\\mathrm{d}t = 0$），移项得 $\\sin\\theta_{\\text{ss}} = \\frac{\\omega_0 - \\omega_{\\text{inj}}}{\\omega_L}$，其中单边锁定极限 $\\omega_L \\equiv \\frac{\\omega_0}{2Q}\\frac{I_{\\text{inj}}}{I_{\\text{osc}}}$。",
+          "由于实数正弦函数必须满足 $|\\sin\\theta_{\\text{ss}}| \\le 1$，一旦初始失谐 $|\\omega_0 - \\omega_{\\text{inj}}| > \\omega_L$ 方程无实数稳态解，立即失锁滑周！"
+        ],
+        "check": "边界角度自检：中心对准（$\\omega_{\\text{inj}}=\\omega_0$）时 $\\theta_{\\text{ss}}=0^\\circ$；逼近脱锁悬崖边缘（$|\\Delta\\omega|\\to \\omega_L$）时稳态相位差被拉扯至极限 $\\pm 90^\\circ$！"
       }
     },
     {
@@ -112,5 +145,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.frontier-clocking"]
+  "next_ids": [
+    "pll.frontier-clocking"
+  ]
 }

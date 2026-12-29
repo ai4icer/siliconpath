@@ -4,7 +4,7 @@
   "stage": 100,
   "title_zh": "行为建模与验证",
   "title_en": "Behavioral Modeling and Verification",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.fixed-point-arithmetic"
   ],
   "symbols": [
-    { "symbol": "SNDR", "meaning": "信噪失真比", "unit": "dB" },
-    { "symbol": "ENOB", "meaning": "有效位数", "unit": "bit" },
-    { "symbol": "N_fft", "meaning": "相干 FFT 点数", "unit": "点" }
+    {
+      "symbol": "SNDR",
+      "meaning": "信噪失真比",
+      "unit": "dB"
+    },
+    {
+      "symbol": "ENOB",
+      "meaning": "有效位数",
+      "unit": "bit"
+    },
+    {
+      "symbol": "N_fft",
+      "meaning": "相干 FFT 点数",
+      "unit": "点"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 先在电脑里做碰撞测试，别拿流片当试验场",
       "body": [
         "如果用晶体管级 Spectre/瞬态仿真跑完 4096 个采样点的 FFT，动辄耗费数小时甚至几天；而用**行为级模型**（理想量化器 + 失调 + 增益误差 + DNL 表 + 孔径抖动），几秒钟就能扫完误差预算、拉通整条数字/射频信号链。"
-      ]
+      ],
+      "obstacle": {
+        "q": "我在仿真器里给一颗理想无噪的 14-bit ADC 喂了干净的 10 MHz 正弦波（采样率 100 MS/s，跑 1024 点 FFT），为什么算出来的有效位数居然只有惨不忍睹的 7.5 bit？！",
+        "a": "你踩中了 ADC 测试第一大坑——**非相干采样频谱泄漏 + 周期公约数退化**！$1024 \\times (10 / 100) = 102.4$ 个正弦周期（拖着 $0.4$ 个周期的半截尾巴！），FFT 默认首尾相连，接口处出现硬生生的电压断崖，能量哗啦啦洒满整个频底盖住了 $-90\\text{ dB}$ 真噪底；而且 $10/100=1/10$ 让 1024 次采样翻来覆去只踩了 10 个相位点！必须按**互质奇素数公式 $f_{\\text{in}} = \\frac{M_{\\text{prime}}}{N_{\\text{FFT}}}f_s$**（例如 $M=103 \\implies 10.05859375\\text{ MHz}$）设频点！"
+      }
     },
     {
       "kind": "section",
@@ -37,7 +53,22 @@
         "problem": "某 12-bit ADC 行为模型（理想 $\\text{SQNR} = 74.0\\text{ dB}$）初始仿真只得到 $\\text{SNDR} = 58.8\\text{ dB}$。求此时 ENOB；若把模型中的时钟抖动从 $1\\text{ ps}$ 压到 $100\\text{ fs}$ 后 SNDR 飙升回 $72\\text{ dB}$，说明什么？（假设条件：模型仿真数，非硅测结果。）",
         "solution": "$\\text{ENOB} = \\dfrac{58.8 - 1.76}{6.02} \\approx \\mathbf{9.48\\text{ bit}}$，足足丢了约 2.5 bit；把抖动压低 10 倍（理论上抖动噪声降 $20\\text{ dB}$）后 SNDR 回到 $72\\text{ dB}$（接近 11.7 bit），证明此场景下**孔径抖动是压倒量化与静态失配的主导误差源**，应优先收紧时钟抖动预算。",
         "remark": "行为模型与晶体管级仿真要分层互验：行为模型帮你定预算、验算法；晶体管级仿真负责抓住模型里容易漏掉的亚稳态、建立不完全与电荷注入非线性。"
-      }
+      },
+      "derivation": {
+        "title": "为什么相干采样公式 f_in / fs = M / N_FFT 里的周期数 M 既要是整数、又必须与 N_FFT 互质？",
+        "steps": [
+          "**条件一（$M$ 必须是正整数）**：保证 $N_{\\text{FFT}}$ 个采样点刚好装下整整 $M$ 圈正弦波，第 $N_{\\text{FFT}}$ 点与第 $0$ 点无缝衔接，**彻底归零矩形截断频谱泄漏（无需乘窗函数）**！",
+          "**条件二（$\\gcd(M, N_{\\text{FFT}}) = 1$，由于 $N_{\\text{FFT}}=2^k$，即 $M$ 必须取奇数/奇素数）**：",
+          "由数论模同余定理，当且仅当 $M$ 与 $N_{\\text{FFT}}$ 互质时，采样相位序列 $(2\\pi M n / N_{\\text{FFT}}) \\bmod 2\\pi$ 才会在 $N_{\\text{FFT}}$ 拍内**绝不重复地均匀踏遍圆周上全部 $N_{\\text{FFT}}$ 个不同水位**，把所有量化台阶检验个遍！"
+        ],
+        "check": "实验室铁律自检：实测台架上信号源与采样时钟源背后必须连上同一根 **$10\\text{ MHz}$ 参考同步同轴线**，否则两台仪器晶振微漂 $1\\text{ ppm}$ 就会立刻破坏相干整数周期！"
+      },
+      "figures": [
+        {
+          "src": "site/figs/adc_coherent_fft_leak.svg",
+          "caption": "图：非相干截断引起的频谱泄漏宽裙边 vs 奇素数周期相干采样 f_in/fs = M_prime/N_FFT 针尖谱。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -97,5 +128,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.frontier-converters"]
+  "next_ids": [
+    "adc.frontier-converters"
+  ]
 }

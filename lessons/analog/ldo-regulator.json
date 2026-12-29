@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "低压差线性稳压器与 PSRR",
   "title_en": "Low-Dropout Regulators and PSRR",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -14,9 +14,21 @@
     "foundations.capacitor-impedance-pole"
   ],
   "symbols": [
-    { "symbol": "V_DO", "meaning": "最小压差 Dropout Voltage", "unit": "V" },
-    { "symbol": "PSRR", "meaning": "电源抑制比", "unit": "dB" },
-    { "symbol": "C_L", "meaning": "输出去耦电容", "unit": "F" }
+    {
+      "symbol": "V_DO",
+      "meaning": "最小压差 Dropout Voltage",
+      "unit": "V"
+    },
+    {
+      "symbol": "PSRR",
+      "meaning": "电源抑制比",
+      "unit": "dB"
+    },
+    {
+      "symbol": "C_L",
+      "meaning": "输出去耦电容",
+      "unit": "F"
+    }
   ],
   "sections": [
     {
@@ -24,7 +36,11 @@
       "heading": "1. 开关电源省电却太吵，LDO 如何当 PLL 的“静音保镖”？",
       "body": [
         "Buck 开关电源效率高，但几十毫伏的开关纹波直接灌给 VCO 就会变成刺耳的杂散边带。**低压差线性稳压器（LDO）**像一只受负反馈高速调节的可变电阻：误差放大器盯紧 $V_{\\text{OUT}}$ 与带隙基准 $V_{\\text{ref}}$ 的差值，实时调节 PMOS 功率管栅压，把电源纹波和负载电流突变都悄悄吞掉。"
-      ]
+      ],
+      "obstacle": {
+        "q": "为什么一颗 LDO 数据手册封面上写着“PSRR 高达 70 dB”，接在 2 MHz 开关电源后面却连 15 dB 纹波都挡不住？",
+        "a": "封面上写的 70 dB 只是**直流和极低频**下误差放大器靠高环路增益硬顶出来的成绩！到了 $1\\sim 10\\text{ MHz}$ 中频段，误差放大器带宽早已耗尽（环路增益跌破 1，主动抑制能力归零），而输出去耦电容的容抗（加封装寄生电感）还没小到能把纹波短路接地——正好掉进图右最脆弱的**中频 PSRR 死亡谷底**！"
+      }
     },
     {
       "kind": "section",
@@ -40,7 +56,22 @@
         "problem": "$V_{\\text{IN}} = 1.2\\text{ V}, V_{\\text{OUT}} = 1.0\\text{ V}, I_{\\text{load}} = 10\\text{ mA}, I_Q = 100\\ \\mu\\text{A}, V_{\\text{ref}} = 0.60\\text{ V}$。求反馈电阻比 $R_1/R_2$、功率效率、以及 $V_{\\text{DO}} \\le 150\\text{ mV}$ 所需的功率管导通电阻上限。",
         "solution": "$R_1/R_2 = 1.0/0.60 - 1 = \\mathbf{0.667}$；效率 $\\eta = (1.0 \\times 10)/(1.2 \\times 10.1) = \\mathbf{82.5\\%}$（发热 $2.12\\text{ mW}$）；$R_{\\text{on,pass}} \\le 0.15\\text{ V} / 10\\text{ mA} = \\mathbf{15\\ \\Omega}$。",
         "remark": "为了把 $R_{\\text{on}}$ 做到 $15\\ \\Omega$，PMOS 功率管必须画得很宽，其巨大的栅电容 $C_{\\text{gg}}$ 往往成为误差放大器输出端棘手的次极点。"
-      }
+      },
+      "derivation": {
+        "title": "负载电流突发跳变 ΔI 时，LDO 输出瞬间跌落 ΔV_droop 到底由谁决定？",
+        "steps": [
+          "当数字核或射频功放在 $0.1\\text{ ns}$ 内突然猛抽电流 $\\Delta I_{\\text{load}}$ 时，带宽为 $f_u$ 的误差放大器存在反应死区时间 $t_{\\text{resp}} \\approx \\frac{1}{2\\pi f_u}$。",
+          "在环路来得及拉低大尺寸 PMOS 功率管栅极之前，功率管维持原电流不动，新增电荷缺口 $\\Delta Q \\approx \\Delta I_{\\text{load}} \\cdot t_{\\text{resp}}$ 只能 $100\\%$ 靠输出去耦电容 $C_L$ 割肉放电硬扛。",
+          "由电容定义立得瞬态电压深坑：$\\Delta V_{\\text{droop}} \\approx \\frac{\\Delta I_{\\text{load}}}{2\\pi f_u C_L} + \\Delta I_{\\text{load}} R_{\\text{ESR}}$。"
+        ],
+        "check": "量级锚定：片上无片外大电容（Capless）LDO 的 $C_L$ 仅百皮法级，若不把局域环路带宽推上数十至上百 MHz（或加动态快速下拉支路），$20\\text{ mA}$ 阶跃就能瞬间把电源抽塌！"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_15-ldo-loop-psrr.svg",
+          "caption": "图：LDO 随负载剧烈游移的双极点结构与低/中/高频三段式电源抑制比（PSRR）曲线。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -104,5 +135,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["analog.layout-matching-pvt"]
+  "next_ids": [
+    "analog.layout-matching-pvt"
+  ]
 }

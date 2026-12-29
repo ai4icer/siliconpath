@@ -22,11 +22,31 @@
     "foundations.negative-feedback-loop"
   ],
   "symbols": [
-    { "symbol": "ω_n", "meaning": "自然角频率", "unit": "rad/s" },
-    { "symbol": "ζ", "meaning": "阻尼因子", "unit": "无量纲" },
-    { "symbol": "ω_c", "meaning": "开环单位增益交越角频率", "unit": "rad/s" },
-    { "symbol": "ω_z", "meaning": "环路滤波器稳定零点 1/(R1·C1)", "unit": "rad/s" },
-    { "symbol": "K_VCO", "meaning": "VCO 调谐增益", "unit": "rad/(s·V)" }
+    {
+      "symbol": "ω_n",
+      "meaning": "自然角频率",
+      "unit": "rad/s"
+    },
+    {
+      "symbol": "ζ",
+      "meaning": "阻尼因子",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "ω_c",
+      "meaning": "开环单位增益交越角频率",
+      "unit": "rad/s"
+    },
+    {
+      "symbol": "ω_z",
+      "meaning": "环路滤波器稳定零点 1/(R1·C1)",
+      "unit": "rad/s"
+    },
+    {
+      "symbol": "K_VCO",
+      "meaning": "VCO 调谐增益",
+      "unit": "rad/(s·V)"
+    }
   ],
   "sections": [
     {
@@ -35,7 +55,11 @@
       "body": [
         "为了消除静态相位误差，我们兴冲冲地给 PFD+CP 接了一只纯电容 $C_1$（直流阻抗无穷大，能“记住”任意锁定电压）。然而上电一看，$V_{\\text{ctrl}}$ 根本停不下来，反而像秋千一样无休止地来回摆动！",
         "罪魁祸首很简单：VCO 本身在相位域是一个理想积分器 $\\frac{K_{\\text{VCO}}}{s}$（$-90^\\circ$），电荷泵加纯电容又是第二个积分器 $\\frac{I_{\\text{CP}}}{2\\pi C_1 s}$（再 $-90^\\circ$）。开环传递函数：$$H_{\\text{open}}(s) = \\frac{I_{\\text{CP}} K_{\\text{VCO}}}{2\\pi N C_1 s^2}$$相位死死钉在 $-180^\\circ$，阻尼系数 $\\zeta = 0$，**相位裕度恰好为 $0^\\circ$**——锁相环退化成了调制振荡器。"
-      ]
+      ],
+      "obstacle": {
+        "q": "电荷泵接一只纯滤波电容 $C_1$ 看起来最干净不过了，为什么一闭环上电百分之百变成失控振荡器（相位裕度 = 0°）？",
+        "a": "因为环路里藏着**两只串联的理想积分器**！第一只是电荷泵电流灌纯电容 $V_{\\text{ctrl}}(s)/I(s) = \\frac{1}{s C_1}$（滞后 $-90^\\circ$）；第二只很多人会漏看——**VCO 控制的是频率，而鉴相器查的是相位（频率对时间的积分）**，所以 VCO 自己天生又是 $\\Phi(s)/V_{\\text{ctrl}}(s) = \\frac{K_{\\text{VCO}}}{s}$（再滞后 $-90^\\circ$）！两只 $1/s$ 相乘变成 $1/s^2$，开环相位从直流到无穷远死死钉在 $-180^\\circ$，半度裕量都没有！"
+      }
     },
     {
       "kind": "section",
@@ -62,6 +86,15 @@
         "problem": "2.4 GHz PLL，$N = 60$（$f_{\\text{ref}} = 40\\text{ MHz}$），$I_{\\text{CP}} = 100\\ \\mu\\text{A}$，$K_{\\text{VCO}} = 2\\pi \\times 200\\text{ MHz/V}$，$C_1 = 100\\text{ pF}$。估算 $\\omega_n$、$f_n$ 与电容面积。",
         "solution": "$$\\omega_n = \\sqrt{\\frac{I_{\\text{CP}} K_{\\text{VCO}}}{2\\pi N C_1}} = \\sqrt{\\frac{10^{-4} \\times 2\\pi\\times 2\\times 10^8}{2\\pi \\times 60 \\times 10^{-10}}} \\approx 1.83\\times 10^6\\text{ rad/s} \\implies f_n \\approx 291\\text{ kHz}$$",
         "remark": "291 kHz 远低于 40 MHz（约 1/137），连续时间近似成立。按 MIM/MOM 电容典型密度约 $2\\text{ fF}\\cdot\\mu\\text{m}^{-2}$ 估算，仅 100 pF 电容就占约 $50{,}000\\ \\mu\\text{m}^2$——环路滤波器往往是面积大户！"
+      },
+      "derivation": {
+        "title": "串联一只电阻 R1（而不是并联！）如何凭空救回 >60° 相位裕度？",
+        "steps": [
+          "若在电容旁**并联**电阻，直流阻抗变有限，维持锁定电压会漏电，逼出静态相位差和巨型参考杂散，绝对不行。",
+          "改为将 $R_1$ 与 $C_1$ **串联**：阻抗变为 $Z_F(s) = R_1 + \\frac{1}{s C_1} = \\frac{1 + s R_1 C_1}{s C_1}$，直流处 $s\\to 0$ 依然保持无穷大积分阻抗（零静态相差）！",
+          "越过左半平面零点 $\\omega_z = \\frac{1}{R_1 C_1}$ 后，分子 $(1 + j\\omega/\\omega_z)$ 注入最高 $+90^\\circ$ 正超前相移，把环路总相位从死亡线 $-180^\\circ$ 硬生生拉回 $-90^\\circ$ 安全区！"
+        ],
+        "check": "极限自检：高频 $\\omega \\gg \\omega_z$ 时电容 $C_1$ 近似短路，滤波器退化为纯电阻 $R_1$，环路交越角频率简化为极好记的 $\\omega_c \\approx \\frac{I_{\\text{CP}} K_{\\text{VCO}} R_1}{2\\pi N}$！"
       }
     },
     {
@@ -130,5 +163,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.cp-pll-architecture", "pll.adpll-architecture"]
+  "next_ids": [
+    "pll.cp-pll-architecture",
+    "pll.adpll-architecture"
+  ]
 }

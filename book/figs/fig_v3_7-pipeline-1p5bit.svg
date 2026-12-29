@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="流水线（Pipeline）ADC 与 1.5-bit 冗余数字纠错的魔术" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>流水线（Pipeline）ADC 与 1.5-bit 冗余数字纠错的魔术</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">流水线（Pipeline）ADC 与 1.5-bit 冗余数字纠错的魔术</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">给输出范围留一半余量，让粗糙比较器的百毫伏失调被后端移位加法器无损吸收，彻底省掉精密比较器</text>
+<rect x="16" y="54" width="346" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 流水线子级：子 ADC 粗判 + MDAC 减法并放大残差</text>
+<text x="28.0" y="128.0" text-anchor="start" font-size="10" font-weight="700" fill="#0f172a">V_in</text>
+<line x1="56.0" y1="124.0" x2="96.0" y2="124.0" stroke="#0f172a" stroke-width="1.7"/>
+<circle cx="78.0" cy="124.0" r="3.2" fill="#0f172a"/>
+<line x1="78.0" y1="124.0" x2="78.0" y2="188.0" stroke="#334155" stroke-width="1.5"/>
+<line x1="78.0" y1="188.0" x2="112.0" y2="188.0" stroke="#334155" stroke-width="1.5" marker-end="url(#aK)"/>
+<rect x="114.0" y="168.0" width="98.0" height="40.0" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="163.0" y="185.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">1.5-bit 子 ADC</text>
+<text x="163.0" y="200.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">仅 2 个比较器!</text>
+<line x1="212.0" y1="188.0" x2="250.0" y2="188.0" stroke="#0d9488" stroke-width="1.6" marker-end="url(#aK)"/>
+<text x="254.0" y="192.0" text-anchor="start" font-size="9.2" font-weight="700" fill="#0d9488">粗码 {-1,0,+1}</text>
+<rect x="114.0" y="102.0" width="146.0" height="46.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="187.0" y="122.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">开关电容 MDAC</text>
+<text x="187.0" y="137.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">V_res = 2·V_in - D·V_ref</text>
+<line x1="96.0" y1="124.0" x2="114.0" y2="124.0" stroke="#0f172a" stroke-width="1.7" marker-end="url(#aK)"/>
+<line x1="162.0" y1="168.0" x2="162.0" y2="148.0" stroke="#0d9488" stroke-width="1.5" marker-end="url(#aB)"/>
+<line x1="260.0" y1="124.0" x2="342.0" y2="124.0" stroke="#c2410c" stroke-width="1.9" marker-end="url(#aO)"/>
+<text x="340.0" y="112.0" text-anchor="end" font-size="9.4" font-weight="700" fill="#c2410c">送下一级 →</text>
+<rect x="30.0" y="228.0" width="318.0" height="24.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.1"/>
+<text x="189.0" y="243.6" text-anchor="middle" font-size="9.3" font-weight="700" fill="#2563eb">吞吐率 = 每拍 1 次采样（延迟换速度，级间并发流水）</text>
+<rect x="376" y="54" width="328" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="388" y="65" width="3.5" height="13" rx="1.5" fill="#15803d"/>
+<text x="397.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 1.5-bit 残差曲线：±V_ref/4 超宽比较器失调容限!</text>
+<line x1="540.0" y1="166.0" x2="682.0" y2="166.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="540.0" y1="166.0" x2="540.0" y2="92.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="682.0" y="180.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">V_in</text>
+<text x="536.0" y="86.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">V_res</text>
+<line x1="404.0" y1="166.0" x2="540.0" y2="166.0" stroke="#64748b" stroke-width="1.3"/>
+<line x1="404.0" y1="98.0" x2="676.0" y2="98.0" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="3 3"/>
+<line x1="404.0" y1="234.0" x2="676.0" y2="234.0" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="3 3"/>
+<text x="674.0" y="93.0" text-anchor="end" font-size="8.8" font-weight="700" fill="#dc2626">+V_ref (满量程顶)</text>
+<polyline points="414.0,216.0 504.0,114.0 504.0,216.0 576.0,114.0 576.0,216.0 666.0,114.0" fill="none" stroke="#15803d" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="504.0,114.0 522.0,98.0 522.0,200.0 576.0,114.0" fill="none" stroke="#c2410c" stroke-width="1.7" stroke-dasharray="3 2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="540.0" y="252.0" text-anchor="middle" font-size="9.1" font-weight="700" fill="#15803d">阈值即使漂移 ±V_ref/4，残差也不越界，数字错位相加全消!</text>
+</svg>

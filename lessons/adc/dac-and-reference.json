@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "DAC 与基准设计",
   "title_en": "DAC and Reference Design",
-  "reading_minutes": 9,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -16,9 +16,21 @@
     "foundations.adc-dac-basics"
   ],
   "symbols": [
-    { "symbol": "LSB", "meaning": "最小刻度步长 V_ref/2^N", "unit": "V" },
-    { "symbol": "V_ref", "meaning": "参考基准电压", "unit": "V" },
-    { "symbol": "sigma_m", "meaning": "单元匹配相对误差", "unit": "无量纲" }
+    {
+      "symbol": "LSB",
+      "meaning": "最小刻度步长 V_ref/2^N",
+      "unit": "V"
+    },
+    {
+      "symbol": "V_ref",
+      "meaning": "参考基准电压",
+      "unit": "V"
+    },
+    {
+      "symbol": "sigma_m",
+      "meaning": "单元匹配相对误差",
+      "unit": "无量纲"
+    }
   ],
   "sections": [
     {
@@ -26,7 +38,11 @@
       "heading": "1. 比较器只喊大小，DAC 才是那把真正的尺子",
       "body": [
         "无论是 SAR、Pipeline 还是 $\\Sigma\\Delta$，内部都藏着一颗决定精度的 **DAC** 与它依赖的**参考电压 $V_{\\text{ref}}$**。尺子的刻度哪怕歪了一丝，再完美的比较器也量不准！"
-      ]
+      ],
+      "obstacle": {
+        "q": "基准电压源 $V_{\\text{ref}}$ 在万用表直流档量出来稳如泰山是 1.2000 V，为什么连上高速 SAR ADC 跑起来后信噪比却掉了一大截？",
+        "a": "万用表量的是**慢速平均值**，看不见纳秒级的惊涛骇浪！SAR 每试探一次大电容，就会在几百皮秒内从 $V_{\\text{ref}}$ 猛抽一团脉冲电荷让基准瞬间跌个十几毫伏。如果驱动 $V_{\\text{ref}}$ 的片上缓冲器太慢，在**当拍比较器锁存拍板之前**还没回弹到 $0.5\\,\\text{LSB}$ 以内，就等于“边称重边换缩水砝码”，当场炸出严重的非线性码间失真！"
+      }
     },
     {
       "kind": "section",
@@ -40,7 +56,22 @@
         "problem": "(a) 12 bit、$V_{\\text{ref}} = 1.0\\text{ V}$：求 LSB 与 0.5 LSB 建立目标（ppm）及 1 mV 温漂的增益误差。(b) 10 bit、$V_{\\text{ref}} = 2.5\\text{ V}$：求 LSB 与 0.5 LSB 目标。",
         "solution": "(a) LSB $= 244\\ \\mu\\text{V}$，半 LSB $= \\mathbf{122\\ \\mu\\text{V}}$（**122 ppm**）；1 mV 温漂带来 $0.1\\%$ 增益误差。(b) LSB $= 2.5/1024 \\approx \\mathbf{2.44\\text{ mV}}$，半 LSB 建立目标 $= \\mathbf{1.22\\text{ mV}}$。",
         "remark": "直流电压准得像教科书远远不够！开关切换瞬间的参考振铃如果没在判决沿前平息，依然会造成跳码与严重谐波失真。"
-      }
+      },
+      "derivation": {
+        "title": "为什么把高 M 位拆成温度计码（Segmented DAC）能从物理结构上锁死单调性？",
+        "steps": [
+          "纯二进制 DAC 在半量程 `0111...1` $\\to$ `1000...0` 时关掉全部低位 $511C$、单开最高位 $512C$，两拨大电容的微小工艺失配相减可轻易超过 $1\\,\\text{LSB}$ 造成电压倒退（非单调/丢码）。",
+          "把最高 $M$ 位改成 $2^M - 1$ 路等权重单元（温度计码）：数字码每增加 $1$，**先前已经打开的旧单元原封不动，仅仅多合上 1 路新单元**！",
+          "由于任何物理电容/电流源权重恒为正数（$C_k > 0$），累加输出必满足 $V_{\\text{DAC}}(D+1) - V_{\\text{DAC}}(D) = +V_{\\text{unit},k} > 0$，**从拓扑结构上 100% 杜绝了中点电压倒退与大换血毛刺**！"
+        ],
+        "check": "折中自检：温度计位数 $M$ 每加 1 位译码连线翻倍，工业界黄金分割点通常取**高 $3\\sim 5$ 位温度计码 + 其余低位二进制码**。"
+      },
+      "figures": [
+        {
+          "src": "site/figs/adc_cdac_ref_droop.svg",
+          "caption": "图：高 M 位温度计 + 低 L 位二进制分段 DAC 架构与基准源 V_ref 当拍回弹建立死线。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -76,7 +107,12 @@
       "id": "q3",
       "type": "mcq",
       "prompt": "基准电压 $V_{\\text{ref}}$ 随温度整体漂移 0.1%，在理想 ADC 输出特性上表现为哪一种误差？",
-      "options": ["纯随机热噪声", "满量程增益误差（Gain Error）", "偶次谐波爆炸", "采样混叠"],
+      "options": [
+        "纯随机热噪声",
+        "满量程增益误差（Gain Error）",
+        "偶次谐波爆炸",
+        "采样混叠"
+      ],
       "answer": 1,
       "explanation": "满量程码值直接由 $V_{\\text{ref}}$ 定义，其比例漂移等比例缩放转换斜率，即增益误差。"
     },
@@ -84,11 +120,18 @@
       "id": "q4",
       "type": "mcq",
       "prompt": "高位数 DAC（如 12–16 bit）中为什么常把高位拆成分段温度计码（Segmentation）？",
-      "options": ["增加跳码概率", "改善单调性与 DNL、减轻 MSB 跳变毛刺并降低严苛的二进制匹配压力", "不需要开关", "增大参考电压"],
+      "options": [
+        "增加跳码概率",
+        "改善单调性与 DNL、减轻 MSB 跳变毛刺并降低严苛的二进制匹配压力",
+        "不需要开关",
+        "增大参考电压"
+      ],
       "answer": 1,
       "explanation": "温度计码每次仅增减一个等权单元，从结构上保证了良好单调性与低毛刺。"
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.calibration-dnl-inl"]
+  "next_ids": [
+    "adc.calibration-dnl-inl"
+  ]
 }

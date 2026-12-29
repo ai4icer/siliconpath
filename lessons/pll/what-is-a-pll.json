@@ -23,13 +23,41 @@
     "foundations.dbc-hz-psd"
   ],
   "symbols": [
-    { "symbol": "f_ref", "meaning": "参考晶振频率", "unit": "Hz" },
-    { "symbol": "f_out", "meaning": "PLL 输出载波频率", "unit": "Hz" },
-    { "symbol": "N", "meaning": "反馈分频比（整数分频时为正整数）", "unit": "无量纲" },
-    { "symbol": "V_ctrl", "meaning": "VCO 控制电压", "unit": "V" },
-    { "symbol": "K_VCO", "meaning": "VCO 调谐增益", "unit": "rad/(s·V)" },
-    { "symbol": "L(Δf)", "meaning": "单边带相位噪声（偏离载波 Δf，1 Hz 带宽）", "unit": "dBc/Hz" },
-    { "symbol": "σ_t", "meaning": "均方根时间抖动（须注明积分带宽）", "unit": "s" }
+    {
+      "symbol": "f_ref",
+      "meaning": "参考晶振频率",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "f_out",
+      "meaning": "PLL 输出载波频率",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "N",
+      "meaning": "反馈分频比（整数分频时为正整数）",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "V_ctrl",
+      "meaning": "VCO 控制电压",
+      "unit": "V"
+    },
+    {
+      "symbol": "K_VCO",
+      "meaning": "VCO 调谐增益",
+      "unit": "rad/(s·V)"
+    },
+    {
+      "symbol": "L(Δf)",
+      "meaning": "单边带相位噪声（偏离载波 Δf，1 Hz 带宽）",
+      "unit": "dBc/Hz"
+    },
+    {
+      "symbol": "σ_t",
+      "meaning": "均方根时间抖动（须注明积分带宽）",
+      "unit": "s"
+    }
   ],
   "sections": [
     {
@@ -43,6 +71,10 @@
       "callout": {
         "title": "先记住这一对数字",
         "text": "2.4 GHz（需要） ÷ 40 MHz（可靠基准） = 60。全章所有方案都围绕着“怎么把 40 MHz 干净、精准地变成 2.4 GHz”展开。"
+      },
+      "obstacle": {
+        "q": "既然我们的目标是让输出频率等于 2.4 GHz，为什么环路里非要比较“相位（边沿对齐）”而不是直接比较“频率高低”？",
+        "a": "因为有限增益的纯鉴频环路想维持一个非零控制电压 $V_{\\text{ctrl}}$，就必须永久残留一点静态频率误差（好比后车只凭肉眼估前车车速，迟早越拉越远）；而相位是频率对时间的累积积分 $\\phi = \\int 2\\pi f\\,\\mathrm{d}t$——只要平均频率还差 $0.0001\\text{ Hz}$，相位差就会随时间无限越攒越大，逼着控制电压一直拧到**平均频差绝对等于零**为止！"
       }
     },
     {
@@ -68,6 +100,15 @@
         "problem": "片上螺旋电感典型值选 $L = 1\\text{ nH}$，目标谐振频率 $f_0 = 2.4\\text{ GHz}$，求所需总谐振电容 $C$。",
         "solution": "由 $f_0 = \\frac{1}{2\\pi\\sqrt{LC}}$ 反解得：$$C = \\frac{1}{(2\\pi f_0)^2 L} = \\frac{1}{(2\\pi \\times 2.4\\times 10^9)^2 \\times 10^{-9}} \\approx 4.40\\text{ pF}$$",
         "remark": "1 nH 螺旋电感仅占约 150 μm × 150 μm 面积，4.4 pF 电容也很小。这说明片上直接产生 2.4 GHz 在尺寸上完全可行，真正的死结是 PVT 频率漂移。"
+      },
+      "derivation": {
+        "title": "从时间抖动 σ_t 到角度相位误差 σ_φ 与单边带相噪积分的换算链条",
+        "steps": [
+          "一个完整高频振荡周期 $T_0 = 1/f_0$ 对应一整圈相位角 $2\\pi\\text{ rad}$（或 $360^\\circ$）。",
+          "按比例尺换算，均方根时间过零晃动 $\\sigma_t$ 对应的弧度相位标准差即为 $\\sigma_\\phi = 2\\pi f_0 \\sigma_t$。",
+          "在频域里，单边带相噪 $\\mathcal{L}(\\Delta f)$ 只统计了载波右侧单边带功率；双边带对称求和乘 $2$ 并在指定频段 $[f_1, f_2]$ 积分即得总相位方差：$\\sigma_\\phi^2 = 2\\int_{f_1}^{f_2} 10^{\\mathcal{L}(f)/10}\\,\\mathrm{d}f \\implies \\sigma_t = \\frac{\\sigma_\\phi}{2\\pi f_0}$。"
+        ],
+        "check": "工程铁律自检：任何不注明积分起止带宽 $[f_1, f_2]$（如 $12\\text{ kHz}\\sim 20\\text{ MHz}$）的飞秒抖动数字都是无效空话！"
       }
     },
     {

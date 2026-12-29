@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "低噪声放大器（LNA）与源极电感退化",
   "title_en": "Low-Noise Amplifiers and Inductive Source Degeneration",
-  "reading_minutes": 12,
+  "reading_minutes": 15,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -15,9 +15,21 @@
     "foundations.layout-parasitics-intuition"
   ],
   "symbols": [
-    { "symbol": "L_s", "meaning": "源极退化电感", "unit": "H" },
-    { "symbol": "L_g", "meaning": "栅极串联谐振电感", "unit": "H" },
-    { "symbol": "Z_in", "meaning": "输入阻抗", "unit": "Ω" }
+    {
+      "symbol": "L_s",
+      "meaning": "源极退化电感",
+      "unit": "H"
+    },
+    {
+      "symbol": "L_g",
+      "meaning": "栅极串联谐振电感",
+      "unit": "H"
+    },
+    {
+      "symbol": "Z_in",
+      "meaning": "输入阻抗",
+      "unit": "Ω"
+    }
   ],
   "sections": [
     {
@@ -25,7 +37,11 @@
       "heading": "1. 不用物理电阻，怎么凭空变出一个“不发烧、不嘶嘶叫”的 50 Ω？",
       "body": [
         "新手做 RF 输入匹配最直觉的做法是在 MOS 管栅极并联一只 $50\\ \\Omega$ 电阻——结果它自己的热噪声直接让噪声系数从 $3\\text{ dB}$ 起跳！**源极电感退化 LNA** 玩的是一手绝妙的无源戏法：在源极垫一只小电感 $L_s$，它就在栅极端“变魔术”般反射出一个**零热噪声的等效实部电阻 $50\\ \\Omega$**！"
-      ]
+      ],
+      "obstacle": {
+        "q": "源极退化 LNA 里明明只放了电感 $L_g, L_s$ 和晶体管栅源电容 $C_{gs}$，一丁点物理电阻都没放，那个实实在在的 $50\\ \\Omega$ 输入实部电阻是怎么凭空变出来的？",
+        "a": "靠的是**电容滞后 $-90^\\circ$ 与源极电感超前 $+90^\\circ$ 撞在一起负负得正**！注入栅极的交流电流 $i_{\\text{in}}$ 先经栅源电容积分成滞后 $90^\\circ$ 的电压 $v_{gs} = \\frac{i_{\\text{in}}}{j\\omega C_{gs}}$；晶体管跨导立刻按它复制出同相大电流 $g_m v_{gs}$ 灌进底下的源极电感 $L_s$；电感求导乘上超前 $90^\\circ$ 的 $j\\omega L_s$——分子分母的 $j\\omega$ 当场约消成 $(+j)(-j) = +1$，反馈回栅极一股跟输入电流完全同相的反电动势 $\\frac{g_m L_s}{C_{gs}}i_{\\text{in}}$，等效成一只**只接纳功率、绝不发热产热噪**的完美 $50\\ \\Omega$！"
+      }
     },
     {
       "kind": "section",
@@ -36,13 +52,29 @@
         "调谐 $L_g$ 令谐振频率 $\\omega_0 = 1/\\sqrt{(L_g + L_s)C_{gs}}$ 抵消虚部，再选 $L_s$ 使实部 $\\omega_T L_s = (g_m/C_{gs})L_s = 50\\ \\Omega$，同时利用串联谐振被动抬高栅源电压，压低沟道热噪声对总 NF 的贡献！"
       ],
       "figures": [
-        { "src": "site/figs/rf_lna_degen.svg", "caption": "图：源极电感退化共源共栅（Cascode）LNA 拓扑与 5.0 GHz 阻抗匹配速算。" }
+        {
+          "src": "site/figs/rf_lna_degen.svg",
+          "caption": "图：源极电感退化共源共栅（Cascode）LNA 拓扑与 5.0 GHz 阻抗匹配速算。"
+        },
+        {
+          "src": "book/figs/fig_v4_4-lna-inductive-degen.svg",
+          "caption": "图：源极电感退化 Cascode LNA 电路与 (+jωLs)×(gm/jωCgs) 消频变出零热噪 50 Ω 实部的三步推导。"
+        }
       ],
       "worked_example": {
         "title": "例题 · 5.0 GHz 源极退化 LNA 电感速算",
         "problem": "设计 $5.0\\text{ GHz}$ 的 $50\\ \\Omega$ 匹配 LNA（无损理想模型，$\\omega_0 = 3.142\\times 10^{10}\\text{ rad/s}$），输入管 $g_m = 25.0\\text{ mS}$、$C_{gs} = 200\\text{ fF}$（$f_T \\approx 19.9\\text{ GHz}$）。求 $L_s$ 与 $L_g$。",
         "solution": "实部匹配：$L_s = \\dfrac{R_S C_{gs}}{g_m} = \\dfrac{50\\times 200\\times 10^{-15}}{0.025} = \\mathbf{0.40\\text{ nH}}$；谐振条件：$L_g + L_s = \\dfrac{1}{\\omega_0^2 C_{gs}} = 5.07\\text{ nH} \\implies L_g = \\mathbf{4.67\\text{ nH}}$。",
         "remark": "实际版图里，$0.40\\text{ nH}$ 常常可以直接由封装键合线（Bond-wire）提供；但 $L_g$ 的有限 $Q$ 值和栅极多晶硅电阻会直接叠加进总噪声系数！"
+      },
+      "derivation": {
+        "title": "两步独立公式锁死源极电感退化 LNA 的 L_s 与 L_g",
+        "steps": [
+          "写出栅极看进去的总串联阻抗：$Z_{\\text{in}}(j\\omega) = j\\omega(L_g + L_s) + \\frac{1}{j\\omega C_{gs}} + \\frac{g_m}{C_{gs}}L_s$。",
+          "**第 1 步先锁实部为 $R_S = 50\\ \\Omega$**：令 $\\frac{g_m}{C_{gs}}L_s = \\omega_T L_s = R_S \\implies L_s = \\frac{R_S C_{gs}}{g_m}$（常在 $0.3\\sim 0.6\\text{ nH}$，可直接借用封装键合金线电感！）。",
+          "**第 2 步在载波 $\\omega_0$ 处令虚部谐振归零**：$\\omega_0(L_g + L_s) = \\frac{1}{\\omega_0 C_{gs}} \\implies L_g = \\frac{1}{\\omega_0^2 C_{gs}} - L_s$！"
+        ],
+        "check": "被动升压红利自检：串联谐振时栅源电容上的信号电压被无噪放大了 $Q_{\\text{in}} = \\frac{1}{2\\omega_0 R_S C_{gs}}$ 倍，帮我们压制沟道热噪声，同时拿下功率匹配与极低 NF！"
       }
     },
     {
@@ -103,5 +135,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["rf.mixers-downconversion"]
+  "next_ids": [
+    "rf.mixers-downconversion"
+  ]
 }

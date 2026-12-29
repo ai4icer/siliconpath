@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "时钟树综合（CTS）、抖动预算与跨时钟域（CDC）",
   "title_en": "Clock Tree Synthesis, Jitter, and Clock-Domain Crossing",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.clock-skew"
   ],
   "symbols": [
-    { "symbol": "MTBF", "meaning": "同步器平均无故障时间", "unit": "s" },
-    { "symbol": "tau_m", "meaning": "触发器亚稳态恢复时间常数", "unit": "s" },
-    { "symbol": "T_res", "meaning": "可用亚稳态判决稳定窗口", "unit": "s" }
+    {
+      "symbol": "MTBF",
+      "meaning": "同步器平均无故障时间",
+      "unit": "s"
+    },
+    {
+      "symbol": "tau_m",
+      "meaning": "触发器亚稳态恢复时间常数",
+      "unit": "s"
+    },
+    {
+      "symbol": "T_res",
+      "meaning": "可用亚稳态判决稳定窗口",
+      "unit": "s"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 把硬币立在桌沿上：没人能预测它到底晃多久才倒下",
       "body": [
         "当信号从一个 PLL 时钟域跨进另一个完全无关的时钟域（CDC），它迟早会撞进建立/保持禁区，让触发器陷入非 0 非 1 的**亚稳态（Metastability）**。我们消灭不了它，但能用 **2-FF 同步器**留足一个整周期给它慢慢倒稳，把出错概率压到**几百万年一次**！"
-      ]
+      ],
+      "obstacle": {
+        "q": "单根异步信号打两拍（2-FF 同步器）能稳稳过跨时钟域，为什么 8 位并行数据总线绝对严禁“8 根线各自打两拍”传过去？",
+        "a": "这是无数初级 RTL 工程师流片翻车的血泪头号大坑！当 8 位二进制总线从 `0111_1111` 加一跳到 `1000_0000` 时，**8 根线在同一瞬间集体翻转**！由于每根线走线差几十飞秒，异步接收时钟咔嚓一拍踩进跳变沿，有的位采到了新值、有的位还留着旧值，当场拼出一个莫须有的**鬼影假数据（如 `1101_0010`）**！多比特跨钟域必须把数据存进双口 RAM，只把**相邻永远只翻 1 位的格雷码读写指针**打两拍跨过去（异步 FIFO）！"
+      }
     },
     {
       "kind": "section",
@@ -33,13 +49,29 @@
         "同时时钟树综合（CTS）需将 PLL 输出以低偏斜、陡峭边沿分发至数百万个触发器（常占全芯片动态功耗的 $30\\%\\text{–}40\\%$）。而多位总线跨时钟域绝不能并排塞 2-FF，必须用 **格雷码（Gray Code）指针异步 FIFO** 或握手协议。"
       ],
       "figures": [
-        { "src": "site/figs/dig_cdc_fifo.svg", "caption": "图：单比特 2-FF 同步器、亚稳态势能脊与多位总线格雷码异步 FIFO 结构。" }
+        {
+          "src": "site/figs/dig_cdc_fifo.svg",
+          "caption": "图：单比特 2-FF 同步器、亚稳态势能脊与多位总线格雷码异步 FIFO 结构。"
+        },
+        {
+          "src": "book/figs/fig_v5_4-cdc-metastability-fifo.svg",
+          "caption": "图：跨时钟域（CDC）亚稳态双稳势垒顶停滞、2-FF 同步器指数增寿与格雷码异步 FIFO。"
+        }
       ],
       "worked_example": {
         "title": "例题 · 中间误插组合逻辑，MTBF 从 600 万年暴跌到 0.044 秒！",
         "problem": "2-FF 同步器（模型参数）：$f_{\\text{clk}} = 500\\text{ MHz}$（$T_{\\text{clk}}=2000\\text{ ps}$），$f_{\\text{data}} = 50\\text{ MHz}$，$\\tau_m = 40\\text{ ps}$，$T_0 = 20\\text{ ps}$。对比纯净直连（$T_{\\text{res}}=1840\\text{ ps}$）与误插组合逻辑（$T_{\\text{res}}=400\\text{ ps}$）的 MTBF。",
         "solution": "纯净直连：$T_{\\text{res}}/\\tau_m = 46 \\implies \\text{MTBF} \\approx \\mathbf{1.90\\times 10^{14}\\text{ s}}$（约 **602 万年**！）；误插逻辑后：$T_{\\text{res}}/\\tau_m = 10 \\implies \\text{MTBF} \\approx \\mathbf{0.044\\text{ s}}$（每秒死机 **22 次**！）。",
         "remark": "这就是为什么所有 CDC 检查脚本都把“FF1 到 FF2 之间严禁任何组合逻辑”当成铁律！"
+      },
+      "derivation": {
+        "title": "为什么多等一拍（2-FF 同步器）没消灭亚稳态，却能让芯片几百亿年不死机？",
+        "steps": [
+          "异步边沿踩中第一级触发器采样禁区的概率无法归零，中招后内部锁存对卡在半高势垒顶，靠正反馈按 $\\exp(+t/\\tau)$ 指数滚落。",
+          "第二级触发器不隔任何组合逻辑紧贴在后，强行腾出整整一拍净恢复时间 $T_{\\text{res}} = T_{\\text{clk}} - t_{\\text{setup}} - t_{cq}$ 让第一级彻底滚落到稳态 `0` 或 `1`。",
+          "平均无故障间隔 $\\text{MTBF} = \\frac{\\exp(T_{\\text{res}}/\\tau)}{T_0 f_{\\text{clk}} f_{\\text{data}}}$：由于再生常数 $\\tau$ 仅 $\\sim 10\\sim 20\\text{ ps}$，一拍 $1\\text{ ns}$ 包含 $50\\sim 100$ 个 $\\tau$，$e^{60} \\approx 10^{26}$ 直接把失效率压到宇宙寿命之外！"
+        ],
+        "check": "CDC 静态检查自检：跨钟域无法靠 STA 查，流片前必须跑专用 **CDC 结构与协议形式化检查**（严禁同步前组合逻辑合流毛刺、快到慢窄脉冲必须转电平翻转握手）。"
       }
     },
     {
@@ -93,11 +125,18 @@
       "id": "q4",
       "type": "mcq",
       "prompt": "现代高性能数字 SoC 中，时钟树（CTS）通常占据全芯片总动态开关功耗的约多少比例？",
-      "options": ["不到 0.1%", "约 1%", "常达 30%–40%", "固定 99%"],
+      "options": [
+        "不到 0.1%",
+        "约 1%",
+        "常达 30%–40%",
+        "固定 99%"
+      ],
       "answer": 2,
       "explanation": "时钟网络活性因子为 1（每拍必翻）且扇出极大，因此时钟门控（Clock Gating）是低功耗设计的头号手段。"
     }
   ],
   "pass_score": 3,
-  "next_ids": ["digital.rtl-to-gds-flow"]
+  "next_ids": [
+    "digital.rtl-to-gds-flow"
+  ]
 }

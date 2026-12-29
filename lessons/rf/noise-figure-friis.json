@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "噪声系数与 Friis 级联预算",
   "title_en": "Noise Figure and Friis Cascade Budget",
-  "reading_minutes": 12,
+  "reading_minutes": 15,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -13,9 +13,21 @@
     "foundations.thermal-noise-ktc"
   ],
   "symbols": [
-    { "symbol": "F", "meaning": "线性噪声因子", "unit": "无量纲" },
-    { "symbol": "NF", "meaning": "噪声系数（dB）", "unit": "dB" },
-    { "symbol": "G_1", "meaning": "第一级可用功率增益", "unit": "dB" }
+    {
+      "symbol": "F",
+      "meaning": "线性噪声因子",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "NF",
+      "meaning": "噪声系数（dB）",
+      "unit": "dB"
+    },
+    {
+      "symbol": "G_1",
+      "meaning": "第一级可用功率增益",
+      "unit": "dB"
+    }
   ],
   "sections": [
     {
@@ -23,7 +35,11 @@
       "heading": "1. 麦克风前面的那块海绵垫，后面接多贵的话放都救不回来",
       "body": [
         "在信号链里，第一级电路拥有绝对的“生杀大权”：只要前级先用高增益把微弱信号托起来，后级再吵也会被前级增益压扁；反过来，如果你在 LNA 前面塞了一只损耗 $1.5\\text{ dB}$ 的滤波器或开关，它不但自己加噪声，还会把后面所有级的噪声一起放大！"
-      ]
+      ],
+      "obstacle": {
+        "q": "用 Friis 级联公式算接收机总噪声系数时，最容易犯的“一眼挂科”低级错误是什么？",
+        "a": "**千万不准直接把分贝（dB）数字塞进 $F_1 + (F_2 - 1)/G_1$ 里算加减除！** Friis 公式里的 $F_i$ 和 $G_i$ 全都是**线性功率倍率**（例如 $\\text{NF}_1 = 3\\text{ dB}$ 必须先化为 $F_1 = 10^{0.3} = 2.00$，增益 $G_1 = 20\\text{ dB}$ 必须先化为 $10^{2.0} = 100$），全部线性算完总和 $F_{\\text{tot}}$ 之后，最后一步才取 $10\\log_{10}(F_{\\text{tot}})$ 变回 dB！"
+      }
     },
     {
       "kind": "section",
@@ -34,7 +50,10 @@
         "室温无源损耗元件（滤波器、开关、巴伦、电缆）的损耗倍数为 $L > 1$（$G_1 = 1/L$），其自身噪声因子恰为 $F_1 = L$，即 **$\\text{NF}_1 = \\text{Loss (dB)}$**。"
       ],
       "figures": [
-        { "src": "site/figs/rf_friis_chain.svg", "caption": "图：典型 RF 接收链（SAW 滤波器 → LNA → 混频器 → 基带/ADC）及各模块在线性噪声因子 $F_{\\text{tot}} = 2.650$ 中的贡献占比。" }
+        {
+          "src": "site/figs/rf_friis_chain.svg",
+          "caption": "图：典型 RF 接收链（SAW 滤波器 → LNA → 混频器 → 基带/ADC）及各模块在线性噪声因子 $F_{\\text{tot}} = 2.650$ 中的贡献占比。"
+        }
       ],
       "anim_slot": {
         "id": "rf-link-linearity",
@@ -47,6 +66,15 @@
         "problem": "前级 SAW 滤波器插损 $1.5\\text{ dB}$（$F_1=1.413, G_1=0.708$），LNA $\\text{NF}_2 = 2.0\\text{ dB}$（$F_2=1.585$）、增益 $16.0\\text{ dB}$（$G_2=39.81$），混频器 $\\text{NF}_3 = 11.0\\text{ dB}$（$F_3=12.59$）。求级联总 $\\text{NF}_{\\text{tot}}$。",
         "solution": "$F_{\\text{tot}} = 1.413 + \\dfrac{1.585 - 1}{0.708} + \\dfrac{12.59 - 1}{0.708 \\times 39.81} = 1.413 + 0.826 + 0.411 = \\mathbf{2.650}$，折合 $\\text{NF}_{\\text{tot}} = 10\\log_{10}(2.650) = \\mathbf{4.23\\text{ dB}}$。",
         "remark": "对照上方实时仿真默认值：你可以直接把 `G₁` 从 16 dB 拉到 24 dB，看看 NF 改善了多少、IIP3 又牺牲了多少！"
+      },
+      "derivation": {
+        "title": "为什么天线到 LNA 门口的一颗 2 dB 无源开关插损，会让整机 NF 直接恶化整整 2 dB？",
+        "steps": [
+          "处于室温 $T_0 = 290\\text{ K}$ 热平衡下的无源有耗衰减网络（插损倍数为 $L > 1$，可用功率增益 $G_1 = 1/L < 1$），其自身线性噪声因子严格等于损耗倍数本身：$F_1 = L$！",
+          "将其作为第 1 级、芯片（线性噪声因子 $F_{\\text{chip}}$）作为第 2 级代入 Friis 公式：$F_{\\text{tot}} = F_1 + \\frac{F_{\\text{chip}} - 1}{G_1} = L + \\frac{F_{\\text{chip}} - 1}{1/L} = L \\cdot F_{\\text{chip}}$！",
+          "两边同时取 $10\\log_{10}(\\cdot)$ 对数，乘法变加法：**$\\text{NF}_{\\text{tot,dB}} = L_{\\text{loss,dB}} + \\text{NF}_{\\text{chip,dB}}$**！"
+        ],
+        "check": "架构铁律自检：LNA 之前的每一分贝走线、巴伦与天线开关损耗都 $1:1$ 直接加进整机噪声系数；一旦进了高增益 LNA 之后，后级高噪混频器的 $(F_2 - 1)$ 就会被 $G_{\\text{LNA}}$ 除以几十倍压扁！"
       }
     },
     {
@@ -107,5 +135,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["rf.lna-design", "rf.link-budget-system"]
+  "next_ids": [
+    "rf.lna-design",
+    "rf.link-budget-system"
+  ]
 }

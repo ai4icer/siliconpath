@@ -4,7 +4,7 @@
   "stage": 100,
   "title_zh": "GS/s 高速转换器",
   "title_en": "GS/s High-Speed Converters",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -14,9 +14,21 @@
     "foundations.layout-parasitics-intuition"
   ],
   "symbols": [
-    { "symbol": "f_in", "meaning": "输入信号频率", "unit": "Hz" },
-    { "symbol": "t_j", "meaning": "采样孔径均方根抖动", "unit": "s" },
-    { "symbol": "BW", "meaning": "模拟输入前端带宽", "unit": "Hz" }
+    {
+      "symbol": "f_in",
+      "meaning": "输入信号频率",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "t_j",
+      "meaning": "采样孔径均方根抖动",
+      "unit": "s"
+    },
+    {
+      "symbol": "BW",
+      "meaning": "模拟输入前端带宽",
+      "unit": "Hz"
+    }
   ],
   "sections": [
     {
@@ -24,7 +36,11 @@
       "heading": "1. 给蜂鸟拍高速照片：决定清晰度的是快门抖动，不是像素数",
       "body": [
         "当你把信号频率推到数 GHz、采样率推到 GS/s 量级时，最大的瓶颈往往不再是量化器有多少位，而是**采样时刻到底准不准**。哪怕输入端只偏了几十飞秒（$\\text{fs}$），高速斜率 $dV/dt$ 都会把时间误差瞬间翻译成巨大的电压误差——这就是孔径抖动（Aperture Jitter）天花板。"
-      ]
+      ],
+      "obstacle": {
+        "q": "假如我造出了一颗零热噪声、零非线性、位数高达 20-bit 的神仙采样芯片，用一颗抖动 1 ps 的普通晶振时钟在 5 GHz 射频输入下采它，能拿到 20-bit 吗？",
+        "a": "连 **5-bit** 都拿不到！在 $5\\text{ GHz}$ 正弦波过零点处，电压每秒钟狂飙数百亿伏特；采样快门只要早按或晚按 $1\\text{ ps}$，切出来的电压就已经偏了满幅的百分之三（$\\text{SNR}_{\\text{jit}} = -20\\lg(2\\pi\\times 5\\times 10^9\\times 10^{-12}) \\approx \\mathbf{30\\text{ dB} \\approx 4.7\\text{ bit}}$）！这就是锁死一切 GSPS 高速转换器的**孔径抖动（Aperture Jitter）天花板**。"
+      }
     },
     {
       "kind": "section",
@@ -39,7 +55,22 @@
         "problem": "假设量化器为理想 12 bit（$\\text{SQNR} = 74\\text{ dB}$），输入正弦波频率 $f_{\\text{in}} = 1\\text{ GHz}$。分别计算 $t_j = 50\\text{ fs}$ 和 $t_j = 200\\text{ fs}$ 时的抖动信噪比上限 $\\text{SNR}_j$ 及等效位数（理想公式估算，未计入热噪声与失真）。",
         "solution": "$t_j = 50\\text{ fs}$ 时：$2\\pi f_{\\text{in}} t_j = 2\\pi \\times 10^9 \\times 50\\times 10^{-15} \\approx 3.14\\times 10^{-4}$，故 $\\text{SNR}_j \\approx \\mathbf{70.1\\text{ dB}}$（$\\text{ENOB} \\approx 11.3\\text{ bit}$）；而 $t_j = 200\\text{ fs}$ 时抖动放大 4 倍，恶化 $12.0\\text{ dB}$，跌到 $\\mathbf{58.0\\text{ dB}}$（$\\text{ENOB} \\approx 9.3\\text{ bit}$），不管后端接多少位量化器都救不回来。",
         "remark": "想在多 GHz 输入下守住 10 bit 以上精度，前端时钟与采样缓冲器的飞秒级积分抖动预算必须与 PLL 卷的相位噪声指标联合分配。"
-      }
+      },
+      "derivation": {
+        "title": "三步推出支配全人类射频直采 ADC 的孔径抖动公式 SNR_jit = -20·lg(2π·f_in·σ_t)",
+        "steps": [
+          "输入正弦波 $v(t) = A\\sin(2\\pi f_{\\text{in}} t)$（信号平均功率 $P_{\\text{sig}} = A^2/2$），瞬时斜率为 $\\frac{\\mathrm{d}v}{\\mathrm{d}t} = 2\\pi f_{\\text{in}} A\\cos(2\\pi f_{\\text{in}} t)$。",
+          "微小采样时间抖动 $\\Delta t$（方差 $\\sigma_t^2$）引起采样电压误差 $\\Delta v \\approx \\frac{\\mathrm{d}v}{\\mathrm{d}t}\\Delta t$，对全周期求均方平均（$\\overline{\\cos^2} = 1/2$）：$P_{\\text{jit}} = \\overline{\\Delta v^2} = 2\\pi^2 f_{\\text{in}}^2 A^2 \\sigma_t^2$。",
+          "信号功率除抖动噪声功率（振幅 $A^2$ 完美消掉！）：$\\frac{P_{\\text{sig}}}{P_{\\text{jit}}} = \\frac{1}{(2\\pi f_{\\text{in}} \\sigma_t)^2}$，取对数即得 $\\text{SNR}_{\\text{jit}} = -20\\log_{10}(2\\pi f_{\\text{in}} \\sigma_t)$！"
+        ],
+        "check": "工程红线锚点：想在 $f_{\\text{in}} = 4\\text{ GHz}$ 射频直采下守住 $60\\text{ dB}$（10-bit 级）抖动信噪比，驱动采样开关的锁相环总抖动必须压进 **$\\sigma_t < 40\\text{ fs}$**！"
+      },
+      "figures": [
+        {
+          "src": "site/figs/adc_gsps_jitter_aperture.svg",
+          "caption": "图：高频陡斜率放大采样时刻抖动与孔径抖动极限天花板曲线 SNR_jit = -20·lg(2π·f_in·σ_t)。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -99,5 +130,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.frontier-converters"]
+  "next_ids": [
+    "adc.frontier-converters"
+  ]
 }

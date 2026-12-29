@@ -4,16 +4,28 @@
   "stage": 50,
   "title_zh": "高速信道损耗、码间串扰（ISI）与脉冲响应",
   "title_en": "High-Speed Channel Loss, ISI, and Pulse Response",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
     "foundations.layout-parasitics-intuition"
   ],
   "symbols": [
-    { "symbol": "UI", "meaning": "单个符号间隔（1 / 速率）", "unit": "s" },
-    { "symbol": "f_Nyq", "meaning": "NRZ 奈奎斯特基频（R_b/2）", "unit": "Hz" },
-    { "symbol": "h_k", "meaning": "单比特脉冲响应采样游标", "unit": "V" }
+    {
+      "symbol": "UI",
+      "meaning": "单个符号间隔（1 / 速率）",
+      "unit": "s"
+    },
+    {
+      "symbol": "f_Nyq",
+      "meaning": "NRZ 奈奎斯特基频（R_b/2）",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "h_k",
+      "meaning": "单比特脉冲响应采样游标",
+      "unit": "V"
+    }
   ],
   "sections": [
     {
@@ -21,7 +33,11 @@
       "heading": "1. 在长石洞里快速念绕口令：前一个音的回声会糊死下一个音！",
       "body": [
         "在 $10\\text{–}112\\text{ Gb/s}$ 高速铜走线上，高频趋肤效应和介质损耗把原本方方正正的 $1\\text{ UI}$ 脉冲拉成一条拖泥带水的长尾巴——上一拍的能量直接泼到下一拍的判决点上，这就是让眼图啪嗒闭合的头号杀手：**码间串扰（ISI）**！"
-      ]
+      ],
+      "obstacle": {
+        "q": "直流万用表量主板上一根 20 cm 长的铜走线明明只有 0.5 Ω、畅通无阻，为什么发 28 Gb/s 数字方波过去，另一头收到的眼图却彻底闭死成一团浆糊？",
+        "a": "因为 $28\\text{ Gb/s}$ 方波的基频高达 **$14\\text{ GHz}$**！在 $14\\text{ GHz}$ 下电流只贴着粗糙铜箔最外层零点几微米薄皮跑（趋肤效应），更要命的是铜线周围的电路板玻璃纤维树脂分子跟着每秒翻滚上百亿次剧烈摩擦生热（介质损耗），在 $14\\text{ GHz}$ 把信号幅度砍掉近九成（$-18\\text{ dB}$）！高频棱角全被削平后，只宽 $35.7\\text{ ps}$ 的单个窄脉冲被摊成了拖着四五拍长尾巴的烂泥坡，前面几个比特的尾巴全叠在当前比特头上（码间串扰 ISI），把眼睛彻底糊死了！"
+      }
     },
     {
       "kind": "section",
@@ -42,7 +58,22 @@
         "problem": "$28\\text{ Gb/s}$ NRZ（$\\text{UI} = 35.7\\text{ ps}, f_{\\text{Nyq}} = 14\\text{ GHz}$），脉冲游标 $h_0 = 0.28\\text{ V}, h_{-1} = 0.04\\text{ V}, h_1 = 0.11\\text{ V}, h_2 = 0.05\\text{ V}$。求最坏垂直眼高 $\\text{EH}_{\\text{wc}}$。",
         "solution": "ISI 游标绝对值之和 $= 0.04 + 0.11 + 0.05 = 0.20\\text{ V}$，故 $\\text{EH}_{\\text{wc}} = 2\\times (0.28 - 0.20) = \\mathbf{0.16\\text{ V}_{\\text{pp}}}$！若 $h_1$ 涨到 $0.19\\text{ V}$，眼高就彻底归零。",
         "remark": "看清一点：**直流电阻只有 $0.5\\ \\Omega$ 的 PCB 走线，在 14 GHz 处照样能衰减 20–30 dB**！"
-      }
+      },
+      "derivation": {
+        "title": "用单比特脉冲响应游标 {h_{-1}, h_0, h_{+1}, ...} 精确算出最坏闭合眼高",
+        "steps": [
+          "在线性时不变信道中，发送双极性序列 $d[n] \\in \\{-1, +1\\}$ 时，接收端在第 $n$ 拍采样中心叠加的总电压为 $y[n] = h_0 d[n] + \\sum_{k \\neq 0} h_k d[n - k]$。",
+          "当我们要发 $d[n] = +1$ 时，最倒霉的历史/相邻码型是所有干扰项恰好全部取反号拖后腿（即每项都以 $-|h_k|$ 往下拽主标 $h_0$）！",
+          "正负对称合算，最坏码型下残留的差分垂直内眼张开高度精确等于：$\\text{Eye Height}_{\\text{worst}} = 2\\left(h_0 - \\sum_{k \\neq 0}|h_k|\\right)$（一旦 $\\sum_{k\\neq 0}|h_k| \\ge h_0$，眼图彻底闭死为 $0$）！"
+        ],
+        "check": "基频速算自检：NRZ 两电平每符号传 $1\\text{ bit}$，最高交替码 `101010...` 每两比特构成一个正弦周期，故信道评估核心频点永远看**奈奎斯特基频 $f_N = R_b / 2$**（$28\\text{ Gb/s}$ 看 $14\\text{ GHz}$）！"
+      },
+      "figures": [
+        {
+          "src": "site/figs/dig_channel_isi_pulse.svg",
+          "caption": "图：PCB 铜走线高频趋肤/介质损耗滚降与单比特脉冲拖尾造成的前后标码间串扰（ISI）。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -78,7 +109,12 @@
       "id": "q3",
       "type": "mcq",
       "prompt": "对于速率为 $R_b = 28\\text{ Gb/s}$ 的两电平 NRZ 信号，其奈奎斯特基频 $f_{\\text{Nyq}}$ 是多少？",
-      "options": ["7 GHz", "14 GHz（交替 1010 的基频 R_b/2）", "28 GHz", "56 GHz"],
+      "options": [
+        "7 GHz",
+        "14 GHz（交替 1010 的基频 R_b/2）",
+        "28 GHz",
+        "56 GHz"
+      ],
       "answer": 1,
       "explanation": "一个完整 `10` 周期占用 2 UI，因此基频为 $R_b/2 = 14\\text{ GHz}$。"
     },
@@ -97,5 +133,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["digital.serdes-equalization"]
+  "next_ids": [
+    "digital.serdes-equalization"
+  ]
 }

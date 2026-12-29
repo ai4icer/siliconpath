@@ -4,7 +4,7 @@
   "stage": 1,
   "title_zh": "ADC 到底在做什么",
   "title_en": "What an ADC Does",
-  "reading_minutes": 8,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.quantization-noise-floor"
   ],
   "symbols": [
-    { "symbol": "V_in", "meaning": "输入模拟电压", "unit": "V" },
-    { "symbol": "D", "meaning": "输出数字码字", "unit": "无量纲" },
-    { "symbol": "V_ref", "meaning": "满量程参考电压", "unit": "V" }
+    {
+      "symbol": "V_in",
+      "meaning": "输入模拟电压",
+      "unit": "V"
+    },
+    {
+      "symbol": "D",
+      "meaning": "输出数字码字",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "V_ref",
+      "meaning": "满量程参考电压",
+      "unit": "V"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 用一把固定刻度的尺子量水位",
       "body": [
         "想象每 1 cm 刻一条线的直尺：你在某一瞬间盯住水面（**采样**），读出最近的刻度编号（**量化**），再报出一个整数。ADC 对电压做的就是完全相同的事。"
-      ]
+      ],
+      "obstacle": {
+        "q": "“采样（Sampling）”和“量化（Quantization）”常常被连在一起说，它俩到底谁丢信息、谁不丢信息？",
+        "a": "这是最关键的概念分界线！只要信号带宽严格小于 $f_s/2$，理想无噪**采样本身是 100% 可逆、一丁点信息都不丢的**（能用 $\\text{sinc}$ 插值分毫不差还原整条连续模拟曲线）；真正造成不可逆信息损失的是第二步**量化**——把无限精细的连续电压四舍五入进 $2^N$ 格台阶，落进同一格里的微伏差异从此永远抹平，变成了 $\\pm 0.5\\,\\text{LSB}$ 的量化噪声！"
+      }
     },
     {
       "kind": "section",
@@ -35,7 +51,22 @@
         "problem": "8 bit、$V_{\\text{ref}} = 2.5\\text{ V}$，输入 $V_{\\text{in}} = 1.234\\text{ V}$。求 LSB、输出码字 $D$ 及量化误差。",
         "solution": "$\\text{LSB} = 2.5 / 256 \\approx \\mathbf{9.77\\text{ mV}}$；$1.234 / 0.009766 \\approx 126.4$，向下取整 $D = \\mathbf{126}$，代表电压 $126 \\times 9.766\\text{ mV} \\approx \\mathbf{1.231\\text{ V}}$，量化误差约 $3.5\\text{ mV}$。",
         "remark": "记住码字只是无量纲整数编号，必须乘以 $\\text{LSB}$ 才能还原出真实电压。"
-      }
+      },
+      "derivation": {
+        "title": "快速心算任意 N 位 ADC 的最小分辨率台阶 1 LSB = V_FS / 2^N",
+        "steps": [
+          "确定输入满量程峰峰值跨度 $V_{\\text{FS}}$（例如差分 $\\pm 1.0\\text{ V}$ 满量程总跨度为 $V_{\\text{FS}} = 2.0\\text{ V}$）。",
+          "$N$ 位二进制码共有 $2^N$ 个不同的数字台阶（如 $10\\text{ bit} \\to 1024$ 格，$12\\text{ bit} \\to 4096$ 格，$16\\text{ bit} \\to 65536$ 格）。",
+          "相除即得单格电压刻度 $\\Delta = 1\\,\\text{LSB} = \\frac{V_{\\text{FS}}}{2^N}$；采用居中四舍五入量化时，任意输入离最近刻度的最大绝对偏差不超过半格 $|\\epsilon_{\\max}| \\le \\frac{\\Delta}{2}$。"
+        ],
+        "check": "量级速记锚点：$1\\text{ V}$ 满量程下，$10\\text{ bit} \\approx 1\\text{ mV/LSB}$，$12\\text{ bit} \\approx 244\\ \\mu\\text{V/LSB}$，$16\\text{ bit} \\approx 15\\ \\mu\\text{V/LSB}$，$20\\text{ bit} \\approx 1\\ \\mu\\text{V/LSB}$！"
+      },
+      "figures": [
+        {
+          "src": "site/figs/adc_staircase_quant.svg",
+          "caption": "图：时间采样 + 幅度阶梯量化两步翻译机制及 ±0.5 LSB 四舍五入锯齿量化误差。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -71,7 +102,12 @@
       "id": "q3",
       "type": "mcq",
       "prompt": "将无偏置向下取整量化器改成加 $+0.5\\text{ LSB}$ 偏置的四舍五入量化器，最大量化误差幅度从多少收紧到多少？",
-      "options": ["从 1 LSB 收紧到 0.5 LSB", "从 0.5 LSB 放大到 2 LSB", "不变", "直接变成 0"],
+      "options": [
+        "从 1 LSB 收紧到 0.5 LSB",
+        "从 0.5 LSB 放大到 2 LSB",
+        "不变",
+        "直接变成 0"
+      ],
       "answer": 0,
       "explanation": "加半个 LSB 偏置把量化误差从 $[0, 1\\text{ LSB})$ 居中为 $[-0.5, +0.5\\text{ LSB})$。"
     },
@@ -79,11 +115,18 @@
       "id": "q4",
       "type": "mcq",
       "prompt": "提高 ADC 的分辨率位数 $N$，主要改善哪一个维度的量化精度？",
-      "options": ["采样时钟抖动", "幅度轴刻度精细度（LSB 更小）", "模拟输入带宽", "电源纹波"],
+      "options": [
+        "采样时钟抖动",
+        "幅度轴刻度精细度（LSB 更小）",
+        "模拟输入带宽",
+        "电源纹波"
+      ],
       "answer": 1,
       "explanation": "位数 $N$ 仅细化幅度量化格宽，时间精度仍由采样率与时钟抖动决定。"
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.sampling-quantization"]
+  "next_ids": [
+    "adc.sampling-quantization"
+  ]
 }

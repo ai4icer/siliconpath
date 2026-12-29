@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="带隙基准（Bandgap）：如何用剧烈温漂的器件拼出零温漂标尺" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>带隙基准（Bandgap）：如何用剧烈温漂的器件拼出零温漂标尺</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">带隙基准（Bandgap）：如何用剧烈温漂的器件拼出零温漂标尺</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">负温度系数 PN 结电压 + 放大后的正温度系数热电压 = 1.20 V；务必防备 I=0 简并死锁</text>
+<rect x="16" y="54" width="356" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 负温漂 V_BE 与正温漂 K·V_T 互补拉平</text>
+<line x1="58.0" y1="228.0" x2="348.0" y2="228.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="58.0" y1="228.0" x2="58.0" y2="94.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="348.0" y="242.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">温度 T (K)</text>
+<text x="54.0" y="88.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">电压 (V)</text>
+<polyline points="68.0,152.0 328.0,194.0" fill="none" stroke="#2563eb" stroke-width="1.9" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="260.0" y="198.0" text-anchor="middle" font-size="9.4" font-weight="700" fill="#2563eb">CTAT: V_BE (-1.6 mV/K)</text>
+<polyline points="68.0,198.0 328.0,154.0" fill="none" stroke="#c2410c" stroke-width="1.9" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="256.0" y="152.0" text-anchor="middle" font-size="9.4" font-weight="700" fill="#c2410c">PTAT: K·ΔV_BE (+1.6 mV/K)</text>
+<polyline points="68.0,118.0 140.0,114.0 200.0,112.0 260.0,114.0 328.0,119.0" fill="none" stroke="#15803d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="200.0" cy="112.0" r="4.0" fill="#15803d" stroke="#ffffff" stroke-width="1.3"/>
+<text x="200.0" y="102.0" text-anchor="middle" font-size="9.8" font-weight="700" fill="#15803d">V_REF ≈ 1.205 V (300 K 零斜率)</text>
+<rect x="386" y="54" width="318" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="398" y="65" width="3.5" height="13" rx="1.5" fill="#c2410c"/>
+<text x="407.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 自偏置环路的两个稳定点与启动电路</text>
+<line x1="426.0" y1="226.0" x2="678.0" y2="226.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="426.0" y1="226.0" x2="426.0" y2="96.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="678.0" y="240.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">支路电流 I_1</text>
+<text x="422.0" y="90.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">再生电流 I_2</text>
+<polyline points="426.0,226.0 656.0,106.0" fill="none" stroke="#2563eb" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="626.0" y="102.0" text-anchor="middle" font-size="9.3" font-weight="700" fill="#2563eb">电流镜 1:1 直线</text>
+<polyline points="426.0,226.0 458.0,178.0 520.0,146.0 576.0,148.0 656.0,162.0" fill="none" stroke="#c2410c" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="614.0" y="176.0" text-anchor="middle" font-size="9.3" font-weight="700" fill="#c2410c">ΔV_BE / R 对数曲线</text>
+<circle cx="426.0" cy="226.0" r="4.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.3"/>
+<text x="474.0" y="218.0" text-anchor="start" font-size="9.5" font-weight="700" fill="#dc2626">简并死点 I=0!</text>
+<circle cx="578.0" cy="147.0" r="4.8" fill="#15803d" stroke="#ffffff" stroke-width="1.3"/>
+<text x="582.0" y="134.0" text-anchor="start" font-size="9.5" font-weight="700" fill="#15803d">正常工作点</text>
+<line x1="436.0" y1="214.0" x2="494.0" y2="164.0" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#aP)"/>
+<text x="492.0" y="188.0" text-anchor="start" font-size="9.2" font-weight="700" fill="#7c3aed">启动电路踢一脚</text>
+</svg>

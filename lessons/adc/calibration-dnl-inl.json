@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "校准、DNL 与 INL",
   "title_en": "Calibration, DNL and INL",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -13,9 +13,21 @@
     "foundations.fixed-point-arithmetic"
   ],
   "symbols": [
-    { "symbol": "DNL", "meaning": "微分非线性误差", "unit": "LSB" },
-    { "symbol": "INL", "meaning": "积分非线性误差", "unit": "LSB" },
-    { "symbol": "W(k)", "meaning": "第 k 级码宽", "unit": "V" }
+    {
+      "symbol": "DNL",
+      "meaning": "微分非线性误差",
+      "unit": "LSB"
+    },
+    {
+      "symbol": "INL",
+      "meaning": "积分非线性误差",
+      "unit": "LSB"
+    },
+    {
+      "symbol": "W(k)",
+      "meaning": "第 k 级码宽",
+      "unit": "V"
+    }
   ],
   "sections": [
     {
@@ -23,7 +35,11 @@
       "heading": "1. 每天的步子准不准（DNL），以及走远了歪没歪（INL）",
       "body": [
         "**DNL（Differential Nonlinearity）**问的是“这一格的台阶宽不宽？”；**INL（Integral Nonlinearity）**问的是“把前面所有误差累加起来，整体曲线离理想直线跑偏了多远？”。当某格 $\\text{DNL}(k) \\le -1\\text{ LSB}$ 时，该码字就彻底消失——发生**跳码（Missing Code）**！"
-      ]
+      ],
+      "obstacle": {
+        "q": "为什么数据手册说 `DNL = +1.5 LSB` 不会丢码，而 `DNL = -1.0 LSB` 就百分之百丢码了？",
+        "a": "代入定义 $\\text{DNL}[k] = \\frac{\\text{实际台阶宽 } W[k] - \\Delta}{\\Delta}$ 一算就透亮！理想台阶宽是 $1\\Delta$：`DNL = +1.5 LSB` 意味着这格台阶胖成了 $2.5\\Delta$（码字不仅没丢，反而占了更宽的地盘！）；而因为物理台阶宽度不可能小于 $0$，当某格台阶被两边挤没、宽度缩成 **$W[k] = 0$** 时，$\\text{DNL}[k] = \\frac{0 - \\Delta}{\\Delta} = \\mathbf{-1.0\\,\\text{LSB}}$——没有任何输入电压能停在这一格，这个数字码字在输出里彻底人间蒸发（丢码）！"
+      }
     },
     {
       "kind": "section",
@@ -36,7 +52,22 @@
         "problem": "理想 LSB = 0.50 V，实测连续 7 级码宽为 `[0.55, 0.45, 0.50, 0.60, 0.40, 0.50, 0.50] V`。求 DNL 序列与 INL 峰值。",
         "solution": "逐级减 0.50 再除 0.50 得 **DNL = `[+0.1, −0.1, 0, +0.2, −0.2, 0, 0]` LSB**；累加得 **INL = `[+0.1, 0, 0, +0.2, 0, 0, 0]` LSB**，峰值 $+0.2\\text{ LSB}$，全部大于 $-1\\text{ LSB}$ 故无跳码。",
         "remark": "记住一个边界：**校准主要修正静态失配与增益误差**，它救不了随机热噪声、时钟抖动或高频动态建立不足！"
-      }
+      },
+      "derivation": {
+        "title": "亚二元冗余（Sub-Radix < 2）数字权重校准是如何救活失配大电容的？",
+        "steps": [
+          "若坚持严格 2 倍二进制权重，一旦高位电容偏大导致中点跨出不可弥补的宽缝（超量程死区），后端怎么乘系数都救不回丢失的电压区间。",
+          "故意把各级电容按小于 2 的基数缩放（如 $1.85$ 倍递减，多走 1~2 拍冗余位让试探区间彼此重叠覆盖死区）。",
+          "片上测出每一位的真实电容权重 $w_i$ 存入寄存器，后端输出不再按 $2^i$ 死算，而是用数字加法器实数求和 $D_{\\text{out}} = \\sum_{i=1}^{N_{\\text{raw}}} b_i w_i$——哪怕模拟电容歪了 $2\\%$，数字算出的 INL 照样拉直进 $\\pm 0.5\\,\\text{LSB}$！"
+        ],
+        "check": "累加关系自检：$\\text{INL}[k] = \\sum_{i=1}^k \\text{DNL}[i]$——局部 DNL 决定单格噪声与丢码，全局累积弓背 INL 直接决定正弦大信号的总谐波失真（THD）！"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v3_6-dnl-inl-transfer.svg",
+          "caption": "图：ADC 静态阶梯曲线上单格宽度偏差（DNL）、丢码判据（DNL=-1 LSB）与累积弯曲（INL）。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -63,7 +94,12 @@
       "id": "q2",
       "type": "mcq",
       "prompt": "当某一级量化码字的 DNL 达到什么条件时，ADC 必然发生“跳码（Missing Code）”？",
-      "options": ["DNL = +0.5 LSB", "DNL ≤ −1.0 LSB", "INL = +0.2 LSB", "DNL = 0"],
+      "options": [
+        "DNL = +0.5 LSB",
+        "DNL ≤ −1.0 LSB",
+        "INL = +0.2 LSB",
+        "DNL = 0"
+      ],
       "answer": 1,
       "explanation": "码宽缩小到 0 以下（$(W - \\text{LSB})/\\text{LSB} \\le -1$）意味着该数字码字永远不会被输出。"
     },
@@ -84,11 +120,19 @@
       "id": "q4",
       "type": "mcq",
       "prompt": "S 形（奇对称）INL 传输曲线最容易在输出 FFT 频谱中激起哪一类谐波？",
-      "options": ["三次谐波（HD3）", "白噪声底", "直流失调", "只产生采样杂散"],
+      "options": [
+        "三次谐波（HD3）",
+        "白噪声底",
+        "直流失调",
+        "只产生采样杂散"
+      ],
       "answer": 0,
       "explanation": "奇对称三次项非线性（S 形弯曲）主产三次谐波 HD3，偶对称抛物线形则主产二次谐波 HD2。"
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.interleaving", "adc.modeling-verification"]
+  "next_ids": [
+    "adc.interleaving",
+    "adc.modeling-verification"
+  ]
 }

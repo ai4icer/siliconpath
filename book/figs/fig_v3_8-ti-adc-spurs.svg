@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="时间交织（TI-ADC）冲刺数十 GS/s 的代价：三类交织杂散指纹" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>时间交织（TI-ADC）冲刺数十 GS/s 的代价：三类交织杂散指纹</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">时间交织（TI-ADC）冲刺数十 GS/s 的代价：三类交织杂散指纹</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">失调钉死在 k·fs/M 固定频点；增益与时钟偏斜缠绕在 k·fs/M ± f_in，且偏斜杂散随输入频率升高而恶化</text>
+<rect x="16" y="54" width="326" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) M=4 通道轮流采样，吞吐率翻 4 倍</text>
+<text x="30.0" y="146.0" text-anchor="start" font-size="10" font-weight="700" fill="#0f172a">V_in(t)</text>
+<line x1="72.0" y1="142.0" x2="108.0" y2="142.0" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="108.0" y1="142.0" x2="138.0" y2="92.0" stroke="#2563eb" stroke-width="1.5"/>
+<line x1="108.0" y1="142.0" x2="138.0" y2="126.0" stroke="#0d9488" stroke-width="1.5"/>
+<line x1="108.0" y1="142.0" x2="138.0" y2="160.0" stroke="#c2410c" stroke-width="1.5"/>
+<line x1="108.0" y1="142.0" x2="138.0" y2="194.0" stroke="#7c3aed" stroke-width="1.5"/>
+<rect x="138.0" y="79.0" width="112.0" height="26.0" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="194.0" y="96.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#2563eb">子 ADC #1 (Φ1 (0°))</text>
+<rect x="138.0" y="113.0" width="112.0" height="26.0" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+<text x="194.0" y="130.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0d9488">子 ADC #2 (Φ2 (90°))</text>
+<rect x="138.0" y="147.0" width="112.0" height="26.0" rx="7" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
+<text x="194.0" y="164.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#c2410c">子 ADC #3 (Φ3 (180°))</text>
+<rect x="138.0" y="181.0" width="112.0" height="26.0" rx="7" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="194.0" y="198.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#7c3aed">子 ADC #4 (Φ4 (270°))</text>
+<line x1="250.0" y1="92.0" x2="282.0" y2="142.0" stroke="#2563eb" stroke-width="1.5"/>
+<line x1="250.0" y1="126.0" x2="282.0" y2="142.0" stroke="#0d9488" stroke-width="1.5"/>
+<line x1="250.0" y1="160.0" x2="282.0" y2="142.0" stroke="#c2410c" stroke-width="1.5"/>
+<line x1="250.0" y1="194.0" x2="282.0" y2="142.0" stroke="#7c3aed" stroke-width="1.5"/>
+<rect x="282.0" y="118.0" width="48.0" height="48.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="306.0" y="139.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">MUX</text>
+<text x="306.0" y="154.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">fs=4·fs0</text>
+<rect x="28.0" y="228.0" width="300.0" height="24.0" rx="12.0" fill="#fff7ed" stroke="#c2410c" stroke-width="1.1"/>
+<text x="178.0" y="243.6" text-anchor="middle" font-size="9.2" font-weight="700" fill="#c2410c">木桶短板：4 个子通道的失调、增益、采样时刻微差!</text>
+<rect x="356" y="54" width="348" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="368" y="65" width="3.5" height="13" rx="1.5" fill="#dc2626"/>
+<text x="377.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 三类通道失配在输出频谱上的“作案指纹”</text>
+<line x1="396.0" y1="222.0" x2="684.0" y2="222.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="396.0" y1="222.0" x2="396.0" y2="94.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="684.0" y="236.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">频率 f (0 → fs/2)</text>
+<text x="392.0" y="88.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">幅度</text>
+<line x1="436.0" y1="222.0" x2="436.0" y2="104.0" stroke="#2563eb" stroke-width="2.8" marker-end="url(#aB)"/>
+<text x="436.0" y="97.0" text-anchor="middle" font-size="9.6" font-weight="700" fill="#2563eb">f_in</text>
+<line x1="536.0" y1="222.0" x2="536.0" y2="162.0" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#aP)"/>
+<text x="536.0" y="155.0" text-anchor="middle" font-size="9.0" font-weight="700" fill="#7c3aed">k·fs/M (失调杂散)</text>
+<text x="536.0" y="238.0" text-anchor="middle" font-size="8.6" font-weight="600" fill="#7c3aed">fs/4 (与幅度无关)</text>
+<line x1="492.0" y1="222.0" x2="492.0" y2="146.0" stroke="#dc2626" stroke-width="2.2" marker-end="url(#aR)"/>
+<line x1="580.0" y1="222.0" x2="580.0" y2="146.0" stroke="#dc2626" stroke-width="2.2" marker-end="url(#aR)"/>
+<text x="590.0" y="138.0" text-anchor="start" font-size="9.3" font-weight="700" fill="#dc2626">k·fs/M ± f_in</text>
+<text x="590.0" y="153.0" text-anchor="start" font-size="8.8" font-weight="600" fill="#dc2626">增益失配 + 时钟偏斜 Δt</text>
+<text x="590.0" y="168.0" text-anchor="start" font-size="8.8" font-weight="700" fill="#c2410c">(偏斜杂散 ∝ 20lg(2π·f_in·Δt)!)</text>
+</svg>

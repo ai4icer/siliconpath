@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "模拟电路噪声分析与输入折算",
   "title_en": "Noise Analysis and Input-Referred Noise",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -14,9 +14,21 @@
     "foundations.db-voltage-power"
   ],
   "symbols": [
-    { "symbol": "v_n,in", "meaning": "输入折算噪声电压谱密度", "unit": "V/sqrt(Hz)" },
-    { "symbol": "gamma", "meaning": "MOS 热噪声过剩系数", "unit": "无量纲" },
-    { "symbol": "f_c", "meaning": "闪烁噪声转折频率", "unit": "Hz" }
+    {
+      "symbol": "v_n,in",
+      "meaning": "输入折算噪声电压谱密度",
+      "unit": "V/sqrt(Hz)"
+    },
+    {
+      "symbol": "gamma",
+      "meaning": "MOS 热噪声过剩系数",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "f_c",
+      "meaning": "闪烁噪声转折频率",
+      "unit": "Hz"
+    }
   ],
   "sections": [
     {
@@ -24,7 +36,11 @@
       "heading": "1. 为什么不能只看“输出噪声有多大”？",
       "body": [
         "一台放大 100 倍的优秀放大器，输出噪声看起来肯定比一台增益只有 1 倍的垃圾放大器更大！要想和微弱输入信号放在同一把尺子上公平比拼信噪比，必须把输出噪声除以增益平方再折算回输入端，得到**输入折算噪声 $v_{n,\\text{in}}$**。"
-      ]
+      ],
+      "obstacle": {
+        "q": "噪声明明发生在放大器内部的沟道和负载管里，为什么工程师非要把它除回输入端变成“输入等效噪声（Input-Referred Noise）”？",
+        "a": "如果只看输出端噪声：一个断了线的死放大器（增益 $=0$）输出噪声几乎为零，难道它比增益 100 倍的好放大器更优秀吗？当然不是！只有把输出总噪声除以放大倍数折回输入门口，才能直接跟门口微伏级的真实传感器信号同台比大小，一眼看出信噪比还剩多少！"
+      }
     },
     {
       "kind": "section",
@@ -47,6 +63,15 @@
         "problem": "在 $T = 300\\text{ K}, \\gamma = 2/3, g_{m1} = 2.00\\text{ mS}$ 下：(a) 忽略负载求 $v_{n,\\text{in}}$ 与 1 MHz 平坦带宽内的 RMS 噪声；(b) 若有源负载 $g_{m2} = g_{m1}$，输入噪声电压变为多少？",
         "solution": "(a) $v_{n,\\text{in}} = \\sqrt{4 k T \\gamma / g_{m1}} = \\mathbf{2.35\\text{ nV}/\\sqrt{\\text{Hz}}}$，1 MHz 内 $v_{n,\\text{rms}} = 2.35\\text{ nV} \\times \\sqrt{10^6} = \\mathbf{2.35\\ \\mu\\text{V}_{\\text{rms}}}$（堪比 $333\\ \\Omega$ 电阻热噪声！）。(b) 噪声功率翻倍（+3 dB），电压乘 $\\sqrt{2}$ 升至 $\\mathbf{3.33\\text{ nV}/\\sqrt{\\text{Hz}}}$。",
         "remark": "切记独立噪声源必须按**功率（平方）相加**再开方，绝不能直接把 nV 数值线性相加。"
+      },
+      "derivation": {
+        "title": "有源负载放大器中，为什么放大管跨导要大、而负载电流源管跨导反而要小？",
+        "steps": [
+          "汇总输出端两路独立不相关热噪声电流方差：输入管贡献 $4kT\\gamma g_{m,\\text{in}}$，有源负载管贡献 $4kT\\gamma g_{m,\\text{load}}$，功率相加为 $S_{i,\\text{out}} = 4kT\\gamma(g_{m,\\text{in}} + g_{m,\\text{load}})$。",
+          "折算回输入端栅极电压噪声功率谱密度，需除以输入跨导平方 $g_{m,\\text{in}}^2$：",
+          "$$S_{v,\\text{in}} = \\frac{S_{i,\\text{out}}}{g_{m,\\text{in}}^2} = \\frac{4kT\\gamma}{g_{m,\\text{in}}}\\left(1 + \\frac{g_{m,\\text{load}}}{g_{m,\\text{in}}}\\right)$$"
+        ],
+        "check": "趋势自检：输入管 $g_{m,\\text{in}}$ 在分母（越大越安静！）；负载电流源 $g_{m,\\text{load}}$ 在括号分子（应当压低 $g_{m,\\text{load}}/I_D$ 即取大过驱动、长沟道，让负载管别添乱！）。"
       }
     },
     {
@@ -107,5 +132,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["analog.ota-and-opamp"]
+  "next_ids": [
+    "analog.ota-and-opamp"
+  ]
 }

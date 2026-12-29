@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="零中频正交（I/Q）收发机架构与毫米波相控阵空间合成" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>零中频正交（I/Q）收发机架构与毫米波相控阵空间合成</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">零中频正交（I/Q）收发机架构与毫米波相控阵空间合成</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">I/Q 两路正交保留正负频率符号区分上下边带；毫米波靠多通道相干合成弥补高频自由空间路径损耗</text>
+<rect x="16" y="54" width="356" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 现代零中频（Zero-IF）正交 I/Q 直接变频接收链</text>
+<text x="26.0" y="152.0" text-anchor="start" font-size="9.6" font-weight="700" fill="#0f172a">天线</text>
+<line x1="54.0" y1="148.0" x2="78.0" y2="148.0" stroke="#0f172a" stroke-width="1.7" marker-end="url(#aK)"/>
+<rect x="80.0" y="128.0" width="56.0" height="40.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="108.0" y="145.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">LNA</text>
+<text x="108.0" y="160.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">低噪放大</text>
+<line x1="136.0" y1="148.0" x2="160.0" y2="148.0" stroke="#2563eb" stroke-width="1.7"/>
+<circle cx="160.0" cy="148.0" r="3.0" fill="#2563eb"/>
+<line x1="160.0" y1="148.0" x2="160.0" y2="106.0" stroke="#2563eb" stroke-width="1.6"/>
+<line x1="160.0" y1="106.0" x2="188.0" y2="106.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#aB)"/>
+<rect x="190.0" y="88.0" width="62.0" height="36.0" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="221.0" y="103.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">× cos</text>
+<text x="221.0" y="118.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">I 混频</text>
+<line x1="252.0" y1="106.0" x2="276.0" y2="106.0" stroke="#0d9488" stroke-width="1.6" marker-end="url(#aG)"/>
+<rect x="278.0" y="88.0" width="80.0" height="36.0" rx="7" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<text x="318.0" y="103.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">LPF + ADC</text>
+<text x="318.0" y="118.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">I 基带</text>
+<line x1="160.0" y1="148.0" x2="160.0" y2="190.0" stroke="#2563eb" stroke-width="1.6"/>
+<line x1="160.0" y1="190.0" x2="188.0" y2="190.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#aB)"/>
+<rect x="190.0" y="172.0" width="62.0" height="36.0" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="221.0" y="187.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">× (-sin)</text>
+<text x="221.0" y="202.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">Q 混频 90°</text>
+<line x1="252.0" y1="190.0" x2="276.0" y2="190.0" stroke="#c2410c" stroke-width="1.6" marker-end="url(#aO)"/>
+<rect x="278.0" y="172.0" width="80.0" height="36.0" rx="7" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<text x="318.0" y="187.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">LPF + ADC</text>
+<text x="318.0" y="202.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">Q 基带</text>
+<rect x="28.0" y="228.0" width="330.0" height="24.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.1"/>
+<text x="193.0" y="243.6" text-anchor="middle" font-size="8.9" font-weight="700" fill="#2563eb">省掉片外镜像滤波器；需校准 DC 失调、偶次失真 IP2 与 IQ 失配</text>
+<rect x="386" y="54" width="318" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="398" y="65" width="3.5" height="13" rx="1.5" fill="#7c3aed"/>
+<text x="407.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 毫米波 N 阵元相控阵：电子移相操控空间波束</text>
+<line x1="416.0" y1="104.0" x2="444.0" y2="104.0" stroke="#7c3aed" stroke-width="1.8"/>
+<line x1="416.0" y1="142.0" x2="444.0" y2="142.0" stroke="#7c3aed" stroke-width="1.8"/>
+<line x1="416.0" y1="180.0" x2="444.0" y2="180.0" stroke="#7c3aed" stroke-width="1.8"/>
+<line x1="416.0" y1="218.0" x2="444.0" y2="218.0" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="406.0" y="108.0" text-anchor="end" font-size="8.8" font-weight="700" fill="#334155">阵元1</text>
+<text x="406.0" y="146.0" text-anchor="end" font-size="8.8" font-weight="700" fill="#334155">阵元2</text>
+<text x="406.0" y="184.0" text-anchor="end" font-size="8.8" font-weight="700" fill="#334155">阵元3</text>
+<text x="406.0" y="222.0" text-anchor="end" font-size="8.8" font-weight="700" fill="#334155">阵元4</text>
+<rect x="444.0" y="92.0" width="74.0" height="24.0" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="481.0" y="108.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#7c3aed">移相 0·Δφ</text>
+<rect x="444.0" y="130.0" width="74.0" height="24.0" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="481.0" y="146.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#7c3aed">移相 1·Δφ</text>
+<rect x="444.0" y="168.0" width="74.0" height="24.0" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="481.0" y="184.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#7c3aed">移相 2·Δφ</text>
+<rect x="444.0" y="206.0" width="74.0" height="24.0" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="481.0" y="222.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#7c3aed">移相 3·Δφ</text>
+<line x1="518.0" y1="104.0" x2="566.0" y2="161.0" stroke="#7c3aed" stroke-width="1.4"/>
+<line x1="518.0" y1="142.0" x2="566.0" y2="161.0" stroke="#7c3aed" stroke-width="1.4"/>
+<line x1="518.0" y1="180.0" x2="566.0" y2="161.0" stroke="#7c3aed" stroke-width="1.4"/>
+<line x1="518.0" y1="218.0" x2="566.0" y2="161.0" stroke="#7c3aed" stroke-width="1.4"/>
+<rect x="566.0" y="139.0" width="54.0" height="44.0" rx="7" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<text x="593.0" y="158.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#15803d">Σ</text>
+<text x="593.0" y="173.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">同相相加</text>
+<line x1="424.0" y1="92.0" x2="396.0" y2="228.0" stroke="#c2410c" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="632.0" y="152.0" text-anchor="start" font-size="9.8" font-weight="700" fill="#15803d">阵列增益</text>
+<text x="632.0" y="170.0" text-anchor="start" font-size="10.2" font-weight="700" fill="#15803d">+10·lg(N) dB</text>
+<text x="632.0" y="190.0" text-anchor="start" font-size="9.6" font-weight="700" fill="#c2410c">发射 EIRP</text>
+<text x="632.0" y="208.0" text-anchor="start" font-size="10.2" font-weight="700" fill="#c2410c">+20·lg(N) dB!</text>
+</svg>

@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "时间数字转换器",
   "title_en": "Time-to-Digital Converter",
-  "reading_minutes": 12,
+  "reading_minutes": 15,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -21,10 +21,26 @@
     "foundations.setup-hold-time"
   ],
   "symbols": [
-    { "symbol": "dt_res", "meaning": "TDC 时间量化分辨率（最小步长）", "unit": "s" },
-    { "symbol": "dt_in", "meaning": "参考与反馈沿之间的时间差", "unit": "s" },
-    { "symbol": "D_out", "meaning": "TDC 数字输出码字", "unit": "LSB" },
-    { "symbol": "L_TDC", "meaning": "TDC 带内单边带等效相噪基底", "unit": "dBc/Hz" }
+    {
+      "symbol": "dt_res",
+      "meaning": "TDC 时间量化分辨率（最小步长）",
+      "unit": "s"
+    },
+    {
+      "symbol": "dt_in",
+      "meaning": "参考与反馈沿之间的时间差",
+      "unit": "s"
+    },
+    {
+      "symbol": "D_out",
+      "meaning": "TDC 数字输出码字",
+      "unit": "LSB"
+    },
+    {
+      "symbol": "L_TDC",
+      "meaning": "TDC 带内单边带等效相噪基底",
+      "unit": "dBc/Hz"
+    }
   ],
   "sections": [
     {
@@ -39,7 +55,11 @@
           "src": "book/figs/fig15-adpll-arch.svg",
           "caption": "图 1 · TDC 在 ADPLL 中的位置：把时间差转化为数字相位误差码字"
         }
-      ]
+      ],
+      "obstacle": {
+        "q": "一颗最快反相器的固有门延迟也有 15 ps，TDC 怎么可能量得出比单颗门还小十倍的 1.5 ps 时间差？",
+        "a": "想想中学物理实验室的**游标卡尺**！主尺每格 $1\\text{ mm}$、副尺每格 $0.9\\text{ mm}$，靠两把尺子每走一格追近 $0.1\\text{ mm}$ 就能读出 $0.1\\text{ mm}$。电路里的 **Vernier（游标）TDC** 让先到的信号走慢链（每级 $15.0\\text{ ps}$），后到的信号走快链（每级 $13.5\\text{ ps}$）去追赶——每过一级追近 $1.5\\text{ ps}$，看到第几级触发器刚好反超，就精确读出了 $1.5\\text{ ps}$ 级时间差！"
+      }
     },
     {
       "kind": "section",
@@ -57,7 +77,22 @@
         "problem": "$f_0 = 2.4\\text{ GHz}, f_{\\text{ref}} = 40\\text{ MHz}, \\Delta t_{\\text{res}} = 20\\text{ ps}$。求带内相噪基底，以及想压到 $-108\\text{ dBc/Hz}$ 需要多细的分辨率（理论估算值）。",
         "solution": "$\\sigma_\\phi^2 = \\frac{(2\\pi\\times 2.4\\times 10^9)^2 (20\\times 10^{-12})^2}{12} \\approx 7.580\\times 10^{-3}\\text{ rad}^2$。代入正确分母 $12 f_{\\text{ref}}$：$$\\mathcal{L}_{\\text{TDC}} = 10\\log_{10}\\left(\\frac{7.580\\times 10^{-3}}{40\\times 10^6}\\right) \\approx \\mathbf{-97.2\\text{ dBc/Hz}}$$想达到 $-108\\text{ dBc/Hz}$ 需再压 10.8 dB，反推 $\\Delta t_{\\text{res}} \\le \\mathbf{5.78\\text{ ps}}$。",
         "remark": "−97.2 dBc/Hz 远不够蜂窝通信与高阶 Wi-Fi 使用。因此高性能 ADPLL 必须采用游标（Vernier）延迟链、时间放大器或噪声整形 TDC，将等效步进推进到皮秒甚至亚皮秒级。"
-      }
+      },
+      "derivation": {
+        "title": "严防 3 dB 错算陷阱：TDC 分辨率 Δt 是怎么折算成带内相噪分母 12·f_ref 的？",
+        "steps": [
+          "时间均匀量化在 $[-\\Delta t/2, +\\Delta t/2]$ 内产生时间方差 $\\sigma_t^2 = \\frac{\\Delta t^2}{12}$。",
+          "乘以输出载波角频率平方 $\\omega_0^2 = (2\\pi f_0)^2$，折算为输出相位误差方差：$\\sigma_\\phi^2 = \\frac{(2\\pi f_0)^2 \\Delta t^2}{12}\\ (\\text{rad}^2)$。",
+          "每参考周期采样一次，总方差均匀铺在双边奈奎斯特带宽 $[-f_{\\text{ref}}/2, +f_{\\text{ref}}/2]$（总宽 $f_{\\text{ref}}$）上，按 IEEE 定义 $\\mathcal{L}(f) \\equiv S_{\\phi,\\text{2s}}(f) = \\frac{\\sigma_\\phi^2}{f_{\\text{ref}}}$，立得 $\\mathcal{L}_{\\text{TDC}} = 10\\log_{10}\\!\\left[\\frac{(2\\pi f_0)^2 \\Delta t^2}{12 f_{\\text{ref}}}\\right]$！"
+        ],
+        "check": "系数量级自检：分母严格是 **$12 f_{\\text{ref}}$**（绝不是误除两次 2 的 $24 f_{\\text{ref}}$！）；$\\Delta t$ 每压小一半，带内 TDC 噪底改善 $6.02\\text{ dB}$。"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig19-tdc-vernier.svg",
+          "caption": "图：单门延迟受限的闪存反相器链 TDC 与借两链延迟差突破门极限的游标（Vernier）TDC。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -117,5 +152,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.background-calibration"]
+  "next_ids": [
+    "pll.background-calibration"
+  ]
 }

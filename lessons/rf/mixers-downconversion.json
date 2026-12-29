@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "混频器、镜像干扰与本振驱动",
   "title_en": "Mixers, Image Problem, and LO Drive",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.differential-pair-gain"
   ],
   "symbols": [
-    { "symbol": "A_c", "meaning": "电压变频增益", "unit": "dB" },
-    { "symbol": "f_IM", "meaning": "镜像频率", "unit": "Hz" },
-    { "symbol": "f_IF", "meaning": "中频频率", "unit": "Hz" }
+    {
+      "symbol": "A_c",
+      "meaning": "电压变频增益",
+      "unit": "dB"
+    },
+    {
+      "symbol": "f_IM",
+      "meaning": "镜像频率",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "f_IF",
+      "meaning": "中频频率",
+      "unit": "Hz"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 按本振节拍正反翻转信号，怎么把“镜像幽灵”也搬进了房间？",
       "body": [
         "混频器的本质是把高频射频信号乘以一个 $\\pm 1$ 方波本振（LO），瞬间搬移到 $|f_{\\text{RF}} - f_{\\text{LO}}|$ 的低频处。但实数乘法天生“分不清正负”——在 $f_{\\text{LO}}$ 另一侧等距离坐着的**镜像干扰（Image）**，也会分毫不差地叠在同一个中频 $f_{\\text{IF}}$ 上！"
-      ]
+      ],
+      "obstacle": {
+        "q": "为什么以前教科书满篇讲有源吉尔伯特（Gilbert）混频器，而今天最新的手机 5G / Wi-Fi 零中频芯片里却清一色换成了没有放大能力的“无源开关混频器”？",
+        "a": "抓住了零中频接收机的命门——**$1/f$ 闪烁噪声与低压线性度**！有源吉尔伯特混频器里几毫安直流偏置电流长年累月流过本振开关管，开关翻转把剧烈的低频 $1/f$ 闪烁噪声直接砸在 $0\\text{ Hz}$ 基带信号头上；而**无源电流驱动混频器**的四只 MOS 开关管里**直流电流严格等于零**，几乎不生 $1/f$ 噪声，后面紧接虚地跨阻放大器（TIA）不摆电压纯走电流，线性度 IIP3 还高出一大截！"
+      }
     },
     {
       "kind": "section",
@@ -38,7 +54,22 @@
         "problem": "理想方波 LO 驱动下，有源 Gilbert 单元 $g_m = 10.0\\text{ mS}$、负载 $R_L = 500\\ \\Omega$。求其电压变频增益（dB）；若 $f_{\\text{RF}} = 2.45\\text{ GHz}$ 且低边 $f_{\\text{LO}} = 2.40\\text{ GHz}$，求 $f_{\\text{IF}}$ 与 $f_{\\text{IM}}$。",
         "solution": "$A_c = \\frac{2}{\\pi} \\times 0.010 \\times 500 \\approx 3.18$，折合 $\\mathbf{+10.06\\text{ dB}}$（比理想无源混频器 $-3.92\\text{ dB}$ 高约 $14\\text{ dB}$）。中频 $f_{\\text{IF}} = 50\\text{ MHz}$，镜像频点 $f_{\\text{IM}} = 2.40 - 0.05 = \\mathbf{2.35\\text{ GHz}}$。",
         "remark": "陡峭的方波 LO 沿可以尽量缩短差分开关“同时导通”的交叠窗口，显著压低开关噪声注入和 $1/f$ 噪声搬移！"
-      }
+      },
+      "derivation": {
+        "title": "为什么用理想方波本振做开关切换混频，基波转换系数会出现 2/π（-3.92 dB）？",
+        "steps": [
+          "大幅度本振驱动双平衡差分开关交替翻转正负极性，等效于在时域给射频信号乘以幅值为 $\\pm 1$ 的周期对称方波 $s_{\\text{LO}}(t)$。",
+          "将 $\\pm 1$ 方波展开为傅里叶级数：$s_{\\text{LO}}(t) = \\frac{4}{\\pi}\\left(\\cos\\omega_{\\text{LO}}t - \\frac{1}{3}\\cos 3\\omega_{\\text{LO}}t + \\frac{1}{5}\\cos 5\\omega_{\\text{LO}}t - \\cdots\\right)$。",
+          "与输入 $\\cos\\omega_{\\text{RF}}t$ 相乘并经基带低通滤除高频项后，差频基波幅度恰为 $\\frac{1}{2}\\times\\frac{4}{\\pi} = \\mathbf{\\frac{2}{\\pi} \\approx 0.6366}$（电压/电流折耗 $20\\lg(2/\\pi) = -3.92\\text{ dB}$）！"
+        ],
+        "check": "奇次谐波警示自检：看见方波级数里的 $-\\frac{1}{3}\\cos 3\\omega_{\\text{LO}}t$ 和 $+\\frac{1}{5}\\cos 5\\omega_{\\text{LO}}t$ 了吗？带外 $3f_{\\text{LO}}$、$5f_{\\text{LO}}$ 处的干扰也会被本振三次、五次谐波顺手混进基带（谐波混频），需靠前端选频或多相谐波抑制混频器拦截！"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v4_5-gilbert-reciprocal.svg",
+          "caption": "图：本振方波乘法混频频谱搬移机制与强邻道阻塞卷积本振裙边的倒易混频灾难。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -98,5 +129,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["rf.lo-phase-noise-mixing", "rf.transceiver-architectures"]
+  "next_ids": [
+    "rf.lo-phase-noise-mixing",
+    "rf.transceiver-architectures"
+  ]
 }

@@ -187,16 +187,25 @@ let lessonQuizCount = 0;
 let microQuizCount = 0;
 let animMounts = 0;
 let figRefs = 0;
+let obstacleCount = 0;
+let derivationCount = 0;
+let anchoredLessons = 0;
 
 Object.entries(fullLessons).forEach(([id, lesson]) => {
   scanStrings(lesson, id);
   assert(Array.isArray(lesson.quiz) && lesson.quiz.length === 4, `${id}: expected 4 quiz items`);
   assert(lesson.pass_score >= 1 && lesson.pass_score <= lesson.quiz.length, `${id}: invalid pass_score`);
+  assert(lesson.book_anchor && lesson.book_anchor.page >= 1, `${id}: missing PDF book_anchor`);
+  anchoredLessons++;
   lesson.quiz.forEach((q, i) => { validateQuizItem(q, `${id}.quiz[${i}]`); lessonQuizCount++; });
+  let lessonFigs = 0;
   (lesson.sections || []).forEach(sec => {
+    if (sec.obstacle || (sec.obstacles && sec.obstacles.length)) obstacleCount++;
+    if (sec.derivation && Array.isArray(sec.derivation.steps) && sec.derivation.steps.length >= 2) derivationCount++;
     if (sec.figures) {
       sec.figures.forEach(fig => {
         figRefs++;
+        lessonFigs++;
         assert(fs.existsSync(path.join(ROOT, fig.src)), `${id}: missing figure ${fig.src}`);
       });
     }
@@ -205,7 +214,11 @@ Object.entries(fullLessons).forEach(([id, lesson]) => {
       assert(animIds.has(sec.anim_slot.id), `${id}: unknown anim_slot ${sec.anim_slot.id}`);
     }
   });
+  assert(lessonFigs >= 1, `${id}: lesson has 0 SVG figures!`);
 });
+assert.strictEqual(anchoredLessons, 72, `expected 72 PDF-anchored lessons, got ${anchoredLessons}`);
+assert(obstacleCount >= 72, `expected >=72 obstacle cards across lessons, got ${obstacleCount}`);
+assert(derivationCount >= 72, `expected >=72 slow-motion derivations across lessons, got ${derivationCount}`);
 
 Object.entries(zhMicro).forEach(([id, item]) => {
   scanStrings(item, id);

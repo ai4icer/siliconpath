@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "参考杂散与非理想效应",
   "title_en": "Reference Spurs and Non-Idealities",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -20,10 +20,26 @@
     "foundations.supply-noise-coupling"
   ],
   "symbols": [
-    { "symbol": "f_ref", "meaning": "参考频率（杂散出现于 f_out ± k·f_ref）", "unit": "Hz" },
-    { "symbol": "delta_I", "meaning": "电荷泵 UP/DN 电流失配", "unit": "A" },
-    { "symbol": "t_on", "meaning": "PFD 反盲区共开脉宽", "unit": "s" },
-    { "symbol": "K_VCO", "meaning": "VCO 调谐增益", "unit": "rad/(s·V)" }
+    {
+      "symbol": "f_ref",
+      "meaning": "参考频率（杂散出现于 f_out ± k·f_ref）",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "delta_I",
+      "meaning": "电荷泵 UP/DN 电流失配",
+      "unit": "A"
+    },
+    {
+      "symbol": "t_on",
+      "meaning": "PFD 反盲区共开脉宽",
+      "unit": "s"
+    },
+    {
+      "symbol": "K_VCO",
+      "meaning": "VCO 调谐增益",
+      "unit": "rad/(s·V)"
+    }
   ],
   "sections": [
     {
@@ -31,7 +47,11 @@
       "heading": "1. 锁相环明明锁住了，为什么频谱两侧还长着尖刺？",
       "body": [
         "在理想的连续时间相位模型里，锁定后控制电压是一条绝对平坦的直线，输出频谱干净无比。但真实芯片每过一个参考周期 $T_{\\text{ref}}$ 都要做一次鉴相比较——只要存在一丁点周期性扰动，$V_{\\text{ctrl}}$ 就会按 $f_{\\text{ref}}$ 上下抖动，经 VCO 调频在载波两侧 $f_{\\text{out}} \\pm k f_{\\text{ref}}$ 处长出对称尖刺，这就是**参考杂散（Reference Spurs）**。"
-      ]
+      ],
+      "obstacle": {
+        "q": "相位噪声和参考杂散都在载波旁边，为什么工程师把它们分开叫、而且用完全不同的单位（dBc/Hz vs dBc）？",
+        "a": "**相位噪声是随机连续谱**（像风声，必须按每 $1\\text{ Hz}$ 带宽切密度算 $\\text{dBc/Hz}$）；而**参考杂散是严格每隔 $T_{\\text{ref}}$ 重复一次的确定性周期纹波**调制出来的单根离散尖针（像哨音，能量集中在一根谱线上，无论频谱仪分辨率带宽怎么改高度都不变，所以直接报相对载波落差 $\\text{dBc}$）！"
+      }
     },
     {
       "kind": "section",
@@ -45,6 +65,10 @@
         {
           "src": "book/figs/fig7-ripple.svg",
           "caption": "图 1 · 周期性电荷泵电流脉冲在滤波阻抗上产生纹波，加 C2 后显著平滑"
+        },
+        {
+          "src": "book/figs/fig17-cp-nonideal.svg",
+          "caption": "图：电荷泵失配与泄漏导致的控制电压周期性纹波及 ±f_ref 离散参考杂散边带。"
         }
       ],
       "worked_example": {
@@ -52,6 +76,15 @@
         "problem": "1.2 V 供电下 $V_{\\text{ctrl}}$ 有效线性摆幅 0.8 V，需覆盖 ±120 MHz 漂移。若把 $K_{\\text{VCO}}$ 从最小必需值贸然增大至 $2\\pi\\times 800\\text{ MHz/V}$，当 $V_{\\text{ctrl}}$ 上耦合 $V_m = 0.5\\ \\mu\\text{V}, f_m = 1\\text{ MHz}$ 正弦纹波时，杂散恶化多少 dB？",
         "solution": "最小必需增益 $K_{\\text{VCO,min}} = 2\\pi\\times \\frac{240\\text{ MHz}}{0.8\\text{ V}} = 2\\pi\\times 300\\text{ MHz/V}$。代入窄带调频式（$\\beta \\le 4\\times 10^{-4} \\ll 1$）：$2\\pi\\times 300\\text{ MHz/V}$ 下为 **−82.5 dBc**；$2\\pi\\times 800\\text{ MHz/V}$ 下升至 **−74.0 dBc**，恶化 **$20\\log_{10}(800/300) \\approx 8.5\\text{ dB}$**。",
         "remark": "切记：在 $V_m = 0.5\\text{ mV}$ 时边带已高达 −22.5 dBc 且不再满足窄带近似，实际做杂散预算时务必先核对 $\\beta \\ll 1$！"
+      },
+      "derivation": {
+        "title": "控制线上的微小周期波纹 V_m 是怎么变成 ±f_ref 杂散公式的？",
+        "steps": [
+          "设控制电压叠加了幅度为 $V_m$、角频率为 $\\omega_{\\text{ref}}$ 的微弱余弦纹波：$V_{\\text{ctrl}}(t) = V_0 + V_m \\cos(\\omega_{\\text{ref}} t)$。",
+          "VCO 对控制电压做频率积分得瞬时相位摆动：$\\Delta\\phi(t) = \\int K_{\\text{VCO}} V_m \\cos(\\omega_{\\text{ref}} t)\\,\\mathrm{d}t = \\frac{K_{\\text{VCO}} V_m}{\\omega_{\\text{ref}}}\\sin(\\omega_{\\text{ref}} t)$（峰值调频指数 $\\beta_m = \\frac{K_{\\text{VCO}}V_m}{\\omega_{\\text{ref}}}$）。",
+          "窄带调频（$\\beta_m \\ll 1$）在载波两侧 $\\pm f_{\\text{ref}}$ 各生出一根幅度为 $\\beta_m / 2$ 的边带，相对载波功率即为 $\\text{Spur} = 20\\log_{10}\\!\\left(\\frac{K_{\\text{VCO}} V_m}{2\\omega_{\\text{ref}}}\\right)\\text{ dBc}$！"
+        ],
+        "check": "降杂散四杠杆自检：减小模拟增益 $K_{\\text{VCO}}$、提高参考频率 $\\omega_{\\text{ref}}$、校准电荷泵匹配电流、增大三阶纹波滤波极点衰减压小 $V_m$。"
       }
     },
     {
@@ -116,5 +149,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.fractional-n-sigma-delta", "pll.modeling-verification"]
+  "next_ids": [
+    "pll.fractional-n-sigma-delta",
+    "pll.modeling-verification"
+  ]
 }

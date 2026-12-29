@@ -4,7 +4,7 @@
   "stage": 1,
   "title_zh": "阻抗匹配、S 参数与史密斯圆图",
   "title_en": "Impedance Matching, S-Parameters, and the Smith Chart",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.lc-tank-resonance-q"
   ],
   "symbols": [
-    { "symbol": "Gamma", "meaning": "电压反射系数", "unit": "无量纲" },
-    { "symbol": "S_11", "meaning": "输入回波损耗 / 反射", "unit": "dB" },
-    { "symbol": "Q_m", "meaning": "匹配网络品质因数", "unit": "无量纲" }
+    {
+      "symbol": "Gamma",
+      "meaning": "电压反射系数",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "S_11",
+      "meaning": "输入回波损耗 / 反射",
+      "unit": "dB"
+    },
+    {
+      "symbol": "Q_m",
+      "meaning": "匹配网络品质因数",
+      "unit": "无量纲"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 对着峡谷石壁喊话会弹回回声：高频端口为什么要匹配？",
       "body": [
         "信号频率一上 GHz，走线波长缩小到厘米级。如果天线或传输线与放大器输入阻抗不匹配，一部分入射电磁波会直接**反射回去**，就像喊声撞上岩壁。用无源电感电容搭出的匹配网络就像“声学号角”，在几乎不发热的前提下把高阻和低阻平滑对接。"
-      ]
+      ],
+      "obstacle": {
+        "q": "电感阻抗是 $+j\\omega L$、电容阻抗是 $-j/(\\omega C)$，两个都是纯虚数，为什么一串一并搭成 L 型网络就能把 500 Ω 的实电阻变小成 50 Ω？",
+        "a": "奥秘在于**并联变串联时的分母平方缩放**！给 $500\\ \\Omega$ 大电阻**并联**一只电容后，一部分电流从电容走了近道；从端口求总阻抗倒数化成等效串联形式时，等效串联实部会被狠狠除以 $(1 + Q^2)$ 缩水成 $500/(1+Q^2) = 50\\ \\Omega$（取 $Q=3$）！最后只需在前面**串联**一只电感把顺带生出来的容性负虚部一笔勾销，门口就只剩纯纯粹粹、零热耗的 $50\\ \\Omega$ 实电阻了！"
+      }
     },
     {
       "kind": "section",
@@ -37,7 +53,22 @@
         "problem": "在 $f_0 = 2.4\\text{ GHz}$（$\\omega_0 = 1.508\\times 10^{10}\\text{ rad/s}$）用理想无损低通 L 型网络将 $R_L = 250\\ \\Omega$ 匹配到 $R_S = 50\\ \\Omega$。求 $Q_m$、串联电感 $L$ 与并联电容 $C$。",
         "solution": "$Q_m = \\sqrt{250/50 - 1} = \\mathbf{2.0}$；靠近 $50\\ \\Omega$ 侧串联感抗 $X_s = 2.0\\times 50 = 100\\ \\Omega \\implies L = 100/\\omega_0 = \\mathbf{6.63\\text{ nH}}$；并联在 $250\\ \\Omega$ 侧容抗 $X_p = 250/2.0 = 125\\ \\Omega \\implies C = 1/(\\omega_0 \\times 125) = \\mathbf{530.5\\text{ fF}}$。",
         "remark": "变阻比越大，$Q_m$ 越高，匹配带宽越窄（约 $1/Q_m$），且电感有限品质因数带来的插入损耗会急剧恶化！"
-      }
+      },
+      "derivation": {
+        "title": "三行公式定出任意高阻 R_P 到低阻 R_S 的 L 型匹配电感与电容",
+        "steps": [
+          "第一步算所需变换品质因数：$1 + Q^2 = \\frac{R_P}{R_S} \\implies Q = \\sqrt{\\frac{R_P}{R_S} - 1}$（注意：**并联元件永远接在阻值更大的 $R_P$ 那一侧，串联元件接在阻值更小的 $R_S$ 那一侧**！）。",
+          "第二步由高阻并联侧 $Q = \\omega_0 R_P C_m$ 解出并联电容：$C_m = \\frac{Q}{\\omega_0 R_P}$（若改为先并电感串电容高通型，则 $L_p = R_P / (\\omega_0 Q)$）。",
+          "第三步由低阻串联侧虚部对消 $\\omega_0 L_m = Q R_S$ 解出串联电感：$L_m = \\frac{Q R_S}{\\omega_0}$！"
+        ],
+        "check": "回波损耗门线自检：反射系数 $\\Gamma = \\frac{Z_{\\text{in}} - Z_0}{Z_{\\text{in}} + Z_0}$，工程标准匹配要求 $S_{11} = 20\\log_{10}|\\Gamma| \\le -10\\text{ dB}$（对应 $|\\Gamma|\\le 0.316$，超过 $90\\%$ 入射能量无反射进芯片）。"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v4_1-lmatch-smith.svg",
+          "caption": "图：L 型无损 LC 串并阻抗缩放网络与史密斯圆图（Smith Chart）两步走回 50 Ω 无反射圆心。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -86,11 +117,20 @@
       "id": "q4",
       "type": "mcq",
       "prompt": "无源端口测得 $|S_{11}| = -10\\text{ dB}$（假设无内部电阻损耗），实际有多少比例的入射功率成功进入端口？",
-      "options": ["10%", "50%", "90%（反射仅 10%，约 −0.46 dB）", "0%"],
+      "options": [
+        "10%",
+        "50%",
+        "90%（反射仅 10%，约 −0.46 dB）",
+        "0%"
+      ],
       "answer": 2,
       "explanation": "反射功率比为 $|\\Gamma|^2 = 10^{-10/10} = 0.1$，其余 $90\\%$ 能量进入端口。"
     }
   ],
   "pass_score": 3,
-  "next_ids": ["rf.noise-figure-friis", "rf.linearity-hd-iip3", "rf.passive-rlc-onchip"]
+  "next_ids": [
+    "rf.noise-figure-friis",
+    "rf.linearity-hd-iip3",
+    "rf.passive-rlc-onchip"
+  ]
 }

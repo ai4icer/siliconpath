@@ -4,7 +4,7 @@
   "stage": 0,
   "title_zh": "PLL 全景与时钟分类",
   "title_en": "PLL Landscape and Clocking Taxonomy",
-  "reading_minutes": 8,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -12,11 +12,25 @@
     "pdf": "book/siliconpath-pll-book.pdf",
     "page": 3
   },
-  "micro_ids": ["foundations.phase-frequency-integral"],
+  "micro_ids": [
+    "foundations.phase-frequency-integral"
+  ],
   "symbols": [
-    { "symbol": "f_ref", "meaning": "参考时钟频率", "unit": "Hz" },
-    { "symbol": "f_out", "meaning": "输出时钟或本振频率", "unit": "Hz" },
-    { "symbol": "N", "meaning": "等效频率倍增/分频比", "unit": "无量纲" }
+    {
+      "symbol": "f_ref",
+      "meaning": "参考时钟频率",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "f_out",
+      "meaning": "输出时钟或本振频率",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "N",
+      "meaning": "等效频率倍增/分频比",
+      "unit": "无量纲"
+    }
   ],
   "sections": [
     {
@@ -29,6 +43,10 @@
       "callout": {
         "title": "三条主线贯通全卷（18 节）",
         "text": "① **经典模拟主线**：整数 CP-PLL → 稳定性 → 参考杂散 → 小数分频 ΣΔ；② **先进数字主线**：ADPLL → TDC → DCO → DLF；③ **高性能前沿主线**：后台校准 → 注入锁定 → 亚采样 / 砰砰 / 毫米波综合。"
+      },
+      "obstacle": {
+        "q": "石英晶振明明又准又干净，为什么不直接买一颗 2.4 GHz 或 10 GHz 的高频石英晶振焊在主板上，省掉整颗复杂的锁相环？",
+        "a": "卡在机械物理厚度极限！基频石英晶片的谐振频率反比于晶片厚度（$f \\approx 1.66\\text{ MHz}\\cdot\\text{mm} / d$）：$40\\text{ MHz}$ 晶片厚约 $41\\ \\mu\\text{m}$ 坚固可靠；若硬切到 $2.4\\text{ GHz}$，石英片薄到只剩 **$0.7\\ \\mu\\text{m}$（不到细菌直径）**，一碰即碎根本造不出来！全人类的高频精准时钟都必须靠 PLL 拿几十 MHz 晶振当锚去倍频驯服片上 GHz 振荡器。"
       }
     },
     {
@@ -50,6 +68,15 @@
         "problem": "若晶振基准 $f_{\\text{ref}} = 40\\text{ MHz}$，分别需要合成 2.4 GHz Wi-Fi 本振与 28 GHz 5G 毫米波本振，等效倍频比 $N$ 与带内参考噪声放大倍数 $20\\log_{10}N$ 各是多少？",
         "solution": "2.4 GHz：$N = 60$，抬升 $20\\log_{10}(60) \\approx 35.6\\text{ dB}$；28 GHz：$N = 700$，抬升 $20\\log_{10}(700) \\approx 56.9\\text{ dB}$。",
         "remark": "倍率越高，带内噪声惩罚越狠——这就是为什么 28 GHz 毫米波系统往往采用级联倍频、注入锁定或亚采样架构来绕开巨额 $N^2$ 放大。"
+      },
+      "derivation": {
+        "title": "倍频 N 倍为什么逃不掉 20·lg(N) dB 的带内相位噪声铁税？",
+        "steps": [
+          "当锁相环把参考频率 $f_{\\text{ref}}$ 严格倍频 $N$ 倍到 $f_{\\text{out}} = N f_{\\text{ref}}$ 时，假设参考边沿在时间上随机抖晃了 $\\Delta t$（例如 $1\\text{ ps}$），带内低频处输出边沿也忠实跟着晃同样的绝对时间 $\\Delta t$。",
+          "但输出周期 $T_{\\text{out}} = T_{\\text{ref}} / N$ 缩窄了整整 $N$ 倍！同样 $1\\text{ ps}$ 时间晃动占周期的**相位角误差** $\\Delta\\phi_{\\text{out}} = 2\\pi \\Delta t / T_{\\text{out}} = N \\cdot \\Delta\\phi_{\\text{ref}}$ 被硬生生放大了 $N$ 倍！",
+          "功率谱密度正比于相位方差 $\\Delta\\phi^2$，因此带内相位噪声功率严格放大 $N^2$ 倍，取对数即 $+10\\log_{10}(N^2) = +20\\log_{10}(N)\\text{ dB}$（如 $N=60$ 必涨 $+35.6\\text{ dB}$）。"
+        ],
+        "check": "极限自检：当 $N=1$（零倍频锁相缓冲清洁器）时，$20\\log_{10}(1) = 0\\text{ dB}$，带内参考相噪 $1:1$ 原样传递不放大。"
       }
     },
     {
@@ -114,5 +141,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.what-is-a-pll"]
+  "next_ids": [
+    "pll.what-is-a-pll"
+  ]
 }

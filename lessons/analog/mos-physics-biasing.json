@@ -4,7 +4,7 @@
   "stage": 1,
   "title_zh": "MOS 器件物理与工作区直觉",
   "title_en": "MOS Device Physics and Operating Regions",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
     "volume": "卷一 模拟基础（M3 草稿）",
@@ -18,10 +18,26 @@
     "foundations.small-signal-linearization"
   ],
   "symbols": [
-    { "symbol": "V_ov", "meaning": "过驱动电压 V_GS - V_th", "unit": "V" },
-    { "symbol": "g_m", "meaning": "栅极小信号跨导", "unit": "S" },
-    { "symbol": "r_o", "meaning": "小信号输出电阻", "unit": "Ohm" },
-    { "symbol": "I_D", "meaning": "漏极直流偏置电流", "unit": "A" }
+    {
+      "symbol": "V_ov",
+      "meaning": "过驱动电压 V_GS - V_th",
+      "unit": "V"
+    },
+    {
+      "symbol": "g_m",
+      "meaning": "栅极小信号跨导",
+      "unit": "S"
+    },
+    {
+      "symbol": "r_o",
+      "meaning": "小信号输出电阻",
+      "unit": "Ohm"
+    },
+    {
+      "symbol": "I_D",
+      "meaning": "漏极直流偏置电流",
+      "unit": "A"
+    }
   ],
   "sections": [
     {
@@ -38,7 +54,11 @@
           "src": "book/figs/fig_v1_1-mos-iv.svg",
           "caption": "图 1 · NMOS 输出特性曲线（教学长沟道模型）：抛物线 V_DS = V_ov 分隔线性区与饱和区"
         }
-      ]
+      ],
+      "obstacle": {
+        "q": "小信号等效电路里，为什么明明挂着 1.2 V 的直流电源 $V_{\\text{DD}}$，画小信号图时却直接把 $V_{\\text{DD}}$ 画成“接地”？",
+        "a": "小信号图只关心**相对于静态偏置点的微小变化量 $\\Delta v$**！理想直流电源无论电流怎么变，它的电压恒定死锁在 $1.200\\text{ V}$，变化量 $\\Delta V_{\\text{DD}} \\equiv 0\\text{ V}$。在小信号眼里，“电压变化恒为零的点”就叫做**交流地（AC Ground）**！"
+      }
     },
     {
       "kind": "section",
@@ -52,6 +72,15 @@
         "problem": "教学工艺（$\\mu_n C_{\\text{ox}} = 200\\ \\mu\\text{A/V}^2, V_{\\text{th}} = 0.40\\text{ V}, \\lambda = 0.10\\ \\text{V}^{-1}$，$L = 0.25\\ \\mu\\text{m}$）下，偏置 $I_D = 200\\ \\mu\\text{A}, V_{\\text{ov}} = 0.20\\text{ V}$。求 $W/L, g_m, r_o$ 与 $g_m r_o$。",
         "solution": "$W/L = 2 I_D / (\\mu_n C_{\\text{ox}} V_{\\text{ov}}^2) = 400 / (200 \\times 0.04) = \\mathbf{50}$（$W = 12.5\\ \\mu\\text{m}$）；$g_m = 2\\times 200/0.20 = \\mathbf{2.00\\text{ mS}}$；$r_o = 1/(0.10 \\times 200\\ \\mu\\text{A}) = \\mathbf{50.0\\text{ k}\\Omega}$；$g_m r_o = \\mathbf{100}$（$40.0\\text{ dB}$）。",
         "remark": "若保持 $W/L$ 不变把 $I_D$ 翻倍，$g_m$ 只涨 $\\sqrt{2}$ 倍而 $r_o$ 缩水一半，单管本征增益反而下降到 $70.7$！"
+      },
+      "derivation": {
+        "title": "从平方律电流公式一步步求导推出跨导 gm 的三种等价写法",
+        "steps": [
+          "写出饱和区直流方程：$I_D = \\frac{1}{2}\\mu_n C_{\\text{ox}}\\frac{W}{L}(V_{\\text{GS}} - V_{\\text{th}})^2 = \\frac{1}{2}\\beta V_{\\text{ov}}^2$。",
+          "对 $V_{\\text{GS}}$ 求一阶偏导得写法一：$g_m \\equiv \\frac{\\partial I_D}{\\partial V_{\\text{GS}}} = \\mu_n C_{\\text{ox}}\\frac{W}{L} V_{\\text{ov}}$（固定过驱动调尺寸时最好用）。",
+          "把 $V_{\\text{ov}}$ 或 $\\beta$ 代换进 $I_D$，立即得到写法二 $g_m = \\frac{2I_D}{V_{\\text{ov}}}$（算跨导效率 $g_m/I_D$ 最快）与写法三 $g_m = \\sqrt{2\\mu_n C_{\\text{ox}}\\frac{W}{L}I_D}$（固定电流改宽长比时看趋势最准）。"
+        ],
+        "check": "量纲自检：电流 $\\text{A}$ 除以电压 $\\text{V}$ 等于电导单位西门子 $\\text{S}$（毫安除以伏特即 $\\text{mS}$，倒数 $1/g_m$ 就是欧姆量级阻抗，如 $2\\text{ mS} \\leftrightarrow 500\\ \\Omega$）。"
       }
     },
     {
@@ -112,5 +141,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["analog.single-stage-amplifiers", "analog.current-mirrors"]
+  "next_ids": [
+    "analog.single-stage-amplifiers",
+    "analog.current-mirrors"
+  ]
 }

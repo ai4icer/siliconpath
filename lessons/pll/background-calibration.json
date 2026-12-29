@@ -4,7 +4,7 @@
   "stage": 100,
   "title_zh": "后台校准",
   "title_en": "Background Calibration",
-  "reading_minutes": 12,
+  "reading_minutes": 15,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -21,9 +21,21 @@
     "foundations.stochastic-averaging-spur"
   ],
   "symbols": [
-    { "symbol": "K_VCO", "meaning": "局域压控振荡器增益", "unit": "rad/(s·V)" },
-    { "symbol": "C_SCA", "meaning": "开关电容阵列总电容", "unit": "F" },
-    { "symbol": "T_win", "meaning": "AFC 频率测量计数窗口", "unit": "s" }
+    {
+      "symbol": "K_VCO",
+      "meaning": "局域压控振荡器增益",
+      "unit": "rad/(s·V)"
+    },
+    {
+      "symbol": "C_SCA",
+      "meaning": "开关电容阵列总电容",
+      "unit": "F"
+    },
+    {
+      "symbol": "T_win",
+      "meaning": "AFC 频率测量计数窗口",
+      "unit": "s"
+    }
   ],
   "sections": [
     {
@@ -32,7 +44,11 @@
       "body": [
         "一颗 5 GHz 射频 LC-VCO 为了覆盖工艺偏差与 $-40^\\circ\\text{C} \\sim 125^\\circ\\text{C}$ 温漂，至少需要覆盖 4.0–6.0 GHz（±20%）。如果只靠一颗大变容管在 0.8 V 摆幅内硬调，所需增益高达 $K_{\\text{VCO}} = 2\\pi\\times 2.5\\text{ GHz/V}$！",
         "后果极其惨烈：控制线上哪怕只有 $10\\text{ nV}/\\sqrt{\\text{Hz}}$ 的白噪声（约等于 300 K 下 6 kΩ 电阻热噪声），在 1 MHz 频偏处就会激起 **−95.1 dBc/Hz** 的恶劣相噪；若把局域 $K_{\\text{VCO}}$ 降到 $2\\pi\\times 100\\text{ MHz/V}$，则骤降至 **−123.0 dBc/Hz**（直接改善 **28 dB**！）。"
-      ]
+      ],
+      "obstacle": {
+        "q": "既然 64 个开关电容子频带在室温测试时刚好首尾无缝接力覆盖 4~6 GHz，为什么手机打游戏发热升温后锁相环突然失锁死机了？",
+        "a": "因为选带校准（AFC）只在开机或切信道那一瞬间跑了一次，随后就把粗调电容开关焊死不动了！芯片升温 $70^\\circ\\text{C}$ 后，整簇 64 条频带曲线一起往低频漂移几十兆赫兹；如果当初相邻子频带没留足 **$30\\%\\sim 50\\%$ 重叠安全垫**，细调小变容管追到 $V_{\\text{DD}}$ 顶头也够不着目标频率，当场撞轨失锁！"
+      }
     },
     {
       "kind": "section",
@@ -52,6 +68,15 @@
         "problem": "同一组变容管与固定电感下，假定 $\\mathrm{d}C_{\\text{var}}/\\mathrm{d}V_{\\text{ctrl}}$ 近似不变，从 4 GHz 切到 6 GHz 时 $K_{\\text{VCO}}$ 理论增大几倍？",
         "solution": "$$\\frac{K_{\\text{VCO}}(6\\text{ GHz})}{K_{\\text{VCO}}(4\\text{ GHz})} = \\left(\\frac{6}{4}\\right)^3 = 1.5^3 = \\mathbf{3.375\\text{ 倍}}$$",
         "remark": "若不做 $K_{\\text{VCO}}$ 与 $I_{\\text{CP}}$ 的联动校准，高端信道的环路带宽会直接膨大三倍多，轻易侵蚀相位裕度甚至失稳。"
+      },
+      "derivation": {
+        "title": "为什么切成多段子频带把局域 K_VCO 压小 10 倍，控制线热噪引起的相噪能暴降 20 dB？",
+        "steps": [
+          "环路滤波器电阻或电源在控制线上留下噪声电压谱密度 $S_{v,\\text{ctrl}}(\\Delta f)$（单位 $\\text{V}^2/\\text{Hz}$）。",
+          "经 VCO 调频并按相位积分（除以 $\\Delta\\omega = 2\\pi\\Delta f$），折算为单边带相位噪声：$\\mathcal{L}_{\\text{ctrl}}(\\Delta f) = \\frac{1}{2}\\left(\\frac{K_{\\text{VCO}}}{2\\pi\\Delta f}\\right)^2 S_{v,\\text{ctrl}}(\\Delta f)$。",
+          "$K_{\\text{VCO}}$ 在平方括号分子里！靠多比特开关电容粗调担走 $95\\%$ 调谐跨度、把连续细调 $K_{\\text{VCO}}$ 压小 $10$ 倍，控制线热噪转化成的相噪直接下降 $10^2 = 100$ 倍（$-20\\text{ dB}$）！"
+        ],
+        "check": "全频段带宽自检：固定变容管下 $K_{\\text{VCO}} \\propto \\omega_0^3$ 高低频段相差数倍，常同步按频段反向缩放电荷泵电流 $I_{\\text{CP}}$ 保持 $I_{\\text{CP}}K_{\\text{VCO}}/N$ 恒定。"
       }
     },
     {
@@ -112,5 +137,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.frontier-clocking"]
+  "next_ids": [
+    "pll.frontier-clocking"
+  ]
 }

@@ -4,16 +4,28 @@
   "stage": 100,
   "title_zh": "毫米波相控阵、Doherty 与数字辅助射频前沿",
   "title_en": "Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
     "foundations.pvt-variation"
   ],
   "symbols": [
-    { "symbol": "N_elem", "meaning": "相控阵天线单元数", "unit": "无量纲" },
-    { "symbol": "EIRP", "meaning": "等效全向辐射功率", "unit": "dBm" },
-    { "symbol": "G_array", "meaning": "接收阵列信噪比增益", "unit": "dB" }
+    {
+      "symbol": "N_elem",
+      "meaning": "相控阵天线单元数",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "EIRP",
+      "meaning": "等效全向辐射功率",
+      "unit": "dBm"
+    },
+    {
+      "symbol": "G_array",
+      "meaning": "接收阵列信噪比增益",
+      "unit": "dB"
+    }
   ],
   "sections": [
     {
@@ -21,7 +33,11 @@
       "heading": "1. 一颗 CMOS 功放喊不远，那就让 16 颗整齐排好“齐声合唱”！",
       "body": [
         "到了 $28\\text{ GHz}$、$60\\text{ GHz}$ 毫米波频段，自由空间损耗暴涨，单颗低压晶体管又挤不出几瓦功率。**相控阵（Phased Array）**的破局思路既优雅又暴力：让 $N$ 颗小天线单元排成阵列，给每一路微调相移，把能量像手电筒光束一样**空间相干聚拢**打向目标！"
-      ]
+      ],
+      "obstacle": {
+        "q": "同样是把 N=16 路毫米波通道合成相控阵，为什么接收端信噪比只赚了 10·lg(16) = +12 dB，而发射端主波束辐射威力（EIRP）却暴赚了 20·lg(16) = +24 dB？",
+        "a": "细算两边的乘法因子就恍然大悟！**接收端**总入射波能量是固定的：$16$ 路有用信号同相相加让信号功率涨 $16^2 = 256$ 倍，但 $16$ 颗 LNA 各自不相关的热噪声功率也非相干加起来涨了 $16$ 倍，一除净赚 $256/16 = 16$ 倍（$+12\\text{ dB}$）；而**发射端**是 $16$ 颗 PA **同时往外掏了 $16$ 份电功率**（总发射功率先 $\\times 16$，即 $+12\\text{ dB}$），紧接着 $16$ 颗天线又把原本散向四面八方的能量聚拢成窄 $1/16$ 的激光式定向波束（空间聚焦方向性增益再 $\\times 16$，再 $+12\\text{ dB}$）——两项相乘在目标方向足足暴涨 $16^2 = 256$ 倍（**$+24\\text{ dB}$**）！"
+      }
     },
     {
       "kind": "section",
@@ -37,7 +53,22 @@
         "problem": "一个 $16$ 单元理想相控阵，每路单元 PA 输出 $P_{\\text{elem}} = +12.0\\text{ dBm}$（约 $16\\text{ mW}$），单个贴片天线增益 $G_{\\text{ant}} = +5.0\\text{ dBi}$。求发射峰值 EIRP 与接收理想阵列 SNR 增益（无损模型估算）。",
         "solution": "发射相干合成：$20\\log_{10}(16) = +24.08\\text{ dB} \\implies \\text{EIRP} = 12.0 + 5.0 + 24.08 = \\mathbf{+41.1\\text{ dBm}}$（等效超过 $12\\text{ W}$ 全向辐射！）；接收理想 SNR 增益：$10\\log_{10}(16) = \\mathbf{+12.0\\text{ dB}}$。",
         "remark": "随着带宽拉宽到数 GHz，单纯移相器会导致边缘频点波束偏斜（Beam Squint），前沿宽带阵列正转向**真延时（True-Time-Delay, TTD）**与混合数字波束赋形。"
-      }
+      },
+      "derivation": {
+        "title": "相控阵想要把电磁波束精准指向偏角 θ，相邻阵元移相器该拧多少度？",
+        "steps": [
+          "设相邻天线阵元间距为半波长 $d = \\lambda / 2$（防止高角度出现虚假栅瓣 Grating Lobes）。",
+          "对与法线成夹角 $\\theta$ 方向传播的远场平面波，相邻两颗天线到波前的几何路程差为 $\\Delta L = d\\sin\\theta$。",
+          "路程差除以波长乘 $2\\pi$ 即为空间天然相位差，片上移相器只需反向补偿：$\\Delta\\phi = \\frac{2\\pi}{\\lambda} d\\sin\\theta = \\pi\\sin\\theta$（无需任何马达机械转动，改写移相寄存器就能在纳秒内让波束横扫天空！）。"
+        ],
+        "check": "尺寸直觉锚点：在 $28\\text{ GHz}$ 毫米波下自由空间波长 $\\lambda \\approx 10.7\\text{ mm}$，半波长阵元间距仅 **$5.35\\text{ mm}$**，$4\\times 4 = 16$ 元天线阵只有邮票大小，完美嵌入手机边框与车载雷达模组！"
+      },
+      "figures": [
+        {
+          "src": "site/figs/rf_mmwave_beamforming.svg",
+          "caption": "图：毫米波 N 阵元相控阵电调移相补偿空间波前程差 Δd = d·sinθ 与主瓣相干聚焦方向图。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",

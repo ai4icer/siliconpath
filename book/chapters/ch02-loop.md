@@ -32,6 +32,16 @@ $$\overline{I_{\text{out}}} = \frac{I_{\text{CP}}}{2\pi}\Delta\phi$$
 
 $$H_{\text{open}}(s) = \frac{I_{\text{CP}} K_{\text{VCO}}}{2\pi N C_1 s^2}$$
 
+> **破障慢镜头：为什么 VCO 在相位域里天生是一只理想积分器 $K_{\text{VCO}}/s$，而不是比例放大器？**
+>
+> 这是初学者学锁相环最容易绕晕的第一个弯：控制电压 $V_{\text{ctrl}}$ 调的明明是频率，分母里怎么凭空冒出一个 $s$？
+> 1. **写出瞬时角频率**：控制电压抬高 $\Delta V_{\text{ctrl}}$，VCO 每秒多转的角速度是 $\Delta\omega_{\text{out}}(t) = K_{\text{VCO}} \Delta V_{\text{ctrl}}(t)$（比例关系，没有积分）。
+> 2. **但后级鉴相器比较的是“累积跑了多少圈相位”，而不是瞬时速度！** 就像两辆赛车并排跑：哪怕你的车速只比参考车恒定快 $1\text{ m/s}$，只要一直不减速，两车之间的距离（相位差）就会随时间一秒秒**无限累加**：
+>    $$\Delta\phi_{\text{out}}(t) = \int_0^t \Delta\omega_{\text{out}}(\tau)\,\mathrm{d}\tau = K_{\text{VCO}} \int_0^t \Delta V_{\text{ctrl}}(\tau)\,\mathrm{d}\tau$$
+> 3. **翻译到拉普拉斯频域**：时域对时间积分 $\int (\cdot)\,\mathrm{d}t$，在 $s$ 域严格等价于除以 $s$（贡献 $-90^\circ$ 恒定相移）：
+>    $$\frac{\Phi_{\text{out}}(s)}{V_{\text{ctrl}}(s)} = \frac{K_{\text{VCO}}}{s}$$
+> - **量纲自检**：分子 $K_{\text{VCO}}$ 单位是 $\text{rad/(s}\cdot\text{V)}$，乘以输入 $\text{V}$ 再除以分母 $s$（单位 $\text{s}^{-1}$），恰好得到纯净的相位单位 $\text{rad}$！正因为电荷泵灌纯电容 $C_1$ 给了一个 $1/s$（$-90^\circ$），VCO 自己又自带一个 $1/s$（$-90^\circ$），两者一乘变成 $1/s^2$（$-180^\circ$），不串电阻救场就必死无疑！
+
 闭环分母与标准二阶形式 $s^2 + 2\zeta\omega_n s + \omega_n^2$ 比对，得到自然频率 $\omega_n = \sqrt{I_{\text{CP}} K_{\text{VCO}}/(2\pi N C_1)}$，而阻尼系数 $\zeta = 0$。这一结果令人警觉，但在剖析隐患之前，先用算例锚定量级。
 
 **例题 2.1** 整数分频 PLL 产生 2.4 GHz 本振，$N=60$（$f_{\text{ref}}=40\text{ MHz}$），电荷泵电流 $I_{\text{CP}}=100\ \mu\text{A}$，VCO 增益 $K_{\text{VCO}} = 2\pi \times 200\text{ MHz/V}$，滤波电容 $C_1=100\text{ pF}$。估算环路带宽量级。
@@ -69,6 +79,14 @@ $$Z_F(s) = \frac{s R_1 C_1 + 1}{s^2 R_1 C_1 C_2 + s(C_1 + C_2)}$$
 系统演变为**二型三阶锁相环**：保留零点 $\omega_z = 1/(R_1C_1)$，高频新增极点 $\omega_{p3} = (C_1+C_2)/(R_1C_1C_2) \approx 1/(R_1C_2)$（当 $C_1 \gg C_2$）。新增极点带来负相移侵蚀相位裕度，构成三阶设计的核心折中：$C_2$ 越大纹波抑制越强、杂散越低，但 $\omega_{p3}$ 向低频移动、相位裕度恶化。开环相位为 $-180^\circ + \arctan(\omega/\omega_z) - \arctan(\omega/\omega_{p3})$，在几何均值频率处相位裕度最大，故最优设计将交越频率置于 $\omega_c = \sqrt{\omega_z\omega_{p3}}$。工程上通常取 $C_2 \approx C_1/10 \sim C_1/5$，保证 $50^\circ\sim60^\circ$ 相位裕度的同时有效滤除纹波。
 
 @FIG7
+
+不仅电阻 $R_1$ 的阶跃会产生纹波，哪怕锁定在稳态平均零电荷点，**真实电荷泵的上下电流失配（$I_{\text{UP}} \neq I_{\text{DN}}$）、开关时钟馈通与沟道电荷注入**同样会在每个参考周期 $T_{\text{ref}}$ 制造一正一负抵消的短脉冲电流，在控制电压上留下周期为 $T_{\text{ref}}$ 的小波纹（振幅记为 $V_m$），如图 17 所示。根据窄带调频理论，控制线上的正弦纹波 $V_m \cos(\omega_{\text{ref}} t)$ 调制 VCO 后，在载波两侧 $\pm f_{\text{ref}}$ 处激起的参考杂散相对载波幅度近似为：
+
+$$\text{Spur}(\pm f_{\text{ref}}) \approx 20\log_{10}\!\left(\frac{K_{\text{VCO}} V_m}{2 \omega_{\text{ref}}}\right) \quad (\text{dBc})$$
+
+由此一眼看清压低参考杂散的四条杠杆：**提高参考频率 $\omega_{\text{ref}}$、压低模拟调谐增益 $K_{\text{VCO}}$、提高电荷泵上下电流匹配精度、以及靠三阶极点电容 $C_2$ 压低纹波幅度 $V_m$**。
+
+@FIG17
 
 ## 2.5 锁定时间估算
 

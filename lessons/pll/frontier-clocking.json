@@ -4,7 +4,7 @@
   "stage": 100,
   "title_zh": "前沿时钟架构",
   "title_en": "Frontier Clocking Architectures",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -18,9 +18,21 @@
     "foundations.pvt-variation"
   ],
   "symbols": [
-    { "symbol": "N_sub", "meaning": "亚采样等效倍频比", "unit": "无量纲" },
-    { "symbol": "P_diss", "meaning": "PLL 核心总直流功耗", "unit": "mW" },
-    { "symbol": "FoM_jitter", "meaning": "抖动-功耗综合优值（越负越优）", "unit": "dB" }
+    {
+      "symbol": "N_sub",
+      "meaning": "亚采样等效倍频比",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "P_diss",
+      "meaning": "PLL 核心总直流功耗",
+      "unit": "mW"
+    },
+    {
+      "symbol": "FoM_jitter",
+      "meaning": "抖动-功耗综合优值（越负越优）",
+      "unit": "dB"
+    }
   ],
   "sections": [
     {
@@ -28,7 +40,11 @@
       "heading": "1. 一眼看懂顶会论文都在攻击哪一块天花板",
       "body": [
         "走到 PLL 知识图谱的第 100 阶，你已经拥有一张清晰的“病根对照表”——近十余年 ISSCC / JSSC 几乎每一篇超低抖动前沿时钟论文，都在精准打击前面学过的某一项经典瓶颈："
-      ]
+      ],
+      "obstacle": {
+        "q": "传统整数/小数 PLL 的带内相噪总逃不掉被乘上 $N^2$（$+20\\lg N\\text{ dB}$），亚采样锁相环（SSPLL）凭什么能把这个讨厌的 $N^2$ 给免掉？",
+        "a": "回想传统 CP-PLL 为什么电荷泵噪声会被乘 $N^2$：因为你先把高频 VCO **除以了 $N$** 降到低速，鉴相斜率变钝了 $N$ 倍，环路为了补偿不得不把鉴相端误差再乘回 $N$ 倍！**亚采样 PLL 直接把反馈分频器从鉴相主路上扔掉了**——拿陡峭的参考时钟边沿直接去采样 GHz VCO 正弦波最陡的过零斜坡，鉴相增益天然拉满，电荷泵噪声从此不再背负 $N^2$ 惩罚！"
+      }
     },
     {
       "kind": "section",
@@ -50,6 +66,15 @@
         "problem": "某 PLL 仿真估算在 12 kHz–20 MHz 积分带内均方根抖动 $\\sigma_t = 150\\text{ fs}$，总功耗 $P_{\\text{diss}} = 8\\text{ mW}$。求其 $\\text{FoM}_{\\text{jitter}}$。",
         "solution": "$$\\text{FoM}_{\\text{jitter}} = 10\\log_{10}\\left[(150\\times 10^{-15})^2 \\times 8\\right] \\approx \\mathbf{-247.5\\text{ dB}}$$",
         "remark": "注：该数为仿真估算示例，非硅测数据。在公开的千余条硅测 PLL 调研统计中，前沿超低抖动架构已推进至 −250 dB 以下（视积分带与架构而异）。"
+      },
+      "derivation": {
+        "title": "解读顶会论文必背的抖动-功耗综合优值 FoM_jitter",
+        "steps": [
+          "单拼低抖动可以无脑砸十倍功耗把电容电感全并联；单拼低功耗可以把抖动放任到几皮秒。公平对比必须看两者乘积！",
+          "热噪声物理定律决定：电路功耗 $P$ 每扩大 $K$ 倍（并联 $K$ 份谐振腔），相位方差 $\\sigma_t^2$ 恰好同比例缩小 $1/K$ 倍，乘积 $\\sigma_t^2 \\cdot P$ 是衡量架构纯粹先进性的不变量！",
+          "取对数即得国际通用标尺：$\\text{FoM}_{\\text{jitter}} = 10\\log_{10}\\!\\left[\\left(\\frac{\\sigma_t}{1\\text{ s}}\\right)^2 \\cdot \\frac{P}{1\\text{ mW}}\\right]\\ (\\text{dB，越负越强})$。"
+        ],
+        "check": "量级锚定自检：$\\sigma_t = 100\\text{ fs}$、功耗 $P = 10\\text{ mW}$ 对应 $10\\log_{10}(10^{-28}\\times 10) = \\mathbf{-270\\text{ dB}}$（当前国际顶尖硅测水平在 $-250\\sim -260\\text{ dB}$ 区间）。"
       }
     },
     {

@@ -4,7 +4,7 @@
   "stage": 100,
   "title_zh": "模拟版图匹配、寄生与 PVT 签核",
   "title_en": "Analog Layout Matching, Parasitics, and PVT Sign-Off",
-  "reading_minutes": 12,
+  "reading_minutes": 15,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -14,9 +14,21 @@
     "foundations.current-mirror-matching"
   ],
   "symbols": [
-    { "symbol": "C_pk", "meaning": "制程能力指数（良率指标）", "unit": "无量纲" },
-    { "symbol": "sigma_Vth", "meaning": "阈值电压失配标准差", "unit": "V" },
-    { "symbol": "PVT", "meaning": "工艺/电压/温度角矩阵", "unit": "无量纲" }
+    {
+      "symbol": "C_pk",
+      "meaning": "制程能力指数（良率指标）",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "sigma_Vth",
+      "meaning": "阈值电压失配标准差",
+      "unit": "V"
+    },
+    {
+      "symbol": "PVT",
+      "meaning": "工艺/电压/温度角矩阵",
+      "unit": "无量纲"
+    }
   ],
   "sections": [
     {
@@ -24,7 +36,11 @@
       "heading": "1. TT 27 °C 仿真很完美，为什么流片回来还是挂了一半？",
       "body": [
         "原理图生活在零电阻走线、绝对均匀温度的童话世界里；真实硅片则充满了掺杂梯度、刻蚀边缘应力、金属寄生电阻电容和 $-40^\\circ\\text{C} \\sim +125^\\circ\\text{C}$ 的温差。**模拟版图匹配与 PVT 签核**是把“实验室偶然跑通”变成“百万颗芯片量产合格”的最后一道铁门！"
-      ]
+      ],
+      "obstacle": {
+        "q": "我已经辛辛苦苦跑完了全部 45 个极端 PVT 工艺角仿真，为什么测运放失调还是 0 μV，非得再跑 200 次蒙特卡洛（Monte Carlo）不可？",
+        "a": "因为 **PVT 全局角假设整块芯片同甘共苦**：在 SS 慢角里左管和右管一起变慢完全相同的幅度，两管依然是 $100\\%$ 克隆双胞胎，永远测不出失调！只有**局部随机失配蒙特卡洛（Mismatch MC）**才会按 Pelgrom 定律给相邻每根管子独立掷骰子扰动 $\\Delta V_{\\text{th}}$，抓出真实的芯片内失调分布 $\\sigma$ 与量产良率 $C_{pk}$！"
+      }
     },
     {
       "kind": "section",
@@ -39,6 +55,10 @@
         {
           "src": "book/figs/fig_v1_10-pelgrom.svg",
           "caption": "图 1 · Pelgrom 失配定律：σ(ΔV_th) 随 1/√(W·L) 缩放（与卷一第 2 章同源）"
+        },
+        {
+          "src": "book/figs/fig_v1_16-common-centroid-pvt.svg",
+          "caption": "图：共质心（ABBA）阵列、两端陪跑哑元与保护环版图，以及 PVT 全局角 + 蒙特卡洛 Cpk 签核。"
         }
       ],
       "worked_example": {
@@ -46,6 +66,15 @@
         "problem": "差分输入对单管 $\\sigma(V_{\\text{th}}) = 2.26\\text{ mV}$，产品规范要求输入失调 $|V_{\\text{os}}| \\le 10\\text{ mV}$ 且 $C_{pk} \\ge 1.33$。当前设计是否达标？若不达标，面积需扩大几倍？",
         "solution": "差分对失调标准差 $\\sigma(V_{\\text{os}}) = \\sqrt{2}\\times 2.26 = \\mathbf{3.20\\text{ mV}}$。当前 $C_{pk} = 10 / (3 \\times 3.20) = \\mathbf{1.04 < 1.33}$（**不达标**！）。为达 $C_{pk} \\ge 1.33$，需 $\\sigma(V_{\\text{os}}) \\le 10 / (3\\times 1.33) = 2.51\\text{ mV}$，故栅极面积 $W L$ 至少需扩大 $(3.20 / 2.51)^2 \\approx \\mathbf{1.63\\text{ 倍}}$！",
         "remark": "若面积受限无法再扩大，就只能引入失调校准 DAC 或斩波稳定（Chopper）电路。"
+      },
+      "derivation": {
+        "title": "为什么把版图从 AABB 改成共质心 ABBA，任意线性温度/应力梯度失调都能 100% 归零？",
+        "steps": [
+          "设四只等距排开的单位管坐标为 $x \\in \\{-1.5d, -0.5d, +0.5d, +1.5d\\}$，硅片存在线性阈值斜坡 $V_{\\text{th}}(x) = V_0 + g\\cdot x$。",
+          "若按 `A1 B1 B2 A2`（ABBA）对称摆放：A 组取最外两颗，平均质心坐标 $\\bar{x}_A = \\frac{-1.5d + 1.5d}{2} = 0$；B 组取正中两颗，平均质心坐标 $\\bar{x}_B = \\frac{-0.5d + 0.5d}{2} = 0$。",
+          "两组平均阈值之差 $\\Delta V_{\\text{os}} = g(\\bar{x}_A - \\bar{x}_B) = g(0 - 0) \\equiv 0$！线性梯度斜率 $g$ 再大也被几何对称性彻底抵消（再在两端补齐 Dummy 管消除边缘刻蚀与 STI 应力不对称）。"
+        ],
+        "check": "量产门线自检：过程能力指数 $C_{pk} = \\min(\\text{USL}-\\mu, \\mu-\\text{LSL})/(3\\sigma) \\ge 1.33$ 对应规格线留足 $\\pm 4\\sigma$ 安全垫（良率 $>99.99\\%$）。"
       }
     },
     {

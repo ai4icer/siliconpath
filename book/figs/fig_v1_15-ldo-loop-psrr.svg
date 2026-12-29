@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="低压差稳压器（LDO）：随负载游移的双极点与中频 PSRR 死穴" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>低压差稳压器（LDO）：随负载游移的双极点与中频 PSRR 死穴</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">低压差稳压器（LDO）：随负载游移的双极点与中频 PSRR 死穴</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">轻载时输出极点内缩最易振荡；1–10 MHz 处环路增益退潮、输出电容未接管前 PSRR 最差</text>
+<rect x="16" y="54" width="344" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) LDO 闭环结构与两个要命的低频极点</text>
+<text x="32.0" y="94.0" text-anchor="start" font-size="10" font-weight="700" fill="#c2410c">V_IN (脏电源)</text>
+<line x1="114.0" y1="90.0" x2="260.0" y2="90.0" stroke="#c2410c" stroke-width="2.0"/>
+<rect x="182.0" y="102.0" width="82.0" height="38.0" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="223.0" y="118.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">功率调整管 Mp</text>
+<text x="223.0" y="133.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">大尺寸 C_gate!</text>
+<line x1="260.0" y1="90.0" x2="260.0" y2="102.0" stroke="#c2410c" stroke-width="1.8"/>
+<rect x="42.0" y="108.0" width="92.0" height="46.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="88.0" y="128.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">误差放大器 EA</text>
+<text x="88.0" y="143.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">高输出阻抗 R_ea</text>
+<line x1="134.0" y1="124.0" x2="182.0" y2="124.0" stroke="#dc2626" stroke-width="1.8" marker-end="url(#aR)"/>
+<text x="158.0" y="154.0" text-anchor="middle" font-size="9.0" font-weight="700" fill="#dc2626">极点1: R_ea·C_g</text>
+<line x1="224.0" y1="140.0" x2="224.0" y2="174.0" stroke="#15803d" stroke-width="2.0"/>
+<line x1="224.0" y1="174.0" x2="336.0" y2="174.0" stroke="#15803d" stroke-width="2.0" marker-end="url(#aG)"/>
+<text x="334.0" y="164.0" text-anchor="end" font-size="10" font-weight="700" fill="#15803d">V_OUT (干净)</text>
+<line x1="224.0" y1="174.0" x2="224.0" y2="191.0" stroke="#334155" stroke-width="1.6"/>
+<rect x="218.0" y="191.0" width="12" height="28.0" rx="2" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<line x1="224.0" y1="219.0" x2="224.0" y2="236.0" stroke="#334155" stroke-width="1.6"/>
+<text x="234.0" y="208.5" text-anchor="start" font-size="9.8" font-weight="700" fill="#334155">R1/R2</text>
+<line x1="215.0" y1="236.0" x2="233.0" y2="236.0" stroke="#334155" stroke-width="1.7"/>
+<line x1="218.5" y1="240.2" x2="229.5" y2="240.2" stroke="#334155" stroke-width="1.4"/>
+<line x1="221.8" y1="244.4" x2="226.2" y2="244.4" stroke="#334155" stroke-width="1.2"/>
+<line x1="298.0" y1="174.0" x2="298.0" y2="201.8" stroke="#2563eb" stroke-width="1.6"/>
+<line x1="290.0" y1="201.8" x2="306.0" y2="201.8" stroke="#2563eb" stroke-width="2.1"/>
+<line x1="290.0" y1="208.2" x2="306.0" y2="208.2" stroke="#2563eb" stroke-width="2.1"/>
+<line x1="298.0" y1="208.2" x2="298.0" y2="236.0" stroke="#2563eb" stroke-width="1.6"/>
+<text x="309.0" y="208.5" text-anchor="start" font-size="9.8" font-weight="700" fill="#2563eb">C_OUT</text>
+<line x1="289.0" y1="236.0" x2="307.0" y2="236.0" stroke="#334155" stroke-width="1.7"/>
+<line x1="292.5" y1="240.2" x2="303.5" y2="240.2" stroke="#334155" stroke-width="1.4"/>
+<line x1="295.8" y1="244.4" x2="300.2" y2="244.4" stroke="#334155" stroke-width="1.2"/>
+<text x="288.0" y="198.0" text-anchor="start" font-size="9.0" font-weight="700" fill="#2563eb">极点2: R_out·C_OUT</text>
+<text x="288.0" y="212.0" text-anchor="start" font-size="8.8" font-weight="700" fill="#dc2626">(随 I_LOAD 乱跑!)</text>
+<rect x="374" y="54" width="330" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="386" y="65" width="3.5" height="13" rx="1.5" fill="#0d9488"/>
+<text x="395.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 全频段电源抑制比（PSRR）三段接力</text>
+<line x1="416.0" y1="228.0" x2="682.0" y2="228.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<line x1="416.0" y1="228.0" x2="416.0" y2="96.0" stroke="#64748b" stroke-width="1.3" marker-end="url(#aK)"/>
+<text x="682.0" y="242.0" text-anchor="end" font-size="9.2" font-weight="600" fill="#64748b">log f</text>
+<text x="412.0" y="90.0" text-anchor="start" font-size="9.2" font-weight="600" fill="#64748b">PSRR 抑制能力 (dB)</text>
+<polyline points="422.0,114.0 492.0,114.0 582.0,192.0 618.0,182.0 672.0,126.0" fill="none" stroke="#0d9488" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="492.0" y1="96.0" x2="492.0" y2="228.0" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="3 3"/>
+<line x1="596.0" y1="96.0" x2="596.0" y2="228.0" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text x="456.0" y="104.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2563eb">低频段</text>
+<text x="456.0" y="134.0" text-anchor="middle" font-size="8.8" font-weight="600" fill="#64748b">靠 EA 高环路增益</text>
+<text x="544.0" y="104.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">中频谷底!</text>
+<text x="544.0" y="212.0" text-anchor="middle" font-size="8.8" font-weight="700" fill="#dc2626">EA 带宽耗尽最脆弱</text>
+<text x="638.0" y="104.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">高频段</text>
+<text x="638.0" y="174.0" text-anchor="middle" font-size="8.8" font-weight="700" fill="#15803d">靠 C_OUT 无源旁路</text>
+</svg>

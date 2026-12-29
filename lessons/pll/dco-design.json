@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "数控振荡器",
   "title_en": "Digitally Controlled Oscillator",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -21,10 +21,26 @@
     "foundations.pvt-variation"
   ],
   "symbols": [
-    { "symbol": "f_0", "meaning": "DCO 标称振荡频率", "unit": "Hz" },
-    { "symbol": "df_res", "meaning": "最小物理电容对应的频率阶跃", "unit": "Hz" },
-    { "symbol": "dC_min", "meaning": "跟踪阵列最小单位电容变化", "unit": "F" },
-    { "symbol": "f_dither", "meaning": "高速 ΣΔ 抖动时钟频率", "unit": "Hz" }
+    {
+      "symbol": "f_0",
+      "meaning": "DCO 标称振荡频率",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "df_res",
+      "meaning": "最小物理电容对应的频率阶跃",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "dC_min",
+      "meaning": "跟踪阵列最小单位电容变化",
+      "unit": "F"
+    },
+    {
+      "symbol": "f_dither",
+      "meaning": "高速 ΣΔ 抖动时钟频率",
+      "unit": "Hz"
+    }
   ],
   "sections": [
     {
@@ -39,7 +55,11 @@
           "src": "book/figs/fig10-dco.svg",
           "caption": "图 1 · LC 型 DCO 开关电容阵列控制字与频率的阶梯关系（示意）"
         }
-      ]
+      ],
+      "obstacle": {
+        "q": "光刻机能造出的最小匹配电容开关也有几十阿法（aF），一格跳十几个 kHz，怎么可能合成出误差小于 10 Hz 的精细载波？",
+        "a": "跟小数分频一模一样的“高速时间平均”智慧！拿一颗由 DCO 自己四分频得来的 $600\\text{ MHz}$ 超快时钟去驱动一阶/二阶数字 $\\Sigma\\Delta$ 调制器，以每秒 6 亿次的速度在相邻两格最小电容之间飞速抖动切换（Dithering），时间平均电容就能平滑停在任意小数位置，而高速切换的量化噪声被推到几百 MHz 外由谐振腔自然滤净！"
+      }
     },
     {
       "kind": "section",
@@ -52,6 +72,15 @@
         "problem": "$f_0 = 2.4\\text{ GHz}, C_{\\text{tot}} = 4.4\\text{ pF}, \\Delta C_{\\min} = 50\\text{ aF}, f_{\\text{dither}} = 600\\text{ MHz}$。计算 $\\Delta f_{\\text{res}}$ 以及 $\\Delta f = 1\\text{ MHz}$ 处无整形 vs 一阶 $\\Sigma\\Delta$ 抖动的量化相噪。",
         "solution": "$\\Delta f_{\\text{res}} = \\frac{2.4\\times 10^9}{2\\times 4.4\\times 10^{-12}}\\times 50\\times 10^{-18} \\approx \\mathbf{13.64\\text{ kHz}}$。无整形白抖动：$\\mathbf{-135.9\\text{ dBc/Hz}}$；一阶 $\\Sigma\\Delta$ 整形（$2\\sin(\\pi\\times 1/600)\\approx 0.01047$）：$\\mathbf{-175.5\\text{ dBc/Hz}}$！",
         "remark": "远低于 LC 腔体自身 −120 dBc/Hz 的热噪声底，DCO 量化噪声瞬间退出主瓶颈列表。"
+      },
+      "derivation": {
+        "title": "开关一小格最小电容 ΔC_min 到底会让 LC-DCO 跳多少赫兹？",
+        "steps": [
+          "从谐振频率公式出发：$f_0 = \\frac{1}{2\\pi\\sqrt{L C_{\\text{tot}}}} = \\frac{1}{2\\pi L^{1/2}} C_{\\text{tot}}^{-1/2}$。",
+          "对总电容 $C_{\\text{tot}}$ 求一阶微分（幂函数 $(x^{-1/2})' = -\\frac{1}{2}x^{-3/2}$）：$\\frac{\\partial f_0}{\\partial C_{\\text{tot}}} = -\\frac{1}{2}\\frac{f_0}{C_{\\text{tot}}}$。",
+          "取绝对值得最小物理频率步进：$\\Delta f_{\\text{res}} \\approx \\frac{f_0}{2 C_{\\text{tot}}}\\Delta C_{\\min}$（注意分母有个来自平方根求导的因子 **2**：电容微增 $0.01\\%$，频率微降 $0.005\\%$！）。"
+        ],
+        "check": "高频挑战自检：频率越高总电容 $C_{\\text{tot}}$ 越小，$\\Delta f_{\\text{res}} \\propto f_0^3 L \\Delta C_{\\min}$ 随频率立方飙升，毫米波 DCO 往往需采用串联分压电容桥把等效 $\\Delta C$ 再缩小十倍。"
       }
     },
     {
@@ -116,5 +145,8 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.background-calibration", "pll.injection-locking"]
+  "next_ids": [
+    "pll.background-calibration",
+    "pll.injection-locking"
+  ]
 }

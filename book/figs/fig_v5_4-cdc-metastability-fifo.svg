@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="跨时钟域（CDC）：亚稳态无法彻底消灭，但能把故障间隔推到宇宙寿命之外" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>跨时钟域（CDC）：亚稳态无法彻底消灭，但能把故障间隔推到宇宙寿命之外</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">跨时钟域（CDC）：亚稳态无法彻底消灭，但能把故障间隔推到宇宙寿命之外</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">异步沿踩进触发器采样窗会让输出卡在半高电平；多比特并行打两拍会因各线偏斜拼出灾难性的假地址</text>
+<rect x="16" y="54" width="336" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 亚稳态双稳势垒顶与 2-FF 同步器指数衰减</text>
+<polyline points="46.0,156.0 76.0,184.0 104.0,170.0 144.0,114.0 184.0,98.0 224.0,114.0 264.0,170.0 292.0,184.0 322.0,156.0" fill="none" stroke="#2563eb" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="184.0" cy="92.0" r="6.0" fill="#dc2626" stroke="#ffffff" stroke-width="1.3"/>
+<text x="184.0" y="80.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#dc2626">0/1 中点势垒顶 (薛定谔停滞!)</text>
+<text x="76.0" y="200.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">稳态 &#x27;0&#x27;</text>
+<text x="292.0" y="200.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">稳态 &#x27;1&#x27;</text>
+<rect x="28.0" y="222.0" width="312.0" height="28.0" rx="14.0" fill="#f0fdf4" stroke="#15803d" stroke-width="1.1"/>
+<text x="184.0" y="239.6" text-anchor="middle" font-size="9.1" font-weight="700" fill="#15803d">2-FF 多等一整拍 T_clk → MTBF ∝ exp(T_res/τ) 暴增亿万倍!</text>
+<rect x="366" y="54" width="338" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="378" y="65" width="3.5" height="13" rx="1.5" fill="#c2410c"/>
+<text x="387.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 多比特总线严禁直接打两拍! 必须走格雷码异步 FIFO</text>
+<text x="384.0" y="102.0" text-anchor="start" font-size="9.6" font-weight="700" fill="#dc2626">二进制 011→100 (3 位全翻!)</text>
+<text x="582.0" y="102.0" text-anchor="start" font-size="9.6" font-weight="700" fill="#dc2626">→ 同步抓出 000/111 假数!</text>
+<text x="384.0" y="130.0" text-anchor="start" font-size="9.6" font-weight="700" fill="#15803d">格雷码 010→110 (仅翻 1 位!)</text>
+<text x="582.0" y="130.0" text-anchor="start" font-size="9.6" font-weight="700" fill="#15803d">→ 顶多停在旧值，绝无伪码!</text>
+<rect x="384.0" y="156.0" width="94.0" height="48.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="431.0" y="177.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">写时钟域</text>
+<text x="431.0" y="192.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">数据进双口RAM</text>
+<line x1="478.0" y1="180.0" x2="514.0" y2="180.0" stroke="#0d9488" stroke-width="1.8" marker-end="url(#aG)"/>
+<rect x="516.0" y="156.0" width="82.0" height="48.0" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="557.0" y="177.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">格雷码指针</text>
+<text x="557.0" y="192.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">2-FF 跨钟域</text>
+<line x1="598.0" y1="180.0" x2="622.0" y2="180.0" stroke="#0d9488" stroke-width="1.8" marker-end="url(#aG)"/>
+<rect x="624.0" y="156.0" width="66.0" height="48.0" rx="7" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<text x="657.0" y="177.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">读域</text>
+<text x="657.0" y="192.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">判空满</text>
+<text x="535.0" y="240.0" text-anchor="middle" font-size="9.1" font-weight="700" fill="#0f172a">黄金法则：单比特控制用 2-FF，多比特数据走异步 FIFO / 握手</text>
+</svg>

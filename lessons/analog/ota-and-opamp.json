@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "跨导运放与两级米勒运放",
   "title_en": "Operational Transconductance Amplifiers and Two-Stage Op-Amps",
-  "reading_minutes": 12,
+  "reading_minutes": 15,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -13,9 +13,21 @@
     "foundations.laplace-poles-zeros"
   ],
   "symbols": [
-    { "symbol": "UGBW", "meaning": "单位增益带宽", "unit": "Hz" },
-    { "symbol": "SR", "meaning": "压摆率", "unit": "V/s" },
-    { "symbol": "G_m", "meaning": "总体跨导", "unit": "S" }
+    {
+      "symbol": "UGBW",
+      "meaning": "单位增益带宽",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "SR",
+      "meaning": "压摆率",
+      "unit": "V/s"
+    },
+    {
+      "symbol": "G_m",
+      "meaning": "总体跨导",
+      "unit": "S"
+    }
   ],
   "sections": [
     {
@@ -23,7 +35,11 @@
       "heading": "1. OTA 和 Op-Amp 到底差在哪儿？",
       "body": [
         "**OTA（跨导运算放大器）**输出阻抗极高，本质是压控电流源（$i_{\\text{out}} = G_m v_{\\text{in}}$），专门用来驱动片上电容负载（如开关电容滤波器、PLL 电荷泵周边）；典型 **Op-Amp（两级米勒运放）** 在高增益差分输入级后再接一级大摆幅共源输出级（甚至 AB 类缓冲），同时拿下 $>70\\text{ dB}$ 直流增益和接近轨到轨的输出摆幅！"
-      ]
+      ],
+      "obstacle": {
+        "q": "同样接上大电容负载 $C_L$，为什么单级折叠式 OTA 负载电容越大越稳定，而两级米勒运放负载电容越大越容易自激振荡？",
+        "a": "看 $C_L$ 坐在主极点还是次极点上！单级折叠式 OTA 全场只有输出端一个高阻节点，$C_L$ 自己就是主补偿电容（$C_L$ 越大，$\\text{UGBW}=g_{m1}/(2\\pi C_L)$ 越往低频缩，离内部极点越远越稳！）；而两级米勒运放的 $\\text{UGBW}=g_{m1}/(2\\pi C_c)$ 被 $C_c$ 钉死不动，$C_L$ 坐在次极点 $f_{p2}=g_{m2}/(2\\pi C_L)$ 分母里——$C_L$ 越大次极点越往回撞向交越频率，直接吞光相位裕度！"
+      }
     },
     {
       "kind": "section",
@@ -38,7 +54,22 @@
         "problem": "两级米勒运放第一级尾电流 $I_{\\text{SS1}} = 100\\ \\mu\\text{A}$，补偿电容 $C_c = 2.0\\text{ pF}$，负载电容 $C_L = 10.0\\text{ pF}$。求理论压摆率 $\\text{SR}$ 以及不发生内部限流所需的最小第二级电流 $I_{D6}$。",
         "solution": "$\\text{SR} = \\frac{I_{\\text{SS1}}}{C_c} = \\frac{100\\ \\mu\\text{A}}{2.0\\text{ pF}} = \\mathbf{50\\text{ V/}\\mu\\text{s}}$；第二级在满压摆时必须同时充放电 $C_c + C_L = 12.0\\text{ pF}$，故 $I_{D6} \\ge 50\\text{ V/}\\mu\\text{s} \\times 12.0\\text{ pF} = \\mathbf{600\\ \\mu\\text{A}}$！",
         "remark": "看这笔功耗账：第一级只花了 100 μA，第二级却要烧掉 **600 μA（6 倍！）** 才不会拖慢建立且把次极点推远——这就是工业界在高速 ADC 里偏爱折叠 Cascode 或 AB 类输出级的原因。"
-      }
+      },
+      "derivation": {
+        "title": "全差分运放为什么少了共模反馈（CMFB）一上电必撞轨死机？",
+        "steps": [
+          "全差分输出节点上下分别由高阻 PMOS 恒流源 $I_P$ 与 NMOS 恒流支路 $I_N$ 对顶，外部主反馈只认差值 $(V_{\\text{out}+}-V_{\\text{out}-})$，对平均值 $V_{\\text{cm}}$ 完全失明。",
+          "工艺上哪怕只有 $0.5\\%$ 微小电流失配（例如 $\\Delta I = 0.5\\ \\mu\\text{A}$），也只能流过输出节点数兆欧姆的高阻抗 $R_{\\text{out}} = 2\\text{ M}\\Omega$。",
+          "欧姆定律算出共模漂移 $\\Delta V_{\\text{cm}} = \\Delta I \\cdot R_{\\text{out}} = +1.0\\text{ V}$，瞬间把两路输出同时顶死在 $1.2\\text{ V}$ 电源天花板上！必须加独立 CMFB 环路实时采样共模水位并闭环调平上下电流（且 CMFB 自身也须满足 $\\text{PM}\\ge 60^\\circ$）。"
+        ],
+        "check": "选型口诀：纯片上小电容高速采样选折叠式 Cascode；$1.0\\text{ V}$ 低压要大输出摆幅（$V_{\\text{DD}}-2V_{\\text{ov}}$）或推阻容负载选两级米勒运放。"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v1_13-folded-vs-twostage.svg",
+          "caption": "图：单级折叠式共源共栅（Folded-Cascode）OTA 与两级米勒运放拓扑及低压摆幅对比。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -98,5 +129,9 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["analog.bandgap-reference", "analog.ldo-regulator", "analog.layout-matching-pvt"]
+  "next_ids": [
+    "analog.bandgap-reference",
+    "analog.ldo-regulator",
+    "analog.layout-matching-pvt"
+  ]
 }

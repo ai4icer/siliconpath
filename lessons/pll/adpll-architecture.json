@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "全数字 PLL 架构",
   "title_en": "All-Digital PLL Architecture",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -25,9 +25,21 @@
     "foundations.clock-skew"
   ],
   "symbols": [
-    { "symbol": "phi_e[k]", "meaning": "离散数字相位误差", "unit": "LSB 或 rad" },
-    { "symbol": "K_p", "meaning": "数字环路滤波器比例增益（对应 α）", "unit": "无量纲" },
-    { "symbol": "K_i", "meaning": "数字环路滤波器积分增益（对应 ρ）", "unit": "无量纲" }
+    {
+      "symbol": "phi_e[k]",
+      "meaning": "离散数字相位误差",
+      "unit": "LSB 或 rad"
+    },
+    {
+      "symbol": "K_p",
+      "meaning": "数字环路滤波器比例增益（对应 α）",
+      "unit": "无量纲"
+    },
+    {
+      "symbol": "K_i",
+      "meaning": "数字环路滤波器积分增益（对应 ρ）",
+      "unit": "无量纲"
+    }
   ],
   "sections": [
     {
@@ -36,7 +48,11 @@
       "body": [
         "进入 28 nm 及以下 FinFET 节点后，电源电压一路跌至 0.7–0.9 V，而阈值电压 $V_{\\text{th}}$ 却卡在 0.3–0.4 V 降不下去——模拟电压裕量严重缩水。更头疼的是传统 CP-PLL 的数百皮法至纳法级积分电容 $C_1$：用薄栅氧 MOS 电容会严重漏电，用低漏电 MIM/MOM 电容（典型密度 $1 \\sim 2\\ \\text{fF}\\cdot\\mu\\text{m}^{-2}$）则要吞噬近 $1\\text{ mm}^2$ 昂贵面积！",
         "于是架构师把整条反馈环路彻底搬进数字域，打造出**全数字锁相环（ADPLL）**。"
-      ]
+      ],
+      "obstacle": {
+        "q": "传统模拟电荷泵 PLL 用得好好的，为什么到了 28 nm / 7 nm / 3 nm 工艺非要大费周章改成全数字锁相环（ADPLL）？",
+        "a": "被纳米工艺两头夹击逼出来的：① 模拟电源降到 $0.8\\text{ V}$ 以下，电荷泵上下叠管只剩零点几伏空间，线性度与匹配急剧恶化；② 模拟环路滤波器那颗几百皮法的巨型积分电容既不随摩尔定律缩小（占掉半块模块面积），换薄栅氧电容又狂漏电！改成 TDC + 数字滤波器寄存器 + 开关电容 DCO 后，滤波器缩成指甲尖大的一团逻辑门、零漏电，还能一行配置实时变速锁定！"
+      }
     },
     {
       "kind": "section",
@@ -59,6 +75,15 @@
         "problem": "某工艺 MIM/MOM 电容密度为 $1.5\\ \\text{fF}\\cdot\\mu\\text{m}^{-2}$，一颗 1 nF 的主积分电容占用多大面积？",
         "solution": "$\\text{Area} = \\frac{1000\\text{ pF}}{1.5\\text{ fF}/\\mu\\text{m}^2} = \\frac{10^6\\text{ fF}}{1.5\\text{ fF}/\\mu\\text{m}^2} \\approx 0.67\\text{ mm}^2$。",
         "remark": "在现代先进工艺 SoC 里，这比一整颗 CPU 小核还大；而 ADPLL 的数字积分累加器只需几百个触发器，面积缩小数十倍！"
+      },
+      "derivation": {
+        "title": "模拟 CP-PLL 四大件与全数字 ADPLL 四大件的一一物理映射",
+        "steps": [
+          "模拟鉴相+电荷泵（把边沿时间差转成电荷包 $\\frac{I_{\\text{CP}}}{2\\pi}\\Delta\\phi$） $\\longleftrightarrow$ **时间数字转换器 TDC**（用皮秒延迟尺直接把边沿时间差量成数字码）。",
+          "模拟串联 RC 无源滤波器（比例电阻 $R_1$ + 积分电容 $\\frac{1}{sC_1}$） $\\longleftrightarrow$ **数字环路滤波器 DLF**（纯定点乘加器 $\\alpha + \\frac{\\rho}{1 - z^{-1}}$，永不漏电！）。",
+          "模拟变容管 VCO（靠连续电压 $V_{\\text{ctrl}}$ 调电容） $\\longleftrightarrow$ **数控振荡器 DCO**（靠数字码字开关飞法/阿法级微小电容阵列，配高速 $\\Sigma\\Delta$ 抖动细化分辨率）。"
+        ],
+        "check": "新瓶颈自检：数字化消灭了电容面积和漏电，却新引入了 **TDC 时间量化噪底** 与 **DCO 频率台阶量化噪底** 两道数字栅栏。"
       }
     },
     {
@@ -123,5 +148,9 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.tdc-fundamentals", "pll.dco-design", "pll.digital-loop-filter"]
+  "next_ids": [
+    "pll.tdc-fundamentals",
+    "pll.dco-design",
+    "pll.digital-loop-filter"
+  ]
 }

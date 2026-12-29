@@ -4,7 +4,7 @@
   "stage": 100,
   "title_zh": "超低功耗转换器",
   "title_en": "Ultra-Low-Power Converters",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -12,9 +12,21 @@
     "foundations.flicker-noise-corner"
   ],
   "symbols": [
-    { "symbol": "P", "meaning": "平均功耗", "unit": "W" },
-    { "symbol": "ENOB", "meaning": "有效位数", "unit": "bit" },
-    { "symbol": "FoM_W", "meaning": "Walden 能量优值", "unit": "J/step" }
+    {
+      "symbol": "P",
+      "meaning": "平均功耗",
+      "unit": "W"
+    },
+    {
+      "symbol": "ENOB",
+      "meaning": "有效位数",
+      "unit": "bit"
+    },
+    {
+      "symbol": "FoM_W",
+      "meaning": "Walden 能量优值",
+      "unit": "J/step"
+    }
   ],
   "sections": [
     {
@@ -22,7 +34,11 @@
       "heading": "1. 每秒只醒一次的传感器，需要的是“啜饮能量”，不是百米冲刺",
       "body": [
         "植入式医疗传感器、无线物联网节点靠纽扣电池或环境取能工作十年。在这类场景里，**SAR ADC** 几乎统治全场：它靠电容阵重新分配电荷完成逐次逼近，两次转换之间没有静态偏置电流，天然适配休眠-突发（Burst Mode）工作模式。"
-      ]
+      ],
+      "obstacle": {
+        "q": "从 8-bit 升到 9-bit 功耗大概只涨了不到 2 倍，为什么从 14-bit 升到 15-bit 功耗突然要暴涨整整 4 倍？",
+        "a": "因为你在 12-bit 附近跨过了**工艺最小电容受限 $\\to$ 物理 $kT/C$ 热噪声受限**的分水岭！8-bit 时热噪声远小于粗糙的量化格，只需用工艺允许的最小飞法级小电容；到了 14-bit 以上，必须靠大电容硬压 $\\sqrt{kT/C}$ 热噪声：想多拿 $+1\\text{ bit}$（把热噪声均方根电压压到 $1/2$），根号里的电容 $C$ 必须放大 **$2^2 = 4$ 倍**，充放电功耗自然铁定跟着翻 **4 倍**！"
+      }
     },
     {
       "kind": "section",
@@ -37,7 +53,22 @@
         "problem": "一颗面向传感器节点的 SAR ADC 在 $\\text{ENOB} = 8$、$f_s = 100\\text{ kS/s}$ 下功耗 $P = 1\\ \\mu\\text{W}$。求其 Walden 优值 $\\text{FoM}_W$；若能优化到 $10\\text{ fJ/step}$，同样任务只需多少功耗？（条件：假设总功耗口径含基准/时钟或仅核内功耗需在比较时统一注明。）",
         "solution": "$\\text{FoM}_W = \\dfrac{1\\times 10^{-6}}{2^8 \\times 10^5} = \\dfrac{10^{-6}}{2.56\\times 10^7} \\approx \\mathbf{39.1\\text{ fJ/step}}$；若优化到 $10\\text{ fJ/step}$，则所需功耗为 $P = 10\\times 10^{-15} \\times 256 \\times 10^5 = \\mathbf{0.256\\ \\mu\\text{W}}$。",
         "remark": "先进低功耗 SAR 设计可在文献中达到 $10\\text{ fJ/step}$ 以下，但对比时必须问清是否把基准缓冲器、内部时钟与数字校准功耗计入 $P$。"
-      }
+      },
+      "derivation": {
+        "title": "超低功耗 IoT SAR 省电三连招：动态门控 + 合并电容切换 + 按需唤醒",
+        "steps": [
+          "全动态化（零静态偏置电流）：采用电荷再分配 CDAC + StrongARM 动态比较器 + 异步自定时逻辑，转换完立刻自动休眠，功耗严格正比于实际采样率 $f_s$！",
+          "共模参考合并电容切换（MCS / 单调切换）：采样后第一步直接拿顶板电压判最高位符号，免去给最大 $2^{N-1}C$ 电容盲目充电再退回的冤枉功，CDAC 开关能耗直降 $80\\%\\sim 93\\%$。",
+          "事件驱动自适应采样：心电/语音静默期降速至百赫兹微瓦级巡航，捕捉到突发活动包络才切入高采样率高精度挡。"
+        ],
+        "check": "量级自检：室温 $C_S = 1\\text{ pF}$ 对应单端 $\\sqrt{kT/C} \\approx 64\\ \\mu\\text{V}_{\\text{rms}}$，做 10-bit $1\\text{ V}$ SAR（$1\\text{ LSB}\\approx 977\\ \\mu\\text{V}$）绰绰有余，做 16-bit（$1\\text{ LSB}\\approx 15\\ \\mu\\text{V}$）则必须扩大上百倍电容或借过采样平均！"
+      },
+      "figures": [
+        {
+          "src": "site/figs/adc_ktc_energy_scaling.svg",
+          "caption": "图：kT/C 热噪声带宽抵消原理与 ≤10 bit 开关受限区到 ≥12 bit 热噪声受限区（4×/bit）的能耗陡墙。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -97,5 +128,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.frontier-converters"]
+  "next_ids": [
+    "adc.frontier-converters"
+  ]
 }

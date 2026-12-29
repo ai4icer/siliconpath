@@ -4,16 +4,28 @@
   "stage": 100,
   "title_zh": "射频链路预算、EVM 与端到端收发协同",
   "title_en": "RF Link Budget, EVM, and End-to-End Co-Design",
-  "reading_minutes": 11,
+  "reading_minutes": 14,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
     "foundations.supply-noise-coupling"
   ],
   "symbols": [
-    { "symbol": "FSPL", "meaning": "自由空间路径损耗", "unit": "dB" },
-    { "symbol": "EVM", "meaning": "误差矢量幅度", "unit": "%" },
-    { "symbol": "IIP3_tot", "meaning": "级联输入三阶截距点", "unit": "dBm" }
+    {
+      "symbol": "FSPL",
+      "meaning": "自由空间路径损耗",
+      "unit": "dB"
+    },
+    {
+      "symbol": "EVM",
+      "meaning": "误差矢量幅度",
+      "unit": "%"
+    },
+    {
+      "symbol": "IIP3_tot",
+      "meaning": "级联输入三阶截距点",
+      "unit": "dBm"
+    }
   ],
   "sections": [
     {
@@ -21,7 +33,11 @@
       "heading": "1. 系统总师眼里的全局账本：把天线、RF、PLL、ADC 拧成一根绳",
       "body": [
         "只盯单个模块刷极限指标，往往会让相邻模块叫苦连天：把 LNA 增益猛拉高，混频器噪声系数确实压下去了，**级联 IIP3 却瞬间腰斩**；把 PLL 抖动省掉一半，PA 与 I/Q 失配的 EVM 预算就立刻紧绷。**链路预算（Link Budget）**与 **EVM 分解**就是全系统的总账本。"
-      ]
+      ],
+      "obstacle": {
+        "q": "做无线系统预算时，那一串“-174 + 10lg(BW) + NF + SNR_min”里的 -174 dBm/Hz 到底是怎么来的常数？会随芯片工艺变吗？",
+        "a": "**永远不会随工艺变！** 它是宇宙热力学在地球标准室温 $T_0 = 290\\text{ K}$（约 $17^\\circ\\text{C}$）下的可用热噪声功率密度常数：$k T_0 = 1.38\\times 10^{-23}\\text{ J/K} \\times 290\\text{ K} = 4.00\\times 10^{-21}\\text{ W/Hz} = 4.00\\times 10^{-18}\\text{ mW/Hz}$。对 $1\\text{ mW}$ 取 $10\\log_{10}(4\\times 10^{-18})$ 算出来分毫不差就是 **$-173.98 \\approx -174\\text{ dBm/Hz}$**！无论你用 $180\\text{ nm}$ 还是 $3\\text{ nm}$，只要天线还在室温地球上，灵敏度账单永远从 $-174\\text{ dBm/Hz}$ 起算！"
+      }
     },
     {
       "kind": "section",
@@ -44,7 +60,22 @@
         "problem": "(a) LNA（$G_1=15\\text{ dB}\\to 31.62,\\ \\text{IIP3}_1=0\\text{ dBm}\\to 1.0\\text{ mW}$）后接混频器（$\\text{IIP3}_2=+10\\text{ dBm}\\to 10.0\\text{ mW}$），求总 $\\text{IIP3}_{\\text{tot}}$；(b) 64-QAM 要求总 $\\text{EVM} \\le 5.62\\%$（$-25\\text{ dB}$），若 PLL 均方根相位误差为 $1.5^\\circ$（积分带 $10\\text{ kHz–}20\\text{ MHz}$）且信道 $\\text{SNR}=30\\text{ dB}$，留给 PA+I/Q 的 EVM 预算是多少？（模型分配估算）",
         "solution": "(a) $1/P_{\\text{IIP3,tot}} = 1/1.0 + 31.62/10.0 = 4.162\\text{ mW}^{-1} \\implies \\text{IIP3}_{\\text{tot}} = 10\\log_{10}(1/4.162) = \\mathbf{-6.19\\text{ dBm}}$（混频器主导）；(b) $\\text{EVM}_{\\text{PN}} = 1.5^\\circ = 0.02618\\text{ rad} = 2.62\\%$，$\\text{EVM}_{\\text{SNR}} = 10^{-30/20} = 3.16\\%$，剩余 $\\sqrt{5.62^2 - 2.62^2 - 3.16^2} = \\mathbf{3.84\\%}$（$-28.3\\text{ dB}$）。",
         "remark": "切记：在系统级 EVM 预算里，把各项当百分比直接相加会严重高估恶化程度；无相关误差必须按**平方和开根号**分配！"
-      }
+      },
+      "derivation": {
+        "title": "四行分贝加减算透无线通信最远距离与接收灵敏度总账",
+        "steps": [
+          "第 1 步算接收端最低能听清多弱的功率（灵敏度红线）：$P_{\\text{sens}} = -174 + 10\\log_{10}(\\text{BW}) + \\text{NF}_{\\text{tot}} + \\text{SNR}_{\\min}\\ (\\text{dBm})$。",
+          "第 2 步算电磁波飞越距离 $d$ 的自由空间损耗：$\\text{FSPL} = 20\\log_{10}\\!\\left(\\frac{4\\pi d}{\\lambda}\\right)\\ (\\text{dB})$（距离每远一倍，路径多衰减 $6.02\\text{ dB}$！）。",
+          "第 3 步核算接收天线到手功率并留出衰落余量：$M_{\\text{link}} = (P_{\\text{TX}} + G_{\\text{TX}} + G_{\\text{RX}} - \\text{FSPL}) - P_{\\text{sens}} \\ge 10\\text{ dB}$。"
+        ],
+        "check": "EVM 综合体检自检：高阶 QAM 星座图的误差矢量幅度 $\\text{EVM}_{\\text{rms}}$ 是热噪声（SNR）、PLL 积分相位抖动 $\\sigma_\\phi$、PA 非线性压缩与 I/Q 失配四项均方误差的总平方根成绩单！"
+      },
+      "figures": [
+        {
+          "src": "site/figs/rf_link_waterfall.svg",
+          "caption": "图：从天线输入微弱信号到 ADC 解调出口的无线接收链路功率电平、噪底与压缩走廊瀑布图。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -80,7 +111,12 @@
       "id": "q3",
       "type": "mcq",
       "prompt": "两级级联：LNA（$G_1 = 10\\text{ dB}, \\text{IIP3}_1 = +5\\text{ dBm}$）后接混频器（$\\text{IIP3}_2 = +5\\text{ dBm}$），谁主导了总 IIP3 瓶颈？",
-      "options": ["LNA", "混频器（折算至输入端为 +5 − 10 = −5 dBm，比 LNA 低 10 dB）", "两者完全相同", "输出焊盘"],
+      "options": [
+        "LNA",
+        "混频器（折算至输入端为 +5 − 10 = −5 dBm，比 LNA 低 10 dB）",
+        "两者完全相同",
+        "输出焊盘"
+      ],
       "answer": 1,
       "explanation": "前级增益将后级非线性按比例放大，因此混频器成为绝对瓶颈。"
     },
@@ -99,5 +135,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["rf.frontier-mmwave"]
+  "next_ids": [
+    "rf.frontier-mmwave"
+  ]
 }

@@ -4,7 +4,7 @@
   "stage": 10,
   "title_zh": "电荷泵 PLL 架构",
   "title_en": "Charge-Pump PLL Architecture",
-  "reading_minutes": 12,
+  "reading_minutes": 15,
   "status": "draft",
   "book_anchor": {
     "volume": "PLL 卷（M0 精修草稿）",
@@ -23,11 +23,31 @@
     "foundations.device-mismatch"
   ],
   "symbols": [
-    { "symbol": "I_CP", "meaning": "电荷泵输出电流", "unit": "A" },
-    { "symbol": "R_1", "meaning": "环路滤波器串联零点电阻", "unit": "Ω" },
-    { "symbol": "C_1", "meaning": "环路滤波器主积分电容", "unit": "F" },
-    { "symbol": "C_2", "meaning": "并联纹波抑制小电容", "unit": "F" },
-    { "symbol": "b", "meaning": "电容比 C_1/C_2", "unit": "无量纲" }
+    {
+      "symbol": "I_CP",
+      "meaning": "电荷泵输出电流",
+      "unit": "A"
+    },
+    {
+      "symbol": "R_1",
+      "meaning": "环路滤波器串联零点电阻",
+      "unit": "Ω"
+    },
+    {
+      "symbol": "C_1",
+      "meaning": "环路滤波器主积分电容",
+      "unit": "F"
+    },
+    {
+      "symbol": "C_2",
+      "meaning": "并联纹波抑制小电容",
+      "unit": "F"
+    },
+    {
+      "symbol": "b",
+      "meaning": "电容比 C_1/C_2",
+      "unit": "无量纲"
+    }
   ],
   "sections": [
     {
@@ -35,7 +55,11 @@
       "heading": "1. 串联电阻的副作用：每周期都在跳变的控制电压",
       "body": [
         "刚在上一节装好 $R_1\\text{-}C_1$ 串联支路解决了稳定性，新的麻烦马上露头：锁定后每周期因失配或漏电，电荷泵仍会开启极短瞬间注入峰值电流 $I_{\\text{CP}}$。电流突变直接砸在电阻 $R_1$ 上，产生矩形电压跳变 $\\Delta V_{\\text{ctrl}} = I_{\\text{CP}} R_1$！这股周期纹波会直接调制 VCO，在载波两侧 $\\pm f_{\\text{ref}}$ 处冒出强烈参考杂散。"
-      ]
+      ],
+      "obstacle": {
+        "q": "加了串联电阻 $R_1$ 稳住了环路后，为什么又必须在整个 $R_1\\text{-}C_1$ 支路外面再并联一只小十倍的第三电容 $C_2$？",
+        "a": "因为每周期电荷泵开关开启瞬间，脉冲电流 $I_{\\text{CP}}$ 直接砸在裸电阻 $R_1$ 上，会在控制电压 $V_{\\text{ctrl}}$ 上炸出幅度高达 $\\Delta V = I_{\\text{CP}} R_1$ 的矩形台阶跳变纹波，直接把 VCO 调频出极强的参考杂散！并联小电容 $C_2 \\approx C_1/10$ 就像门口的瞬态减震海绵，把尖锐电流跳变先吸成平滑缓坡。"
+      }
     },
     {
       "kind": "section",
@@ -49,6 +73,10 @@
         {
           "src": "book/figs/fig7-ripple.svg",
           "caption": "图 1 · 并联小电容 C2 平滑电荷泵电流脉冲在 R1 上引起的电压跳变纹波"
+        },
+        {
+          "src": "book/figs/fig17-cp-nonideal.svg",
+          "caption": "图：电荷泵电流失配在锁定态产生控制电压周期纹波并调制出 ±f_ref 参考杂散。"
         }
       ],
       "worked_example": {
@@ -56,6 +84,15 @@
         "problem": "$f_{\\text{out}} = 2.4\\text{ GHz}, f_{\\text{ref}} = 20\\text{ MHz} (N=120), I_{\\text{CP}} = 100\\ \\mu\\text{A}, K_{\\text{VCO}} = 2\\pi \\times 400\\text{ MHz/V}$，目标带宽 $f_c = 1\\text{ MHz}$，选 $b = 8$。求 $C_1, C_2, R_1$ 与最大 PM。",
         "solution": "首先 $\\sin(\\text{PM}) = 8/10 = 0.8 \\implies \\text{PM} \\approx 53.1^\\circ$；$\\omega_c = 2\\pi\\times 10^6\\text{ rad/s}$。代入得：$$C_1 \\approx 22.5\\text{ pF}, \\quad C_2 = C_1/8 \\approx 2.81\\text{ pF}, \\quad R_1 = \\frac{3}{\\omega_c C_1} \\approx 21.2\\text{ k}\\Omega$$",
         "remark": "若想更激进地压低参考杂散，可以把 $C_2$ 加大（减小 $b$），但相位裕度立刻下跌——这就是三阶滤波器的经典“纹波 vs 稳定性”跷跷板。"
+      },
+      "derivation": {
+        "title": "二型三阶环路把交越频率放在哪儿能拿到全局最大相位裕度？",
+        "steps": [
+          "计入 $C_2$ 后开环相位函数为 $\\angle H(j\\omega) = -180^\\circ + \\arctan(\\omega/\\omega_z) - \\arctan(\\omega/\\omega_{p3})$，其中 $\\omega_{p3} = (1 + C_1/C_2)\\omega_z = (1+b)\\omega_z$。",
+          "对角频率 $\\omega$ 求导令 $\\frac{\\mathrm{d}\\,\\text{PM}(\\omega)}{\\mathrm{d}\\omega} = 0$，立即解得相位峰顶严格落在零点与三阶极点的**几何中心**：$\\omega_c = \\sqrt{\\omega_z \\omega_{p3}}$！",
+          "代回三角恒等式化简得峰值相位裕度公式：$\\sin(\\text{PM}_{\\max}) = \\frac{b}{b + 2}$（其中电容比 $b = C_1/C_2$）。"
+        ],
+        "check": "设计速算自检：当取 $b = C_1/C_2 = 8$ 时，$\\sin(\\text{PM}_{\\max}) = 8/10 = 0.8 \\implies \\text{PM}_{\\max} = 53.1^\\circ$；若想拿满 $60^\\circ$ 相位裕度，至少需取 $b \\ge 13$！"
       }
     },
     {
@@ -120,5 +157,7 @@
     }
   ],
   "pass_score": 3,
-  "next_ids": ["pll.reference-spurs"]
+  "next_ids": [
+    "pll.reference-spurs"
+  ]
 }

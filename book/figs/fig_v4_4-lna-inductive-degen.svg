@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" width="720" height="282" role="img" aria-label="射频电路第一神来之笔：不用物理电阻，凭空变出零热噪声 50 Ω 输入实部" style="font-family:Noto Sans CJK SC, -apple-system, BlinkMacSystemFont, sans-serif;background:#ffffff">
+<title>射频电路第一神来之笔：不用物理电阻，凭空变出零热噪声 50 Ω 输入实部</title>
+<defs>
+  <marker id="aK" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="aB" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="aO" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c2410c"/></marker>
+  <marker id="aG" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <marker id="aR" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/></marker>
+  <marker id="aP" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.2" markerHeight="5.2" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0.75" y="0.75" width="718.5" height="280.5" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="20.0" y="25.0" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a">射频电路第一神来之笔：不用物理电阻，凭空变出零热噪声 50 Ω 输入实部</text>
+<text x="20.0" y="43.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#64748b">电容的 -90° 相移碰上源极电感的 +90° 相移，负负得正合成同相实部阻抗，同时实现功率匹配与极低 NF</text>
+<rect x="16" y="54" width="326" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="28" y="65" width="3.5" height="13" rx="1.5" fill="#2563eb"/>
+<text x="37.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(a) 源极电感退化 Cascode LNA 核心支路</text>
+<text x="28.0" y="152.0" text-anchor="start" font-size="9.6" font-weight="700" fill="#0f172a">R_S=50Ω</text>
+<path d="M 82.0 148.0 A 12.3 6 0 0 1 106.7 148.0 A 12.3 6 0 0 1 131.3 148.0 A 12.3 6 0 0 1 156.0 148.0" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+<text x="119.0" y="138.0" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2563eb">L_g (调谐)</text>
+<line x1="156.0" y1="148.0" x2="198.0" y2="148.0" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="198.0" y="126.0" width="68.0" height="44.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="232.0" y="145.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">输入管 M1</text>
+<text x="232.0" y="160.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">gm, C_gs</text>
+<rect x="198.0" y="76.0" width="68.0" height="36.0" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="232.0" y="91.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">共栅管 M2</text>
+<text x="232.0" y="106.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">屏蔽 C_gd!</text>
+<line x1="232.0" y1="112.0" x2="232.0" y2="126.0" stroke="#0f172a" stroke-width="1.7"/>
+<path d="M 232.0 170.0 A 6 9.0 0 0 1 232.0 188.0 A 6 9.0 0 0 1 232.0 206.0 A 6 9.0 0 0 1 232.0 224.0" fill="none" stroke="#c2410c" stroke-width="1.8"/>
+<text x="242.0" y="200.5" text-anchor="start" font-size="9.8" font-weight="700" fill="#c2410c">L_s (退化电感)</text>
+<line x1="223.0" y1="224.0" x2="241.0" y2="224.0" stroke="#334155" stroke-width="1.7"/>
+<line x1="226.5" y1="228.2" x2="237.5" y2="228.2" stroke="#334155" stroke-width="1.4"/>
+<line x1="229.8" y1="232.4" x2="234.2" y2="232.4" stroke="#334155" stroke-width="1.2"/>
+<line x1="178.0" y1="148.0" x2="178.0" y2="168.8" stroke="#7c3aed" stroke-width="1.6"/>
+<line x1="170.0" y1="168.8" x2="186.0" y2="168.8" stroke="#7c3aed" stroke-width="2.1"/>
+<line x1="170.0" y1="175.2" x2="186.0" y2="175.2" stroke="#7c3aed" stroke-width="2.1"/>
+<line x1="178.0" y1="175.2" x2="178.0" y2="196.0" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="166.0" y="176.0" text-anchor="end" font-size="9.6" font-weight="700" fill="#7c3aed">C_gs</text>
+<line x1="178.0" y1="196.0" x2="232.0" y2="196.0" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="3 2"/>
+<rect x="356" y="54" width="348" height="214" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="368" y="65" width="3.5" height="13" rx="1.5" fill="#15803d"/>
+<text x="377.0" y="76.0" text-anchor="start" font-size="11.2" font-weight="700" fill="#0f172a">(b) 慢镜头破障：纯电抗元件怎么变出“无热噪 50 Ω”？</text>
+<rect x="372.0" y="88.0" width="316.0" height="38.0" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="530.0" y="104.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">① 注入栅极电流 i_in → 电容积出电压 v_gs = i_in / (jω·C_gs)</text>
+<text x="530.0" y="119.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">相位滞后 -90°（1/jω 因子）</text>
+<rect x="372.0" y="134.0" width="316.0" height="38.0" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="530.0" y="150.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">② 跨导放大电流 i_d = gm·v_gs 灌入源极电感 L_s</text>
+<text x="530.0" y="165.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">电感电压 v_Ls = (jω·L_s)·[gm·i_in / (jω·C_gs)]</text>
+<rect x="372.0" y="180.0" width="316.0" height="44.0" rx="7" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<text x="530.0" y="199.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="#15803d">③ jω 与 1/(jω) 奇迹约分相消！(+j)×(-j) = +1</text>
+<text x="530.0" y="214.0" text-anchor="middle" font-size="9.5" font-weight="400" fill="#64748b">Re(Z_in) = (gm / C_gs)·L_s = ω_T·L_s = 50 Ω（零物理电阻热噪!）</text>
+<text x="530.0" y="246.0" text-anchor="middle" font-size="9.4" font-weight="700" fill="#2563eb">再选 L_g 令 ω0²(L_g+L_s)C_gs = 1 把虚部彻底归零!</text>
+</svg>

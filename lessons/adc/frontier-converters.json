@@ -4,16 +4,28 @@
   "stage": 100,
   "title_zh": "前沿数据转换器",
   "title_en": "Frontier Data Converters",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
     "foundations.pvt-variation"
   ],
   "symbols": [
-    { "symbol": "FoM_S", "meaning": "Schreier 能效优值", "unit": "dB" },
-    { "symbol": "BW", "meaning": "有效信号带宽", "unit": "Hz" },
-    { "symbol": "P", "meaning": "总功耗", "unit": "W" }
+    {
+      "symbol": "FoM_S",
+      "meaning": "Schreier 能效优值",
+      "unit": "dB"
+    },
+    {
+      "symbol": "BW",
+      "meaning": "有效信号带宽",
+      "unit": "Hz"
+    },
+    {
+      "symbol": "P",
+      "meaning": "总功耗",
+      "unit": "W"
+    }
   ],
   "sections": [
     {
@@ -21,7 +33,11 @@
       "heading": "1. 速度与精度地图上的边界线：前沿芯片是怎么向外推的？",
       "body": [
         "走到 ADC 路径的最后一站，你会发现前沿顶会论文不再靠某一个单点奇技淫巧，而是把整条路线里的武器全部拼装在一起：**多通道交织 + 噪声整形 + 混合量化 + 低压时间域电路 + 数字辅助校准**。要客观比较它们，先得握紧正确的那把尺子。"
-      ]
+      ],
+      "obstacle": {
+        "q": "在 5 nm / 3 nm 先进工艺里电源只剩 0.75 V、模拟运放摆幅窄得可怜，模拟-数字转换往哪条新维度找活路？",
+        "a": "**向时间域与相位域搬家（Time-Domain / VCO-Based ADC）！** 工艺越先进，电压天花板虽然越矮，但反相器翻转得越快、时间刻度越精细。拿输入电压去调一颗微型数字环形振荡器的转速，每拍用数字触发器读它转到了第几格相位并做前后两拍相减——全程几乎全是纯数字反相器和触发器，一滴静态运放电流不用，还自带一阶 $\\Sigma\\Delta$ 噪声整形！"
+      }
     },
     {
       "kind": "section",
@@ -36,7 +52,22 @@
         "problem": "转换器在 $\\text{SNDR} = 70\\text{ dB}$、$\\text{BW} = 100\\text{ MHz}$、$P = 1\\text{ mW}$ 时 $\\text{FoM}_S$ 是多少？若性能不变但功耗翻倍，变化多少？（注：公式示意，对比真实芯片须同口径。）",
         "solution": "$\\text{BW}/P = 10^8 / 10^{-3} = 10^{11}\\text{ Hz/W}$，故 $\\text{FoM}_S = 70 + 10\\log_{10}(10^{11}) = \\mathbf{180\\text{ dB}}$；若功耗翻倍至 $2\\text{ mW}$，$10\\log_{10}(0.5) \\approx -3.0\\text{ dB}$，优值跌至 $\\mathbf{177\\text{ dB}}$。",
         "remark": "先进工艺下模拟晶体管增益和匹配变差，**数字辅助校准**正在接管模拟失配修正；时间域量化（VCO-based / TDC）与混合 NS-SAR 正不断把前沿边界推向 $<5\\text{ fJ/step}$ 与 $>190\\text{ dB}$ Schreier。"
-      }
+      },
+      "derivation": {
+        "title": "VCO-Based ADC 为什么不用一颗运放就能天然白赚一阶 (1 - z⁻¹) ΣΔ 噪声整形？",
+        "steps": [
+          "输入电压调制环振瞬时角频率 $\\omega(t) = \\omega_0 + K_v v_{\\text{in}}(t)$，而振荡器积累的物理相位天生是频率的连续时间积分：$\\phi(t) = \\int_{-\\infty}^t \\omega(\\tau)\\,\\mathrm{d}\\tau$。",
+          "在离散时刻 $n T_s$ 用多相触发器量化读出数字相位码：$\\hat{\\Phi}[n] = \\phi(n T_s) + e_q[n]$（含相位量化误差 $e_q[n]$）。",
+          "后端用一行数字减法求本拍转过的净相角：$D_{\\text{out}}[n] = \\hat{\\Phi}[n] - \\hat{\\Phi}[n-1] = \\underbrace{\\int_{(n-1)T_s}^{n T_s}\\omega(\\tau)\\,\\mathrm{d}\\tau}_{\\text{平均输入信号直通！}} + \\underbrace{(e_q[n] - e_q[n-1])}_{(1 - z^{-1})\\text{ 一阶高通整形！}}$！"
+        ],
+        "check": "软肋与闭环自检：开环环振的压控曲线 $K_v(v_{\\text{in}})$ 存在较强非线性（限制大信号 THD），前沿架构常将 VCO 嵌进闭环负反馈（充当相位积分器+量化器二合一）一举兼得高线性与高阶整形！"
+      },
+      "figures": [
+        {
+          "src": "site/figs/adc_vco_tdc_quant.svg",
+          "caption": "图：面向 0.7 V 先进工艺的 VCO-Based 时域 ADC——利用振荡相位连续积分天然实现一阶 (1-z⁻¹) 噪声整形。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",

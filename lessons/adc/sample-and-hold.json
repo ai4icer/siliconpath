@@ -4,7 +4,7 @@
   "stage": 50,
   "title_zh": "采样保持与输入驱动",
   "title_en": "Sample-and-Hold and Input Driving",
-  "reading_minutes": 10,
+  "reading_minutes": 13,
   "status": "draft",
   "book_anchor": null,
   "micro_ids": [
@@ -13,9 +13,21 @@
     "foundations.capacitor-impedance-pole"
   ],
   "symbols": [
-    { "symbol": "C", "meaning": "采样保持电容", "unit": "F" },
-    { "symbol": "kT/C", "meaning": "采样热噪声方差", "unit": "V^2" },
-    { "symbol": "tau_s", "meaning": "RC 跟踪时间常数 R_on·C", "unit": "s" }
+    {
+      "symbol": "C",
+      "meaning": "采样保持电容",
+      "unit": "F"
+    },
+    {
+      "symbol": "kT/C",
+      "meaning": "采样热噪声方差",
+      "unit": "V^2"
+    },
+    {
+      "symbol": "tau_s",
+      "meaning": "RC 跟踪时间常数 R_on·C",
+      "unit": "s"
+    }
   ],
   "sections": [
     {
@@ -23,7 +35,11 @@
       "heading": "1. 把奔跑的电压定格在电容上，要交哪两笔“物理税”？",
       "body": [
         "在 ADC 逐位判决期间，输入电压必须“站着别动”。采样保持（S/H）电路用一只开关把信号充进电容 $C$ 再断开——就在断开的瞬间，两笔不可逃避的账单同时到来：**充电需要时间（$R_{\\text{on}} C$ 建立误差）**，以及**冻结电压上自带不可消除的 $kT/C$ 热噪声！**"
-      ]
+      ],
+      "obstacle": {
+        "q": "把采样开关管做窄一点（导通电阻 $R_{\\text{on}}$ 变大 5 倍），电阻热噪声谱密度 $4kTR_{\\text{on}}$ 明明涨了 5 倍，为什么采样电容冻住的总热噪声电压 $\\sqrt{kT/C_S}$ 居然一毫伏都没变？",
+        "a": "因为开关电阻 $R_{\\text{on}}$ 和采样电容 $C_S$ 自己就组成了一只 RC 低通滤波器！电阻变大 $5$ 倍虽然让每赫兹热噪声涨了 $5$ 倍，却**同时把 RC 滤波器的等效噪声通带带宽 $\\Delta f_n = \\frac{1}{4 R_{\\text{on}} C_S}$ 压窄到了 $1/5$**！一乘一除 $R_{\\text{on}}$ 完美抵消，总积分噪声永远只听电容大小的话：$\\overline{v_n^2} = kT/C_S$！"
+      }
     },
     {
       "kind": "section",
@@ -36,7 +52,22 @@
         "problem": "$T = 300\\text{ K}$（$kT = 4.14\\times 10^{-21}\\text{ J}$），$V_{\\text{FS}} = 1.0\\text{ V}$。(a) $C = 1\\text{ pF}$ 时 $kT/C$ SNR 上限是多少？(b) $C = 4\\text{ pF}$ 时 RMS 采样噪声是多少 $\\mu\\text{V}$？",
         "solution": "(a) $kT/C = 4.14\\times 10^{-9}\\text{ V}^2$，满摆幅正弦功率 $0.125\\text{ V}^2$，故 $\\text{SNR} = 10\\log_{10}(0.125/4.14\\times 10^{-9}) = \\mathbf{74.8\\text{ dB}}$（刚够 12 bit 的 74.0 dB，几乎零余量！）。(b) $C = 4\\text{ pF}$ 时 $\\sigma_n = \\sqrt{4.14\\times 10^{-21}/4\\times 10^{-12}} \\approx \\mathbf{32.2\\ \\mu\\text{V}_{\\text{rms}}}$。",
         "remark": "这就是高精度 ADC 输入前端既占面积又难驱动的根源：大电容换低噪声，却逼着前级缓冲器烧大电流去快速建立！"
-      }
+      },
+      "derivation": {
+        "title": "N 位采样跟踪窗口至少要留几个 RC 时间常数 τ = R_on·C_S 才不算欠建立？",
+        "steps": [
+          "最坏满量程跳变 $V_{\\text{FS}}$ 经一阶 RC 指数充电后，跟踪窗口 $T_{\\text{track}}$ 结束瞬间的残余未充饱误差为 $v_{\\text{err}} = V_{\\text{FS}}\\,e^{-T_{\\text{track}}/\\tau}$。",
+          "要求该残差不超过四分之一最小刻度：$\\frac{v_{\\text{err}}}{V_{\\text{FS}}} = e^{-T_{\\text{track}}/\\tau} \\le \\frac{0.25}{2^N} = 2^{-(N+2)}$。",
+          "两边取自然对数立得设计黄金不等式：$\\frac{T_{\\text{track}}}{R_{\\text{on}}C_S} \\ge (N + 2)\\ln 2 \\approx 0.693(N + 2)$！"
+        ],
+        "check": "口算核验：$12\\text{ bit}$ 采样至少需留 **$9.7\\,\\tau$**；$16\\text{ bit}$ 采样至少需留 **$12.5\\,\\tau$**，且必须用自举开关维持 $V_{\\text{GS}}=V_{\\text{DD}}$ 恒定，防止 $\\tau(V_{\\text{in}})$ 随电压波动产生三次谐波！"
+      },
+      "figures": [
+        {
+          "src": "book/figs/fig_v3_3-bootstrapped-sh.svg",
+          "caption": "图：栅源恒压自举采样开关线性化 R_on 与底板优先关断（Bottom-Plate Sampling）防非线性电荷注入。"
+        }
+      ]
     },
     {
       "kind": "callout_warning",
@@ -63,7 +94,12 @@
       "id": "q2",
       "type": "mcq",
       "prompt": "在保持电源摆幅与温度不变时，若受 $kT/C$ 噪声限制想多提升 6 dB（1 bit）信噪比，采样电容 $C$ 必须扩大到原来的几倍？",
-      "options": ["1.4 倍", "2 倍", "4 倍", "8 倍"],
+      "options": [
+        "1.4 倍",
+        "2 倍",
+        "4 倍",
+        "8 倍"
+      ],
       "answer": 2,
       "explanation": "$\\text{SNR} \\propto C$，提升 $6\\text{ dB}$ 即功率比扩大 $4$ 倍，所以 $C$ 需扩大 $4$ 倍。"
     },
@@ -71,7 +107,12 @@
       "id": "q3",
       "type": "mcq",
       "prompt": "将理想 MOS 采样开关的导通电阻 $R_{\\text{on}}$ 减半（$C$ 不变），冻结在电容上的总积分 $kT/C$ 噪声功率会怎么变？",
-      "options": ["减半", "不变（仍为 $kT/C$）", "翻倍", "变成 0"],
+      "options": [
+        "减半",
+        "不变（仍为 $kT/C$）",
+        "翻倍",
+        "变成 0"
+      ],
       "answer": 1,
       "explanation": "电阻噪声谱密度减半的同时 RC 噪声带宽翻倍，两者乘积精确抵消为 $kT/C$。"
     },
@@ -79,11 +120,18 @@
       "id": "q4",
       "type": "mcq",
       "prompt": "纳米工艺 ADC 中常采用“自举开关（Bootstrapped Switch）”与“下极板采样”，主要是为了抑制什么？",
-      "options": ["电阻温度系数", "随输入电压变化的导通电阻与沟道电荷注入失真", "时钟频率偏移", "晶圆厚度误差"],
+      "options": [
+        "电阻温度系数",
+        "随输入电压变化的导通电阻与沟道电荷注入失真",
+        "时钟频率偏移",
+        "晶圆厚度误差"
+      ],
       "answer": 1,
       "explanation": "自举开关维持恒定 $V_{\\text{GS}}$ 以保证线性 $R_{\\text{on}}$，下极板采样让开关在恒定共模电位先关断以消除信号相关电荷注入。"
     }
   ],
   "pass_score": 3,
-  "next_ids": ["adc.dac-and-reference"]
+  "next_ids": [
+    "adc.dac-and-reference"
+  ]
 }
