@@ -8,9 +8,9 @@
   "status": "draft",
   "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "第 2 章 §2.4 & 第 1 章习题 1.2/1.3",
+    "chapter": "7.5 控制电压纹波到参考杂散的定量链",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 9
+    "page": 62
   },
   "micro_ids": [
     "foundations.fourier-spectrum-tones",
@@ -61,14 +61,23 @@
         "假设 $V_{\\text{ctrl}}$ 上最终残留频率为 $f_m$、幅度为 $V_m$ 的基波正弦纹波，在窄带调频近似（$\\beta = \\frac{K_{\\text{VCO}}V_m}{\\omega_m} \\ll 1$）下，单边带杂散电平为：$$\\text{Spur}_{\\text{dBc}} = 20\\log_{10}\\left(\\frac{K_{\\text{VCO}} V_m}{2 \\omega_m}\\right) = 20\\log_{10}\\left(\\frac{K_{\\text{VCO}} V_m}{4\\pi f_m}\\right)$$",
         "这直接指出了抑制杂散的三板斧：① 降低 $K_{\\text{VCO}}$（用开关电容阵列粗调）；② 用并联小电容 $C_2$ 或额外极点在 $f_{\\text{ref}}$ 处重度衰减纹波；③ 校准/匹配电荷泵并减小反盲区脉宽 $t_{\\text{on}}$。"
       ],
+      "anim_slot": {
+        "id": "pfd-cp-spur",
+        "title": "PFD 死区、电荷泵失配与参考杂散频谱仿真",
+        "description": "拖动复位延迟 t_rst、电荷泵失配率 ΔI/I_CP、VCO 增益 K_VCO 与并联电容 C₂，实时查看控制线微伏纹波与 ±f_ref 参考杂散边带。"
+      },
       "figures": [
         {
           "src": "book/figs/fig7-ripple.svg",
           "caption": "图 1 · 周期性电荷泵电流脉冲在滤波阻抗上产生纹波，加 C2 后显著平滑"
         },
         {
-          "src": "book/figs/fig17-cp-nonideal.svg",
-          "caption": "图：电荷泵失配与泄漏导致的控制电压周期性纹波及 ±f_ref 离散参考杂散边带。"
+          "src": "book/figs/fig22-cp-mismatch-ripple.svg",
+          "caption": "图 2 · 电荷泵 UP/DN 电流失配迫使稳态相位偏移，每周期形成一正一负净误差电流脉冲与控制电压周期性纹波（同源教材第 7 章图 22）"
+        },
+        {
+          "src": "book/figs/fig23-ripple-fm-spur.svg",
+          "caption": "图 3 · 控制电压基波纹波 V_m 经 VCO 窄带调频（FM）转化为载波两侧 ±f_ref 离散参考杂散边带（同源教材第 7 章图 23）"
         }
       ],
       "worked_example": {

@@ -49,6 +49,11 @@
         "- **Setup（最长路径，下一拍检查）**：$\\text{Slack}_{\\text{setup}} = (T_{\\text{clk}} + t_{\\text{skew}} - t_{\\text{jitter}}) - (t_{cq,\\max} + t_{\\text{comb},\\max} + t_{\\text{setup}}) \\ge 0$",
         "- **Hold（最短路径，同一拍检查，不含 $T_{\\text{clk}}$！）**：$\\text{Slack}_{\\text{hold}} = (t_{cq,\\min} + t_{\\text{comb},\\min}) - (t_{\\text{skew}} + t_{\\text{jitter}} + t_{\\text{hold}}) \\ge 0$"
       ],
+      "anim_slot": {
+        "id": "sta-setup-hold",
+        "title": "STA 静态时序分析：Setup / Hold 时间窗与时钟偏斜仿真",
+        "description": "拖动时钟周期 T_clk、长短路径组合延迟与时钟偏斜 t_skew，亲手验证为什么拉长 T_clk（降频）能救 Setup 却丝毫改不了 Hold 裕量！"
+      },
       "figures": [
         {
           "src": "site/figs/dig_sta_paths.svg",

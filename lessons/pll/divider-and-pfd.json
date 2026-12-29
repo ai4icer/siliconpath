@@ -8,9 +8,9 @@
   "status": "draft",
   "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "第 2 章 §2.1 从鉴相器到电荷泵",
+    "chapter": "7.1 理想模型的裂缝：锁定后控制电压为什么还在抖",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 8
+    "page": 53
   },
   "micro_ids": [
     "foundations.flip-flops",
@@ -65,10 +65,19 @@
         "- 两者都变高 → 与门立刻同时复位清零，回到空闲态。",
         "于是，哪怕最初频差高达 50%，高频那一方的上升沿会不断“超车”，持续输出净 UP 或净 DN 脉冲把 VCO 死死推向目标频点——**捕获范围仅受限于 VCO 自身调谐范围**！而配合电荷泵时，平均输出电流满足：$$\\overline{I_{\\text{out}}} = \\frac{I_{\\text{CP}}}{2\\pi}\\,\\Delta\\phi, \\qquad K_{\\text{PD}} = \\frac{I_{\\text{CP}}}{2\\pi}\\ (\\text{A/rad})$$"
       ],
+      "anim_slot": {
+        "id": "pfd-cp-spur",
+        "title": "PFD 死区盲区与复位延迟消死区特性仿真",
+        "description": "点击“死区失锁盲区 (t_rst=40ps)”预设或拉动复位延迟滑条，直观观察当脉冲窄于开关阈值 92 ps 时零点附近增益如何塌陷为零。"
+      },
       "figures": [
         {
           "src": "book/figs/fig5-pfd.svg",
           "caption": "图 1 · PFD 时序：参考沿领先反馈沿时，输出宽度正比于相位差的 UP 脉冲"
+        },
+        {
+          "src": "book/figs/fig21-pfd-deadzone.svg",
+          "caption": "图 2 · PFD 死区传输特性：当脉冲窄于开关栅极 RC 阈值 t_min 时，零点附近鉴相增益塌陷为零；插入复位延迟 t_on 后恢复线性过零（同源教材第 7 章图 21）"
         }
       ],
       "worked_example": {

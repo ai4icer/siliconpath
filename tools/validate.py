@@ -149,7 +149,7 @@ def validate_full(repo_root, nodes):
     # 1. Book <-> Node Anchors & Topological Order Gate
     vol_specs = [
         ("vol1", sorted((repo_root / "book" / "chapters-vol1").glob("ch*.md"))),
-        ("pll", sorted(p for p in (repo_root / "book" / "chapters").glob("ch0[1-6]-*.md") if "v1" not in p.name)),
+        ("pll", sorted(p for p in (repo_root / "book" / "chapters").glob("ch[0-9][0-9]-*.md") if "v1" not in p.name)),
     ]
     for vk, dname in [("vol3", "chapters-vol3"), ("vol4", "chapters-vol4"), ("vol5", "chapters-vol5")]:
         cdir = repo_root / "book" / dname
@@ -168,7 +168,15 @@ def validate_full(repo_root, nodes):
                     errors.append(f"{ch}: @node '{nid}' does not exist in content/")
                     continue
                 if nid in md_anchors:
-                    errors.append(f"{ch}: duplicate @node '{nid}' (already anchored in {md_anchors[nid][0]})")
+                    if md_anchors[nid][0] != vol_key:
+                        errors.append(
+                            f"{ch}: cross-volume duplicate @node '{nid}' "
+                            f"(already anchored in {md_anchors[nid][0]}/{md_anchors[nid][1]})"
+                        )
+                        continue
+                    # Deep-dive chapter in the same volume re-anchoring an earlier node:
+                    # keep pos_map at first introduction for DAG topo check, update latest chapter ref.
+                    md_anchors[nid] = (vol_key, ch.name)
                     continue
                 md_anchors[nid] = (vol_key, ch.name)
                 pos_map[nid] = len(order)

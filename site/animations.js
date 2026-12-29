@@ -53,6 +53,13 @@
       subtitle_en: "10 kHz–20 MHz integrated RMS jitter U-curve & scope edge persistence",
     },
     {
+      id: "pfd-cp-spur",
+      title: "PFD 死区、电荷泵失配与参考杂散频谱仿真",
+      title_en: "PFD Dead Zone, CP Mismatch & Reference Spur Simulator",
+      subtitle: "复位延迟消死区、UP/DN 失配控制线纹波与窄带 FM 参考杂散边带（对齐卷二第 7 章）",
+      subtitle_en: "Anti-backlash t_rst dead zone, CP mismatch V_ctrl ripple & narrowband FM reference spurs",
+    },
+    {
       id: "sampling-quantization",
       title: "采样混叠折叠与量化阶梯仿真",
       title_en: "Sampling, Aliasing & Quantization Staircase",
@@ -86,6 +93,13 @@
       title_en: "RF Receiver Cascade Friis NF & Two-Tone IIP3 / SFDR",
       subtitle: "Friis 噪声系数、级联 IIP3、双音 IM3 3:1 斜率与无杂散动态范围",
       subtitle_en: "Friis NF, cascade IIP3, two-tone 3:1 IM3 slope & dynamic range",
+    },
+    {
+      id: "sta-setup-hold",
+      title: "STA 静态时序分析：Setup / Hold 时间窗与时钟偏斜仿真",
+      title_en: "Static Timing Analysis (STA): Setup vs Hold Windows & Clock Skew",
+      subtitle: "发射/捕获双路径到达锥、正负 Skew 借时与“降频救 Setup 却救不了 Hold”实时验证",
+      subtitle_en: "Launch/Capture timing cones, clock skew trade-off & why stretching T_clk never fixes Hold",
     },
     {
       id: "serdes-eye-sta",
@@ -1151,7 +1165,181 @@
     };
   }
 
-  const physics = { millerBodeModel, pllLockModel, phaseNoiseModel, samplingModel, sarCdacModel, sigmaDeltaModel, smithMatchModel, rfCascadeModel, serdesEyeModel };
+  function pfdSpurModel(opts) {
+    const o = opts || {};
+    // Aligned with Vol II Ch 7 Worked Examples 7.1–7.4:
+    // f_ref = 40 MHz (T_ref = 25 ns), I_CP = 200 uA, switch gate threshold t_min = 92.1 ps (tau_RC=40 ps)
+    const fRefMHz = o.fRefMHz != null ? o.fRefMHz : 40;
+    const icpUa = o.icpUa != null ? o.icpUa : 200;
+    const tMinPs = o.tMinPs != null ? o.tMinPs : 92.1;
+    const tRstPs = o.tRstPs != null ? o.tRstPs : 292.1; // t_on = 200 ps above threshold
+    const mismatchPct = o.mismatchPct != null ? o.mismatchPct : 2.0;
+    const kvcoMHzPerV = o.kvcoMHzPerV != null ? o.kvcoMHzPerV : 200;
+    const c2Pf = o.c2Pf != null ? o.c2Pf : 5.0;
+    const r1Ohm = o.r1Ohm != null ? o.r1Ohm : 2200;
+    const c1Pf = o.c1Pf != null ? o.c1Pf : 120;
+    const nDiv = o.nDiv != null ? o.nDiv : 125; // 5 GHz / 40 MHz WLAN LO (Ex 7.4)
+    const qInjFc = o.qInjFc != null ? o.qInjFc : 1.45; // residual switch charge injection + clock feedthrough (fC)
+
+    const fRefHz = fRefMHz * 1e6;
+    const tRefNs = 1000 / fRefMHz;
+    const wRef = 2 * Math.PI * fRefHz;
+    const icpA = icpUa * 1e-6;
+    const kvcoHzPerV = kvcoMHzPerV * 1e6;
+    const kvcoRad = 2 * Math.PI * kvcoHzPerV; // rad/(s*V)
+
+    // 1. Dead-zone vs Anti-Backlash effective overlap pulse t_on (Ex 7.1)
+    const deadZoneHalfPs = Math.max(0, tMinPs - tRstPs);
+    const hasDeadZone = deadZoneHalfPs > 0.5;
+    const tOnPs = Math.max(0, tRstPs - tMinPs);
+
+    // 2. Static phase error from UP/DN current mismatch (Ex 7.2)
+    const deltaRatio = Math.max(0, mismatchPct) / 100;
+    const dtStaticPs = deltaRatio * tOnPs;
+    const dphiStaticRad = 2 * Math.PI * (dtStaticPs * 1e-12) * fRefHz;
+    const dphiStaticMrad = dphiStaticRad * 1e3;
+    const dphiStaticDeg = dphiStaticRad * (180 / Math.PI);
+
+    // 3. PFD + CP transfer characteristic I_avg(dtPs) across [-240, +240] ps
+    const iUpA = icpA * (1 + 0.5 * deltaRatio);
+    const iDnA = icpA * (1 - 0.5 * deltaRatio);
+    const pfdCurve = [];
+    for (let dt = -240; dt <= 240; dt += 6) {
+      const wUp = dt >= 0 ? (tRstPs + dt) : tRstPs;
+      const wDn = dt < 0 ? (tRstPs - dt) : tRstPs;
+      const tUpOn = Math.max(0, wUp - tMinPs) * 1e-12;
+      const tDnOn = Math.max(0, wDn - tMinPs) * 1e-12;
+      const iAvgUa = ((iUpA * tUpOn - iDnA * tDnOn) * fRefHz) * 1e6;
+      pfdCurve.push({ dtPs: dt, iAvgUa });
+    }
+
+    // 4. Periodic error charge -> Loop filter impedance Z_LF(j*k*w_ref) -> V_ctrl ripple V_m (Ex 7.3 & §7.6.1)
+    const R1 = r1Ohm;
+    const C1 = c1Pf * 1e-12;
+    const C2 = Math.max(0.2, c2Pf) * 1e-12;
+    const qMisFc = icpUa * deltaRatio * tOnPs * 1e-3; // uA * ps = 1e-18 C = 1e-3 fC
+    const qErrFc = qMisFc + (tRstPs > 15 ? qInjFc : 0.25);
+    const qErrC = qErrFc * 1e-15;
+
+    function zLfMag(w) {
+      // Z_LF(jw) = (1 + j w R1 C1) / (j w (C1 + C2) - w^2 R1 C1 C2)
+      const num = Math.hypot(1, w * R1 * C1);
+      const den = Math.hypot(w * w * R1 * C1 * C2, w * (C1 + C2));
+      return num / Math.max(1e-30, den);
+    }
+
+    // Harmonic ripple amplitudes V_{m,k} (allowing optional vmOverrideMv for exact Ex 7.4 check)
+    let vm1V, vm2V, vm3V;
+    if (o.vmOverrideMv != null) {
+      vm1V = o.vmOverrideMv * 1e-3;
+      vm2V = vm1V * 0.25;
+      vm3V = vm1V * 0.10;
+    } else {
+      // Charge packet step Q_err / C2 smoothed by Z_LF harmonic roll-off
+      const tauEff = Math.max(60e-12, (tOnPs + dtStaticPs) * 1e-12);
+      const sinc = k => {
+        const x = Math.PI * k * fRefHz * tauEff;
+        return x < 1e-6 ? 1 : Math.sin(x) / x;
+      };
+      // Include both pulse-harmonic current 2*f_ref*Q_err*|Z_LF| and direct capacitive injection step scale
+      const scaleStep = 1 + 1 / (1 + wRef * R1 * C2 * 0.35);
+      vm1V = 2 * fRefHz * qErrC * Math.abs(sinc(1)) * zLfMag(wRef) * scaleStep;
+      vm2V = 2 * fRefHz * qErrC * Math.abs(sinc(2)) * zLfMag(2 * wRef) * scaleStep;
+      vm3V = 2 * fRefHz * qErrC * Math.abs(sinc(3)) * zLfMag(3 * wRef) * scaleStep;
+    }
+    const vm1Uv = vm1V * 1e6;
+
+    // 5. Narrowband FM & Bessel Spur Levels (Ex 7.4: P_spur = 20*log10(K_VCO * V_m / (2 * f_ref)))
+    const beta1 = (kvcoHzPerV * vm1V) / fRefHz;
+    const beta2 = (kvcoHzPerV * vm2V) / (2 * fRefHz);
+    const spur1Dbc = 20 * Math.log10(Math.max(1e-9, beta1 / 2));
+    const spur2Dbc = 20 * Math.log10(Math.max(1e-9, beta2 / 2));
+    // Max allowable V_m for -70 dBc spec (Ex 7.4(2): 126.5 uV @ 200 MHz/V, 40 MHz)
+    const vmMax70Uv = ((2 * fRefHz * Math.pow(10, -70 / 20)) / kvcoHzPerV) * 1e6;
+
+    // 6. 3rd-Order Loop Stability Impact of C2 (§7.6.1 trade-off: excessive C2 erodes Phase Margin!)
+    const fzHz = 1 / (2 * Math.PI * R1 * C1);
+    const fp2Hz = (C1 + C2) / (2 * Math.PI * R1 * C1 * C2);
+    const wcApprox = ((icpA * R1 * kvcoRad) / (2 * Math.PI * nDiv)) * (C1 / (C1 + C2));
+    const fcHz = wcApprox / (2 * Math.PI);
+    const pmLoopDeg = Math.max(5, Math.atan(fcHz / fzHz) * (180 / Math.PI) - Math.atan(fcHz / fp2Hz) * (180 / Math.PI));
+
+    // Synthesize 2 reference cycles of periodic V_ctrl(t) ripple (in uV)
+    const rippleWave = [];
+    const nPts = 120;
+    for (let i = 0; i <= nPts; i++) {
+      const tNs = (2 * tRefNs * i) / nPts;
+      const ph = 2 * Math.PI * (tNs / tRefNs);
+      const vUv = (
+        vm1V * Math.cos(ph - 0.35) +
+        vm2V * 0.85 * Math.cos(2 * ph - 0.7) +
+        vm3V * 0.65 * Math.cos(3 * ph - 1.0)
+      ) * 1e6;
+      rippleWave.push({ tNs, vUv });
+    }
+
+    return {
+      fRefMHz, tRefNs, icpUa, tMinPs, tRstPs, tOnPs,
+      deadZoneHalfPs, hasDeadZone,
+      mismatchPct, dtStaticPs, dphiStaticMrad, dphiStaticDeg,
+      kvcoMHzPerV, kvcoRad, c2Pf, qMisFc, qErrFc,
+      vm1Uv, vmMax70Uv, beta1, spur1Dbc, spur2Dbc,
+      fcHz, fzHz, fp2Hz, pmLoopDeg,
+      passesSpur70: !hasDeadZone && spur1Dbc <= -70,
+      pfdCurve, rippleWave,
+    };
+  }
+
+  function staTimingModel(opts) {
+    const o = opts || {};
+    // Default aligned with Vol V static-timing-analysis Worked Example & Quiz Q1/Q2:
+    // T_clk = 1000 ps (1.0 GHz), t_cq,max = 80 ps, t_comb,max = 760 ps, t_setup = 50 ps, t_jit = 30 ps, t_skew = -40 ps -> Slack_setup = +40 ps
+    // Hold: t_cq,min = 40 ps, t_hold = 25 ps, t_jit_hold = 15 ps
+    const tClkPs = o.tClkPs != null ? o.tClkPs : 1000;
+    const tCombMaxPs = o.tCombMaxPs != null ? o.tCombMaxPs : 760;
+    const tCombMinPs = o.tCombMinPs != null ? o.tCombMinPs : 55;
+    const tSkewPs = o.tSkewPs != null ? o.tSkewPs : -40;
+    const tcqMaxPs = o.tcqMaxPs != null ? o.tcqMaxPs : 80;
+    const tcqMinPs = o.tcqMinPs != null ? o.tcqMinPs : 40;
+    const tSetupPs = o.tSetupPs != null ? o.tSetupPs : 50;
+    const tHoldPs = o.tHoldPs != null ? o.tHoldPs : 25;
+    const tJitterSetupPs = o.tJitterSetupPs != null ? o.tJitterSetupPs : 30;
+    const tJitterHoldPs = o.tJitterHoldPs != null ? o.tJitterHoldPs : 15;
+
+    const combMinClampedPs = Math.min(tCombMinPs, tCombMaxPs);
+    const arrivalMaxPs = tcqMaxPs + tCombMaxPs;
+    const arrivalMinPs = tcqMinPs + combMinClampedPs;
+
+    // Next-edge Setup check (depends linearly on T_clk)
+    const captureNextEdgePs = tClkPs + tSkewPs;
+    const setupRequiredPs = captureNextEdgePs - tJitterSetupPs - tSetupPs;
+    const setupSlackPs = setupRequiredPs - arrivalMaxPs;
+
+    // Same-edge Hold check (100% independent of T_clk!)
+    const captureSameEdgePs = tSkewPs;
+    const holdRequiredPs = captureSameEdgePs + tJitterHoldPs + tHoldPs;
+    const holdSlackPs = arrivalMinPs - holdRequiredPs;
+
+    // Minimum legal clock period & F_max from setup equation
+    const tMinPs = Math.max(120, arrivalMaxPs + tSetupPs + tJitterSetupPs - tSkewPs);
+    const fClkGhz = 1000 / tClkPs;
+    const fMaxGhz = 1000 / tMinPs;
+
+    return {
+      tClkPs, fClkGhz, tCombMaxPs, tCombMinPs: combMinClampedPs, tSkewPs,
+      tcqMaxPs, tcqMinPs, tSetupPs, tHoldPs, tJitterSetupPs, tJitterHoldPs,
+      arrivalMaxPs, arrivalMinPs,
+      captureSameEdgePs, captureNextEdgePs,
+      setupRequiredPs, holdRequiredPs,
+      setupSlackPs, holdSlackPs,
+      setupOk: setupSlackPs >= 0,
+      holdOk: holdSlackPs >= 0,
+      allOk: setupSlackPs >= 0 && holdSlackPs >= 0,
+      tMinPs, fMaxGhz,
+    };
+  }
+
+  const physics = { millerBodeModel, pllLockModel, phaseNoiseModel, pfdSpurModel, samplingModel, sarCdacModel, sigmaDeltaModel, smithMatchModel, rfCascadeModel, staTimingModel, serdesEyeModel };
 
   // Expose immediately for Node unit tests
   if (typeof module !== "undefined" && module.exports) {
@@ -1356,6 +1544,10 @@
     "50 Ω Smith Chart 阻抗轨迹与 L 型无源匹配带宽仿真": "50 Ω Smith Chart Impedance Trajectory & L-Match S11 Bandwidth",
     "50 Ω 输入匹配 Smith Chart 轨迹与片上低 Q 电感插损（直接恶化 NF）仿真": "50 Ω Input-Match Smith Chart Trajectory & On-Chip Inductor-Q Insertion Loss",
     "RF 接收机级联预算与双音三阶交调（IIP3 / SFDR）仿真": "RF Receiver Cascade Friis NF & Two-Tone IIP3 / SFDR",
+    "PFD 死区、电荷泵失配与参考杂散频谱仿真": "PFD Dead Zone, CP Mismatch & Reference Spur Simulator",
+    "PFD 死区盲区与复位延迟消死区特性仿真": "PFD Dead-Zone Blind Spot & Anti-Backlash Delay Simulator",
+    "STA 静态时序分析：Setup / Hold 时间窗与时钟偏斜仿真": "Static Timing Analysis (STA): Setup vs Hold Windows & Clock Skew",
+    "时钟树偏斜 t_skew 与捕获触发器禁区窗口仿真": "Clock-Tree Skew t_skew & Capture Flip-Flop Keep-Out Aperture",
     "高速 SerDes 信道损耗、CTLE/DFE 均衡与实时眼图仿真": "High-Speed SerDes Channel Loss, CTLE/DFE & Eye Diagram",
   };
 
@@ -1364,6 +1556,8 @@
     "尝试点击“重容性负载危机 (C_L=24 pF)”预设或拉大 C_L，直观验证为什么两级 Miller Op-Amp 在大容性负载下次极点压迫 UGBW 引发振铃。": "Select 'Heavy Load (C_L=24 pF)' or sweep C_L to verify why large capacitive loads push f_p2 down toward UGBW and cause ringing in two-stage Miller op-amps.",
     "拖动带宽、阻尼因子与目标频跳，实时观察控制电压、相位误差与锁相表盘如何收敛。": "Drag loop bandwidth, damping factor, and frequency step to watch V_ctrl, phase error, and lock convergence live.",
     "拖动环路带宽 f_BW，观察带内参考低通、带外 VCO 高通的合成曲线，以及总积分抖动呈现的 U 形谷底。": "Sweep loop bandwidth f_BW to observe low-pass reference noise, high-pass VCO noise, and the U-shaped RMS jitter minimum.",
+    "拖动复位延迟 t_rst、电荷泵失配率 ΔI/I_CP、VCO 增益 K_VCO 与并联电容 C₂，实时查看控制线微伏纹波与 ±f_ref 参考杂散边带。": "Drag reset delay t_rst, CP mismatch ΔI/I_CP, VCO gain K_VCO, and shunt C₂ to inspect microvolt V_ctrl ripple and ±f_ref reference spurs live.",
+    "点击“死区失锁盲区 (t_rst=40ps)”预设或拉动复位延迟滑条，直观观察当脉冲窄于开关阈值 92 ps 时零点附近增益如何塌陷为零。": "Select 'Dead-Zone Blind Spot (t_rst=40ps)' or drag reset delay t_rst below the 92 ps switch threshold to watch PFD zero-crossing gain collapse.",
     "拖动输入频率 f_in、采样率 f_s 与量化位数 N，实时观察混叠倒转波形、±0.5 LSB 误差带与每增加 1 bit 噪底下降 6 dB 的频谱。": "Sweep f_in, sample rate f_s, and bits N to observe Nyquist alias folding, ±0.5 LSB error bounds, and −6 dB/bit DFT floor.",
     "拖动输入电压 V_in、分辨率位数 N 与 MSB 基准塌陷率，逐拍观察二分逼近波形及中点跳码（DNL = −1 LSB）现象。": "Sweep input V_in, resolution N, and MSB reference droop to inspect cycle-by-cycle binary search trials and mid-scale missing codes.",
     "点击“MSB 基准塌陷丢码 (9%)”预设，在右侧静态阶梯曲线上直观查看台阶宽度归零（DNL = −1 LSB）对应的红带跳码区。": "Select 'MSB Ref Droop Missing Codes (9%)' to observe zero-width steps (DNL = −1 LSB) shaded in red on the static transfer staircase.",
@@ -1371,6 +1565,8 @@
     "拖动负载电阻 R_L、并联电容 C_p、串联电感 L_s 与片上电感 Q 值，实时观察等电导圆 + 等电阻圆两步归心轨迹、−10 dB 匹配带宽与插损。": "Sweep load R_L, shunt C_p, series L_s, and inductor Q to trace constant-g + constant-r arcs onto the 50 Ω Smith Chart center and inspect S11 bandwidth.",
     "点击“低 Q 片上电感损耗 (Q=5)”预设，体会为什么端口 |S₁₁| 看似匹配完美，低 Q 片上匹配电感的欧姆插损仍会 1:1 恶化 LNA 噪声系数。": "Select 'Lossy On-Chip Inductor (Q=5)' to see how finite inductor Q burns ohmic insertion loss (degrading LNA Noise Figure 1:1) even when |S₁₁| looks well matched.",
     "拖动 LNA 增益与输入功率，直观感受“拉高增益压低混频器噪声，却让混频器先饱和拉垮 IIP3”的射频核心跷跷板。": "Sweep LNA gain and input power to explore the classic RF trade-off between Friis noise figure and downstream mixer IIP3.",
+    "拖动时钟周期 T_clk、长短路径组合延迟与时钟偏斜 t_skew，亲手验证为什么拉长 T_clk（降频）能救 Setup 却丝毫改不了 Hold 裕量！": "Sweep clock period T_clk, max/min combinational delays, and clock skew t_skew to verify why stretching T_clk fixes Setup yet leaves Hold slack unchanged.",
+    "拖动时钟偏斜 t_skew，观察捕获沿前后 [−t_setup, +t_hold] 红色亚稳态禁区如何平移并反向挤压 Setup 与 Hold 裕量。": "Drag clock-tree skew t_skew to watch the [−t_setup, +t_hold] metastability keep-out aperture shift and trade Setup margin against Hold margin.",
     "切换信道损耗与均衡开关，观察单比特脉冲 ISI 拖尾如何把眼图砸扁，再被 CTLE + 1-Tap DFE 重新撑开。": "Adjust channel loss, CTLE boost, and DFE tap weight to cancel post-cursor ISI and open a closed 25 Gb/s NRZ eye.",
   };
 
@@ -4372,6 +4568,635 @@
     addResizeListener(draw);
   }
 
+  // =========================================================================
+  // Widget 9: PFD Dead Zone, Charge-Pump Mismatch & Reference Spur Simulator
+  // =========================================================================
+
+  function mountPfdSpur(host, meta) {
+    const state = {
+      tRstPs: 292,
+      mismatchPct: 6.0,
+      kvcoMHzPerV: 200,
+      c2Pf: 5.0,
+      model: null,
+    };
+
+    const titleDefault = t(
+      "PFD 死区、电荷泵失配与参考杂散频谱仿真",
+      "PFD Dead Zone, CP Mismatch & Reference Spur Simulator"
+    );
+    const descDefault = t(
+      "拖动复位延迟 t_rst、电荷泵失配率 ΔI/I_CP、VCO 增益 K_VCO 与并联电容 C₂，实时查看控制线微伏纹波与 ±f_ref 参考杂散边带。",
+      "Drag reset delay t_rst, CP mismatch ΔI/I_CP, VCO gain K_VCO, and shunt C₂ to inspect microvolt V_ctrl ripple and ±f_ref reference spurs live."
+    );
+
+    host.innerHTML = `<div class="anim-card">
+      <div class="anim-head">
+        <div>
+          <div class="anim-head-meta">
+            <span class="anim-badge-live">${t("● 实时物理仿真", "● Live Physics Sim")}</span>
+            <span class="anim-badge-sub">${t("对齐卷二第 7 章例 7.1–7.4 · f_ref=40 MHz, I_CP=200 μA, t_min≈92 ps", "Vol II Ch 7 Ex 7.1–7.4 · f_ref=40 MHz, I_CP=200 μA, Switch Threshold t_min≈92 ps")}</span>
+          </div>
+          <h3>${meta.title ? trStr(meta.title) : titleDefault}</h3>
+          <p class="anim-desc">${meta.description ? trStr(meta.description) : descDefault}</p>
+        </div>
+      </div>
+      <div class="anim-presets">
+        <span class="anim-preset-lbl">${t("典型工况：", "Presets:")}</span>
+        <button type="button" class="anim-preset-btn" data-preset="deadzone">${t("死区失锁盲区 (t_rst=40ps)", "Dead-Zone Blind Spot (t_rst=40ps)")}</button>
+        <button type="button" class="anim-preset-btn active" data-preset="mismatch">${t("未校准失配 (ΔI=6%)", "Uncalibrated Mismatch (6%)")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="clean">${t("粗细调+匹配达标 (K_VCO=30M/V)", "Coarse/Fine + Calibrated (30M/V)")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="overc2">${t("盲目加大 C₂ (24pF 伤裕度)", "Oversized C₂ (24pF Erodes PM)")}</button>
+      </div>
+      <div class="anim-kpis" data-kpis></div>
+      <div class="anim-warn-slot" data-warn></div>
+      <div class="anim-canvas-wrap" data-canvas-wrap>
+        <canvas data-canvas></canvas>
+      </div>
+      <div class="anim-controls">
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("复位延迟", "Reset Delay")} <i>t<sub>rst</sub></i></span>
+          <input type="range" min="24" max="380" step="4" value="${state.tRstPs}" data-in="trst">
+          <span class="anim-ctrl-val" data-val="trst">${state.tRstPs} ps</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("电流失配", "CP Mismatch")} <i>ΔI/I<sub>CP</sub></i></span>
+          <input type="range" min="0" max="10.0" step="0.2" value="${state.mismatchPct}" data-in="mis">
+          <span class="anim-ctrl-val" data-val="mis">${state.mismatchPct.toFixed(1)}%</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("调谐增益", "VCO Gain")} <i>K<sub>VCO</sub>/2π</i></span>
+          <input type="range" min="20" max="300" step="10" value="${state.kvcoMHzPerV}" data-in="kvco">
+          <span class="anim-ctrl-val" data-val="kvco">${state.kvcoMHzPerV} MHz/V</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("纹波电容", "Shunt Cap")} <i>C<sub>2</sub></i></span>
+          <input type="range" min="1.0" max="24.0" step="0.5" value="${state.c2Pf}" data-in="c2">
+          <span class="anim-ctrl-val" data-val="c2">${state.c2Pf.toFixed(1)} pF</span>
+        </label>
+      </div>
+      <div class="anim-footnote">${t(
+        "注：K_VCO = 2π·(MHz/V) rad/(s·V)；窄带调频 P_spur = 20·log₁₀(K_VCO,Hz·V_m / 2f_ref)，含 1.45 fC 开关电荷注入基底（R₁=2.2 kΩ, C₁=120 pF, N=125）。",
+        "Note: K_VCO = 2π·(MHz/V) rad/(s·V); narrowband FM P_spur = 20·log₁₀(K_VCO,Hz·V_m / 2f_ref) with 1.45 fC switch charge-injection floor (R₁=2.2 kΩ, C₁=120 pF, N=125)."
+      )}</div>
+    </div>`;
+
+    const wrap = host.querySelector("[data-canvas-wrap]");
+    const canvas = host.querySelector("[data-canvas]");
+    const kpiEl = host.querySelector("[data-kpis]");
+    const warnEl = host.querySelector("[data-warn]");
+
+    function recompute() {
+      state.model = pfdSpurModel(state);
+      const m = state.model;
+      kpiEl.innerHTML = [
+        [t("有效共开脉宽 t_on", "Overlap Pulse t_on"), m.hasDeadZone ? t(`死区 ±${m.deadZoneHalfPs.toFixed(0)} ps`, `Dead ±${m.deadZoneHalfPs.toFixed(0)} ps`) : `${m.tOnPs.toFixed(0)} ps`, m.hasDeadZone ? "bad" : "ok"],
+        [t("静态相差 Δt / Δφ", "Static Offset Δt / Δφ"), `${m.dtStaticPs.toFixed(1)} ps (${m.dphiStaticDeg.toFixed(3)}°)`, ""],
+        [t("控制线纹波 V_m", "V_ctrl Ripple V_m"), `${m.vm1Uv.toFixed(1)} μV`, m.vm1Uv <= m.vmMax70Uv ? "ok" : "warn"],
+        [t("±f_ref 参考杂散", "±f_ref Ref Spur"), `${m.spur1Dbc.toFixed(1)} dBc`, m.spur1Dbc <= -70 ? "ok" : (m.spur1Dbc <= -58 ? "warn" : "bad")],
+        [t("环路相位裕度 PM", "Loop Phase Margin"), `${m.pmLoopDeg.toFixed(1)}°`, m.pmLoopDeg >= 48 ? "ok" : "bad"],
+      ].map(([k, v, cls]) => `<div class="anim-kpi ${cls}"><span>${k}</span><b>${v}</b></div>`).join("");
+
+      if (m.hasDeadZone) {
+        warnEl.innerHTML = `<div class="anim-warn-pill">${t(
+          `⚠️ 复位延迟 t_rst = ${m.tRstPs} ps 小于开关管栅极导通阈值 t_min ≈ 92 ps！零点附近出现 ±${m.deadZoneHalfPs.toFixed(0)} ps 鉴相死区，VCO 在盲区内自由游走将引发严重带内随机抖动！`,
+          `⚠️ Reset delay t_rst = ${m.tRstPs} ps is shorter than switch turn-on threshold t_min ≈ 92 ps! A ±${m.deadZoneHalfPs.toFixed(0)} ps dead zone opens around Δφ = 0 where VCO phase wanders freely!`
+        )}</div>`;
+      } else if (m.pmLoopDeg < 45) {
+        warnEl.innerHTML = `<div class="anim-warn-pill">${t(
+          `⚠️ 并联纹波电容 C₂ = ${m.c2Pf.toFixed(1)} pF 过大，把次极点 f_p2 压低至 ${(m.fp2Hz / 1e6).toFixed(1)} MHz，环路相位裕度跌至 ${m.pmLoopDeg.toFixed(1)}°（< 45° 易振铃）！宜改用粗细调降低 K_VCO 或校准电流镜。`,
+          `⚠️ Oversized shunt C₂ = ${m.c2Pf.toFixed(1)} pF pulls 3rd-order pole f_p2 down to ${(m.fp2Hz / 1e6).toFixed(1)} MHz, eroding Loop Phase Margin to ${m.pmLoopDeg.toFixed(1)}° (< 45°)! Lower K_VCO or calibrate CP mismatch instead.`
+        )}</div>`;
+      } else if (m.spur1Dbc > -70) {
+        warnEl.innerHTML = `<div class="anim-warn-pill">${t(
+          `💡 当前 ±40 MHz 参考杂散为 ${m.spur1Dbc.toFixed(1)} dBc（未达 −70 dBc 目标：需 V_m ≤ ${m.vmMax70Uv.toFixed(1)} μV）。试试减小 K_VCO（开关电容粗调）或压低 ΔI/I_CP！`,
+          `💡 Reference spur is ${m.spur1Dbc.toFixed(1)} dBc (exceeds −70 dBc target, which requires V_m ≤ ${m.vmMax70Uv.toFixed(1)} μV). Try lowering analog K_VCO or calibrating ΔI/I_CP!`
+        )}</div>`;
+      } else {
+        warnEl.innerHTML = "";
+      }
+    }
+
+    function draw() {
+      const m = state.model;
+      const cw = containerWidth(wrap, 740);
+      const compact = cw < 620;
+      const ch = compact ? 450 : 320;
+      const { ctx, w, h } = setupCanvas(canvas, cw, ch);
+      ctx.clearRect(0, 0, w, h);
+
+      const leftW = compact ? w : Math.round(w * 0.52);
+      const rightX = compact ? 0 : leftW + 10;
+      const rightW = compact ? w : w - rightX;
+
+      // --- Left Top: PFD + CP Transfer Characteristic I_avg(dt) ---
+      const lPadL = 48, lPadR = 12;
+      const lPW = leftW - lPadL - lPadR;
+      const topY = 25, topH = compact ? 92 : 114;
+      const botY = topY + topH + 28, botH = compact ? 84 : 108;
+
+      drawBox(ctx, lPadL, topY, lPW, topH, PAL.paper);
+      niceText(ctx, t("PFD+CP 平均输出电流 I_avg(Δt) [μA]", "PFD+CP Transfer Curve I_avg(Δt) [μA]"), lPadL, topY - 8, {
+        font: "700 11px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      const toXdt = dt => lPadL + ((dt + 240) / 480) * lPW;
+      const iLim = 2.4;
+      const toYi = ia => topY + ((iLim - Math.max(-iLim, Math.min(iLim, ia))) / (2 * iLim)) * topH;
+
+      // Zero axes
+      ctx.strokeStyle = PAL.axis; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(lPadL, toYi(0)); ctx.lineTo(lPadL + lPW, toYi(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(toXdt(0), topY); ctx.lineTo(toXdt(0), topY + topH); ctx.stroke();
+
+      // Highlight Dead-Zone band if present
+      if (m.hasDeadZone) {
+        const xL = toXdt(-m.deadZoneHalfPs);
+        const xR = toXdt(m.deadZoneHalfPs);
+        ctx.fillStyle = PAL.badSoft;
+        ctx.fillRect(xL, topY + 1, Math.max(2, xR - xL), topH - 2);
+        niceText(ctx, t(`死区 ±${m.deadZoneHalfPs.toFixed(0)}ps`, `Dead Zone ±${m.deadZoneHalfPs.toFixed(0)}ps`), toXdt(0), topY + 14, {
+          align: "center", font: "700 9.4px sans-serif", color: PAL.bad,
+        });
+      }
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(lPadL, topY, lPW, topH); ctx.clip();
+      ctx.strokeStyle = m.hasDeadZone ? PAL.bad : PAL.accent;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      m.pfdCurve.forEach((pt, idx) => {
+        const x = toXdt(pt.dtPs), y = toYi(pt.iAvgUa);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      if (!m.hasDeadZone) {
+        // Steady-state lock operating point (I_avg = 0 at -dtStaticPs)
+        const xLock = toXdt(-m.dtStaticPs);
+        ctx.fillStyle = PAL.accent2;
+        ctx.beginPath(); ctx.arc(xLock, toYi(0), 4.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      [-200, 0, 200].forEach(v => {
+        niceText(ctx, `${v}ps`, toXdt(v), topY + topH + 12, { align: "center", font: "9px sans-serif" });
+      });
+      [2, 0, -2].forEach(v => {
+        niceText(ctx, `${v}`, lPadL - 5, toYi(v) + 3, { align: "right", font: "9px sans-serif" });
+      });
+
+      // --- Left Bottom: Periodic Control-Voltage Ripple ΔV_ctrl(t) [μV] ---
+      drawBox(ctx, lPadL, botY, lPW, botH, PAL.bgSoft);
+      niceText(ctx, t("锁定控制线纹波 ΔV_ctrl(t) [μV]（绿线 = −70 dBc 容限）", "Locked Ripple ΔV_ctrl(t) [μV] (Green = −70 dBc Limit)"), lPadL, botY - 8, {
+        font: "700 10.8px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+      const vMaxPlot = Math.max(180, m.vm1Uv * 1.45, m.vmMax70Uv * 1.35);
+      const toXt = tNs => lPadL + (tNs / (2 * m.tRefNs)) * lPW;
+      const toYv = uv => botY + ((vMaxPlot - Math.max(-vMaxPlot, Math.min(vMaxPlot, uv))) / (2 * vMaxPlot)) * botH;
+
+      ctx.strokeStyle = PAL.axis; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(lPadL, toYv(0)); ctx.lineTo(lPadL + lPW, toYv(0)); ctx.stroke();
+
+      // +/- V_m,max(-70 dBc) budget rails
+      ctx.save();
+      ctx.strokeStyle = PAL.ok; ctx.lineWidth = 1.1; ctx.setLineDash([4, 3]);
+      [m.vmMax70Uv, -m.vmMax70Uv].forEach(lim => {
+        if (Math.abs(lim) < vMaxPlot * 0.98) {
+          ctx.beginPath(); ctx.moveTo(lPadL, toYv(lim)); ctx.lineTo(lPadL + lPW, toYv(lim)); ctx.stroke();
+        }
+      });
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.rect(lPadL, botY, lPW, botH); ctx.clip();
+      ctx.strokeStyle = m.vm1Uv <= m.vmMax70Uv ? PAL.ok : PAL.accent2;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      m.rippleWave.forEach((pt, idx) => {
+        const x = toXt(pt.tNs), y = toYv(pt.vUv);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+      [0, m.tRefNs, 2 * m.tRefNs].forEach(tn => {
+        niceText(ctx, `${tn.toFixed(0)}ns`, toXt(tn), botY + botH + 12, { align: "center", font: "9px sans-serif" });
+      });
+      niceText(ctx, `+${Math.round(vMaxPlot)}`, lPadL - 4, botY + 10, { align: "right", font: "8.8px sans-serif" });
+      niceText(ctx, "0", lPadL - 4, toYv(0) + 3, { align: "right", font: "8.8px sans-serif" });
+
+      // --- Right Panel: VCO RF Output Spectrum (Carrier + ±k·f_ref Spurs in dBc) ---
+      const rPadL = rightX + 42, rTop = compact ? botY + botH + 30 : 25;
+      const rH = compact ? 150 : (botY + botH - 25);
+      const rPW = rightW - 56;
+      drawBox(ctx, rPadL, rTop, rPW, rH, PAL.paper);
+      niceText(ctx, t("VCO 输出频谱：中心载波与 ±k·f_ref 离散杂散 (dBc)", "VCO Spectrum: Carrier & ±k·f_ref Reference Spurs (dBc)"), rPadL, rTop - 8, {
+        font: "700 11px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      const toXdf = dfMhz => rPadL + ((dfMhz + 100) / 200) * rPW;
+      const dbFloor = -105;
+      const toYdb = db => rTop + ((5 - Math.max(dbFloor, Math.min(5, db))) / (5 - dbFloor)) * rH;
+
+      // Grid & -70 dBc Spec Line
+      [0, -30, -50, -70, -90].forEach(db => {
+        const yy = toYdb(db);
+        ctx.strokeStyle = db === -70 ? "rgba(21, 128, 61, 0.55)" : PAL.grid;
+        ctx.lineWidth = db === -70 ? 1.2 : 0.8;
+        ctx.save();
+        if (db === -70) ctx.setLineDash([5, 3]);
+        ctx.beginPath(); ctx.moveTo(rPadL, yy); ctx.lineTo(rPadL + rPW, yy); ctx.stroke();
+        ctx.restore();
+        niceText(ctx, `${db}`, rPadL - 5, yy + 3.5, {
+          align: "right", font: "9px sans-serif", color: db === -70 ? PAL.ok : PAL.muted,
+        });
+      });
+      niceText(ctx, t("−70 dBc 规范线", "−70 dBc Spec"), rPadL + rPW - 6, toYdb(-70) - 5, {
+        align: "right", font: "700 9px sans-serif", color: PAL.ok,
+      });
+
+      // Subtle phase-noise skirt around carrier (visualizing dead-zone wander vs locked skirt)
+      ctx.save();
+      ctx.beginPath(); ctx.rect(rPadL, rTop, rPW, rH); ctx.clip();
+      ctx.strokeStyle = m.hasDeadZone ? "rgba(185, 28, 28, 0.35)" : "rgba(148, 163, 184, 0.45)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const df = -100 + (200 * i) / 120;
+        const skirt = m.hasDeadZone
+          ? (-38 - 58 * (1 - Math.exp(-Math.abs(df) / 14)))
+          : (-76 - 24 * (1 - Math.exp(-Math.abs(df) / 10)));
+        const x = toXdf(df), y = toYdb(skirt);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Discrete tones: Carrier (0 MHz, 0 dBc), ±f_ref (spur1Dbc), ±2f_ref (spur2Dbc)
+      const tones = [
+        { df: 0, db: 0, col: PAL.accent, lbl: "f₀ (0 dBc)" },
+        { df: -m.fRefMHz, db: m.spur1Dbc, col: m.spur1Dbc <= -70 ? PAL.ok : PAL.bad, lbl: "" },
+        { df: m.fRefMHz, db: m.spur1Dbc, col: m.spur1Dbc <= -70 ? PAL.ok : PAL.bad, lbl: `${m.spur1Dbc.toFixed(1)} dBc` },
+        { df: -2 * m.fRefMHz, db: m.spur2Dbc, col: PAL.accent2, lbl: "" },
+        { df: 2 * m.fRefMHz, db: m.spur2Dbc, col: PAL.accent2, lbl: "" },
+      ];
+      tones.forEach(tn => {
+        const x = toXdf(tn.df);
+        const yTop = toYdb(tn.db);
+        const yBot = toYdb(dbFloor);
+        ctx.strokeStyle = tn.col;
+        ctx.lineWidth = tn.df === 0 ? 2.8 : 2.3;
+        ctx.beginPath(); ctx.moveTo(x, yBot); ctx.lineTo(x, yTop); ctx.stroke();
+        ctx.fillStyle = tn.col;
+        ctx.beginPath(); ctx.arc(x, yTop, tn.df === 0 ? 4.0 : 3.5, 0, Math.PI * 2); ctx.fill();
+        if (tn.lbl) {
+          niceText(ctx, tn.lbl, x, Math.max(rTop + 13, yTop - 7), {
+            align: "center", font: "700 9.4px sans-serif", color: tn.col,
+          });
+        }
+      });
+      ctx.restore();
+
+      [-80, -40, 0, 40, 80].forEach(df => {
+        const lbl = df === 0 ? "f₀" : (df > 0 ? `+${df}M` : `${df}M`);
+        niceText(ctx, lbl, toXdf(df), rTop + rH + 13, { align: "center", font: "9px sans-serif" });
+      });
+    }
+
+    function syncInputs() {
+      host.querySelector('[data-in="trst"]').value = state.tRstPs;
+      host.querySelector('[data-in="mis"]').value = state.mismatchPct;
+      host.querySelector('[data-in="kvco"]').value = state.kvcoMHzPerV;
+      host.querySelector('[data-in="c2"]').value = state.c2Pf;
+      host.querySelector('[data-val="trst"]').textContent = `${state.tRstPs} ps`;
+      host.querySelector('[data-val="mis"]').textContent = `${state.mismatchPct.toFixed(1)}%`;
+      host.querySelector('[data-val="kvco"]').textContent = `${state.kvcoMHzPerV} MHz/V`;
+      host.querySelector('[data-val="c2"]').textContent = `${state.c2Pf.toFixed(1)} pF`;
+    }
+
+    [["trst", "tRstPs"], ["mis", "mismatchPct"], ["kvco", "kvcoMHzPerV"], ["c2", "c2Pf"]].forEach(([k, prop]) => {
+      host.querySelector(`[data-in="${k}"]`).addEventListener("input", e => {
+        state[prop] = Number(e.target.value);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    const presets = {
+      deadzone: { tRstPs: 40, mismatchPct: 2.0, kvcoMHzPerV: 200, c2Pf: 5.0 },
+      mismatch: { tRstPs: 292, mismatchPct: 6.0, kvcoMHzPerV: 200, c2Pf: 5.0 },
+      clean: { tRstPs: 168, mismatchPct: 0.4, kvcoMHzPerV: 30, c2Pf: 8.0 },
+      overc2: { tRstPs: 220, mismatchPct: 3.0, kvcoMHzPerV: 200, c2Pf: 24.0 },
+    };
+    host.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = presets[btn.getAttribute("data-preset")];
+        if (!p) return;
+        Object.assign(state, p);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b === btn));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    recompute();
+    draw();
+    addResizeListener(draw);
+  }
+
+  // =========================================================================
+  // Widget 10: Static Timing Analysis (STA) Setup vs Hold & Clock Skew
+  // =========================================================================
+
+  function mountStaTiming(host, meta) {
+    const state = {
+      tClkPs: 1000,
+      tCombMaxPs: 760,
+      tCombMinPs: 55,
+      tSkewPs: -40,
+      model: null,
+    };
+
+    const titleDefault = t(
+      "STA 静态时序分析：Setup / Hold 时间窗与时钟偏斜仿真",
+      "Static Timing Analysis (STA): Setup vs Hold Windows & Clock Skew"
+    );
+    const descDefault = t(
+      "拖动时钟周期 T_clk、长短路径组合延迟与时钟偏斜 t_skew，亲手验证为什么拉长 T_clk（降频）能救 Setup 却丝毫改不了 Hold 裕量！",
+      "Sweep clock period T_clk, max/min combinational delays, and clock skew t_skew to verify why stretching T_clk fixes Setup yet leaves Hold slack unchanged."
+    );
+
+    host.innerHTML = `<div class="anim-card">
+      <div class="anim-head">
+        <div>
+          <div class="anim-head-meta">
+            <span class="anim-badge-live">${t("● 实时物理仿真", "● Live Physics Sim")}</span>
+            <span class="anim-badge-sub">${t("对齐卷五 STA 例题 · t_cq=[40,80] ps, t_setup=50 ps, t_hold=25 ps, Jitter=[15,30] ps", "Vol V STA Worked Example · t_cq=[40,80] ps, t_setup=50 ps, t_hold=25 ps, Jitter=[15,30] ps")}</span>
+          </div>
+          <h3>${meta.title ? trStr(meta.title) : titleDefault}</h3>
+          <p class="anim-desc">${meta.description ? trStr(meta.description) : descDefault}</p>
+        </div>
+      </div>
+      <div class="anim-presets">
+        <span class="anim-preset-lbl">${t("典型工况：", "Presets:")}</span>
+        <button type="button" class="anim-preset-btn active" data-preset="ex1ghz">${t("1 GHz 例题通过 (+40ps)", "1 GHz Worked Ex (+40ps)")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="holdfail">${t("快路正偏斜 Hold 违例 (−10ps)", "Fast-Path Hold Fail (−10ps)")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="slowmyth">${t("降频救 Hold 实验 (T_clk=1800ps)", "Lower f_clk Test (T_clk=1800ps)")}</button>
+        <button type="button" class="anim-preset-btn" data-preset="usefulskew">${t("正向借时救急 (Skew +65ps)", "Useful Skew (+65ps)")}</button>
+      </div>
+      <div class="anim-kpis" data-kpis></div>
+      <div class="anim-warn-slot" data-warn></div>
+      <div class="anim-canvas-wrap" data-canvas-wrap>
+        <canvas data-canvas></canvas>
+      </div>
+      <div class="anim-controls">
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("时钟周期", "Clock Period")} <i>T<sub>clk</sub></i></span>
+          <input type="range" min="650" max="1900" step="25" value="${state.tClkPs}" data-in="tclk">
+          <span class="anim-ctrl-val" data-val="tclk">${state.tClkPs} ps</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("最长组合逻辑", "Max Logic")} <i>t<sub>comb,max</sub></i></span>
+          <input type="range" min="300" max="1150" step="20" value="${state.tCombMaxPs}" data-in="cmax">
+          <span class="anim-ctrl-val" data-val="cmax">${state.tCombMaxPs} ps</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("最短组合逻辑", "Min Logic")} <i>t<sub>comb,min</sub></i></span>
+          <input type="range" min="10" max="180" step="5" value="${state.tCombMinPs}" data-in="cmin">
+          <span class="anim-ctrl-val" data-val="cmin">${state.tCombMinPs} ps</span>
+        </label>
+        <label class="anim-ctrl-row">
+          <span class="anim-ctrl-name">${t("时钟偏斜", "Clock Skew")} <i>t<sub>skew</sub></i></span>
+          <input type="range" min="-110" max="110" step="5" value="${state.tSkewPs}" data-in="skew">
+          <span class="anim-ctrl-val" data-val="skew">${state.tSkewPs >= 0 ? "+" : ""}${state.tSkewPs} ps</span>
+        </label>
+      </div>
+      <div class="anim-footnote">${t(
+        "注：t_skew = t_cap − t_launch；Setup 查下一拍沿（含 T_clk），Hold 查同一拍沿（不含 T_clk，须靠短路径插入 Delay Buffer 修复）。",
+        "Note: t_skew = t_cap − t_launch; Setup checks the next clock edge (includes T_clk), whereas Hold checks the same clock edge (independent of T_clk; fixed via short-path delay buffers)."
+      )}</div>
+    </div>`;
+
+    const wrap = host.querySelector("[data-canvas-wrap]");
+    const canvas = host.querySelector("[data-canvas]");
+    const kpiEl = host.querySelector("[data-kpis]");
+    const warnEl = host.querySelector("[data-warn]");
+
+    function fmtSignedPs(v) {
+      return `${v >= 0 ? "+" : ""}${v.toFixed(0)} ps`;
+    }
+
+    function recompute() {
+      state.model = staTimingModel(state);
+      const m = state.model;
+      kpiEl.innerHTML = [
+        [t("当前主频 f_clk", "Clock Freq f_clk"), `${m.fClkGhz.toFixed(2)} GHz`, ""],
+        [t("Setup 裕量（下一拍）", "Setup Slack (Next Edge)"), fmtSignedPs(m.setupSlackPs), m.setupOk ? (m.setupSlackPs >= 30 ? "ok" : "warn") : "bad"],
+        [t("Hold 裕量（同一拍）", "Hold Slack (Same Edge)"), fmtSignedPs(m.holdSlackPs), m.holdOk ? (m.holdSlackPs >= 20 ? "ok" : "warn") : "bad"],
+        [t("最高可达 F_max", "Setup-Limited F_max"), `${m.fMaxGhz.toFixed(2)} GHz (${m.tMinPs.toFixed(0)} ps)`, ""],
+        [t("签核状态", "STA Sign-Off"), m.allOk ? t("✓ 双窗过关", "✓ Timing Clean") : t("✗ 时序违例", "✗ Violation"), m.allOk ? "ok" : "bad"],
+      ].map(([k, v, cls]) => `<div class="anim-kpi ${cls}"><span>${k}</span><b>${v}</b></div>`).join("");
+
+      if (!m.holdOk) {
+        warnEl.innerHTML = `<div class="anim-warn-pill">${t(
+          `⚠️ 同沿 Hold 违例 (${fmtSignedPs(m.holdSlackPs)})：快路新数据在 ${m.arrivalMinPs} ps 就冲到捕获端，早于同沿关门时刻 ${m.holdRequiredPs} ps！试着拖动“时钟周期 T_clk”滑条——无论怎么降频，Hold 裕量都纹丝不动，必须在短路径插入延迟缓冲单元！`,
+          `⚠️ Same-Edge Hold Violation (${fmtSignedPs(m.holdSlackPs)}): fast-path data arrives at ${m.arrivalMinPs} ps before the capture hold window closes at ${m.holdRequiredPs} ps! Try dragging T_clk — lowering frequency never changes Hold slack; insert short-path delay buffers!`
+        )}</div>`;
+      } else if (!m.setupOk) {
+        warnEl.innerHTML = `<div class="anim-warn-pill">${t(
+          `⚠️ 下一拍 Setup 违例 (${fmtSignedPs(m.setupSlackPs)})：慢路最晚到达 ${m.arrivalMaxPs} ps 错过了下一拍有效建立截止点 ${m.setupRequiredPs} ps！拉长周期 T_clk ≥ ${m.tMinPs} ps、优化组合逻辑或适度正偏斜借时均可修复。`,
+          `⚠️ Next-Edge Setup Violation (${fmtSignedPs(m.setupSlackPs)}): max data arrival (${m.arrivalMaxPs} ps) misses the next-edge setup deadline (${m.setupRequiredPs} ps)! Stretch T_clk ≥ ${m.tMinPs} ps, pipeline logic, or apply useful positive skew.`
+        )}</div>`;
+      } else {
+        warnEl.innerHTML = "";
+      }
+    }
+
+    function draw() {
+      const m = state.model;
+      const cw = containerWidth(wrap, 740);
+      const ch = 290;
+      const { ctx, w, h } = setupCanvas(canvas, cw, ch);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 94, padR = 20, topY = 26, plotH = 228;
+      const pW = w - padL - padR;
+      const tMinPlot = -180;
+      const tMaxPlot = Math.max(1350, m.tClkPs + 240, m.arrivalMaxPs + 180);
+      const toX = tPs => padL + ((tPs - tMinPlot) / (tMaxPlot - tMinPlot)) * pW;
+
+      drawBox(ctx, padL, topY, pW, plotH, PAL.paper);
+      niceText(ctx, t("时序波形窗：发射沿 (t=0)、同沿 Hold 检查与下一拍 Setup 检查", "STA Timing Diagram: Launch Edge (t=0), Same-Edge Hold & Next-Edge Setup"), padL, topY - 8, {
+        font: "700 11.2px -apple-system, 'Noto Sans CJK SC', sans-serif", color: PAL.ink,
+      });
+
+      // Vertical time grid
+      ctx.strokeStyle = PAL.grid; ctx.lineWidth = 0.8;
+      for (let tg = 0; tg <= tMaxPlot - 40; tg += 250) {
+        const xx = toX(tg);
+        ctx.beginPath(); ctx.moveTo(xx, topY); ctx.lineTo(xx, topY + plotH); ctx.stroke();
+        niceText(ctx, `${tg}ps`, xx, topY + plotH + 14, { align: "center", font: "9px sans-serif" });
+      }
+
+      // Helper to draw digital clock square wave
+      function drawClkWave(yBase, edge0Ps, periodPs, col, label) {
+        niceText(ctx, label, padL - 8, yBase - 8, { align: "right", font: "700 10px sans-serif", color: col });
+        const hi = yBase - 24, lo = yBase;
+        const half = periodPs * 0.5;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(padL, topY, pW, plotH); ctx.clip();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        let curT = edge0Ps - periodPs;
+        ctx.moveTo(toX(tMinPlot), lo);
+        while (curT < tMaxPlot + periodPs) {
+          const xRise = toX(curT);
+          const xFall = toX(curT + half);
+          ctx.lineTo(xRise, lo);
+          ctx.lineTo(xRise, hi);
+          ctx.lineTo(xFall, hi);
+          ctx.lineTo(xFall, lo);
+          curT += periodPs;
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const yClkLaunch = topY + 52;
+      const yClkCap = topY + 118;
+      const yDataMid = topY + 178;
+
+      drawClkWave(yClkLaunch, 0, m.tClkPs, PAL.accent, t("发射钟 CLK₁", "Launch CLK"));
+      drawClkWave(yClkCap, m.tSkewPs, m.tClkPs, PAL.ink, t("捕获钟 CLK₂", "Capture CLK"));
+
+      // Highlight keep-out forbidden windows around Capture Edge 0 (Hold) and Capture Edge 1 (Setup)
+      ctx.save();
+      ctx.beginPath(); ctx.rect(padL, topY, pW, plotH); ctx.clip();
+
+      // Same-edge Hold keep-out [captureSameEdgePs, holdRequiredPs]
+      const xCap0 = toX(m.captureSameEdgePs);
+      const xHoldEnd = toX(m.holdRequiredPs);
+      ctx.fillStyle = m.holdOk ? "rgba(21, 128, 61, 0.13)" : "rgba(185, 28, 28, 0.22)";
+      ctx.fillRect(Math.min(xCap0, xHoldEnd), yClkCap - 30, Math.max(3, Math.abs(xHoldEnd - xCap0)), 112);
+
+      // Next-edge Setup keep-out [setupRequiredPs, captureNextEdgePs]
+      const xSetupStart = toX(m.setupRequiredPs);
+      const xCap1 = toX(m.captureNextEdgePs);
+      ctx.fillStyle = m.setupOk ? "rgba(11, 107, 203, 0.12)" : "rgba(185, 28, 28, 0.22)";
+      ctx.fillRect(Math.min(xSetupStart, xCap1), yClkCap - 30, Math.max(3, Math.abs(xCap1 - xSetupStart)), 112);
+
+      // Reference dashed lines at Launch t=0, Capture Edge 0, Capture Edge 1
+      ctx.setLineDash([4, 3]); ctx.lineWidth = 1.0;
+      ctx.strokeStyle = PAL.accent;
+      ctx.beginPath(); ctx.moveTo(toX(0), topY + 6); ctx.lineTo(toX(0), topY + plotH - 6); ctx.stroke();
+      ctx.strokeStyle = PAL.inkSoft;
+      ctx.beginPath(); ctx.moveTo(xCap0, yClkCap - 28); ctx.lineTo(xCap0, topY + plotH - 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xCap1, yClkCap - 28); ctx.lineTo(xCap1, topY + plotH - 6); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Track 3: Data Bus Envelope at D_capture
+      const dHi = yDataMid - 16, dLo = yDataMid + 16;
+      const xArrMin = toX(m.arrivalMinPs);
+      const xArrMax = toX(m.arrivalMaxPs);
+
+      // 1) Old data D[n-1] stable region [tMinPlot .. arrivalMinPs]
+      ctx.fillStyle = "rgba(148, 163, 184, 0.18)";
+      ctx.strokeStyle = PAL.inkSoft; ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(toX(tMinPlot), dHi); ctx.lineTo(xArrMin - 6, dHi);
+      ctx.lineTo(xArrMin, yDataMid); ctx.lineTo(xArrMin - 6, dLo);
+      ctx.lineTo(toX(tMinPlot), dLo);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      niceText(ctx, t("上一拍旧数据 D[n−1]", "Prev Data D[n−1]"), (toX(Math.max(tMinPlot, -160)) + xArrMin) * 0.5, yDataMid + 3.5, {
+        align: "center", font: "600 9.2px sans-serif", color: PAL.inkSoft,
+      });
+
+      // 2) Switching / Combinational Cone [arrivalMinPs .. arrivalMaxPs]
+      ctx.fillStyle = "rgba(194, 65, 12, 0.15)";
+      ctx.strokeStyle = PAL.accent2;
+      ctx.beginPath();
+      ctx.moveTo(xArrMin, yDataMid);
+      ctx.lineTo(Math.min(xArrMax, xArrMin + 8), dHi);
+      ctx.lineTo(Math.max(xArrMin, xArrMax - 8), dHi);
+      ctx.lineTo(xArrMax, yDataMid);
+      ctx.lineTo(Math.max(xArrMin, xArrMax - 8), dLo);
+      ctx.lineTo(Math.min(xArrMax, xArrMin + 8), dLo);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (xArrMax - xArrMin > 75) {
+        niceText(ctx, t("组合逻辑跳变锥 [t_min, t_max]", "Logic Switching Cone [t_min, t_max]"), (xArrMin + xArrMax) * 0.5, yDataMid + 3.5, {
+          align: "center", font: "600 9.2px sans-serif", color: PAL.accent2,
+        });
+      }
+
+      // 3) New valid data D[n] stable region [arrivalMaxPs .. tMaxPlot]
+      ctx.fillStyle = m.setupOk ? PAL.okSoft : PAL.badSoft;
+      ctx.strokeStyle = m.setupOk ? PAL.ok : PAL.bad;
+      ctx.beginPath();
+      ctx.moveTo(xArrMax, yDataMid);
+      ctx.lineTo(xArrMax + 8, dHi); ctx.lineTo(toX(tMaxPlot), dHi);
+      ctx.lineTo(toX(tMaxPlot), dLo); ctx.lineTo(xArrMax + 8, dLo);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      niceText(ctx, t("新数据 D[n] 稳定有效", "New Valid Data D[n]"), Math.min(toX(tMaxPlot) - 54, xArrMax + 68), yDataMid + 3.5, {
+        align: "center", font: "700 9.3px sans-serif", color: m.setupOk ? PAL.ok : PAL.bad,
+      });
+
+      // Slack annotation bars at bottom of plot
+      const yBar = topY + plotH - 18;
+      // Hold slack bar between holdRequiredPs and arrivalMinPs
+      ctx.strokeStyle = m.holdOk ? PAL.ok : PAL.bad;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(xHoldEnd, yBar); ctx.lineTo(xArrMin, yBar); ctx.stroke();
+      niceText(ctx, `Hold ${fmtSignedPs(m.holdSlackPs)}`, Math.max(padL + 42, (xHoldEnd + xArrMin) * 0.5), yBar - 5, {
+        align: "center", font: "700 9.3px sans-serif", color: m.holdOk ? PAL.ok : PAL.bad,
+      });
+
+      // Setup slack bar between arrivalMaxPs and setupRequiredPs
+      ctx.strokeStyle = m.setupOk ? PAL.ok : PAL.bad;
+      ctx.beginPath(); ctx.moveTo(xArrMax, yBar); ctx.lineTo(xSetupStart, yBar); ctx.stroke();
+      niceText(ctx, `Setup ${fmtSignedPs(m.setupSlackPs)}`, Math.min(padL + pW - 48, (xArrMax + xSetupStart) * 0.5), yBar - 5, {
+        align: "center", font: "700 9.3px sans-serif", color: m.setupOk ? PAL.ok : PAL.bad,
+      });
+
+      ctx.restore();
+      niceText(ctx, t("捕获端数据 D", "Capture Data"), padL - 8, yDataMid + 4, {
+        align: "right", font: "700 10px sans-serif", color: PAL.ink,
+      });
+    }
+
+    function syncInputs() {
+      host.querySelector('[data-in="tclk"]').value = state.tClkPs;
+      host.querySelector('[data-in="cmax"]').value = state.tCombMaxPs;
+      host.querySelector('[data-in="cmin"]').value = state.tCombMinPs;
+      host.querySelector('[data-in="skew"]').value = state.tSkewPs;
+      host.querySelector('[data-val="tclk"]').textContent = `${state.tClkPs} ps`;
+      host.querySelector('[data-val="cmax"]').textContent = `${state.tCombMaxPs} ps`;
+      host.querySelector('[data-val="cmin"]').textContent = `${state.tCombMinPs} ps`;
+      host.querySelector('[data-val="skew"]').textContent = `${state.tSkewPs >= 0 ? "+" : ""}${state.tSkewPs} ps`;
+    }
+
+    [["tclk", "tClkPs"], ["cmax", "tCombMaxPs"], ["cmin", "tCombMinPs"], ["skew", "tSkewPs"]].forEach(([k, prop]) => {
+      host.querySelector(`[data-in="${k}"]`).addEventListener("input", e => {
+        state[prop] = Number(e.target.value);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    const presets = {
+      ex1ghz: { tClkPs: 1000, tCombMaxPs: 760, tCombMinPs: 55, tSkewPs: -40 },
+      holdfail: { tClkPs: 1000, tCombMaxPs: 680, tCombMinPs: 20, tSkewPs: 30 },
+      slowmyth: { tClkPs: 1800, tCombMaxPs: 680, tCombMinPs: 20, tSkewPs: 30 },
+      usefulskew: { tClkPs: 925, tCombMaxPs: 790, tCombMinPs: 85, tSkewPs: 65 },
+    };
+    host.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = presets[btn.getAttribute("data-preset")];
+        if (!p) return;
+        Object.assign(state, p);
+        host.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b === btn));
+        syncInputs(); recompute(); draw();
+      });
+    });
+
+    recompute();
+    draw();
+    addResizeListener(draw);
+  }
+
   function mount(host, animId, opts) {
     if (!host) return false;
     const meta = opts || {};
@@ -4379,11 +5204,13 @@
     if (animId === "miller-bode-step") { mountMillerBode(host, meta); ok = true; }
     else if (animId === "pll-lock") { mountPllLock(host, meta); ok = true; }
     else if (animId === "phase-noise-bw") { mountPhaseNoiseBw(host, meta); ok = true; }
+    else if (animId === "pfd-cp-spur") { mountPfdSpur(host, meta); ok = true; }
     else if (animId === "sampling-quantization") { mountSamplingQuant(host, meta); ok = true; }
     else if (animId === "sar-cdac-search") { mountSarCdac(host, meta); ok = true; }
     else if (animId === "sigma-delta-shaping") { mountSigmaDelta(host, meta); ok = true; }
     else if (animId === "smith-l-match") { mountSmithMatch(host, meta); ok = true; }
     else if (animId === "rf-link-linearity") { mountRfCascade(host, meta); ok = true; }
+    else if (animId === "sta-setup-hold") { mountStaTiming(host, meta); ok = true; }
     else if (animId === "serdes-eye-sta") { mountSerdesEye(host, meta); ok = true; }
     if (ok && isEn() && typeof MutationObserver !== "undefined") {
       localizeAnimDom(host);

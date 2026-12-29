@@ -57,23 +57,23 @@ serve ADC nodes.
 
 ## Domain 3: Analog Building Blocks (live)
 
-12 nodes, stage 0 → 100, paired with Volume I textbook & interactive lessons. Reuses 25 existing `foundations`
+12 nodes, stage 0 → 100 (`12/12 reviewed`), paired with Volume I textbook & interactive lessons. Reuses 25 existing `foundations`
 micro-slices without introducing new micro-nodes.
 
 | id | stage | title | prereqs | status |
 |---|---|---|---|---|
-| analog.landscape | 0 | Analog IC Landscape and Design Methodology | — | draft |
-| analog.mos-physics-biasing | 1 | MOS Device Physics and Operating Regions | analog.landscape (soft) | draft |
-| analog.single-stage-amplifiers | 10 | Single-Stage Amplifiers: CS, CG, and Source Follower | analog.mos-physics-biasing | draft |
-| analog.current-mirrors | 10 | Current Mirrors and Biasing Networks | analog.mos-physics-biasing | draft |
-| analog.differential-pairs | 10 | Differential Pairs and Common-Mode Rejection | analog.single-stage-amplifiers, analog.current-mirrors | draft |
-| analog.noise-in-analog | 10 | Noise Analysis and Input-Referred Noise | analog.single-stage-amplifiers | draft |
-| analog.feedback-stability | 50 | Negative Feedback, Compensation, and Stability | analog.single-stage-amplifiers | draft |
-| analog.ota-and-opamp | 50 | Operational Transconductance Amplifiers and Two-Stage Op-Amps | analog.differential-pairs, analog.feedback-stability | draft |
-| analog.bandgap-reference | 50 | Bandgap Voltage References | analog.current-mirrors, analog.ota-and-opamp (soft) | draft |
-| analog.ldo-regulator | 50 | Low-Dropout Regulators and PSRR | analog.ota-and-opamp, analog.bandgap-reference | draft |
-| analog.gmid-methodology | 100 | The gm/Id Design Methodology | analog.single-stage-amplifiers, analog.ota-and-opamp (soft) | draft |
-| analog.layout-matching-pvt | 100 | Analog Layout Matching, Parasitics, and PVT Sign-Off | analog.differential-pairs, analog.ota-and-opamp, analog.gmid-methodology (soft) | draft |
+| analog.landscape | 0 | Analog IC Landscape and Design Methodology | — | ✅ |
+| analog.mos-physics-biasing | 1 | MOS Device Physics and Operating Regions | analog.landscape (soft) | ✅ |
+| analog.single-stage-amplifiers | 10 | Single-Stage Amplifiers: CS, CG, and Source Follower | analog.mos-physics-biasing | ✅ |
+| analog.current-mirrors | 10 | Current Mirrors and Biasing Networks | analog.mos-physics-biasing | ✅ |
+| analog.differential-pairs | 10 | Differential Pairs and Common-Mode Rejection | analog.single-stage-amplifiers, analog.current-mirrors | ✅ |
+| analog.noise-in-analog | 10 | Noise Analysis and Input-Referred Noise | analog.single-stage-amplifiers | ✅ |
+| analog.feedback-stability | 50 | Negative Feedback, Compensation, and Stability | analog.single-stage-amplifiers | ✅ |
+| analog.ota-and-opamp | 50 | Operational Transconductance Amplifiers and Two-Stage Op-Amps | analog.differential-pairs, analog.feedback-stability | ✅ |
+| analog.bandgap-reference | 50 | Bandgap Voltage References | analog.current-mirrors, analog.ota-and-opamp (soft) | ✅ |
+| analog.ldo-regulator | 50 | Low-Dropout Regulators and PSRR | analog.ota-and-opamp, analog.bandgap-reference | ✅ |
+| analog.gmid-methodology | 100 | The gm/Id Design Methodology | analog.single-stage-amplifiers, analog.ota-and-opamp (soft) | ✅ |
+| analog.layout-matching-pvt | 100 | Analog Layout Matching, Parasitics, and PVT Sign-Off | analog.differential-pairs, analog.ota-and-opamp, analog.gmid-methodology (soft) | ✅ |
 
 ## Domain 4: RF Front-Ends (live)
 

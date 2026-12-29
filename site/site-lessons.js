@@ -4748,6 +4748,11 @@ const SILICONPATH_LESSONS = {
       "$$\\text{MTBF} = \\frac{e^{T_{\\text{res}}/\\tau_m}}{T_0 \\cdot f_{\\text{clk}} \\cdot f_{\\text{data}}}$$",
       "同时 CTS（Clock Tree Synthesis）需将 PLL 输出以低偏斜、陡峭边沿分发至数百万个触发器（常占全芯片动态功耗的 $30\\%\\text{–}40\\%$）。而多位总线跨时钟域绝不能并排塞 2-FF，必须用 **格雷码（Gray Code）指针异步 FIFO** 或握手协议。"
      ],
+     "anim_slot": {
+      "id": "sta-setup-hold",
+      "title": "时钟树偏斜 t_skew 与捕获触发器禁区窗口仿真",
+      "description": "拖动时钟偏斜 t_skew，观察捕获沿前后 [−t_setup, +t_hold] 红色亚稳态禁区如何平移并反向挤压 Setup 与 Hold 裕量。"
+     },
      "figures": [
       {
        "src": "site/figs/dig_cdc_fifo.svg",
@@ -6040,6 +6045,11 @@ const SILICONPATH_LESSONS = {
       "- **Setup（最长路径，下一拍检查）**：$\\text{Slack}_{\\text{setup}} = (T_{\\text{clk}} + t_{\\text{skew}} - t_{\\text{jitter}}) - (t_{cq,\\max} + t_{\\text{comb},\\max} + t_{\\text{setup}}) \\ge 0$",
       "- **Hold（最短路径，同一拍检查，不含 $T_{\\text{clk}}$！）**：$\\text{Slack}_{\\text{hold}} = (t_{cq,\\min} + t_{\\text{comb},\\min}) - (t_{\\text{skew}} + t_{\\text{jitter}} + t_{\\text{hold}}) \\ge 0$"
      ],
+     "anim_slot": {
+      "id": "sta-setup-hold",
+      "title": "STA 静态时序分析：Setup / Hold 时间窗与时钟偏斜仿真",
+      "description": "拖动时钟周期 T_clk、长短路径组合延迟与时钟偏斜 t_skew，亲手验证为什么拉长 T_clk（降频）能救 Setup 却丝毫改不了 Hold 裕量！"
+     },
      "figures": [
       {
        "src": "site/figs/dig_sta_paths.svg",
@@ -6955,10 +6965,19 @@ const SILICONPATH_LESSONS = {
       "- 两者都变高 → 与门立刻同时复位清零，回到空闲态。",
       "于是，哪怕最初频差高达 50%，高频那一方的上升沿会不断“超车”，持续输出净 UP 或净 DN 脉冲把 VCO 死死推向目标频点——**捕获范围仅受限于 VCO 自身调谐范围**！而配合电荷泵时，平均输出电流满足：$$\\overline{I_{\\text{out}}} = \\frac{I_{\\text{CP}}}{2\\pi}\\,\\Delta\\phi, \\qquad K_{\\text{PD}} = \\frac{I_{\\text{CP}}}{2\\pi}\\ (\\text{A/rad})$$"
      ],
+     "anim_slot": {
+      "id": "pfd-cp-spur",
+      "title": "PFD 死区盲区与复位延迟消死区特性仿真",
+      "description": "点击“死区失锁盲区 (t_rst=40ps)”预设或拉动复位延迟滑条，直观观察当脉冲窄于开关阈值 92 ps 时零点附近增益如何塌陷为零。"
+     },
      "figures": [
       {
        "src": "book/figs/fig5-pfd.svg",
        "caption": "图 1 · PFD 时序：参考沿领先反馈沿时，输出宽度正比于相位差的 UP 脉冲"
+      },
+      {
+       "src": "book/figs/fig21-pfd-deadzone.svg",
+       "caption": "图 2 · PFD 死区传输特性：当脉冲窄于开关栅极 RC 阈值 t_min 时，零点附近鉴相增益塌陷为零；插入复位延迟 t_on 后恢复线性过零（同源教材第 7 章图 21）"
       }
      ],
      "worked_example": {
@@ -8350,14 +8369,23 @@ const SILICONPATH_LESSONS = {
       "假设 $V_{\\text{ctrl}}$ 上最终残留频率为 $f_m$、幅度为 $V_m$ 的基波正弦纹波，在窄带调频近似（$\\beta = \\frac{K_{\\text{VCO}}V_m}{\\omega_m} \\ll 1$）下，单边带杂散电平为：$$\\text{Spur}_{\\text{dBc}} = 20\\log_{10}\\left(\\frac{K_{\\text{VCO}} V_m}{2 \\omega_m}\\right) = 20\\log_{10}\\left(\\frac{K_{\\text{VCO}} V_m}{4\\pi f_m}\\right)$$",
       "这直接指出了抑制杂散的三板斧：① 降低 $K_{\\text{VCO}}$（用开关电容阵列粗调）；② 用并联小电容 $C_2$ 或额外极点在 $f_{\\text{ref}}$ 处重度衰减纹波；③ 校准/匹配电荷泵并减小反盲区脉宽 $t_{\\text{on}}$。"
      ],
+     "anim_slot": {
+      "id": "pfd-cp-spur",
+      "title": "PFD 死区、电荷泵失配与参考杂散频谱仿真",
+      "description": "拖动复位延迟 t_rst、电荷泵失配率 ΔI/I_CP、VCO 增益 K_VCO 与并联电容 C₂，实时查看控制线微伏纹波与 ±f_ref 参考杂散边带。"
+     },
      "figures": [
       {
        "src": "book/figs/fig7-ripple.svg",
        "caption": "图 1 · 周期性电荷泵电流脉冲在滤波阻抗上产生纹波，加 C2 后显著平滑"
       },
       {
-       "src": "book/figs/fig17-cp-nonideal.svg",
-       "caption": "图：电荷泵失配与泄漏导致的控制电压周期性纹波及 ±f_ref 离散参考杂散边带。"
+       "src": "book/figs/fig22-cp-mismatch-ripple.svg",
+       "caption": "图 2 · 电荷泵 UP/DN 电流失配迫使稳态相位偏移，每周期形成一正一负净误差电流脉冲与控制电压周期性纹波（同源教材第 7 章图 22）"
+      },
+      {
+       "src": "book/figs/fig23-ripple-fm-spur.svg",
+       "caption": "图 3 · 控制电压基波纹波 V_m 经 VCO 窄带调频（FM）转化为载波两侧 ±f_ref 离散参考杂散边带（同源教材第 7 章图 23）"
       }
      ],
      "worked_example": {

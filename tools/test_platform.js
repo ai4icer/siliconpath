@@ -93,10 +93,10 @@ const qTest = {
 assert.deepStrictEqual(dueReviewItems(qTest, t0 + 10000), ["a", "b"]);
 
 // ============================================================================
-// 3. L3 Physics Model Assertions (all 9 real-time Canvas models across 5 volumes)
+// 3. L3 Physics Model Assertions (all 11 real-time Canvas models across 5 volumes)
 // ============================================================================
 const animList = anim.list();
-assert.strictEqual(animList.length, 9, `expected 9 animations, got ${animList.length}`);
+assert.strictEqual(animList.length, 11, `expected 11 animations, got ${animList.length}`);
 const animIds = new Set(animList.map(x => x.id));
 const P = anim.physics;
 
@@ -124,6 +124,18 @@ assert(Math.abs(pllLast.phiDeg) < 0.5, `pllLockModel final phiDeg=${pllLast.phiD
 const pn = P.phaseNoiseModel({ fBwHz: 527e3, linEqDbc: -150, vco1MDbc: -120 });
 assert(Number.isFinite(pn.jitterFs) && pn.jitterFs > 0, `phaseNoiseModel jitterFs=${pn.jitterFs}`);
 assert(pn.fOptHz >= 350e3 && pn.fOptHz <= 750e3, `phaseNoiseModel fOptHz=${pn.fOptHz}`);
+
+// 3.2b pfdSpurModel (Vol II Ch 7 Ex 7.1, Ex 7.2 & Ex 7.4 quantitative chain)
+const pfdDz = P.pfdSpurModel({ tRstPs: 40, tMinPs: 92.1, mismatchPct: 2.0, kvcoMHzPerV: 200, c2Pf: 5.0 });
+assert.strictEqual(pfdDz.hasDeadZone, true, "t_rst=40ps < t_min=92.1ps must trigger dead zone");
+assert(Math.abs(pfdDz.deadZoneHalfPs - 52.1) < 1e-6, `Ex 7.1 dead-zone half width must be 52.1 ps, got ${pfdDz.deadZoneHalfPs}`);
+const pfdEx72 = P.pfdSpurModel({ fRefMHz: 40, icpUa: 200, tMinPs: 92.1, tRstPs: 292.1, mismatchPct: 2.0, kvcoMHzPerV: 200, c2Pf: 5.0 });
+assert.strictEqual(pfdEx72.hasDeadZone, false, "t_on=200ps must eliminate dead zone");
+assert(Math.abs(pfdEx72.dtStaticPs - 4.0) < 1e-6, `Ex 7.2 static offset must be 4.0 ps, got ${pfdEx72.dtStaticPs}`);
+assert(Math.abs(pfdEx72.dphiStaticDeg - 0.0576) < 0.001, `Ex 7.2 static phase error must be 0.0576 deg, got ${pfdEx72.dphiStaticDeg}`);
+const pfdEx74 = P.pfdSpurModel({ fRefMHz: 40, kvcoMHzPerV: 200, vmOverrideMv: 1.0 });
+assert(Math.abs(pfdEx74.spur1Dbc - (-52.0412)) < 0.02, `Ex 7.4(1) 1mV ripple @ 200MHz/V, 40MHz must give -52.04 dBc, got ${pfdEx74.spur1Dbc}`);
+assert(Math.abs(pfdEx74.vmMax70Uv - 126.49) < 0.15, `Ex 7.4(2) -70 dBc max ripple must be 126.5 uV, got ${pfdEx74.vmMax70Uv}`);
 
 // 3.3 samplingModel
 const sm8 = P.samplingModel({ fInMHz: 62, fsMHz: 50, bits: 8 });
@@ -165,6 +177,16 @@ assert(Math.abs(rf1.nfTotDb - 4.23) <= 0.05, `RF Friis NF=${rf1.nfTotDb}`);
 const dIm3Rel = (rf2.poutIm3Dbm - rf2.poutFundLinDbm) - (rf1.poutIm3Dbm - rf1.poutFundLinDbm);
 assert(Math.abs(dIm3Rel - 2.0) <= 0.05, `RF 3:1 slope dRel=${dIm3Rel}`);
 assert(Math.abs(rf1.sfdrDb - (2 / 3) * (rf1.iip3TotDbm - rf1.mdsDbm)) <= 0.05, `RF SFDR=${rf1.sfdrDb}`);
+
+// 3.5b staTimingModel (Vol V STA Worked Example + Quiz Q1/Q2 + T_clk Hold invariance)
+const staEx = P.staTimingModel({ tClkPs: 1000, tCombMaxPs: 760, tCombMinPs: 55, tSkewPs: -40 });
+assert.strictEqual(staEx.setupSlackPs, 40, `Vol V STA worked example Setup slack must be +40 ps, got ${staEx.setupSlackPs}`);
+assert.strictEqual(staEx.tMinPs, 960, `Vol V STA Quiz Q2 T_min must be 960 ps, got ${staEx.tMinPs}`);
+const staHold1G = P.staTimingModel({ tClkPs: 1000, tCombMaxPs: 680, tCombMinPs: 20, tSkewPs: 30 });
+const staHold500M = P.staTimingModel({ tClkPs: 2000, tCombMaxPs: 680, tCombMinPs: 20, tSkewPs: 30 });
+assert.strictEqual(staHold1G.holdSlackPs, -10, `Vol V STA Quiz Q1 Hold slack must be -10 ps, got ${staHold1G.holdSlackPs}`);
+assert.strictEqual(staHold500M.holdSlackPs, -10, "Stretching T_clk from 1000 ps to 2000 ps MUST NOT change Hold slack");
+assert.strictEqual(staHold500M.setupSlackPs - staHold1G.setupSlackPs, 1000, "Stretching T_clk by +1000 ps must increase Setup slack by +1000 ps");
 
 // 3.6 serdesEyeModel
 const eyeClosed = P.serdesEyeModel({ channelLossDb: 18, ctleBoostDb: 0, dfeTap1Mv: 0, rjRmsPs: 0.7 });
@@ -261,7 +283,7 @@ const totalQuizzes = lessonQuizCount + microQuizCount;
 assert.strictEqual(lessonQuizCount, 288, `expected 288 lesson quizzes, got ${lessonQuizCount}`);
 assert.strictEqual(microQuizCount, 52, `expected 52 micro quizzes, got ${microQuizCount}`);
 assert.strictEqual(totalQuizzes, 340, `expected 340 total quizzes, got ${totalQuizzes}`);
-assert.strictEqual(animMounts, 19, `expected 19 anim_slot mounts, got ${animMounts}`);
+assert.strictEqual(animMounts, 23, `expected 23 anim_slot mounts, got ${animMounts}`);
 
 // ============================================================================
 // 5. Bilingual Instant Search & Alias Recall Audit
@@ -336,6 +358,6 @@ expCards.forEach(c => {
 
 console.log(
   `PASS (test_platform): 5/5 capstone paths, review 1/3/7/21d ok, ` +
-  `9/9 L3 physics models ok, 72 lessons + 52 micro = ${totalQuizzes} auto-graded quizzes ok ` +
+  `${animList.length}/${animList.length} L3 physics models ok, 72 lessons + 52 micro = ${totalQuizzes} auto-graded quizzes ok ` +
   `(figs=${figRefs}, animMounts=${animMounts}, search=${SEARCH_CASES.length}/${SEARCH_CASES.length}, aiAudits=${AiLab.FAULT_CHALLENGES.length}/10, expCards=${expCards.length})`
 );

@@ -48,6 +48,11 @@
         "$$\\text{MTBF} = \\frac{e^{T_{\\text{res}}/\\tau_m}}{T_0 \\cdot f_{\\text{clk}} \\cdot f_{\\text{data}}}$$",
         "同时 CTS（Clock Tree Synthesis）需将 PLL 输出以低偏斜、陡峭边沿分发至数百万个触发器（常占全芯片动态功耗的 $30\\%\\text{–}40\\%$）。而多位总线跨时钟域绝不能并排塞 2-FF，必须用 **格雷码（Gray Code）指针异步 FIFO** 或握手协议。"
       ],
+      "anim_slot": {
+        "id": "sta-setup-hold",
+        "title": "时钟树偏斜 t_skew 与捕获触发器禁区窗口仿真",
+        "description": "拖动时钟偏斜 t_skew，观察捕获沿前后 [−t_setup, +t_hold] 红色亚稳态禁区如何平移并反向挤压 Setup 与 Hold 裕量。"
+      },
       "figures": [
         {
           "src": "site/figs/dig_cdc_fifo.svg",
