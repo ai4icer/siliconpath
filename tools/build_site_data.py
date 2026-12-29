@@ -9,6 +9,7 @@ Reads:
   - lessons/foundations/*.json (localized Chinese micro-slices)
   - book/STATE.md (current PDF page count for display stats)
 """
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -205,6 +206,36 @@ def load_micro(zh_micro):
     return micro, micro_cards
 
 
+def stamp_asset_versions():
+    """Cache-bust local js/css refs in index.html with ?v=<content hash>.
+
+    GitHub Pages serves assets with long cache headers, so returning
+    visitors kept seeing the old hero after a deploy. Stamping each
+    local asset with the first 8 hex chars of its sha256 makes the URL
+    change exactly when the file changes. External (https://) refs and
+    data: URIs are left untouched.
+    """
+    index = ROOT / "index.html"
+    html = index.read_text(encoding="utf-8")
+
+    def repl(m):
+        attr, path = m.group(1), m.group(2)
+        asset = ROOT / path
+        if not asset.is_file():
+            return m.group(0)
+        digest = hashlib.sha256(asset.read_bytes()).hexdigest()[:8]
+        return f'{attr}="{path}?v={digest}"'
+
+    stamped = re.sub(
+        r'(src|href)="((?!https?://|data:|#)[^"?]+\.(?:js|css))(?:\?v=[0-9a-f]+)?"',
+        repl,
+        html,
+    )
+    if stamped != html:
+        index.write_text(stamped, encoding="utf-8")
+    return len(re.findall(r'\.(?:js|css)\?v=[0-9a-f]{8}"', stamped))
+
+
 def main():
     anchors_data = load_anchors()
     anchors_map = anchors_data.get("anchors") or {}
@@ -266,6 +297,7 @@ def main():
         f"pll_pdf_pages={pdf_pages['pll']}, vol1_pdf_pages={pdf_pages['vol1']}, "
         f"total_pdf_pages={pdf_pages['total']}"
     )
+    print(f"stamped {stamp_asset_versions()} asset version(s) in index.html")
 
 
 if __name__ == "__main__":
