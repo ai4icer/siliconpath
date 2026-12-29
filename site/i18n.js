@@ -124,6 +124,7 @@
       lesson: ["第一课", "Lesson 1"],
       graph: ["概念图谱", "Concept Graph"],
       animations: ["动画实验室", "Simulations"],
+      "ai-lab": ["AI 演练", "AI Lab"],
       planner: ["学习路径", "Study Path"],
       books: ["五卷教材", "5 Volumes"],
     };

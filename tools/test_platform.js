@@ -18,6 +18,7 @@ const { compilePath } = require(path.join(ROOT, "compiler.js"));
 const { REVIEW_INTERVALS_DAYS, nextReviewState, dueReviewItems } = require(path.join(ROOT, "review.js"));
 const anim = require(path.join(ROOT, "site", "animations.js"));
 const SSearch = require(path.join(ROOT, "site", "search.js"));
+const AiLab = require(path.join(ROOT, "site", "ai-lab.js"));
 
 // ============================================================================
 // 1. DAG & Path Compiler across all 5 Volume Capstones
@@ -281,8 +282,25 @@ SEARCH_CASES.forEach(([q, expectedId]) => {
   );
 });
 
+// ============================================================================
+// 6. AI Collaboration Lab & 5-Volume Planted-Fault Audit Suite
+// ============================================================================
+assert.strictEqual(AiLab.MATURITY_LEVELS.length, 5, "expected 5 AI collaboration maturity levels (L1-L5)");
+assert.strictEqual(AiLab.READINESS_BLOCKERS.length, 4, "expected 4 readiness blocker prescriptions");
+assert.strictEqual(AiLab.FAULT_CHALLENGES.length, 5, "expected 5 planted-fault AI audit challenges (1 per volume)");
+const faultDomains = new Set(AiLab.FAULT_CHALLENGES.map(c => c.domain));
+assert.strictEqual(faultDomains.size, 5, "planted-fault audits must cover all 5 volumes");
+AiLab.FAULT_CHALLENGES.forEach(ch => {
+  assert(byId[ch.lessonId], `audit challenge ${ch.id} references unknown lessonId ${ch.lessonId}`);
+  const okRes = AiLab.gradeChallenge(ch, ch.answer);
+  assert.strictEqual(okRes.answered && okRes.ok, true, `audit challenge ${ch.id} must pass on true answer`);
+  const badVal = ch.type === "mcq" ? (ch.answer + 1) % ch.options_zh.length : ch.answer + (ch.tolerance * 5 + 10);
+  const badRes = AiLab.gradeChallenge(ch, badVal);
+  assert.strictEqual(badRes.ok, false, `audit challenge ${ch.id} must reject wrong answer`);
+});
+
 console.log(
   `PASS (test_platform): 5/5 capstone paths, review 1/3/7/21d ok, ` +
   `7/7 L3 physics models ok, 72 lessons + 52 micro = ${totalQuizzes} auto-graded quizzes ok ` +
-  `(figs=${figRefs}, animMounts=${animMounts}, search=${SEARCH_CASES.length}/${SEARCH_CASES.length})`
+  `(figs=${figRefs}, animMounts=${animMounts}, search=${SEARCH_CASES.length}/${SEARCH_CASES.length}, aiAudits=${AiLab.FAULT_CHALLENGES.length}/5)`
 );

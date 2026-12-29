@@ -30,7 +30,11 @@
     nodes: {},
     microMastered: loadJSON("siliconpath-known-micro", []),
     reviewQueue: loadJSON("siliconpath-review", {}),
+    aiAuditPassed: [],
+    readinessBlocker: "trust-ai",
   };
+  if (!Array.isArray(state.aiAuditPassed)) state.aiAuditPassed = [];
+  if (!state.readinessBlocker) state.readinessBlocker = "trust-ai";
   if (!stored) {
     const legacyKnown = loadJSON("siliconpath-known", []);
     legacyKnown.forEach(id => { state.nodes[id] = "mastered"; });
@@ -119,6 +123,64 @@
     knownNodeIds() {
       return Object.keys(state.nodes).filter(id => state.nodes[id] === "mastered");
     },
+    getAiAuditPassed() {
+      return state.aiAuditPassed.slice();
+    },
+    markAiAuditPassed(id) {
+      if (!state.aiAuditPassed.includes(id)) {
+        state.aiAuditPassed.push(id);
+        persist();
+      }
+    },
+    getReadinessBlocker() {
+      return state.readinessBlocker || "trust-ai";
+    },
+    setReadinessBlocker(bid) {
+      state.readinessBlocker = bid;
+      persist();
+    },
+    exportProgressData() {
+      return {
+        schema: "siliconpath-progress-v2",
+        exportedAt: new Date().toISOString(),
+        nodes: state.nodes,
+        microMastered: state.microMastered,
+        reviewQueue: state.reviewQueue,
+        aiAuditPassed: state.aiAuditPassed,
+        readinessBlocker: state.readinessBlocker,
+      };
+    },
+    importProgressData(payload) {
+      if (!payload || typeof payload !== "object" || typeof payload.nodes !== "object") {
+        throw new Error("Invalid SiliconPath progress backup JSON");
+      }
+      Object.entries(payload.nodes || {}).forEach(([k, v]) => {
+        if (byId[k] && (v === "learning" || v === "mastered" || v === "unseen")) {
+          state.nodes[k] = v;
+        }
+      });
+      if (Array.isArray(payload.microMastered)) {
+        payload.microMastered.forEach(id => {
+          if (byId[id] && !state.microMastered.includes(id)) state.microMastered.push(id);
+        });
+      }
+      if (payload.reviewQueue && typeof payload.reviewQueue === "object") {
+        Object.entries(payload.reviewQueue).forEach(([id, rq]) => {
+          if (rq && Number.isFinite(rq.due) && Number.isInteger(rq.step)) {
+            state.reviewQueue[id] = { step: rq.step, due: rq.due };
+          }
+        });
+      }
+      if (Array.isArray(payload.aiAuditPassed)) {
+        payload.aiAuditPassed.forEach(id => {
+          if (typeof id === "string" && !state.aiAuditPassed.includes(id)) state.aiAuditPassed.push(id);
+        });
+      }
+      if (typeof payload.readinessBlocker === "string") {
+        state.readinessBlocker = payload.readinessBlocker;
+      }
+      persist();
+    },
   };
 
   const searchIndex = window.SiliconSearch ? window.SiliconSearch.initGlobal(data, lessons, ctx) : [];
@@ -136,6 +198,7 @@
       const active = (route === "home" && target === "home")
         || (route === "graph" && target === "graph")
         || (route === "animations" && target === "animations")
+        || (route === "ai-lab" && target === "ai-lab")
         || (route.startsWith("lesson") && target === "lesson")
         || (route === "planner" && target === "planner")
         || (route === "books" && target === "books");
@@ -281,6 +344,7 @@
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="#lesson/pll.what-is-a-pll">${I.t("从第一课开始 →", "Start Lesson 1 →")}</a>
             <a class="btn btn-ghost btn-lg" href="#graph?domain=all">${I.t("浏览知识图谱", "Explore Concept Graph")}</a>
+            <a class="btn btn-ghost btn-lg" href="#ai-lab">${I.t("AI 芯片审校演练", "Design with AI Lab")}</a>
           </div>
           <div class="hero-stats">
             <div class="stat"><b data-count="${totalNodes}">0</b><span>${I.t("概念节点", "Nodes")}</span></div>
@@ -940,6 +1004,8 @@
       renderGraph(params);
     } else if (path === "animations") {
       renderAnimations();
+    } else if (path === "ai-lab") {
+      if (window.SiliconAiLab) window.SiliconAiLab.render(appEl, ctx);
     } else if (path === "books") {
       renderBooks();
     } else if (path.startsWith("lesson/")) {
