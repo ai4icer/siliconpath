@@ -441,13 +441,99 @@
     const ba = lesson.book_anchor;
     const nc = ctx.lessons.nodeCards[lesson.id];
     const pages = buildLessonPages(lesson, nc);
-    const nextLinks = (lesson.next_ids || []).map(nid => {
+    const animPageIdx = pages.findIndex(p => p.html && p.html.includes("data-anim-id="));
+
+    // Data-driven domain sequence for top progress bar (第 x / N 课) & primary next lesson
+    const domSeq = ctx.getDomainSequence ? ctx.getDomainSequence(lesson.domain) : ctx.data.nodes.filter(n => n.domain === lesson.domain);
+    const domTotal = domSeq.length || 1;
+    const domPosIdx = Math.max(0, domSeq.findIndex(n => n.id === lesson.id));
+    const domLessonNum = domPosIdx + 1;
+    const prevDomNode = domPosIdx > 0 ? domSeq[domPosIdx - 1] : null;
+    const nextDomNode = domPosIdx + 1 < domTotal ? domSeq[domPosIdx + 1] : null;
+
+    // Resolve primary next lesson (prefer lesson.next_ids[0], fall back to next in domain, else next volume)
+    const rawNextIds = (lesson.next_ids || []).filter(nid => ctx.byId[nid]);
+    let primaryNextId = rawNextIds[0] || (nextDomNode && nextDomNode.id) || null;
+    let nextVolFallback = null;
+    if (!primaryNextId && ctx.getNextVolumeStart) {
+      nextVolFallback = ctx.getNextVolumeStart(lesson.domain);
+      if (nextVolFallback) primaryNextId = nextVolFallback.start;
+    }
+    const primaryNextMeta = primaryNextId ? ctx.byId[primaryNextId] : null;
+    const primaryNextNum = primaryNextMeta && primaryNextMeta.domain === lesson.domain
+      ? (domSeq.findIndex(n => n.id === primaryNextId) + 1)
+      : 0;
+    const secondaryNextIds = rawNextIds.filter(nid => nid !== primaryNextId);
+
+    const nextLinks = rawNextIds.map(nid => {
       const target = ctx.byId[nid];
       return `<a class="btn btn-accent btn-sm" href="#lesson/${M.esc(nid)}">${I.t("下一课：", "Next Lesson: ")}${M.esc(I.titleOf(target) || nid)} →</a>`;
     }).join("");
 
+    function renderCourseProgressInner() {
+      const masteredInDom = domSeq.filter(n => ctx.getNodeStatus(n.id) === "mastered").length;
+      const posPct = Math.round((domLessonNum / domTotal) * 100);
+      const mastPct = Math.round((masteredInDom / domTotal) * 100);
+      return `
+        <div class="cpb-top">
+          <div class="cpb-left">
+            <span class="cpb-dot" data-d="${M.esc(lesson.domain)}"></span>
+            <span class="cpb-dom">${M.esc(domInfo.vol)} · ${M.esc(domInfo.name)}</span>
+            <span class="cpb-sep">·</span>
+            <strong class="cpb-pos">${I.t(`第 ${domLessonNum} / ${domTotal} 课`, `Lesson ${domLessonNum} / ${domTotal}`)}</strong>
+          </div>
+          <div class="cpb-right">
+            <span class="cpb-mast">${I.t(`已掌握 ${masteredInDom} / ${domTotal}`, `Mastered ${masteredInDom} / ${domTotal}`)}</span>
+            <div class="cpb-arrows">
+              ${prevDomNode
+                ? `<a class="cpb-arrow" href="#lesson/${M.esc(prevDomNode.id)}" title="${M.esc(I.t("上一课：", "Prev: ") + I.titleOf(prevDomNode))}" aria-label="${M.esc(I.t("上一课", "Previous lesson"))}">‹</a>`
+                : `<span class="cpb-arrow disabled" aria-hidden="true">‹</span>`}
+              ${primaryNextId
+                ? `<a class="cpb-arrow" href="#lesson/${M.esc(primaryNextId)}" title="${M.esc(I.t("下一课：", "Next: ") + I.titleOf(primaryNextMeta))}" aria-label="${M.esc(I.t("下一课", "Next lesson"))}">›</a>`
+                : `<span class="cpb-arrow disabled" aria-hidden="true">›</span>`}
+            </div>
+          </div>
+        </div>
+        <div class="cpb-track" role="progressbar" aria-valuemin="1" aria-valuemax="${domTotal}" aria-valuenow="${domLessonNum}" aria-label="${I.t(`本卷课程进度：第 ${domLessonNum} 课，共 ${domTotal} 课`, `Volume progress: lesson ${domLessonNum} of ${domTotal}`)}">
+          <div class="cpb-fill-pos" data-d="${M.esc(lesson.domain)}" style="width:${posPct}%"></div>
+          <div class="cpb-fill-mast" style="width:${mastPct}%"></div>
+        </div>`;
+    }
+
+    function buildPassedCtaHtml(scoreText) {
+      const masteredInDom = domSeq.filter(n => ctx.getNodeStatus(n.id) === "mastered").length;
+      const nextBtnTitle = primaryNextMeta
+        ? (primaryNextNum > 0
+            ? I.t(`进入下一课（第 ${primaryNextNum} / ${domTotal} 课）：${I.titleOf(primaryNextMeta)} →`, `Next Lesson (${primaryNextNum} / ${domTotal}): ${I.titleOf(primaryNextMeta)} →`)
+            : I.t(`开启下一卷：${I.titleOf(primaryNextMeta)} →`, `Start Next Volume: ${I.titleOf(primaryNextMeta)} →`))
+        : I.t("返回知识图谱查看全局掌握 →", "View Mastery on Concept Graph →");
+      const nextHref = primaryNextId ? `#lesson/${M.esc(primaryNextId)}` : `#graph?domain=${M.esc(lesson.domain)}`;
+      const altBranches = secondaryNextIds.length
+        ? `<div class="cta-alt-links"><span class="muted">${I.t("或沿其他分支继续：", "Or branch to:")}</span>` + secondaryNextIds.map(nid => {
+            const target = ctx.byId[nid];
+            return `<a class="chip-link" href="#lesson/${M.esc(nid)}">${M.esc(I.titleOf(target) || nid)} →</a>`;
+          }).join("") + `</div>`
+        : "";
+      return `
+        <div class="lesson-complete-cta">
+          <div class="cta-head">
+            <span class="cta-check" aria-hidden="true">✓</span>
+            <div>
+              <div class="cta-title">${scoreText}</div>
+              <div class="cta-sub">${I.t(
+                `${domInfo.label}进度：已掌握 ${masteredInDom} / ${domTotal} 课 · 已排入 1 / 3 / 7 / 21 天间隔复习`,
+                `${domInfo.label}: ${masteredInDom} / ${domTotal} lessons mastered · 1 / 3 / 7 / 21-day spaced review scheduled`
+              )}</div>
+            </div>
+          </div>
+          <a class="btn btn-accent btn-lg next-lesson-hero-btn" href="${nextHref}">${M.esc(nextBtnTitle)}</a>
+          ${altBranches}
+        </div>`;
+    }
+
     let viewMode = loadViewMode();
     let curPage = 0;
+    let passedNow = status === "mastered";
 
     const microPillsHtml = mergedMicroIds.map(id => {
       const m = ctx.byId[id];
@@ -485,6 +571,10 @@
       </aside>
 
       <article class="lesson-wrap">
+        <div class="course-progress-bar" id="course-progress-bar">
+          ${renderCourseProgressInner()}
+        </div>
+
         <div class="lesson-topbar">
           <div class="lesson-crumb">
             <a href="#home">${I.t("首页", "Home")}</a>
@@ -508,6 +598,7 @@
           <p class="lesson-en">${M.esc(I.subTitleOf(lesson))}</p>
 
           <div class="lesson-utility-row">
+            ${animPageIdx >= 0 ? `<button type="button" class="util-chip util-chip-sim" id="jump-to-sim-btn">▶ ${I.t("直达交互仿真", "Try Live Simulation")}</button>` : ""}
             ${mergedMicroIds.length ? `<button type="button" class="util-chip" id="toggle-micro-tray">${I.t(`前置补给微切片（${mergedMicroIds.length}）▾`, `Micro-Slices (${mergedMicroIds.length}) ▾`)}</button>` : ""}
             ${ba ? `<a class="util-chip" href="${M.esc(ba.pdf)}#page=${ba.page}" target="_blank" rel="noopener">${bookIcon}<span>${M.esc(baLabel)}</span></a>` : ""}
             ${prereqInlineHtml}
@@ -560,6 +651,76 @@
         if (open) trayEl.removeAttribute("hidden");
         else trayEl.setAttribute("hidden", "");
         trayBtn.classList.toggle("open", open);
+      });
+    }
+
+    const simBtn = container.querySelector("#jump-to-sim-btn");
+    if (simBtn && animPageIdx >= 0) {
+      simBtn.addEventListener("click", () => {
+        if (viewMode === "paged") {
+          curPage = animPageIdx;
+          applyViewState(true);
+        } else {
+          const sh = container.querySelector(`[data-page-idx="${animPageIdx}"]`);
+          if (sh) sh.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+
+    // Mobile one-handed sticky bottom thumb bar
+    document.body.classList.add("has-thumb-bar");
+    let thumbBar = document.getElementById("sp-mobile-thumb-bar");
+    if (thumbBar) thumbBar.remove();
+    thumbBar = document.createElement("nav");
+    thumbBar.id = "sp-mobile-thumb-bar";
+    thumbBar.className = "mobile-thumb-bar";
+    thumbBar.setAttribute("aria-label", I.t("单手快捷翻页", "One-handed lesson controls"));
+    document.body.appendChild(thumbBar);
+
+    function syncMobileThumbBar() {
+      if (!thumbBar || !thumbBar.isConnected) return;
+      const isLast = curPage + 1 >= pages.length;
+      const leftHtml = (viewMode === "paged" && curPage > 0)
+        ? `<button type="button" class="thumb-btn thumb-ghost" id="tb-prev">← ${I.t("上页", "Prev")}</button>`
+        : `<a class="thumb-btn thumb-ghost" href="#graph?domain=${M.esc(lesson.domain)}">← ${I.t("图谱", "Map")}</a>`;
+
+      const centerHtml = `<button type="button" class="thumb-mid" id="tb-mid" aria-label="${I.t("微切片与页码", "Page & micro-slices")}">
+        <span class="thumb-pos">${viewMode === "paged" ? `${curPage + 1}/${pages.length}` : `${domLessonNum}/${domTotal}`}</span>
+        ${mergedMicroIds.length ? `<span class="thumb-micro-tag">${I.t(`微切片 ${mergedMicroIds.length}`, `Micro ${mergedMicroIds.length}`)}</span>` : ""}
+      </button>`;
+
+      let rightHtml = "";
+      if (viewMode === "paged" && !isLast) {
+        const nextIsQuiz = pages[curPage + 1] && pages[curPage + 1].kind === "quiz";
+        rightHtml = `<button type="button" class="thumb-btn thumb-primary" id="tb-next">${nextIsQuiz ? I.t("去做过关测试 →", "Take Quiz →") : I.t("下一页 →", "Next Page →")}</button>`;
+      } else if (passedNow && primaryNextId) {
+        rightHtml = `<a class="thumb-btn thumb-accent" href="#lesson/${M.esc(primaryNextId)}">${I.t("进入下一课 →", "Next Lesson →")}</a>`;
+      } else {
+        rightHtml = `<button type="button" class="thumb-btn thumb-accent" id="tb-grade">${I.t("提交判分", "Submit Quiz")}</button>`;
+      }
+
+      thumbBar.innerHTML = leftHtml + centerHtml + rightHtml;
+
+      const prevBtn = thumbBar.querySelector("#tb-prev");
+      if (prevBtn) prevBtn.addEventListener("click", () => { curPage = Math.max(0, curPage - 1); applyViewState(true); });
+      const nextBtn = thumbBar.querySelector("#tb-next");
+      if (nextBtn) nextBtn.addEventListener("click", () => { curPage = Math.min(pages.length - 1, curPage + 1); applyViewState(true); });
+      const gradeBtn = thumbBar.querySelector("#tb-grade");
+      if (gradeBtn) gradeBtn.addEventListener("click", () => {
+        if (viewMode === "full") {
+          const qs = container.querySelector("#quiz-section");
+          if (qs) qs.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        const realBtn = container.querySelector("#lesson-grade-btn");
+        if (realBtn) realBtn.click();
+      });
+      const midBtn = thumbBar.querySelector("#tb-mid");
+      if (midBtn) midBtn.addEventListener("click", () => {
+        if (mergedMicroIds.length) {
+          openMicroDrawer(mergedMicroIds[0], ctx);
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       });
     }
 
@@ -630,6 +791,7 @@
         }
       }
       mountVisibleAnimations();
+      syncMobileThumbBar();
     }
 
     container.querySelectorAll("[data-mode]").forEach(btn => {
@@ -710,18 +872,24 @@
       const sumEl = container.querySelector("#lesson-quiz-summary");
       sumEl.className = "quiz-summary show " + (passed ? "pass" : "fail");
       if (passed) {
+        passedNow = true;
         ctx.markNodeMastered(lesson.id);
-        sumEl.innerHTML = I.t(
-          `过关！得分 ${score} / ${lesson.quiz.length}。本课已标记为「已掌握」，并安排了 1 / 3 / 7 / 21 天后的复习。`,
-          `Passed! Score ${score} / ${lesson.quiz.length}. Marked Mastered and scheduled for 1 / 3 / 7 / 21-day spaced review.`
+        const scoreHeading = I.t(
+          `过关！得分 ${score} / ${lesson.quiz.length}，本课已掌握`,
+          `Passed! Score ${score} / ${lesson.quiz.length} — Lesson Mastered`
         );
+        sumEl.innerHTML = buildPassedCtaHtml(scoreHeading);
         const badge = container.querySelector("#lesson-status-badge");
         badge.className = "badge badge-ok";
         badge.innerHTML = `<span class="dot mastered"></span>${I.t("已掌握", "Mastered")}`;
+        const cpb = container.querySelector("#course-progress-bar");
+        if (cpb) cpb.innerHTML = renderCourseProgressInner();
         const ns = container.querySelector("#lesson-next-steps");
         if (ns) {
           ns.innerHTML = `<a class="btn btn-ghost btn-sm" href="#graph?domain=${M.esc(lesson.domain)}">${I.t("返回图谱", "Back to Graph")}</a>` + nextLinks;
         }
+        syncMobileThumbBar();
+        sumEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } else {
         ctx.enqueueReview(lesson.id, false);
         sumEl.innerHTML = I.t(
@@ -730,6 +898,15 @@
         );
       }
     });
+
+    // If lesson was already mastered in a previous visit, surface the big Next Lesson CTA immediately on quiz page
+    if (status === "mastered") {
+      const sumEl = container.querySelector("#lesson-quiz-summary");
+      if (sumEl) {
+        sumEl.className = "quiz-summary show pass";
+        sumEl.innerHTML = buildPassedCtaHtml(I.t("本课已通过掌握验证", "Lesson Already Mastered"));
+      }
+    }
 
     M.upgradeKatex(container);
     applyViewState(false);

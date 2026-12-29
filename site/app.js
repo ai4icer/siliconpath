@@ -37,8 +37,66 @@
   }
   function persist() { saveJSON("siliconpath-state-v2", state); }
 
+  const DOMAINS = [
+    { key: "analog", volKey: "vol1", pdf: "book/siliconpath-vol1-analog.pdf", start: "analog.landscape" },
+    { key: "pll", volKey: "pll", pdf: "book/siliconpath-pll-book.pdf", start: "pll.what-is-a-pll" },
+    { key: "adc", volKey: "vol3", pdf: "book/siliconpath-vol3-adc.pdf", start: "adc.landscape" },
+    { key: "rf", volKey: "vol4", pdf: "book/siliconpath-vol4-rf.pdf", start: "rf.landscape" },
+    { key: "digital", volKey: "vol5", pdf: "book/siliconpath-vol5-digital.pdf", start: "digital.landscape" },
+  ];
+
+  const domainSeqCache = {};
+  function getDomainSequence(domain) {
+    if (domainSeqCache[domain]) return domainSeqCache[domain];
+    const domNodes = data.nodes.filter(n => n.domain === domain);
+    const domMap = {};
+    domNodes.forEach(n => { domMap[n.id] = n; });
+    const sortByBook = (a, b) =>
+      ((a.book_anchor && a.book_anchor.page) || 999) - ((b.book_anchor && b.book_anchor.page) || 999)
+      || (a.stage - b.stage)
+      || a.id.localeCompare(b.id);
+
+    const domCfg = DOMAINS.find(d => d.key === domain);
+    const seq = [];
+    const seen = new Set();
+    const pushNode = id => {
+      if (!id || seen.has(id) || !domMap[id]) return false;
+      seen.add(id);
+      seq.push(domMap[id]);
+      return true;
+    };
+
+    if (domCfg && domCfg.start) pushNode(domCfg.start);
+    const fullLessons = (lessons && lessons.fullLessons) || {};
+
+    // Breadth-first follow same-domain next_ids so Lesson 1 -> Lesson 2 matches natural progression
+    let cursor = 0;
+    while (cursor < seq.length) {
+      const cur = seq[cursor++];
+      const fl = fullLessons[cur.id];
+      const nextIds = (fl && fl.next_ids) || [];
+      nextIds
+        .filter(id => domMap[id] && !seen.has(id))
+        .sort((a, b) => sortByBook(domMap[a], domMap[b]))
+        .forEach(pushNode);
+    }
+
+    // Append any remaining domain nodes (e.g., stage-0 overview if start was stage-1) in book/stage order
+    domNodes.slice().sort(sortByBook).forEach(n => pushNode(n.id));
+    domainSeqCache[domain] = seq;
+    return seq;
+  }
+
+  function getNextVolumeStart(domain) {
+    const idx = DOMAINS.findIndex(d => d.key === domain);
+    if (idx === -1 || idx + 1 >= DOMAINS.length) return null;
+    return DOMAINS[idx + 1];
+  }
+
   const ctx = {
-    data, lessons, byId,
+    data, lessons, byId, DOMAINS,
+    getDomainSequence,
+    getNextVolumeStart,
     getNodeStatus(id) { return state.nodes[id] || "unseen"; },
     markNodeLearning(id) {
       if (!state.nodes[id]) { state.nodes[id] = "learning"; persist(); }
@@ -84,14 +142,6 @@
       a.classList.toggle("active", active);
     });
   }
-
-  const DOMAINS = [
-    { key: "analog", volKey: "vol1", pdf: "book/siliconpath-vol1-analog.pdf", start: "analog.landscape" },
-    { key: "pll", volKey: "pll", pdf: "book/siliconpath-pll-book.pdf", start: "pll.what-is-a-pll" },
-    { key: "adc", volKey: "vol3", pdf: "book/siliconpath-vol3-adc.pdf", start: "adc.landscape" },
-    { key: "rf", volKey: "vol4", pdf: "book/siliconpath-vol4-rf.pdf", start: "rf.landscape" },
-    { key: "digital", volKey: "vol5", pdf: "book/siliconpath-vol5-digital.pdf", start: "digital.landscape" },
-  ];
 
   // Dynamic hero: five-domain concept network on canvas (no external assets).
   function initHeroFx() {
@@ -867,6 +917,9 @@
     I.syncChrome();
     if (window.SiliconSearch) window.SiliconSearch.closeModal();
     window.SiliconLesson.closeMicroDrawer();
+    document.body.classList.remove("has-thumb-bar");
+    const staleBar = document.getElementById("sp-mobile-thumb-bar");
+    if (staleBar) staleBar.remove();
     if (window.SiliconAnimations) window.SiliconAnimations.cleanup();
     const { path, params } = parseHash();
     updateNav(path);
