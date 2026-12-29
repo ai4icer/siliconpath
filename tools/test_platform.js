@@ -17,6 +17,7 @@ const lessonsBundle = require(path.join(ROOT, "site", "site-lessons.js"));
 const { compilePath } = require(path.join(ROOT, "compiler.js"));
 const { REVIEW_INTERVALS_DAYS, nextReviewState, dueReviewItems } = require(path.join(ROOT, "review.js"));
 const anim = require(path.join(ROOT, "site", "animations.js"));
+const SSearch = require(path.join(ROOT, "site", "search.js"));
 
 // ============================================================================
 // 1. DAG & Path Compiler across all 5 Volume Capstones
@@ -232,8 +233,43 @@ assert.strictEqual(microQuizCount, 52, `expected 52 micro quizzes, got ${microQu
 assert.strictEqual(totalQuizzes, 340, `expected 340 total quizzes, got ${totalQuizzes}`);
 assert.strictEqual(animMounts, 13, `expected 13 anim_slot mounts, got ${animMounts}`);
 
+// ============================================================================
+// 5. Bilingual Instant Search & Alias Recall Audit
+// ============================================================================
+const searchIndex = SSearch.buildIndex(data, lessonsBundle);
+assert.strictEqual(searchIndex.length, data.nodes.length + data.micro.length, "search index must cover all nodes + micro");
+
+const SEARCH_CASES = [
+  ["Miller", "analog.ota-and-opamp"],
+  ["米勒", "analog.ota-and-opamp"],
+  ["密勒", "analog.ota-and-opamp"],
+  ["Smith Chart", "rf.impedance-matching-smith"],
+  ["史密斯圆图", "rf.impedance-matching-smith"],
+  ["smithchart", "rf.impedance-matching-smith"],
+  ["gm/Id", "analog.gmid-methodology"],
+  ["gmid", "analog.gmid-methodology"],
+  ["眼图", "digital.high-speed-io-channels"],
+  ["IIP3", "rf.linearity-hd-iip3"],
+  ["TDC", "pll.tdc-fundamentals"],
+  ["LDO", "analog.ldo-regulator"],
+  ["Setup", "digital.static-timing-analysis"],
+  ["建立时间", "digital.static-timing-analysis"],
+  ["相位噪声", "pll.phase-noise-and-jitter"],
+  ["波特图", "analog.feedback-stability"],
+  ["sar cap", "adc.sar-architecture"],
+];
+
+SEARCH_CASES.forEach(([q, expectedId]) => {
+  const hits = SSearch.search(searchIndex, q, 10);
+  assert(hits.length > 0, `search("${q}") returned 0 hits`);
+  assert(
+    hits.slice(0, 5).some(h => h.id === expectedId),
+    `search("${q}") top-5 [${hits.slice(0, 5).map(h => h.id).join(", ")}] missing ${expectedId}`
+  );
+});
+
 console.log(
   `PASS (test_platform): 5/5 capstone paths, review 1/3/7/21d ok, ` +
   `6/6 L3 physics models ok, 72 lessons + 52 micro = ${totalQuizzes} auto-graded quizzes ok ` +
-  `(figs=${figRefs}, animMounts=${animMounts})`
+  `(figs=${figRefs}, animMounts=${animMounts}, search=${SEARCH_CASES.length}/${SEARCH_CASES.length})`
 );

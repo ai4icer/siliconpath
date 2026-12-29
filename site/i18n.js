@@ -141,6 +141,13 @@
       btn.setAttribute("aria-label", isEn() ? "切换到中文" : "Switch to English");
       btn.setAttribute("title", isEn() ? "切换到中文" : "Switch to English");
     }
+    const sbtn = document.getElementById("global-search-btn");
+    if (sbtn) {
+      const lbl = sbtn.querySelector(".search-trigger-lbl");
+      if (lbl) lbl.textContent = t("搜索", "Search");
+      sbtn.setAttribute("aria-label", t("站内中英双查搜索（按 / 或 Ctrl+K 打开）", "Search concepts (press / or Ctrl+K)"));
+      sbtn.setAttribute("title", t("站内搜索（/ 或 Ctrl+K）", "Search (/ or Ctrl+K)"));
+    }
   }
 
   function setLang(lang) {

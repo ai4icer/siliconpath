@@ -63,6 +63,8 @@
     },
   };
 
+  const searchIndex = window.SiliconSearch ? window.SiliconSearch.initGlobal(data, lessons, ctx) : [];
+
   function parseHash() {
     const raw = (location.hash || "#home").slice(1);
     const [path, qs] = raw.split("?");
@@ -210,8 +212,8 @@
       search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     };
     const suggestTerms = I.isEn()
-      ? ["Phase Noise", "Miller", "Smith Chart", "SAR", "gm/Id"]
-      : ["相位噪声", "SAR", "IIP3", "眼图", "gm/Id"];
+      ? ["Miller", "Smith Chart", "Phase Noise", "SAR", "gm/Id"]
+      : ["米勒", "Smith Chart", "相位噪声", "SAR", "眼图"];
 
     appEl.innerHTML = `
       <section class="home-hero">
@@ -262,9 +264,9 @@
         </div>
         <div class="entry-card">
           <div class="entry-head"><div class="entry-icon">${icon.search}</div><div><div class="entry-num">${I.t("查资料", "Lookup")}</div><h2>${I.t("搜一个知识点", "Look Up a Concept")}</h2></div></div>
-          <p>${I.t("按中英文标题、术语或符号搜索概念与微切片，结果直接打开。", "Search concepts and micro-slices by English/Chinese title, term, or symbol — jump straight to the lesson.")}</p>
+          <p>${I.t("中英双查节点标题、术语与别名（如 Miller / 米勒、Smith Chart），支持键盘 ↑↓ 选择直达课页。", "Instant bilingual lookup by title, alias, or symbol (e.g., Miller, Smith Chart, gm/Id) — keyboard ↑↓ & Enter to jump straight to the lesson.")}</p>
           <div class="search-wrap entry-foot">
-            <input type="search" class="search-input" id="home-search" placeholder="${I.t("例如：相位噪声、LNA、TDC…", "e.g., Phase Noise, Miller, Smith Chart, TDC…")}" autocomplete="off">
+            <input type="search" class="search-input" id="home-search" placeholder="${I.t("搜 Miller / 米勒、Smith Chart、TDC、眼图…", "Try Miller, Smith Chart, Phase Noise, TDC…")}" autocomplete="off">
             <div class="search-results" id="home-search-results"></div>
           </div>
           <div class="search-suggest">${suggestTerms.map(t => `<button type="button" data-suggest="${M.esc(t)}">${M.esc(t)}</button>`).join("")}</div>
@@ -310,58 +312,27 @@
       </section>`;
 
     initHeroFx();
+    const input = appEl.querySelector("#home-search");
+    const box = appEl.querySelector("#home-search-results");
+    const widget = window.SiliconSearch
+      ? window.SiliconSearch.attachWidget(input, box, { index: searchIndex, ctx, limit: 12 })
+      : null;
+
     appEl.querySelectorAll("[data-suggest]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const inp = appEl.querySelector("#home-search");
-        inp.value = btn.getAttribute("data-suggest");
-        inp.dispatchEvent(new Event("input"));
-        inp.focus();
+        input.value = btn.getAttribute("data-suggest");
+        if (widget) widget.renderQuery(input.value);
+        else input.dispatchEvent(new Event("input"));
+        input.focus();
       });
     });
     document.addEventListener("click", ev => {
       const wrap = appEl.querySelector(".search-wrap");
       const res = appEl.querySelector("#home-search-results");
-      if (wrap && res && !wrap.contains(ev.target) && !ev.target.hasAttribute("data-suggest")) res.classList.remove("open");
-    });
-
-    const input = appEl.querySelector("#home-search");
-    const box = appEl.querySelector("#home-search-results");
-    input.addEventListener("input", () => {
-      const q = input.value.trim().toLowerCase();
-      if (!q) { box.classList.remove("open"); box.innerHTML = ""; return; }
-      const hits = [];
-      data.nodes.forEach(n => {
-        const hay = [n.id, n.title_zh, n.title_en, ...(n.symbols || []).map(s => s.symbol)].join(" ").toLowerCase();
-        if (hay.includes(q)) hits.push({ kind: "node", item: n });
-      });
-      data.micro.forEach(m => {
-        const hay = [m.id, m.title_zh, m.title_en].join(" ").toLowerCase();
-        if (hay.includes(q)) hits.push({ kind: "micro", item: m });
-      });
-      if (!hits.length) {
-        box.innerHTML = `<div style="padding:10px 12px;font-size:13px;color:var(--muted)">${I.t(`没有找到“${M.esc(input.value)}”，换个关键词试试。`, `No match for "${M.esc(input.value)}". Try another keyword.`)}</div>`;
-        box.classList.add("open");
-        return;
+      if (wrap && res && !wrap.contains(ev.target) && !ev.target.hasAttribute("data-suggest")) {
+        if (widget) widget.closeBox();
+        else res.classList.remove("open");
       }
-      box.innerHTML = hits.slice(0, 12).map(h => {
-        if (h.kind === "node") {
-          return `<button type="button" class="search-item" data-open-node="${M.esc(h.item.id)}">
-            <span>${M.esc(I.titleOf(h.item))}</span>
-            <span class="search-meta">${h.item.domain.toUpperCase()} · Stage ${h.item.stage}</span>
-          </button>`;
-        }
-        return `<button type="button" class="search-item" data-open-micro="${M.esc(h.item.id)}">
-          <span>${M.esc(I.titleOf(h.item))}</span>
-          <span class="search-meta">${I.t("微切片", "Micro-Slice")} · ${h.item.minutes} min</span>
-        </button>`;
-      }).join("");
-      box.classList.add("open");
-      box.querySelectorAll("[data-open-node]").forEach(el => {
-        el.addEventListener("click", () => { location.hash = "#lesson/" + el.getAttribute("data-open-node"); });
-      });
-      box.querySelectorAll("[data-open-micro]").forEach(el => {
-        el.addEventListener("click", () => { window.SiliconLesson.openMicroDrawer(el.getAttribute("data-open-micro"), ctx); });
-      });
     });
   }
 
@@ -894,6 +865,7 @@
 
   function route() {
     I.syncChrome();
+    if (window.SiliconSearch) window.SiliconSearch.closeModal();
     window.SiliconLesson.closeMicroDrawer();
     if (window.SiliconAnimations) window.SiliconAnimations.cleanup();
     const { path, params } = parseHash();
