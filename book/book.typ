@@ -57,7 +57,7 @@
   #v(0.9cm)
   #text(size: 27pt, weight: "bold", fill: rgb("#0f172a"))[锁相环与频率综合]
   #v(0.65cm)
-  #text(size: 13.5pt, fill: rgb("#57534e"))[从石英晶振到小数分频与 ADPLL · 全 7 章]
+  #text(size: 13.5pt, fill: rgb("#57534e"))[从石英晶振到小数分频与 ADPLL · 全 8 章]
   #v(1.4cm)
   #line(length: 36%, stroke: 1pt + rgb("#c2410c"))
   #v(0.9cm)
@@ -1773,7 +1773,7 @@ $ V_(m, max ) = frac( Delta f_( max ), K_( "VCO" )) = frac(25.3 times 10^3 "Hz" 
 *工程点评：*
 ]
 
-请仔细品味这个量级：要达到通信标准中并不苛刻的 $-70 "dBc"$ 杂散要求，在具有 $200 "MHz/V"$ 增益的 VCO 控制线上，允许的纹波幅度仅仅只有区区 $126.5 "" "μV"$！如果电源电压是 $1.2 "V"$，这意味着纹波相对满摆幅的比例须压低至约万分之一（$1.05 times 10^(-4)$）。许多初学者试图单纯依靠仿真器看时域波形来评估杂散，但瞬态瞬态噪声分析在几十微伏的尺度上往往充斥着数值计算噪声与步长截断误差。理解了这一严苛的量级要求，你就会明白为什么资深模拟工程师宁可牺牲芯片面积采用多调谐字电容阵列（Digitally Controlled Capacitive Array）将模拟连续调谐的 $K_( "VCO" )$ 压至极小（例如 $20 tilde.op 30 "MHz/V"$），也不愿在系统级背负这根 $126.5 "" "μV"$ 的控制线钢丝绳。
+请仔细品味这个量级：要达到通信标准中并不苛刻的 $-70 "dBc"$ 杂散要求，在具有 $200 "MHz/V"$ 增益的 VCO 控制线上，允许的纹波幅度仅仅只有区区 $126.5 "" "μV"$！如果电源电压是 $1.2 "V"$，这意味着纹波相对满摆幅的比例须压低至约万分之一（$1.05 times 10^(-4)$）。许多初学者试图单纯依靠仿真器看时域波形来评估杂散，但瞬态噪声分析在几十微伏的尺度上往往充斥着数值计算噪声与步长截断误差。理解了这一严苛的量级要求，你就会明白为什么资深模拟工程师宁可牺牲芯片面积采用多调谐字电容阵列（Digitally Controlled Capacitive Array）将模拟连续调谐的 $K_( "VCO" )$ 压至极小（例如 $20 tilde.op 30 "MHz/V"$），也不愿在系统级背负这根 $126.5 "" "μV"$ 的控制线钢丝绳。
 
 
 #block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
@@ -1836,7 +1836,7 @@ $ omega _( "ugf" ) <= frac(1, 3) omega _("p2") <= frac(1, 30) omega _( "ref" ) $
 
 为解决这一问题，现代高性能电荷泵广泛采用运放钳位的电流舵（Current-Steering）线性化架构。
 
-在电流舵结构中，电流源阵列始终处于常开（Always-on）导通状态，电流不再被周期性地关断和开启，而是利用高速差分差分对开关，将恒定电流在“真实环路滤波器节点”与一个“伪节点（Dummy Node）”之间高速切换。更为关键的是，设计者引入一个高增益宽带运算放大器，将伪节点电位动态钳制在与真实控制电压 $V_( "ctrl" )$ 绝对相等的电平上。
+在电流舵结构中，电流源阵列始终处于常开（Always-on）导通状态，电流不再被周期性地关断和开启，而是利用高速差分对开关，将恒定电流在“真实环路滤波器节点”与一个“伪节点（Dummy Node）”之间高速切换。更为关键的是，设计者引入一个高增益宽带运算放大器，将伪节点电位动态钳制在与真实控制电压 $V_( "ctrl" )$ 绝对相等的电平上。
 
 这样，无论差分开关如何拨动，充当电流源的核心 MOS 管的漏端电压永远保持不变。这带来两个决定性的物理优势：
 - 彻底消除了电流源管在开关瞬间因漏端充放电导致的位移电流（Displacement Current）；
@@ -1877,4 +1877,163 @@ $ omega _( "ugf" ) <= frac(1, 3) omega _("p2") <= frac(1, 30) omega _( "ref" ) $
 *练习 7.3* 为什么复位延迟不能无限加大？答案要点：并发导通时间拉长，失配净电荷与注入扰动按比例放大，功耗与杂散同步恶化。
 
 *练习 7.4* 目标杂散 $-75 "dBc"$、$f_( "ref" )=40 "MHz"$、$K_( "VCO" )=50 "MHz/V"$，求允许纹波。答案要点：$beta \/2=10^(-75\/20)$，$Delta f approx 14.2 "kHz"$，$V_m approx 0.28 "mV"$。
+
+
+#pagebreak()
+
+= 第八章 VCO 深挖：摆幅、谐波整形与多核耦合
+#context [#metadata((id: "pll.vco-phase-noise", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "第八章 VCO 深挖：摆幅、谐波整形与多核耦合", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.vco-phase-noise")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.vco-phase-noise ↗]]]]
+
+#block(above: 1.9em, below: 1.9em, fill: rgb("#fff8f1"), stroke: (left: 3pt + rgb("#c2410c"), top: 0.45pt + rgb("#fed7aa"), right: 0.45pt + rgb("#fed7aa"), bottom: 0.45pt + rgb("#fed7aa")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+草稿标注：本章为每日写作草稿，未经人工终审，不称定稿。
+]
+
+
+第三章我们认识了 LC 振荡器的相位噪声：Leeson 模型把频谱分成 $1\/f^3$、$1\/f^2$ 与平坦噪声底三段，ISF 告诉我们噪声注入的时刻决定它对相位的破坏程度。但那一章留下一个没有正面回答的问题：*如果相位噪声不够好，设计师手里最便宜的一张牌是什么？* 答案听起来几乎不像电路设计，更像一句大白话——让波形晃得更大一点。本章就来算清这笔账：摆幅为什么值钱、摆幅被什么卡住、谐波整形如何同时改摆幅与 ISF、把两个振荡器核耦合起来为什么能突破单核的极限，以及调谐范围与 $K_( "VCO" )$ 怎样和前面几章的噪声预算互相牵制。
+
+== 8.1 摆幅为什么是最便宜的相噪货币
+
+回忆 Leeson 模型在 $1\/f^2$ 区的骨架：
+
+$ cal(L) ( Delta omega ) approx 10 log _(10)[ frac(2 "FkT", P_( "sig" )) ( frac( omega _0, 2 Q Delta omega ) )^2] $
+
+其中 $P_( "sig" ) = V_p^2\/(2 R_p)$ 是谐振腔内基波信号功率，$V_p$ 是差分峰值摆幅。注意噪声功率由 $"FkT"$ 决定，与摆幅无关；而载波功率随 $V_p^2$ 增长。相位噪声是「噪声除以载波」的比值，所以*摆幅每翻一倍，$1\/f^2$ 区相位噪声改善 $20 log _(10)2 approx 6.0 "dB"$*，前提是 $Q$ 与噪声因子 $F$ 不随摆幅恶化。这个前提正是本章后面要逐条审查的。
+
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig24-swing-wall.svg", width: 98%),
+    caption: [摆幅与相位噪声：电流受限区加电流换摆幅，电压受限区摆幅封顶]
+  )
+]
+
+
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 8.1* 某 2.4 GHz LC-VCO（仿真估算值）：$Q=12$，$R_p=400 Omega$，$F=3$（约 4.8 dB），差分峰值摆幅 $V_p=0.6 "V"$。求 $Delta f=1 "MHz"$ 处 $1\/f^2$ 区相位噪声；若摆幅提高到 $1.2 "V"$ 且 $Q$、$F$ 不变，结果如何？]
+
+*解：* 先算信号功率 $P_( "sig" )=0.6^2\/(2 times 400)=4.5 times 10^(-4) "W"$。代入 $T=300 "K"$、$k T=4.14 times 10^(-21) "J"$：
+
+$ cal(L) = 10 log _(10)[ frac(2 times 3 times 4.14 times 10^(-21), 4.5 times 10^(-4)) ( frac(2.4 times 10^9, 2 times 12 times 10^6) )^2] = 10 log _(10)[5.52 times 10^(-17) times 100^2] approx -122.6 "dBc/Hz" $
+
+摆幅翻倍后 $P_( "sig" )$ 变为 4 倍，相位噪声改善约 $6.0 "dB"$，至约 $-128.6 "dBc/Hz"$。
+
+*工程点评：* 6 dB 是很大的数字——它相当于把电感 $Q$ 从 12 提高到 24（片上几乎做不到），或把功耗在 FoM 不变的前提下翻两番。所以资深设计师对摆幅的态度是：*能晃多大晃多大，直到撞上某堵墙为止*。接下来三节就是逐堵墙检查：电源与限幅、器件可靠性、以及噪声注入时刻的 ISF 形状。
+]
+
+
+#block(above: 1.9em, below: 1.9em, fill: rgb("#fff8f1"), stroke: (left: 3pt + rgb("#c2410c"), top: 0.45pt + rgb("#fed7aa"), right: 0.45pt + rgb("#fed7aa"), bottom: 0.45pt + rgb("#fed7aa")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#c2410c"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[误区纠偏]] #h(5pt) *钓鱼时刻*：既然摆幅翻倍白赚 6 dB，为什么不把尾电流加到十倍，让摆幅冲到 5 V？]
+
+*陷阱纠偏*：因为摆幅先撞上电源这堵墙。差分摆幅的峰值被电源电压与器件耐压封顶，尾电流再大，波形也只是被削平、晶体管被推进深三极管区去加载谐振腔，$Q$ 与 $F$ 同时恶化，6 dB 不但拿不到，还会倒亏。摆幅的账必须和限幅方式一起算，这正是下一节的主题。
+]
+
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 8.2 电流受限与电压受限：摆幅的两堵墙
+
+交叉耦合 LC 振荡器的稳态摆幅由两种机制之一决定，取决于尾电流 $I_( "tail" )$ 的大小：
+
+- *电流受限区（current-limited）*：尾电流较小时，差分对近似把尾电流方波式地换向注入谐振腔，基波电流幅度约为 $(2\/ pi )I_( "tail" )$ 量级，摆幅 $V_p approx frac(2, pi ) I_( "tail" )R_p$（系数随拓扑与波形而变，此处为量级估算）。此时加电流近似线性地换摆幅，相位噪声随电流增加而改善，是设计师愿意待的区域。
+- *电压受限区（voltage-limited）*：尾电流继续加大，摆幅逼近电源电压，晶体管在波峰附近进入三极管区，谐振腔被低阻通道周期性加载，等效 $Q$ 下降、噪声因子 $F$ 上升。摆幅基本不再增长，相位噪声甚至随电流增加而变差——多花的功耗只买到发热与可靠性风险。
+
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 8.2* 沿用例 8.1 的 $R_p=400 Omega$，电源 $V_( "DD" )=1.2 "V"$。估算进入电压受限区的大致尾电流，并比较电流受限区末端与摆幅减半时的功耗—相噪交换。]
+
+*解：* 摆幅上限量级取 $V_p tilde.op V_( "DD" )=1.2 "V"$（差分峰值；此为互补拓扑的量级，带尾电流源的单极性拓扑单端可冲至约 $2 V_( "DD" )$ 减裕量、差分峰值上限更高，最终由器件耐压封顶——本例取保守上限估算）。由 $V_p approx frac(2, pi ) I_( "tail" )R_p$ 反推 $I_( "tail" ) approx frac( pi , 2) times frac(1.2, 400) approx 4.7 "mA"$，核心功耗约 $1.2 times 4.7 approx 5.7 "mW"$。若把尾电流减半到约 2.4 mA，摆幅约减半、相位噪声恶化约 6 dB，而功耗只减半（$-3 "dB"$），所以 FoM 下降约 3 dB。反过来说，电流受限区内每翻倍尾电流，相位噪声改善约 6 dB、FoM 提高约 3 dB——FoM 沿电流受限区单调上升，直到进入电压受限区才掉头向下。这也解释了为什么设计师总想把工作点推到撞墙边缘：墙内每一步都在赚效率，墙外每一步都在亏。
+
+*工程点评：* 由此得到一条可执行的设计检查：*在目标摆幅下确认振荡器仍工作在电流受限区边缘，而不是电压受限区深处*。仿真里看两个信号就够：谐振腔电压波形是否被削顶、交叉耦合管在一个周期内有多少时间落在三极管区。后者占比越小，$Q$ 被加载得越轻。
+]
+
+
+可靠性是第二堵墙。摆幅超过电源意味着器件端电压周期性冲到电源之上，栅氧承受的峰值电场随之上升。已发表的 class-F2 振荡器工作（Babaie 与 Staszewski，IEEE JSSC 2015）在其 65 nm 厚氧器件语境下估算：交流峰值应力容限仅比直流情形高约 6%——换句话说，*不能指望「只是短暂冲一下」就大幅放宽耐压*。摆幅预算必须把十年寿命的电压加速因子算进去，而不是只看仿真波形好不好看。
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 8.3 谐波整形：同时改摆幅与 ISF
+
+第三章说过，ISF 在过零点附近最大、在波峰附近接近零。于是理想的振荡波形应该长这样：*在过零点附近陡峭穿越（相位被牢牢钉住），在波峰附近平坦停留（噪声注入也无所谓）*——这正是方波的形状。谐波整形就是用谐振腔的阻抗峰去「捏」波形：
+
+#block(above: 1.75em, below: 1.75em, width: 100%, breakable: true)[
+  #figure(
+    table(
+      columns: (auto, auto, auto, auto, auto),
+      inset: (x: 9pt, y: 7pt),
+      stroke: 0.5pt + rgb("#e2e8f0"),
+      fill: (_, y) => if y == 0 { rgb("#f8fafc") } else { white },
+      [*拓扑*], [*导通方式*], [*波形特征*], [*主要收益*], [*主要代价*],
+      [class-B], [每管约半周期导通，尾电流在两支路间换向], [近正弦], [简单、鲁棒、易起振], [摆幅与 ISF 都不占优],
+      [class-C], [栅极偏置压低、窄脉冲导通], [近正弦、电流脉冲窄], [电流效率高，同尾电流下基波摆幅更大], [需动态偏置与辅助起振，PVT 鲁棒性差],
+      [class-F], [三次谐波阻抗峰], [伪方波], [摆幅与 ISF 同时改善], [变压器/谐波谐振设计复杂],
+      [class-F2], [二次谐波阻抗峰], [软削波], [尾电流管噪声贡献降低], [共模谐振须精确对准 $2 f_0$],
+    )
+  )
+]
+
+
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig25-harmonic-isf.svg", width: 98%),
+    caption: [谐波整形伪方波：过零陡峭钉住相位、波峰平坦降低 ISF 敏感度]
+  )
+]
+
+
+class-F 的经典实现（Babaie 与 Staszewski，IEEE JSSC 2013）用变压器耦合绕组在三次谐波处制造第二个阻抗峰，让三次谐波电压与基波叠加成伪方波。其 65 nm CMOS 原型实测较传统商用振荡器相位噪声改善约 5 dB、FoM 改善约 7 dB（调谐范围近似相同；具体频偏与功耗条件以原文为准，此处不外推）。class-F2（同作者，IEEE JSSC 2015）改在二次谐波处设阻抗峰形成软削波波形，重点压低尾电流管的噪声贡献，报道 FoM 为 191 dBc/Hz（频偏条件 NR，引用时不可跨条件比较）。
+
+闪烁噪声一侧，教程文献（Hu 等，IEEE TCAS-II 2020）提醒：$1\/f^3$ 上变频与二次、三次谐波的行为都有关，纯 NMOS 结构与互补结构的主导谐波并不相同。也就是说，第三章「半波对称使 $c_0=0$」是必要直觉而非全部故事——谐波阻抗峰的位置选错，可能一边压低热噪声区、一边放行闪烁上变频。*谐波整形必须同时看 $1\/f^2$ 区与 $1\/f^3$ 转角，只报一个频偏点的 FoM 是不完整的。*
+
+#block(above: 1.9em, below: 1.9em, fill: rgb("#fff8f1"), stroke: (left: 3pt + rgb("#c2410c"), top: 0.45pt + rgb("#fed7aa"), right: 0.45pt + rgb("#fed7aa"), bottom: 0.45pt + rgb("#fed7aa")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.65em, sticky: true)[#box(fill: rgb("#c2410c"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[误区纠偏]] #h(5pt) *误区纠偏*：「FoM 191 比 FoM 185 好，所以前者电路全面胜出。」FoM 把频偏、载波与功耗归一化，却不归一化调谐范围、$1\/f^3$ 转角、面积与可靠性裕量。两个 FoM 数字只有在频偏区段相同、调谐范围可比时才构成公平比较；缺条件时标 NR，而不是默认可比。]
+]
+
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 8.4 多核耦合：用面积与功耗换单核极限
+
+单核摆幅撞墙之后，还有一条路：把 $M$ 个相同的振荡器核耦合在一起同相振荡。信号电压相干叠加，幅度按 $M$ 倍增长；各核噪声互不相关，功率只按 $M$ 倍增长。于是理想情况下相位噪声改善 $10 log _(10)M$ dB——双核 3 dB、四核 6 dB。代价同样直白：功耗与面积近似按 $M$ 倍增长，所以 *FoM 理想情况下不变，多核买的是绝对相位噪声，不是效率*。这在基站本振这类「功耗可以花、相噪必须达标」的场景里是合理交换，在电池供电的终端里则通常不划算。
+
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 8.3* 单核 VCO 在 1 MHz 频偏处相位噪声 $-128 "dBc/Hz"$、功耗 6 mW（仿真估算）。指标要求 $-133 "dBc/Hz"$。比较「双核耦合」与「单核加倍功耗」两条路（假设仍在电流受限区、耦合无损耗）。]
+
+*解：* 双核理想改善 $10 log _(10)2=3.0 "dB"$，到 $-131 "dBc/Hz"$，功耗 12 mW，仍差 2 dB；四核改善 6.0 dB 到 $-134 "dBc/Hz"$，功耗 24 mW。单核加倍功耗（尾电流翻倍、摆幅翻倍）改善约 6 dB 到 $-134 "dBc/Hz"$，功耗只 12 mW——*只要还没撞电压墙，单核加电流比多核便宜一倍功耗*。多核的价值恰恰在撞墙之后：摆幅封顶时，耦合是少数还能继续压低绝对相噪的手段。
+
+已发表的双核高摆幅 class-C 振荡器（Ahmadi-Mehr 等，IEEE TCAS-I 2016）是这一交换的实测样本：65 nm CMOS，调谐 4.07–4.91 GHz，2.15 V 电源下电流 39–59 mA（核心功耗约 84–127 mW），目标直指蜂窝基站接收机的严苛相噪要求。该工作还指出核间互连电阻在合理大值内对相噪不敏感，但须受双核失配约束——*耦合网络的失配会让两核相位不完全对齐，3 dB 的理想收益随之打折*，版图对称性因此从「好看」变成指标项。
+
+]
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 8.5 调谐范围、$K_( "VCO" )$ 与噪声预算的牵制
+
+摆幅与谐波整形管的是「晃多大、晃成什么形状」，调谐管的是「晃多快」。谐振频率 $f_0=1\/(2 pi sqrt(L C) )$，调谐靠改变电容：开关电容阵列做粗调（离散台阶、$Q$ 较高），变容管做细调（连续、但 $Q$ 与线性度较差）。总调谐范围须覆盖工艺偏差、温度漂移与目标频段，通常留 20%–30% 量级（具体以工艺与频段为准）。
+
+细调增益 $K_( "VCO" )= partial f_0\/ partial V_( "ctrl" )$ 是双刃剑：太小则锁不住漂移，太大则控制线上的任何纹波与噪声都被放大成频率噪声——第七章的定量链已经算过，杂散电平正比于 $K_( "VCO" )V_m\/f_( "ref" )$。所以现代设计普遍用开关电容阵列承担大部分调谐范围，把变容细调的 $K_( "VCO" )$ 压到只够覆盖一个粗调台阶加漂移裕量。*调谐架构的本质，是把频率覆盖的任务从模拟电压手里夺过来，交给数字开关字。*
+
+前沿实例：自注入 LC 振荡器（Jafari 等，IEEE JSSC 2025）实测调谐 4.6–6.0 GHz（约 26%），1 V 电源下功耗 1.4–1.6 mW，全调谐范围内 $1\/f^3$ 转角 5–35 kHz，FoM 190.1–193 dB，4.64 GHz 时 10 kHz 频偏相位噪声 $-78.6 "dBc/Hz"$（功耗 1.45 mW）。这个例子值得注意的不是单个 FoM 数字，而是*宽调谐、低功耗与低 $1\/f^3$ 转角在同一颗芯片上同时成立*——三者平时互相拉扯，能同时报出来且带全条件，才是完整的工程证据。
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 8.6 本章小结与练习
+
+- 摆幅翻倍 → $1\/f^2$ 区相噪改善约 6 dB（$Q$、$F$ 不变时）；摆幅是最便宜的相噪货币，直到撞墙。
+- 电流受限区加电流：摆幅线性增长，相噪每倍电流改善约 6 dB、FoM 每倍电流提高约 3 dB；电压受限区摆幅封顶、$Q$ 与 $F$ 恶化，FoM 掉头。可靠性按交流峰值应力算，不能靠「短暂冲一下」放宽。
+- 谐波整形用谐波阻抗峰改波形：class-F 三次谐波峰捏向伪方波（摆幅与 ISF 同时改善），class-F2 二次谐波峰软削波（主压尾电流管噪声）；须同时审查 $1\/f^3$ 转角，FoM 缺条件标 NR。
+- 多核耦合理想改善 $10 log _(10)M$ dB，FoM 不变；价值在单核撞墙之后，代价是功耗、面积与耦合失配。
+- 调谐范围交给开关电容阵列，$K_( "VCO" )$ 压小以保护控制线噪声预算（接第七章）。
+
+*练习 8.1* 某 VCO 摆幅从 0.5 V 提高到 0.8 V（其余不变），$1\/f^2$ 区相位噪声改善多少 dB？若同时 $F$ 从 2.5 升到 3.5，净改善多少？
+
+*练习 8.2* 双核耦合实测只改善 2.2 dB 而非理想 3.0 dB，列出至少两个可能原因，并各给一个仿真或版图检查方法。
+
+*练习 8.3* 目标频段 5.15–5.85 GHz，工艺与温度漂移合计 ±8%。估算所需总调谐范围（百分比），并说明粗调台阶数与细调 $K_( "VCO" )$ 的分工原则。
+
+*参考答案要点*：8.1：$20 log _(10)(0.8\/0.5) approx 4.1 "dB"$；$F$ 恶化 $10 log _(10)(3.5\/2.5) approx 1.5 "dB"$，净改善约 $2.6 "dB"$。8.2：核间相位失配（查耦合网络版图对称与互连电阻）、两核频率失配导致锁定相位差（查电容阵列失配与蒙特卡洛）、耦合器件自身噪声注入（查耦合管噪声贡献占比）。8.3：频段本身约 $(5.85-5.15)\/5.5 approx 12.7%$，叠加漂移 ±8% 后总范围量级约 29%（中心频率口径、乘法叠加估算，以实际频段规划为准）；粗调台阶覆盖全范围且相邻台阶重叠，细调只覆盖一个台阶加裕量以压低 $K_( "VCO" )$。
+
+*本章引用（书目）*：Babaie & Staszewski, “A Class-F CMOS Oscillator,” IEEE JSSC, 2013；Babaie & Staszewski, “An Ultra-Low Phase Noise Class-F2 CMOS Oscillator With 191 dBc/Hz FoM and Long-Term Reliability,” IEEE JSSC, 2015；Hu et al., “Oscillator Flicker Phase Noise: A Tutorial,” IEEE TCAS-II, 2020；Ahmadi-Mehr et al., “Analysis and Design of a Multi-Core Oscillator for Ultra-Low Phase Noise,” IEEE TCAS-I, 2016；Jafari et al., “A Self-Injection LC Oscillator for Flicker Noise Reduction,” IEEE JSSC, 2025。
 #context [#metadata((vol: "pll", pages: counter(page).final().first(), pdf: "book/siliconpath-pll-book.pdf", volume: "卷二 锁相环 PLL")) <sp-vol-meta>]

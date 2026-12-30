@@ -5,7 +5,7 @@
     "pll": {
       "label": "卷二 锁相环 PLL",
       "pdf": "book/siliconpath-pll-book.pdf",
-      "pages": 70
+      "pages": 77
     },
     "vol1": {
       "label": "卷一 模拟基础",
@@ -497,9 +497,9 @@
       "id": "pll.vco-phase-noise",
       "vol": "pll",
       "volume": "卷二 锁相环 PLL",
-      "chapter": "3.1 LC 振荡器如何起振",
+      "chapter": "第八章 VCO 深挖：摆幅、谐波整形与多核耦合",
       "pdf": "book/siliconpath-pll-book.pdf",
-      "page": 21
+      "page": 71
     },
     "pll.what-is-a-pll": {
       "id": "pll.what-is-a-pll",

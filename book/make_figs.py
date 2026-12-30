@@ -1032,6 +1032,53 @@ def make_fig_v1_10_pelgrom():
     s.append("</svg>"); (FIGS_DIR/"fig_v1_10-pelgrom.svg").write_text("\n".join(s),encoding="utf-8")
 
 
+def make_fig24_swing_wall():
+    """Swing vs phase noise: current-limited slope, then voltage-limited wall."""
+    W, H = 680, 270
+    s = _svg_open(W, H, "摆幅与相位噪声：电流受限与电压受限")
+    s.append(_text(W / 2, 22, "摆幅是最便宜的相噪货币——直到撞上电压墙（示意）", size=12.5, weight="bold"))
+    ox, oy, pw, ph = 80, 44, 520, 178
+    _axes2(s, ox, oy, pw, ph, "尾电流 Itail（对数，示意）", "1/f^2 区相位噪声 (dBc/Hz)")
+    x = np.linspace(0, 1, 200)
+    # current-limited: -20log10(I) slope; voltage-limited: flatten then worsen
+    y = np.where(x < 0.62, -116 - 14 * x / 0.62, -130 + 9 * (x - 0.62) ** 2 / 0.38 ** 2 * 0.38)
+    ymin, ymax = -134, -112
+    s.append(_polyline([(ox + xx * pw, oy + ph - (yy - ymin) / (ymax - ymin) * ph) for xx, yy in zip(x, y)], color=ACC, sw=2.4))
+    xk = ox + 0.62 * pw
+    s.append(f'<line x1="{xk}" y1="{oy}" x2="{xk}" y2="{oy+ph}" stroke="{BLUE}" stroke-dasharray="5 3"/>')
+    s.append(_text(ox + 0.30 * pw, oy + 34, "电流受限区：加电流换摆幅", size=10.5, color=ACC, weight="bold"))
+    s.append(_text(ox + 0.30 * pw, oy + 52, "摆幅翻倍 → 相噪改善约 6 dB", size=9.5, color=MUT))
+    s.append(_text(ox + 0.82 * pw, oy + 34, "电压受限区", size=10.5, color=BLUE, weight="bold"))
+    s.append(_text(ox + 0.82 * pw, oy + 52, "摆幅封顶，Q 与 F 恶化", size=9.5, color=MUT))
+    s.append(_text(xk, oy + ph - 8, "撞墙点", size=9.5, color=BLUE))
+    s.append("</svg>")
+    (FIGS_DIR / "fig24-swing-wall.svg").write_text("\n".join(s), encoding="utf-8")
+
+
+def make_fig25_harmonic_isf():
+    """Sine vs pseudo-square waveform with ISF sensitivity shading."""
+    W, H = 680, 270
+    s = _svg_open(W, H, "谐波整形：伪方波与 ISF")
+    s.append(_text(W / 2, 22, "谐波整形把波形捏向方波：过零陡、波峰平（示意）", size=12.5, weight="bold"))
+    ox, oy, pw, ph = 80, 44, 520, 178
+    _axes2(s, ox, oy, pw, ph, "相位（一个周期）", "谐振腔电压（归一化）")
+    mid = oy + ph / 2
+    s.append(f'<line x1="{ox}" y1="{mid}" x2="{ox+pw}" y2="{mid}" stroke="{GRID}" stroke-width="1.2"/>')
+    t = np.linspace(0, 2 * np.pi, 240)
+    sine = np.sin(t)
+    pseudo = np.sin(t) + np.sin(3 * t) / 6.0
+    pseudo = pseudo / np.max(np.abs(pseudo)) * 1.12
+    for yy, col, lab, ly in [(sine, MUT, "正弦（class-B）", oy + 30), (pseudo, ACC, "伪方波（class-F，三次谐波峰）", oy + 48)]:
+        s.append(_polyline([(ox + tt / (2 * np.pi) * pw, mid - vv * ph * 0.40) for tt, vv in zip(t, yy)], color=col, sw=2.3))
+        s.append(_text(ox + pw - 130, ly, lab, size=10, color=col, weight="bold"))
+    for frac, lab in [(0.0, "过零：ISF 最大"), (0.25, "波峰：ISF≈0"), (0.5, "过零：ISF 最大")]:
+        xx = ox + frac * pw
+        s.append(f'<line x1="{xx}" y1="{oy}" x2="{xx}" y2="{oy+ph}" stroke="{BLUE}" stroke-dasharray="4 3" opacity="0.6"/>')
+        s.append(_text(xx + (34 if frac == 0 else 0), oy + ph - 8, lab, size=9.5, color=BLUE))
+    s.append("</svg>")
+    (FIGS_DIR / "fig25-harmonic-isf.svg").write_text("\n".join(s), encoding="utf-8")
+
+
 def main():
     try:
         generate_matplotlib_figs()
@@ -1052,6 +1099,8 @@ def main():
     make_fig_v1_6_gmid_tradeoff()
     make_fig_v1_7_diff_transfer(); make_fig_v1_8_cmrr(); make_fig_v1_9_noise_psd(); make_fig_v1_10_pelgrom()
     print("fig_v1_1-fig_v1_10 generated as pure vector SVGs")
+    make_fig24_swing_wall(); make_fig25_harmonic_isf()
+    print("fig24-fig25 generated as pure vector SVGs")
 
 
 if __name__ == "__main__":
