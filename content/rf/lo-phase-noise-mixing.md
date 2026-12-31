@@ -26,7 +26,7 @@ claims:
     evidence_refs: ["book:razavi-rf-microelectronics", "book:razavi-design-of-cmos-plls"]
   - text: "Blocker offsets beyond the PLL loop bandwidth fall directly on the free-running VCO phase-noise requirement."
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

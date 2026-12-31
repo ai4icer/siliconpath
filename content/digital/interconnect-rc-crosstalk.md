@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["book:weste-harris-cmos-vlsi-design"]
   - text: "Inserting evenly spaced repeaters linearizes interconnect delay with respect to length L."
     evidence_refs: ["book:weste-harris-cmos-vlsi-design"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

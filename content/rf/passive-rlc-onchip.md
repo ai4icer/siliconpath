@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["book:razavi-rf-microelectronics"]
   - text: "Converting series loss R_s to parallel tank resistance gives R_p = R_s*(1 + Q_L^2), directly governing resonator gain and VCO phase noise."
     evidence_refs: ["book:razavi-rf-microelectronics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

@@ -26,7 +26,7 @@ claims:
     evidence_refs: ["book:razavi-rf-microelectronics"]
   - text: "I/Q gain and phase imbalance limits image rejection ratio approximately to IRR = -10*log10((epsilon^2 + Delta_theta^2)/4)."
     evidence_refs: ["book:razavi-rf-microelectronics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

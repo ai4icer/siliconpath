@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["book:weste-harris-cmos-vlsi-design"]
   - text: "Hold slack checks the same clock edge and is independent of clock period T_clk, so hold violations require delay padding rather than slowing the clock."
     evidence_refs: ["book:weste-harris-cmos-vlsi-design"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

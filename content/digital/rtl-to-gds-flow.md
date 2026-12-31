@@ -26,7 +26,7 @@ claims:
     evidence_refs: ["book:weste-harris-cmos-vlsi-design"]
   - text: "Tape-out requires simultaneous cleanliness across physical DRC, LVS, antenna, electromigration (EM/IR), and formal equivalence checks."
     evidence_refs: ["book:weste-harris-cmos-vlsi-design"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

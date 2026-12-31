@@ -20,7 +20,7 @@ claims:
     evidence_refs: ["book:weste-harris-cmos-vlsi-design"]
   - text: "Modern SoCs optimize Power, Performance, and Area (PPA) jointly across RTL synthesis, physical implementation, clock/PDN design, and mixed-signal verification."
     evidence_refs: ["book:weste-harris-cmos-vlsi-design"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

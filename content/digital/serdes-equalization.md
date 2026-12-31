@@ -26,7 +26,7 @@ claims:
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
   - text: "Decision-feedback equalization (DFE) subtracts known past-decision post-cursor ISI without amplifying noise, subject to a strict single-UI timing loop."
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

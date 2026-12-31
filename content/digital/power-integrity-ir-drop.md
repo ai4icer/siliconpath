@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["book:weste-harris-cmos-vlsi-design"]
   - text: "On-die decoupling capacitors supply instantaneous charge during switching bursts while keeping total supply droop within budget."
     evidence_refs: ["book:weste-harris-cmos-vlsi-design"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

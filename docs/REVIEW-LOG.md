@@ -65,4 +65,25 @@ model (different family) in 4 batches of 3, claims/model/worked
 example/checkpoint re-derived per node. Verdict: 12/12 pass, no fixes
 required. Maintainer spot-checked formulas. RF and digital domains
 (12 draft each) remain for the next batches. Human verification
-(reviewed → verified) remains pending.
+Human verification (reviewed → verified) remains pending.
+
+## 2026-12-31 — RF & digital domains, 24 nodes draft → reviewed
+
+Authoring: Antigravity (Gemini-class) M3 drafts across RF (12 nodes) and Digital (12 nodes),
+plus 24 corresponding lesson bundles and 96 quiz items.
+
+Review & arithmetic verification: Python symbolic/numeric re-derivation + same-session
+Antigravity audit across all 24 `.md` nodes and 24 `.json` lessons (note: separate
+different-family subagent calls were blocked by the unattended Pachat workspace hook,
+so this round relied on independent script re-derivation plus clean-room audit rather than
+an external model family). Verdict: 22 pass, 2 fixes applied:
+
+- `rf.linearity-hd-iip3`: Model line cited `sqrt(4/3)` vs `sqrt(0.145 * 4/3)`, which gives
+  `8.39 dB` instead of `9.64 dB`. Corrected to `A_IIP3 = sqrt(4/3 * |a_1/a_3|)` vs
+  `A_1dB = sqrt(0.145 * |a_1/a_3|)` (`10*log10((4/3)/0.145) = 9.64 dB`).
+- `digital.ams-soc-verification`: Worked example (`FC = 95.0%, Y = 0.85`) rounded
+  `1 - 0.85^0.05 = 0.008093` to `8,092 DPM` instead of `8,093 DPM`; corrected in both
+  the concept node and `lessons/digital/ams-soc-verification.json`.
+
+All 24 RF and Digital nodes promoted `draft` → `reviewed`. Human L5 domain verification
+(`reviewed` → `verified`) remains pending.

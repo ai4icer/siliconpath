@@ -4480,7 +4480,7 @@ const SILICONPATH_LESSONS = {
      "worked_example": {
       "title": "例题 · 7200× 加速比与 95% → 99.2% DFT 覆盖率的巨大差异",
       "problem": "(a) 典型混合信号上电 $20\\ \\mu\\text{s}$：SPICE 需 $36\\text{ h}$ vs SV-RNM 需 $18\\text{ s}$，求加速比；(b) 制造良率 $Y = 0.85$，对比故障覆盖率 $\\text{FC} = 95.0\\%$ 与 $99.2\\%$ 时的出厂缺陷率 DPM（模型估算）。",
-      "solution": "(a) $36\\times 3600 / 18 = \\mathbf{7,200\\times}$；(b) $\\text{FC}=95\\%$：$\\text{DL} = 1 - 0.85^{0.05} = 0.00809 \\to \\mathbf{8,092\\text{ DPM}}$（每千颗漏 8 颗坏片）；升至 $\\text{FC}=99.2\\%$：$\\text{DL} = 1 - 0.85^{0.008} = 0.00130 \\to \\mathbf{1,299\\text{ DPM}}$（**漏检暴降 $6.2\\times$**）。",
+      "solution": "(a) $36\\times 3600 / 18 = \\mathbf{7,200\\times}$；(b) $\\text{FC}=95\\%$：$\\text{DL} = 1 - 0.85^{0.05} = 0.008093 \\to \\mathbf{8,093\\text{ DPM}}$（每千颗漏 8 颗坏片）；升至 $\\text{FC}=99.2\\%$：$\\text{DL} = 1 - 0.85^{0.008} = 0.00130 \\to \\mathbf{1,299\\text{ DPM}}$（**漏检暴降 $6.2\\times$**）。",
       "remark": "记住这正是 SiliconPath 的工程哲学：**概念图谱可校验 + 行为模型快迭代 + 原生仿真严签核 + 隐私与回归 CI 自动守门**！"
      },
      "derivation": {
@@ -8651,9 +8651,9 @@ const SILICONPATH_LESSONS = {
    "status": "draft",
    "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "3.1 LC 振荡器如何起振",
+    "chapter": "第八章 VCO 深挖：摆幅、谐波整形与多核耦合",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 21
+    "page": 71
    },
    "micro_ids": [
     "foundations.lc-tank-resonance-q",
@@ -13690,7 +13690,7 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_en": "AMS SoC Co-Verification and DFT Sign-Off",
    "title_zh": "AMS SoC 协同验证、SV-RNM 与 DFT Sign-Off",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "digital.rtl-to-gds-flow",
@@ -13744,7 +13744,7 @@ const SILICONPATH_LESSONS = {
    "sections": {
     "intuition": "Testing a full chip containing a CPU, PLL, ADC, and SerDes solely in transistor SPICE is like simulating every molecule of air before flying a paper plane — you'll finish after retirement! Closing the **five-volume SiliconPath loop** means combining **fast behavioral models** (`SV-RNM`) for whole-chip regressions, **native SPICE sign-off** for analog/RF blocks, **Design-for-Test (DFT)** scan chains to catch defective manufactured dies, and machine-validated flows!",
     "model": "1. **Hierarchical Verification Pyramid**:\n   - Bottom: Transistor-level `SPICE` / extracted `DSPF` post-layout (`PLL`, `ADC`, `LNA`, `PA`, `SRAM` bitcell).\n   - Middle: Mixed-signal co-sim (`Verilog-AMS` / `SPICE + RTL`).\n   - Top: Digital-solver real-number modeling (`SV-RNM` / `wreal`) verifying firmware boot, calibration FSMs, and lock/enable sequencing across thousands of cycles.\n2. **DFT Defect Escape (Williams-Brown formula)**:\n   For wafer yield `Y` (`0 < Y < 1`) and stuck-at/at-speed fault coverage `FC` (`0..1`):\n   **`DL = 1 - Y^(1 - FC)`**  (multiplied by `10^6` for **DPM**, defective parts per million!).",
-    "worked_example": "First compare mixed-signal verification throughput (representative engineering benchmark, not a fixed guarantee): simulating `20 us` of PLL + ADC + firmware startup takes `36 h` (`129,600 s`) in full transistor SPICE vs `18 s` in calibrated `SV-RNM` — a **`7,200×` speedup**!\n\nNext evaluate **Williams-Brown defect level** at fab yield **`Y = 0.85`**:\n- At `FC = 95.0%` (`0.95`): `DL = 1 - 0.85^0.05 = 0.00809` → **`8,092 DPM`** (8 bad chips per 1,000 shipped — unacceptable for automotive!).\n- Raise scan coverage to `FC = 99.2%` (`0.992`): `DL = 1 - 0.85^0.008 = 0.00130` → **`1,299 DPM`** (**`6.2×` fewer escaped defective dies**!).",
+    "worked_example": "First compare mixed-signal verification throughput (representative engineering benchmark, not a fixed guarantee): simulating `20 us` of PLL + ADC + firmware startup takes `36 h` (`129,600 s`) in full transistor SPICE vs `18 s` in calibrated `SV-RNM` — a **`7,200×` speedup**!\n\nNext evaluate **Williams-Brown defect level** at fab yield **`Y = 0.85`**:\n- At `FC = 95.0%` (`0.95`): `DL = 1 - 0.85^0.05 = 0.008093` → **`8,093 DPM`** (8 bad chips per 1,000 shipped — unacceptable for automotive!).\n- Raise scan coverage to `FC = 99.2%` (`0.992`): `DL = 1 - 0.85^0.008 = 0.00130` → **`1,299 DPM`** (**`6.2×` fewer escaped defective dies**!).",
     "misconceptions": "- Treating `SV-RNM` pass as final analog sign-off. Behavioral models *only* test the physics you remembered to code; unmodeled bugs (metastability, substrate bounce, startup deadlock) still demand transistor-level extracted post-sim!\n- Bolting DFT scan chains onto a chip *after* timing closure. Scan muxes, ATPG compression, and Built-In Self-Test (`MBIST` / `LBIST` / loopback `BIST`) add area and path delay and must be architected from day one.",
     "checkpoint": "If fab yield is `Y = 0.90` and test fault coverage is `FC = 99.0%`, estimate the defect level `DL` in `DPM`. (Answer: `1 - 0.90^0.01 = 1 - 0.99895 ≈ 0.00105 = 1,053 DPM`.)",
     "frontier": "Automated regression gates, machine-validated cross-domain design graphs, formal equivalence proofs, and self-healing on-chip telemetry close the loop from spec sheet to verified silicon yield."
@@ -13760,7 +13760,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_en": "Clock and Data Recovery, Jitter Transfer, and Jitter Tolerance",
    "title_zh": "CDR 时钟数据恢复、JTRAN 与 JTOL",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "digital.serdes-equalization",
@@ -13825,7 +13825,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_en": "Clock Tree Synthesis, Jitter, and Clock-Domain Crossing",
    "title_zh": "CTS 时钟树、Skew/Jitter 与 CDC",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "digital.static-timing-analysis",
@@ -13886,7 +13886,7 @@ const SILICONPATH_LESSONS = {
    "stage": 1,
    "title_en": "CMOS Gate Delay, Logical Effort, and Dynamic Power",
    "title_zh": "CMOS 门延迟、Logical Effort 与功耗",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "digital.landscape",
@@ -13947,7 +13947,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_en": "High-Speed Channel Loss, ISI, and Pulse Response",
    "title_zh": "高速 Channel 损耗、ISI 与 Pulse Response",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "digital.interconnect-rc-crosstalk",
@@ -14005,7 +14005,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_en": "On-Chip Interconnect RC Delay, Crosstalk, and Repeaters",
    "title_zh": "互连 RC 延迟、Crosstalk 与 Repeater",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "digital.cmos-inverter-delay",
@@ -14062,7 +14062,7 @@ const SILICONPATH_LESSONS = {
    "stage": 0,
    "title_en": "Digital and SoC Landscape: PPA and RTL-to-GDSII",
    "title_zh": "数字 SoC 全景：PPA 与 RTL-to-GDSII",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [],
    "symbols": [
     {
@@ -14114,7 +14114,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_en": "6T SRAM Cell, Read/Write Margin, and Sense Amplifiers",
    "title_zh": "6T SRAM Bitcell、SNM 与 Sense Amp",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "digital.cmos-inverter-delay",
@@ -14175,7 +14175,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_en": "Power Delivery Network, IR Drop, L di/dt Bounce, and Decap",
    "title_zh": "PDN 供电完整性：IR Drop、L·di/dt 与 Decap",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "digital.cmos-inverter-delay",
@@ -14236,7 +14236,7 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_en": "Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS",
    "title_zh": "RTL-to-GDSII：Synthesis、P&R、MCMM STA 与 Sign-Off",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "digital.clock-tree-cdc",
@@ -14301,7 +14301,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_en": "SerDes Equalization: TX FFE, RX CTLE, and DFE",
    "title_zh": "SerDes 均衡：TX FFE、RX CTLE 与 DFE",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "digital.high-speed-io-channels",
@@ -14366,7 +14366,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_en": "Static Timing Analysis: Setup, Hold, and Slack",
    "title_zh": "STA 静态时序分析：Setup、Hold 与 Slack",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "digital.cmos-inverter-delay",
@@ -15417,7 +15417,7 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_en": "Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF",
    "title_zh": "mmWave Phased Array 与 Doherty PA",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "rf.link-budget-system",
@@ -15482,7 +15482,7 @@ const SILICONPATH_LESSONS = {
    "stage": 1,
    "title_en": "Impedance Matching, S-Parameters, and the Smith Chart",
    "title_zh": "阻抗匹配、S 参数与 Smith Chart",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "rf.landscape",
@@ -15543,7 +15543,7 @@ const SILICONPATH_LESSONS = {
    "stage": 0,
    "title_en": "RF Front-End Landscape and Transceiver Metrics",
    "title_zh": "RF 前端全景与 Transceiver 指标",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [],
    "symbols": [
     {
@@ -15595,7 +15595,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_en": "Nonlinearity, P1dB, and IIP3",
    "title_zh": "非线性、P1dB 与 IIP3",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "rf.impedance-matching-smith",
@@ -15639,7 +15639,7 @@ const SILICONPATH_LESSONS = {
    ],
    "sections": {
     "intuition": "Push a loudspeaker gently and the music sounds clean; crank it up and the peaks flatten while eerie sum-and-difference ghost tones appear between chords. In a narrowband RF receiver, harmonics (`2f_1, 3f_1`) fall far outside the channel filter and vanish — **two-tone third-order intermodulation (`2f_1 - f_2`, `2f_2 - f_1`) lands right inside your desired band** and masquerades as a real signal.",
-    "model": "A memoryless weakly nonlinear stage follows `y(t) = a_1 x(t) + a_2 x^2(t) + a_3 x^3(t)` (with compressive `a_3 < 0` in most amplifiers). For two equal tones at `f_1, f_2` with input power `P_in` (per tone, `dBm`):\n\n- Fundamental output grows `1:1` (`+1 dB/dB`).\n- Third-order intermodulation (`IM3`) grows `3:1` (`+3 dB/dB`), so relative distortion `Delta P = P_fund - P_IM3` shrinks by `2 dB` per `1 dB` rise in `P_in`.\n- `IIP3 = P_in + Delta P / 2` (in `dBm`), and `OIP3 = IIP3 + G`.\n- Cubic model relationship: `IIP3 - P_1dB = 9.6 dB` (`sqrt(4/3)` vs `sqrt(0.145 * 4/3)`).\n- **SFDR** (where IM3 equals the noise floor `MDS`): `SFDR = (2/3) * (IIP3 - MDS)`.",
+    "model": "A memoryless weakly nonlinear stage follows `y(t) = a_1 x(t) + a_2 x^2(t) + a_3 x^3(t)` (with compressive `a_3 < 0` in most amplifiers). For two equal tones at `f_1, f_2` with input power `P_in` (per tone, `dBm`):\n\n- Fundamental output grows `1:1` (`+1 dB/dB`).\n- Third-order intermodulation (`IM3`) grows `3:1` (`+3 dB/dB`), so relative distortion `Delta P = P_fund - P_IM3` shrinks by `2 dB` per `1 dB` rise in `P_in`.\n- `IIP3 = P_in + Delta P / 2` (in `dBm`), and `OIP3 = IIP3 + G`.\n- Cubic model relationship: `IIP3 - P_1dB = 9.6 dB` (`A_IIP3 = sqrt(4/3 * |a_1/a_3|)` vs `A_1dB = sqrt(0.145 * |a_1/a_3|)`, ratio `10*log10((4/3)/0.145) = 9.64 dB`).\n- **SFDR** (where IM3 equals the noise floor `MDS`): `SFDR = (2/3) * (IIP3 - MDS)`.",
     "worked_example": "In a two-tone test (`50 Ohm` system, model cubic behavior), applying `P_in = -25.0 dBm/tone` yields output fundamentals `54.0 dB` above the `IM3` spurs (`Delta P = 54.0 dBc`). Then **`IIP3 = -25.0 + 54.0/2 = +2.0 dBm`**, and the expected input compression point is **`P_1dB ≈ +2.0 - 9.6 = -7.6 dBm`**. If the channel noise floor is `MDS = -100.0 dBm`, the spurious-free dynamic range is **`SFDR = (2/3)*(2.0 - (-100.0)) = 68.0 dB`**.",
     "misconceptions": "- Expecting to actually measure `IIP3` by injecting `+2 dBm` into a real amplifier. `IIP3` is an **extrapolated small-signal intercept**; real amplifiers compress and clip well before reaching it!\n- Believing differential circuits eliminate `IM3`. Differential symmetry cancels *even-order* terms (`a_2`, `HD2`, `IM2`), while **odd-order `a_3` (`IM3`, `P_1dB`) passes right through**.",
     "checkpoint": "If raising both input tones by `+3 dB` keeps an RF amplifier well below compression, by how many `dB` does the `IM3` output power rise, and by how many `dB` does the relative margin `P_fund - P_IM3` shrink? (Answer: `IM3` rises by `+9 dB`; relative margin shrinks by `9 - 3 = 6 dB`.)",
@@ -15656,7 +15656,7 @@ const SILICONPATH_LESSONS = {
    "stage": 100,
    "title_en": "RF Link Budget, EVM, and End-to-End Co-Design",
    "title_zh": "RF Link Budget、EVM 与系统协同",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "rf.transceiver-architectures",
@@ -15717,7 +15717,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_en": "Low-Noise Amplifiers and Inductive Source Degeneration",
    "title_zh": "LNA 设计与源极电感 Degeneration",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "rf.noise-figure-friis",
@@ -15782,7 +15782,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_en": "Reciprocal Mixing, Blockers, and LO Phase Noise Budget",
    "title_zh": "Reciprocal Mixing、Blocker 与 LO 相噪",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "rf.mixers-downconversion",
@@ -15848,7 +15848,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_en": "Mixers, Image Problem, and LO Drive",
    "title_zh": "Mixer、Image 抑制与 LO 驱动",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "rf.lna-design",
@@ -15913,7 +15913,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_en": "Noise Figure and Friis Cascade Budget",
    "title_zh": "Noise Figure 与 Friis 级联预算",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "rf.impedance-matching-smith",
@@ -15974,7 +15974,7 @@ const SILICONPATH_LESSONS = {
    "stage": 10,
    "title_en": "On-Chip Spiral Inductors, Transformers, and Q",
    "title_zh": "片上 Spiral Inductor、Transformer 与 Q 值",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "rf.impedance-matching-smith",
@@ -16031,7 +16031,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_en": "RF Power Amplifiers: Classes, Efficiency, and Load-Pull",
    "title_zh": "RF PA：工作类别、效率与 Load-Pull",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "rf.linearity-hd-iip3",
@@ -16092,7 +16092,7 @@ const SILICONPATH_LESSONS = {
    "stage": 50,
    "title_en": "Transceiver Architectures: Direct-Conversion, Low-IF, and Direct-RF",
    "title_zh": "Transceiver 架构：Zero-IF、Low-IF 与 Direct-RF",
-   "status": "draft",
+   "status": "reviewed",
    "prereqs": [
     {
      "id": "rf.mixers-downconversion",
@@ -18650,7 +18650,7 @@ const SILICONPATH_LESSONS = {
    "pll": {
     "label": "卷二 锁相环 PLL",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "pages": 70
+    "pages": 77
    },
    "vol1": {
     "label": "卷一 模拟基础",
@@ -19142,9 +19142,9 @@ const SILICONPATH_LESSONS = {
     "id": "pll.vco-phase-noise",
     "vol": "pll",
     "volume": "卷二 锁相环 PLL",
-    "chapter": "3.1 LC 振荡器如何起振",
+    "chapter": "第八章 VCO 深挖：摆幅、谐波整形与多核耦合",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 21
+    "page": 71
    },
    "pll.what-is-a-pll": {
     "id": "pll.what-is-a-pll",

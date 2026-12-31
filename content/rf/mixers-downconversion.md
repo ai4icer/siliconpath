@@ -26,7 +26,7 @@ claims:
     evidence_refs: ["book:razavi-rf-microelectronics"]
   - text: "Any real downconversion to nonzero IF aliases the symmetric image frequency onto the same IF unless rejected beforehand."
     evidence_refs: ["book:razavi-rf-microelectronics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

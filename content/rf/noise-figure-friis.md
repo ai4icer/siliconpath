@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["book:razavi-rf-microelectronics"]
   - text: "A passive matched attenuator at physical temperature T_0 has noise factor equal to its power loss (NF = Loss in dB)."
     evidence_refs: ["book:razavi-rf-microelectronics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

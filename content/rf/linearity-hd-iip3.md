@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["book:razavi-rf-microelectronics"]
   - text: "Spurious-free dynamic range links noise floor (MDS) and third-order linearity via SFDR = (2/3)*(IIP3 - MDS)."
     evidence_refs: ["book:razavi-rf-microelectronics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
@@ -41,7 +41,7 @@ A memoryless weakly nonlinear stage follows `y(t) = a_1 x(t) + a_2 x^2(t) + a_3 
 - Fundamental output grows `1:1` (`+1 dB/dB`).
 - Third-order intermodulation (`IM3`) grows `3:1` (`+3 dB/dB`), so relative distortion `Delta P = P_fund - P_IM3` shrinks by `2 dB` per `1 dB` rise in `P_in`.
 - `IIP3 = P_in + Delta P / 2` (in `dBm`), and `OIP3 = IIP3 + G`.
-- Cubic model relationship: `IIP3 - P_1dB = 9.6 dB` (`sqrt(4/3)` vs `sqrt(0.145 * 4/3)`).
+- Cubic model relationship: `IIP3 - P_1dB = 9.6 dB` (`A_IIP3 = sqrt(4/3 * |a_1/a_3|)` vs `A_1dB = sqrt(0.145 * |a_1/a_3|)`, ratio `10*log10((4/3)/0.145) = 9.64 dB`).
 - **SFDR** (where IM3 equals the noise floor `MDS`): `SFDR = (2/3) * (IIP3 - MDS)`.
 
 ## Worked example

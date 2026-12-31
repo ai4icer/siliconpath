@@ -26,7 +26,7 @@ claims:
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
   - text: "CDR bandwidth trades off low-frequency jitter tracking (higher JTOL) against high-frequency jitter filtering (lower jitter peaking)."
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

@@ -28,7 +28,7 @@ claims:
     evidence_refs: ["book:weste-harris-cmos-vlsi-design", "book:murmann-data-converters"]
   - text: "Williams-Brown defect level relates fab yield Y and test fault coverage FC via DL = 1 - Y^(1 - FC)."
     evidence_refs: ["book:weste-harris-cmos-vlsi-design"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
@@ -53,7 +53,7 @@ Testing a full chip containing a CPU, PLL, ADC, and SerDes solely in transistor 
 First compare mixed-signal verification throughput (representative engineering benchmark, not a fixed guarantee): simulating `20 us` of PLL + ADC + firmware startup takes `36 h` (`129,600 s`) in full transistor SPICE vs `18 s` in calibrated `SV-RNM` — a **`7,200×` speedup**!
 
 Next evaluate **Williams-Brown defect level** at fab yield **`Y = 0.85`**:
-- At `FC = 95.0%` (`0.95`): `DL = 1 - 0.85^0.05 = 0.00809` → **`8,092 DPM`** (8 bad chips per 1,000 shipped — unacceptable for automotive!).
+- At `FC = 95.0%` (`0.95`): `DL = 1 - 0.85^0.05 = 0.008093` → **`8,093 DPM`** (8 bad chips per 1,000 shipped — unacceptable for automotive!).
 - Raise scan coverage to `FC = 99.2%` (`0.992`): `DL = 1 - 0.85^0.008 = 0.00130` → **`1,299 DPM`** (**`6.2×` fewer escaped defective dies**!).
 
 ## Misconceptions

@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["book:razavi-rf-microelectronics"]
   - text: "Ideal Class-A achieves 50% peak drain efficiency while Class-B reaches pi/4 (~78.5%), both dropping sharply under output power back-off."
     evidence_refs: ["book:razavi-rf-microelectronics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

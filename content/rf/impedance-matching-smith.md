@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["book:razavi-rf-microelectronics"]
   - text: "L-section reactive networks transform real resistances by Q_m = sqrt(R_high / R_low - 1) over a finite bandwidth around f_0."
     evidence_refs: ["book:razavi-rf-microelectronics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

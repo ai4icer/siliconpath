@@ -20,7 +20,7 @@ claims:
     evidence_refs: ["book:razavi-rf-microelectronics"]
   - text: "RF front-end design simultaneously optimizes impedance matching, noise figure, linearity, gain, power, and adjacent-channel blocker resilience."
     evidence_refs: ["book:razavi-rf-microelectronics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

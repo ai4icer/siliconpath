@@ -26,7 +26,7 @@ claims:
     evidence_refs: ["book:razavi-rf-microelectronics"]
   - text: "Simultaneous noise and power matching requires choosing L_s for Re(Z_in) = R_S and L_g to resonate C_gs at the operating frequency."
     evidence_refs: ["book:razavi-rf-microelectronics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

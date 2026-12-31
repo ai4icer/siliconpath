@@ -26,7 +26,7 @@ claims:
     evidence_refs: ["book:razavi-rf-microelectronics"]
   - text: "An N-element RX phased array improves ideal SNR by 10*log10(N) while steering spatial nulls against directional interferers."
     evidence_refs: ["book:razavi-rf-microelectronics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

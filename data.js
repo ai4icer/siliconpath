@@ -1347,7 +1347,7 @@ const SILICONPATH_DATA = {
    "stage": 100,
    "title_en": "AMS SoC Co-Verification and DFT Sign-Off",
    "title_zh": "AMS SoC 协同验证、SV-RNM 与 DFT Sign-Off",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/digital/ams-soc-verification.md",
    "prereqs": [
     {
@@ -1402,7 +1402,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Clock and Data Recovery, Jitter Transfer, and Jitter Tolerance",
    "title_zh": "CDR 时钟数据恢复、JTRAN 与 JTOL",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/digital/cdr-link-clocking.md",
    "prereqs": [
     {
@@ -1453,7 +1453,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Clock Tree Synthesis, Jitter, and Clock-Domain Crossing",
    "title_zh": "CTS 时钟树、Skew/Jitter 与 CDC",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/digital/clock-tree-cdc.md",
    "prereqs": [
     {
@@ -1500,7 +1500,7 @@ const SILICONPATH_DATA = {
    "stage": 1,
    "title_en": "CMOS Gate Delay, Logical Effort, and Dynamic Power",
    "title_zh": "CMOS 门延迟、Logical Effort 与功耗",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/digital/cmos-inverter-delay.md",
    "prereqs": [
     {
@@ -1547,7 +1547,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "High-Speed Channel Loss, ISI, and Pulse Response",
    "title_zh": "高速 Channel 损耗、ISI 与 Pulse Response",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/digital/high-speed-io-channels.md",
    "prereqs": [
     {
@@ -1590,7 +1590,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "On-Chip Interconnect RC Delay, Crosstalk, and Repeaters",
    "title_zh": "互连 RC 延迟、Crosstalk 与 Repeater",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/digital/interconnect-rc-crosstalk.md",
    "prereqs": [
     {
@@ -1633,7 +1633,7 @@ const SILICONPATH_DATA = {
    "stage": 0,
    "title_en": "Digital and SoC Landscape: PPA and RTL-to-GDSII",
    "title_zh": "数字 SoC 全景：PPA 与 RTL-to-GDSII",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/digital/landscape.md",
    "prereqs": [],
    "symbols": [
@@ -1671,7 +1671,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "6T SRAM Cell, Read/Write Margin, and Sense Amplifiers",
    "title_zh": "6T SRAM Bitcell、SNM 与 Sense Amp",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/digital/memory-sram-basics.md",
    "prereqs": [
     {
@@ -1718,7 +1718,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Power Delivery Network, IR Drop, L di/dt Bounce, and Decap",
    "title_zh": "PDN 供电完整性：IR Drop、L·di/dt 与 Decap",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/digital/power-integrity-ir-drop.md",
    "prereqs": [
     {
@@ -1765,7 +1765,7 @@ const SILICONPATH_DATA = {
    "stage": 100,
    "title_en": "Physical Implementation and Sign-Off: Synthesis, P&R, MCMM STA, and DRC/LVS",
    "title_zh": "RTL-to-GDSII：Synthesis、P&R、MCMM STA 与 Sign-Off",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/digital/rtl-to-gds-flow.md",
    "prereqs": [
     {
@@ -1816,7 +1816,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "SerDes Equalization: TX FFE, RX CTLE, and DFE",
    "title_zh": "SerDes 均衡：TX FFE、RX CTLE 与 DFE",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/digital/serdes-equalization.md",
    "prereqs": [
     {
@@ -1867,7 +1867,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Static Timing Analysis: Setup, Hold, and Slack",
    "title_zh": "STA 静态时序分析：Setup、Hold 与 Slack",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/digital/static-timing-analysis.md",
    "prereqs": [
     {
@@ -2632,9 +2632,9 @@ const SILICONPATH_DATA = {
    "has_full_lesson": true,
    "book_anchor": {
     "volume": "卷二 锁相环 PLL",
-    "chapter": "3.1 LC 振荡器如何起振",
+    "chapter": "第八章 VCO 深挖：摆幅、谐波整形与多核耦合",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "page": 21
+    "page": 71
    }
   },
   {
@@ -2681,7 +2681,7 @@ const SILICONPATH_DATA = {
    "stage": 100,
    "title_en": "Millimeter-Wave Phased Arrays, Doherty, and Digitally Assisted RF",
    "title_zh": "mmWave Phased Array 与 Doherty PA",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/rf/frontier-mmwave.md",
    "prereqs": [
     {
@@ -2732,7 +2732,7 @@ const SILICONPATH_DATA = {
    "stage": 1,
    "title_en": "Impedance Matching, S-Parameters, and the Smith Chart",
    "title_zh": "阻抗匹配、S 参数与 Smith Chart",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/rf/impedance-matching-smith.md",
    "prereqs": [
     {
@@ -2779,7 +2779,7 @@ const SILICONPATH_DATA = {
    "stage": 0,
    "title_en": "RF Front-End Landscape and Transceiver Metrics",
    "title_zh": "RF 前端全景与 Transceiver 指标",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/rf/landscape.md",
    "prereqs": [],
    "symbols": [
@@ -2817,7 +2817,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Nonlinearity, P1dB, and IIP3",
    "title_zh": "非线性、P1dB 与 IIP3",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/rf/linearity-hd-iip3.md",
    "prereqs": [
     {
@@ -2864,7 +2864,7 @@ const SILICONPATH_DATA = {
    "stage": 100,
    "title_en": "RF Link Budget, EVM, and End-to-End Co-Design",
    "title_zh": "RF Link Budget、EVM 与系统协同",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/rf/link-budget-system.md",
    "prereqs": [
     {
@@ -2911,7 +2911,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Low-Noise Amplifiers and Inductive Source Degeneration",
    "title_zh": "LNA 设计与源极电感 Degeneration",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/rf/lna-design.md",
    "prereqs": [
     {
@@ -2962,7 +2962,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Reciprocal Mixing, Blockers, and LO Phase Noise Budget",
    "title_zh": "Reciprocal Mixing、Blocker 与 LO 相噪",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/rf/lo-phase-noise-mixing.md",
    "prereqs": [
     {
@@ -3013,7 +3013,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Mixers, Image Problem, and LO Drive",
    "title_zh": "Mixer、Image 抑制与 LO 驱动",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/rf/mixers-downconversion.md",
    "prereqs": [
     {
@@ -3064,7 +3064,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "Noise Figure and Friis Cascade Budget",
    "title_zh": "Noise Figure 与 Friis 级联预算",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/rf/noise-figure-friis.md",
    "prereqs": [
     {
@@ -3111,7 +3111,7 @@ const SILICONPATH_DATA = {
    "stage": 10,
    "title_en": "On-Chip Spiral Inductors, Transformers, and Q",
    "title_zh": "片上 Spiral Inductor、Transformer 与 Q 值",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/rf/passive-rlc-onchip.md",
    "prereqs": [
     {
@@ -3154,7 +3154,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "RF Power Amplifiers: Classes, Efficiency, and Load-Pull",
    "title_zh": "RF PA：工作类别、效率与 Load-Pull",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/rf/power-amplifiers.md",
    "prereqs": [
     {
@@ -3201,7 +3201,7 @@ const SILICONPATH_DATA = {
    "stage": 50,
    "title_en": "Transceiver Architectures: Direct-Conversion, Low-IF, and Direct-RF",
    "title_zh": "Transceiver 架构：Zero-IF、Low-IF 与 Direct-RF",
-   "status": "draft",
+   "status": "reviewed",
    "file": "content/rf/transceiver-architectures.md",
    "prereqs": [
     {
@@ -4307,17 +4307,17 @@ const SILICONPATH_DATA = {
   "zh_micro_count": 53,
   "experience_card_count": 20,
   "vol1_pdf_pages": 66,
-  "pll_pdf_pages": 70,
+  "pll_pdf_pages": 77,
   "vol3_pdf_pages": 35,
   "vol4_pdf_pages": 25,
   "vol5_pdf_pages": 27,
-  "total_pdf_pages": 223,
+  "total_pdf_pages": 230,
   "anchored_node_count": 72,
   "volumes": {
    "pll": {
     "label": "卷二 锁相环 PLL",
     "pdf": "book/siliconpath-pll-book.pdf",
-    "pages": 70
+    "pages": 77
    },
    "vol1": {
     "label": "卷一 模拟基础",

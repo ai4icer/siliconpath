@@ -22,7 +22,7 @@ claims:
     evidence_refs: ["book:weste-harris-cmos-vlsi-design", "book:razavi-design-of-cmos-plls"]
   - text: "Worst-case antipodal vertical eye opening equals 2*(h_0 - sum_{k!=0} |h_k|), closing completely when total ISI cursors exceed the main cursor h_0."
     evidence_refs: ["book:razavi-design-of-cmos-plls"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."

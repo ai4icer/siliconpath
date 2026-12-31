@@ -24,7 +24,7 @@ claims:
     evidence_refs: ["book:razavi-rf-microelectronics"]
   - text: "System EVM sums uncorrelated impairments in power: SNR, integrated LO phase error, PA nonlinearity, and I/Q imbalance."
     evidence_refs: ["book:razavi-rf-microelectronics"]
-status: draft
+status: reviewed
 ai_assisted:
   used: true
   disclosure: "Drafted by AI (Antigravity) for SiliconPath, pending cross-model and human domain review."
