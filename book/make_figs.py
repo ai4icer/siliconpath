@@ -1079,6 +1079,54 @@ def make_fig25_harmonic_isf():
     (FIGS_DIR / "fig25-harmonic-isf.svg").write_text("\n".join(s), encoding="utf-8")
 
 
+def make_fig26_integer_boundary():
+    """Fractional spur offset vs alpha: danger zones near integer boundary."""
+    W, H = 680, 270
+    s = _svg_open(W, H, "整数边界：分数杂散频偏与环路带宽")
+    s.append(_text(W / 2, 22, "越靠近整数边界，分数杂散越钻进环路带宽（示意）", size=12.5, weight="bold"))
+    ox, oy, pw, ph = 80, 44, 520, 178
+    _axes2(s, ox, oy, pw, ph, "小数部分 α（0 到 1）", "杂散频偏 f_spur / f_ref")
+    a = np.linspace(0, 1, 240)
+    y = np.minimum(a, 1 - a)
+    s.append(_polyline([(ox + aa * pw, oy + ph - yy / 0.55 * ph) for aa, yy in zip(a, y)], color=ACC, sw=2.4))
+    bw = 0.0075  # 300kHz / 40MHz
+    ybw = oy + ph - bw / 0.55 * ph
+    s.append(f'<line x1="{ox}" y1="{ybw}" x2="{ox+pw}" y2="{ybw}" stroke="{BLUE}" stroke-dasharray="5 3"/>')
+    s.append(_text(ox + pw / 2, ybw - 8, "环路带宽（例：300 kHz / 40 MHz）", size=9.5, color=BLUE))
+    for frac, lab in [(0.0, "α→0 危险区"), (1.0, "α→1 危险区")]:
+        xx = ox + frac * pw
+        s.append(f'<rect x="{xx if frac == 0 else xx - 26}" y="{oy}" width="26" height="{ph}" fill="{ACC}" opacity="0.10"/>')
+        s.append(_text(xx + (40 if frac == 0 else -40), oy + 30, lab, size=10, color=ACC, weight="bold"))
+    s.append(_text(ox + pw / 2, oy + 30, "α=0.5：杂散最远（f_ref/2）", size=10, color=MUT))
+    s.append("</svg>")
+    (FIGS_DIR / "fig26-integer-boundary.svg").write_text("\n".join(s), encoding="utf-8")
+
+
+def make_fig27_folding_dtc():
+    """Nonlinear folding and DTC residual: high-freq quantization energy back in-band."""
+    W, H = 680, 270
+    s = _svg_open(W, H, "非线性折叠与 DTC 残差频谱")
+    s.append(_text(W / 2, 22, "ΣΔ 把噪声推向高频，非线性与 DTC 残差又把它折回带内（示意）", size=12.5, weight="bold"))
+    ox, oy, pw, ph = 80, 44, 520, 178
+    _axes2(s, ox, oy, pw, ph, "频偏（对数，示意）", "相位噪声 / 杂散 (dBc/Hz 或 dBc)")
+    x = np.linspace(0, 1, 240)
+    shaped = -128 + 52 * x ** 2.2            # shaped quantization noise rising
+    folded = -104 - 10 * x                    # folded floor, roughly flat in-band
+    def pts(yy):
+        return [(ox + xx * pw, oy + ph - (v + 140) / 70 * ph) for xx, v in zip(x, yy)]
+    s.append(_polyline(pts(shaped), color=BLUE, sw=2.2))
+    s.append(_polyline(pts(folded), color=ACC, sw=2.2))
+    for fx, lab in [(0.10, "分数杂散"), (0.22, "整数边界杂散")]:
+        xx = ox + fx * pw
+        top = oy + ph - (-72 + 140) / 70 * ph
+        s.append(f'<line x1="{xx}" y1="{oy + ph}" x2="{xx}" y2="{top}" stroke="{ACC}" stroke-width="2.4"/>')
+        s.append(_text(xx, top - 6, lab, size=9.5, color=ACC, weight="bold"))
+    s.append(_text(ox + 0.72 * pw, oy + 40, "整形量化噪声（带外）", size=10, color=BLUE, weight="bold"))
+    s.append(_text(ox + 0.30 * pw, oy + ph - 44, "折叠回带内的噪声底", size=10, color=ACC, weight="bold"))
+    s.append("</svg>")
+    (FIGS_DIR / "fig27-folding-dtc.svg").write_text("\n".join(s), encoding="utf-8")
+
+
 def main():
     try:
         generate_matplotlib_figs()
@@ -1101,6 +1149,8 @@ def main():
     print("fig_v1_1-fig_v1_10 generated as pure vector SVGs")
     make_fig24_swing_wall(); make_fig25_harmonic_isf()
     print("fig24-fig25 generated as pure vector SVGs")
+    make_fig26_integer_boundary(); make_fig27_folding_dtc()
+    print("fig26-fig27 generated as pure vector SVGs")
 
 
 if __name__ == "__main__":

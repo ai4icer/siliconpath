@@ -5,7 +5,7 @@
     "pll": {
       "label": "卷二 锁相环 PLL",
       "pdf": "book/siliconpath-pll-book.pdf",
-      "pages": 77
+      "pages": 86
     },
     "vol1": {
       "label": "卷一 模拟基础",
@@ -417,9 +417,9 @@
       "id": "pll.fractional-n-sigma-delta",
       "vol": "pll",
       "volume": "卷二 锁相环 PLL",
-      "chapter": "第四章 小数分频与 Sigma-Delta 调制",
+      "chapter": "8.6 本章小结与练习",
       "pdf": "book/siliconpath-pll-book.pdf",
-      "page": 31
+      "page": 78
     },
     "pll.frontier-clocking": {
       "id": "pll.frontier-clocking",
