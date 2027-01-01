@@ -44,6 +44,8 @@ FIGS = {
     "25": ("fig25-harmonic-isf", "谐波整形伪方波：过零陡峭钉住相位、波峰平坦降低 ISF 敏感度"),
     "26": ("fig26-integer-boundary", "整数边界：小数部分越靠近 0 或 1，分数杂散频偏越小、越钻进环路带宽"),
     "27": ("fig27-folding-dtc", "非线性折叠与 DTC 残差：整形到带外的量化噪声被折回带内并重建离散杂散"),
+    "28": ("fig28-latency-pm", "环路延迟吃掉相位裕度：延迟固定时带宽越宽损失越大（f_ref=48 MHz）"),
+    "29": ("fig29-oversample-bb", "过采样压低带内量化噪声底与 bang-bang 鉴相增益随抖动减小"),
 }
 
 FIGS_VOL1 = {
@@ -992,7 +994,7 @@ def main():
         )
 
     if args.vol in ("pll", "all"):
-        files = sorted(glob.glob(str(ROOT / "chapters/ch0[1-9]-*.md")))
+        files = sorted(glob.glob(str(ROOT / "chapters/ch[0-9][0-9]-*.md")))
         files = [f for f in files if "v1" not in f]
         if len(files) < 6:
             raise RuntimeError(f"Expected >=6 PLL chapters, found {len(files)}: {files}")

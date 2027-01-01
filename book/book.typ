@@ -57,7 +57,7 @@
   #v(0.9cm)
   #text(size: 27pt, weight: "bold", fill: rgb("#0f172a"))[锁相环与频率综合]
   #v(0.65cm)
-  #text(size: 13.5pt, fill: rgb("#57534e"))[从石英晶振到小数分频与 ADPLL · 全 9 章]
+  #text(size: 13.5pt, fill: rgb("#57534e"))[从石英晶振到小数分频与 ADPLL · 全 10 章]
   #v(1.4cm)
   #line(length: 36%, stroke: 1pt + rgb("#c2410c"))
   #v(0.9cm)
@@ -2264,4 +2264,246 @@ Dither 只能打碎由 ΣΔ 极限环产生的周期性结构，对于 CP 非线
 
 本章的练习希望你亲手算一算，因为分数杂散的世界没有模拟器给你直观感受，公式背后的简单比例关系就是最好的导航仪。
 
+
+
+#pagebreak()
+
+#context [#metadata((id: "pll.adpll-architecture", vol: "pll", volume: "卷二 锁相环 PLL", chapter: "9.6 误区纠偏", pdf: "book/siliconpath-pll-book.pdf", page: counter(page).get().first())) <sp-node>]
+#block(above: 0.2em, below: 1.0em, sticky: true)[#set text(size: 7.8pt)
+#text(fill: rgb("#78716c"))[对应互动课：] #link("https://ai4icer.github.io/siliconpath/#lesson/pll.adpll-architecture")[#box(fill: rgb("#fff7ed"), stroke: 0.45pt + rgb("#fdba74"), inset: (x: 6pt, y: 2pt), radius: 9pt)[#text(fill: rgb("#c2410c"), weight: "bold")[pll.adpll-architecture ↗]]]]
+#block(above: 1.9em, below: 1.9em, fill: rgb("#fff8f1"), stroke: (left: 3pt + rgb("#c2410c"), top: 0.45pt + rgb("#fed7aa"), right: 0.45pt + rgb("#fed7aa"), bottom: 0.45pt + rgb("#fed7aa")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+草稿标注：本章为每日写作草稿，未经人工终审，不称定稿。
+]
+
+
+= 第十章 ADPLL 深挖：增益校准、延迟与过采样鉴相
+
+*开篇问题：全数字 = 全精确？*
+
+第五章把 ADPLL 拆成三块积木：TDC 把时间差变成数字码，DLF 用几个系数做滤波，DCO 把数字码变回频率。初学者很容易在这里产生一种安全感：DLF 的系数是二进制数，写多少就是多少，一位都不会飘——“全数字”嘛。
+
+本章先把这份安全感戳破。系数确实不会飘，但环路行为并不由系数单独决定。回忆信号在环路里的旅程：相位误差先被 TDC 乘上 $K_( "TDC" )$（单位：码/秒，数值上就是 $1\/ Delta t_( "res" )$），再被 DLF 乘上系数 $alpha , rho$，最后被 DCO 乘上 $K_( "DCO" )$（Hz/码）变回频率。环路带宽正比于这条链上所有增益的乘积。系数是数字的，$K_( "TDC" )$ 和 $K_( "DCO" )$ 却是如假包换的模拟量：跟着工艺角、电压、温度（PVT）漂，跟着批次漂。于是出现第五章没讲的现象：同一颗芯片，冷机启动和热机运行的环路带宽能差百分之几十；同一批芯片，这颗和那颗也不一样。
+
+“数字精确”只精确在系数那一层，物理增益仍要测、要校。本章围绕这句话深挖五件事：增益归一化与校准（10.1）；环路延迟给带宽画的天花板（10.2）；鉴相的三种活法（10.3）；两点调制与数字抵消（10.4）；边界扩张（10.6），中间用两个已发表设计（10.5）检验我们的直觉。
+
+== 10.1 增益归一化：数字环路的物理软肋
+
+*直觉先行。* 把环路想成每个参考周期纠正一次的数字伺服：参考沿到来，TDC 报出误差 $Delta t$ 秒，换算成 $K_( "TDC" ) Delta t$ 个码；DLF 比例支路给出 $alpha K_( "TDC" ) Delta t$ 个码的修正；DCO 把它变成 $K_( "DCO" ) dot alpha K_( "TDC" ) Delta t$ 的频率步进。要让这个修正“刚好”在一拍内追回合适的误差比例，$K_( "DCO" )K_( "TDC" )$ 必须与系数配套。一阶近似下（假设：比例支路主导，DLF 极点固定，无 gear-shifting 突变）：
+
+$ f_( "BW" ) med prop med alpha thin K_( "TDC" ) thin K_( "DCO" ) thin T_( "ref" ) $
+
+量纲核对：码/秒 × Hz/码 × 秒 = 1/秒，正是带宽的量纲；比例系数含 $2 pi$、分频比与环路结构细节）。
+
+这条比例式的全部价值在推论：*任何一个物理增益漂多少，带宽就按同比例漂。*
+
+*量级例（一阶近似）。* 设某小 DCO 标称 $K_( "DCO" )=100$ kHz/码（假设值，MHz 频段小 DCO 的典型量级），设计带宽 500 kHz。高温低压下 $K_( "DCO" )$ 漂到 130 kHz/码（+30%），系数一个没动，带宽约变为 $500 times 1.3=650$ kHz。带宽变宽听起来像好事？注意两件事：其一，10.2 将讲延迟造成的相位裕度损失与 $f_( "BW" )$ 成正比，带宽 +30%，延迟吃的裕度也 +30%；其二，带宽越宽，放进环内的 TDC/参考噪声越多、DCO 噪声压得越狠，整条噪声曲线随带宽重排。带宽漂移绝不是无害的标尺漂移。
+
+*增益到底多大？* 例：$Delta t_( "res" )=10$ ps 的 TDC，$K_( "TDC" )=1\/ Delta t_( "res" )=10^(11)$ 码/秒。量级如此巨大，恰恰说明“码”不是物理单位——下游系数若直接对着“码”设计，换一颗芯片、换一个温度就全变了。所以校准之后要做*归一化*：把 TDC 输出除以估计增益 $K_( "TDC,est" )$，让下游所有系数处理的是以秒/弧度为单位的有效相位。
+
+*校准怎么做。* 两条路：
+
+- *前台校准*（开机做一次）：给 DCO 突加已知码步进 $Delta u$，计数器量出频率步进 $Delta f$，则 $K_( "DCO" )= Delta f\/ Delta u$。TDC 增益可用已知时间步进或统计直方图测斜率。简单快，但只代表开机那一点 PVT。
+- *后台校准（LMS 思想）*：让校准跟着温度电压一直跑。核心直觉是*相关性*：拿实际送进 DCO 的控制量 $u[n]$ 与归一化后剩下的相位误差 $e[n]$ 做相关。若归一化增益取得正好，控制量已被“用干净”，残差与它不相关；若 $K_( "DCO,est" )$ 偏小、补偿不足，残差里就残留与 $u$ 同向的成分。按相关符号微调估计值：
+
+$ K_( "DCO,est" )[n+1]=K_( "DCO,est" )[n]+ mu thin e[n] thin u[n], $
+
+符号按上文 $e$ 与 $u$ 同向的定义；换误差符号定义则整体反号）。
+
+$mu$ 越小越稳也越慢；相关归零即收敛。一句话：*数字精确是买来的，代价是先把模拟增益测准。*
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 10.2 环路延迟：带宽的天花板
+
+*现象先行。* 你按连续时间公式把带宽设到几 MHz，仿真一跑（老实带上采样与流水线），环路在锁住与振荡之间发抖；带宽一降，立刻安分。差在哪儿？差在延迟。
+
+数字环路里每一步都花时间：等参考采样窗口（最多一个周期）、TDC 转换、DLF 流水线计算、DCO 码更新对齐（含 ΣΔ 抖动序列）。从“参考沿”到“修正真正落到振荡器上”，总延迟记为 $T_d$。反馈系统里，延迟在频率 $f$ 处贡献相位滞后 $360 degree dot f dot T_d$，而在环路最敏感的带宽处，这份滞后直接从相位裕度里扣：
+
+$ Delta "PM" med = med 360 degree dot f_( "BW" ) dot T_d . $
+
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 10.1（手算）。* $f_( "ref" )=48$ MHz，$f_( "BW" )=2$ MHz，总延迟 $T_d=1.5$ 个参考周期（采样等待 + 转换 + 计算的合计，工程上现实）。求延迟吃掉的相位裕度。]
+
+解：$T_( "ref" )=1\/48 thin "MHz" =20.83$ ns，故 $T_d=1.5 times 20.83=31.25$ ns。代入：
+
+$ Delta "PM"=360 degree times 2 times 10^(6) times 31.25 times 10^(-9)=360 degree times 0.0625=22.5 degree . $
+
+在带宽处，延迟一项就吃掉 22.5°。典型设计总裕度预算约 45°–60°（还要分给 DLF 零极点），延迟一项已花掉近半。□
+
+*为什么带宽不能无限制逼近 $f_( "ref" )$？* 三层理由。第一，采样系统一拍只纠一次：两次更新之间环路实质开环，输出相位由 DCO 自由漂，带宽再高也纠不过来。第二，看延迟公式：若 $f_( "BW" )=f_( "ref" )$，一拍延迟就贡献 $360 degree times f_( "ref" ) times T_( "ref" )=360 degree$，仅延迟一项裕度即被扣光。第三，带宽越宽，参考噪声与量化噪声直通带内越多（第五章分母逻辑的另一面）。三条合起来，工程上有一条经验规则：*$f_( "BW" )$ 取 $f_( "ref" )\/10$ 以下量级才稳妥，延迟超过一两个周期还要再压。* 注意这是经验规则，不是定理——它是三条物理约束加裕度分配习惯的粗略总结。
+
+图 28 把 $Delta "PM"$–$f_( "BW" )$ 的直线关系画出来：带宽每上推一步，延迟的“账单”线性上涨，直到裕度花光。
+
+]
+
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig28-latency-pm.svg", width: 98%),
+    caption: [环路延迟吃掉相位裕度：延迟固定时带宽越宽损失越大（f_ref=48 MHz）]
+  )
+]
+
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 10.3 鉴相的三种活法
+
+第五章默认鉴相就是 TDC。其实“把两个沿的时间差变成数字”至少有三条路线，脾气各不相同。
+
+*(a) 延迟链 TDC：造尺子量时间。* 让信号穿过一串门，看它停在哪一格。分辨率受门延迟限制——典型工艺单门延迟约 10–20 ps 量级（量级假设，随工艺缩改进步），vernier/多相技巧能再细，但匹配成了新瓶颈。更要紧的是非线性：各级延迟不均 → INL；当这种非线性是周期性的，杂散会被“折叠”进带内——与第九章 DTC 残差同源，此处不展开。
+
+*(b) 参考波形采样：借波形。* 换个思路：不造尺子，把时间差“印”在现成波形上。参考支路不再是方波，而是正弦；DCO 沿到达时对这条正弦采样。采样点若在过零点附近，正弦近似线性，时间差变成电压差：
+
+$ Delta V med approx med A thin omega _( "ref" ) thin Delta t, wide omega _( "ref" )=2 pi f_( "ref" ), $
+
+再用 SAR ADC 数字化。分辨率由 ADC 与噪声决定，不受门延迟束缚。
+
+#block(above: 2.0em, below: 2.0em, fill: rgb("#f8fafc"), stroke: (left: 3pt + rgb("#0f766e"), top: 0.5pt + rgb("#e2e8f0"), right: 0.5pt + rgb("#e2e8f0"), bottom: 0.5pt + rgb("#e2e8f0")), inset: (x: 16pt, y: 14pt), radius: 6pt, width: 100%, breakable: true)[
+#set text(size: 10.2pt)
+#block(below: 0.5em)[#box(fill: rgb("#0f766e"), inset: (x: 6pt, y: 2pt), radius: 4pt)[#text(size: 8.5pt, fill: white, weight: "bold")[例题精讲]] #h(6pt) *例题 10.2（手算）。* $A=0.4$ V，$f_( "ref" )=48$ MHz，$Delta t=10$ ps。求电压差。]
+
+解：$omega _( "ref" )=2 pi times 48 times 10^6=3.02 times 10^8$ rad/s，
+
+$ Delta V=0.4 times 3.02 times 10^(8) times 10 times 10^(-12) approx 1.21 thin "mV" . $
+
+顺带查线性假设：相位角 $x= omega _( "ref" ) Delta t=3.02 times 10^(-3)$ rad ≪ 1，$sin x approx x$ 的相对误差约 $x^2\/6 approx 1.5 times 10^(-6)$，可忽略。□
+
+这条路线的第二个好处是*过采样*：鉴相速率不是每参考周期一次而是 4 次（有效速率 48→192 MHz）。第五章 TDC 量化噪声密度的分母里带鉴相速率（$1\/12 f$ 的形式）：速率×4，带内量化噪声底 ÷4，即
+
+$ 10 log _(10)4=6.02 "dB" . $
+
+这是*模型估算*，前提要说清：量化噪声近似白噪、每个样本分辨率不因提速变差、后级抽取不另加噪声。若 ADC 提速后自身噪声变差，或噪声本由 DCO 主导，收益打折。
+
+*(c) bang-bang 鉴相：只看符号。* 最省的做法：不报数字，只报符号——超前或滞后，一位输出。几乎不耗功耗、能跑到极高频率（CDR 里常见），但输出对误差是硬阶跃，环路高度非线性。好在“小信号”下有个漂亮的等效：设真实误差 $delta$，比较瞬间带高斯抖动 $n tilde.op N(0, sigma _t^2)$，则输出均值
+
+$ y_( "avg" )( delta )=2 Phi ( frac( delta , sigma _t) )-1= "erf" ( frac( delta , sqrt(2) thin sigma _t) ), $
+
+其中 $Phi$ 是正态累积分布，erf 是它的近亲。直觉：抖动像“判断时手在抖”，抖得越厉害，对微小误差越不敏感——硬阶跃被磨成了斜坡。零点斜率即小信号等效增益：
+
+$ K_( "bb" )= frac( sqrt(2\/ pi ) , sigma _t) approx frac(0.798, sigma _t) . $
+
+代入 $sigma _t=5$ ps：$K_( "bb" )=0.798\/5 approx 0.160 "/ps"$——输入平均 1 ps 的偏移，输出均值只动 0.16 位。
+
+关键在分母：*增益由抖动决定*。抖动变大 → 增益变小 → 等效带宽自动变窄：环路把噪声“吃”进自己的动力学，带宽随条件自适应漂移；加之增益随误差增大而下降的软非线性，某些条件下还会出现第五章那种极限环——输出在两个纠正方向间来回摆出固定周期的纹波。
+
+图 29 汇总两件事：左，过采样倍数与带内量化噪声底下移的关系（模型估算，白噪假设）；右，bang-bang 等效增益随 $sigma _t$ 增大而减小。
+
+]
+
+#block(above: 2.0em, below: 2.0em, width: 100%, breakable: false)[
+  #figure(
+    placement: none,
+    image("figs/fig29-oversample-bb.svg", width: 98%),
+    caption: [过采样压低带内量化噪声底与 bang-bang 鉴相增益随抖动减小]
+  )
+]
+
+
+#block(above: 1.75em, below: 1.75em, width: 100%, breakable: true)[
+  #figure(
+    table(
+      columns: (auto, auto, auto, auto),
+      inset: (x: 9pt, y: 7pt),
+      stroke: 0.5pt + rgb("#e2e8f0"),
+      fill: (_, y) => if y == 0 { rgb("#f8fafc") } else { white },
+      [*活法*], [*分辨率来源*], [*强项*], [*弱点*],
+      [延迟链 TDC], [门延迟/匹配], [直接直观], [INL、折叠杂散、面积功耗],
+      [参考波形采样], [ADC + 参考斜率], [免门延迟限制、可过采样], [需干净正弦、ADC 功耗],
+      [bang-bang], [1 位符号], [极简极快], [增益随抖动漂、易极限环],
+    )
+  )
+]
+
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 10.4 两点调制与数字抵消
+
+*问题。* 无线发射常要载波携带相位调制（如 GFSK）。从 DLF 输入端注入调制，它经 DLF 到 DCO——DLF 对调制呈*低通*，数据一宽就跟不上。直接从 DCO 注入呢？负反馈把低频分量当误差“纠掉”，只剩高频通过——*高通*。任一单点只覆盖半边频谱。
+
+*两点方案。* 两路同注：低通路 $G_( "LP" )(f)$ 加高通路 $G_( "HP" )(f)$。环路互补性保证理想时 $G_( "LP" )+G_( "HP" )=1$，合成*全通*，调制从直流到高频全保真。但“1”的前提是两路增益严格匹配。设直达路增益偏了 $epsilon.alt$：
+
+$ H(f)=G_( "LP" )(f)+(1+ epsilon.alt ) thin G_( "HP" )(f)=1+ epsilon.alt thin G_( "HP" )(f), $
+
+频响误差 $|H-1|=| epsilon.alt | thin |G_( "HP" )|$；无峰化、$|G_( "HP" )| <= 1$ 时才有 $|H-1| <= | epsilon.alt |$，高频段（$G_( "HP" ) -> 1$）最坏。量级例（假设）：$epsilon.alt =5%$ → 最坏 5% 单向幅度偏差，即 $20 log _(10)1.05 approx 0.42$ dB（若指 $plus.minus 5%$ 峰峰纹波则约 0.89 dB）——对高阶调制的 EVM 不可忽略。匹配靠什么？靠 10.1：先把 $K_( "DCO" )$ 归一化测准，再用同一套 LMS 思想微调两路增益比。
+
+*数字抵消：把串音学出来减掉。* DCO 的开关电容动作、片上数字翻转，会经电源/衬底耦合回振荡器，在频谱上打出与 $f_( "ref" )$ 及分数栅格相关的杂散与拉扯。数字域对策：保留一个已知扰动源（如 ΣΔ 抖动序列），在相位误差里观察它的“回声”，用 LMS 自适应出耦合路径的数字模型，再在 DCO 输入端反相注入抵掉回声。这是多来源共识的方向，但代价要说清三条：*校准收敛要时间*（耦合路径温漂时还需持续跟踪）；*额外数字功耗*（相关器与滤波器常开）；*模型失配*——真实耦合路径带非线性与时变性，模型对不上就留残渣，抵消过头反而抬噪声底。
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 10.5 前沿实例与 FoM 复算
+
+比较振荡器/合成器有个常用尺子——抖动品质因数：
+
+$ "FoM" _j=10 log _(10)[( frac( sigma _t, 1 thin s ) )^(2) times frac(P, 1 thin "mW" ) ], $
+
+越负越好：抖动减半贡献 −6 dB，功耗减半贡献 −3 dB，可跨频段、跨功耗横比。用法提醒：不同论文口径可能有出入，看到 FoM 先用原文自给的 jitter 与功耗验一遍。
+
+*前沿实例 1（单篇结果，条件如下）。* Du 等（JSSC 2021）：参考波形过采样（ROS）分数 ADPLL，28 nm LP CMOS，输出 2.0–2.3 GHz，48 MHz 参考 4× 过采样（正是 10.3(b) 路线）；rms jitter 414 fs（积分带 NR），功耗 1.15 mW，分数模式 FoM −247 dB；70 MHz 频步 3 µs 内建立。*复算*：$sigma _t=414$ fs $=4.14 times 10^(-13)$ s；$(4.14 times 10^(-13))^2=1.71 times 10^(-25)$；乘 1.15 得 $1.97 times 10^(-25)$；$log _(10)(1.97 times 10^(-25))=0.294-25=-24.71$；×10 → *−247.0 dB*，与自报一致（尾数差异来自取整）。
+
+*前沿实例 2（单篇结果，条件如下）。* Tao 等（JSSC 2025）：电荷域分数 ADPLL，22 nm CMOS。整数模式：24 GHz、rms jitter 96 fs、参考杂散 −60 dBc；分数模式：约 24.5 GHz、167.8 fs、最差带内杂散 −47.8 dBc；面积 0.08 mm²（两处 jitter 积分带均 NR）。*点评*：同一颗芯片从整数切到分数，抖动从 96 fs 到 167.8 fs（约 +4.8 dB），整数模式参考杂散 −60 dBc、分数模式最差带内杂散 −47.8 dBc——抖动与杂散*同时*变差，与第九章“分数杂散四来源”互相印证：分数运转引入的周期性量化误差既抬噪声底也打杂散，不是免费的。
+
+*教程锚点。* 想系统补课，可看 Chen（IEEE Solid-State Circuits Magazine，2021）、Ho & Chen（IEEE Microwave Magazine，2019）的教程，以及 Zhang、Xu & Okada 的 2024 年综述；书目见章末。
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 10.6 边界扩张：这套玩法能推到多远
+
+*全可综合 DPLL。* 连 TDC 都用标准单元拼（可综合反相器链），整个 PLL 走纯数字流程：自动布局布线、随工艺移植、与 SoC 一起签收。代价直白：可综合延迟链的失配与 PVT 散布比定制电路差得多——设计重心从“把电路画好”转移到“把校准做狠”，10.1 的后台校准从加分项变成生存条件。
+
+*32 kHz 参考 + 过采样。* 一个省晶振的想象：只留手表晶振（32 kHz），GHz 载波全靠片上 DCO。代价先看倍频比：$2.4 thin "GHz" \/32 thin "kHz" =75 thin 000$，参考噪声经倍频抬升 $20 log _(10)(75 thin 000) approx 97.5$ dB，除非参考源相位噪声极低，否则压不过 DCO。更硬的限制是*控制更新率*：不做过采样时每 31.25 µs 才一次纠正机会；即便 4× 过采样把更新率提到 128 kHz（周期 7.8125 µs），按 10.2 的经验规则带宽仍只能做到 kHz 量级，建立毫秒级起步；分数杂散密排在 32 kHz 栅格上，难以滤除。过采样能缓解分辨率与更新率，但倍数有限，撼不动低参考本身的天花板——适合低速物联网，不是万能省晶振方案。
+
+*gear-shifting 的两副面孔。* 第五章讲过 α/ρ 切换概念，这里补工程细节：建立期把 α 取大（带宽放大几十倍），几百个周期拉平大频差；锁定后切小 α 压噪声。切换要点：α 与 ρ *同乘同一因子*——DLF 零点位置 $rho \/ alpha$ 不动，只动带宽，阻尼不突变；且要等相位误差足够小时换挡，否则系数跳变会在输出频率上打出可见台阶。快建立与稳态噪声是同一组系数的两副面孔，gear-shifting 就是让芯片按时戴不同的面孔。
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 误区纠偏
+
+*误区一：「系数是 32 位定点数，环路增益就 32 位地精确。」* 带宽正比于 $alpha K_( "TDC" )K_( "DCO" )$，后两者是漂的模拟量。全数字只覆盖公式的抽象层，代入的物理增益照样要测、要校（10.1）。
+
+*误区二：「bang-bang 鉴相增益是常数。」* $K_( "bb" )=0.798\/ sigma _t$，分母是抖动。抖动一动增益就动，带宽跟着漂，噪声通过增益反过来塑造环路动力学——bang-bang 环要按“自适应系统”分析，不能当定增益模块搬公式。
+
+*误区三：「带宽越宽，抖动一定越小。」* 宽带宽压得住 DCO 噪声，却放进更多参考/量化噪声，还加重延迟的裕度损失。积分抖动随带宽是有谷底的曲线，最优带宽在两股噪声交接点附近，不是越大越好。
+
+*误区四：「过采样 4× 就白捡 6 dB。」* 6.02 dB 是白噪模型估算，前提是量化噪声主导、提速后每样本分辨率不降；否则收益打折甚至归零（10.3(b)、练习 5）。
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 本章小结
+
+- ADPLL 的“数字精确”只精确在系数：$K_( "TDC" ),K_( "DCO" )$ 随 PVT 漂，带宽按比例漂（$K_( "DCO" )$ +30% → 带宽约 +30%，一阶近似）；增益要前台或后台（LMS，相关性归零）校准并归一化。
+- 总延迟 $T_d$ 吃裕度 $Delta "PM"=360 degree f_( "BW" )T_d$（48 MHz 参考、2 MHz 带宽、1.5 周期 → 22.5°）；带宽宜在 $f_( "ref" )\/10$ 以下量级（经验规则非定理）。
+- 鉴相三条路：延迟链 TDC（INL/折叠）；参考波形采样（$Delta V approx A omega _( "ref" ) Delta t$，4× 过采样带内噪声底约 −6 dB，模型估算）；bang-bang（$K_( "bb" )=0.798\/ sigma _t$，增益随抖动漂，可极限环）。
+- 两点调制 = 低通 + 高通拼全通；失配 $epsilon.alt$ 留下 $| epsilon.alt | thin |G_( "HP" )|$ 的频响误差，匹配靠增益归一化。数字抵消用 LMS 学耦合路径反相注入，代价：收敛、功耗、模型失配。
+- 边界：全可综合把复杂性从版图转给校准；32 kHz 参考受 75 000 倍频比与更新率限制；gear-shifting 用 α、ρ 同乘因子在快建立与低噪声间换挡。
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 练习（附答案要点）
+
+*练习 1（数值）* 某环路 $f_( "ref" )=40$ MHz，$f_( "BW" )=1$ MHz，总延迟 $T_d=2$ 个参考周期。延迟吃掉多少相位裕度？带宽提到 2 MHz 又如何？
+
+*练习 2（数值）* 参考波形采样鉴相：$A=0.5$ V，$f_( "ref" )=40$ MHz，$Delta t=20$ ps。输出电压差多大？线性假设还成立吗？
+
+*练习 3（数值）* bang-bang 鉴相器处时序抖动 $sigma _t=10$ ps。小信号等效增益多少？抖动恶化到 40 ps，增益变为原来的几分之几？环路带宽会怎样？
+
+*练习 4（排查）*某 ADPLL 实测环路带宽比设计值宽约 30%，同时带内相位噪声底明显抬高。请给出至少两个可能的根源（如鉴相/环路增益未随工作点归一化、bang-bang 时序抖动或参考噪声变化等），并说明对应的定位与验证方法。
+
+*练习 5（综合）*参考频率 $f_( "ref" ) = 48 "MHz"$，目标环路带宽 $f_( "BW" ) = 2 "MHz"$，环路总延迟 $T_d = 1.5$ 个参考周期。请判断延迟带来的相位裕度风险，并给出至少两种改进手段及其主要代价（如面积、功耗、锁定时间或噪声折中）。
+
+=== 答案要点
+
+- *练习1：* 参考周期 $T_( "ref" ) = 1\/40 "MHz" = 25 "ns"$，延迟 $T_d = 50 "ns"$。由 $Delta phi approx 360 degree dot f_( "BW" ) dot T_d$ 可得：$f_( "BW" ) = 1 "MHz"$ 时吃掉约 *$18 degree$* 相位裕度；提升至 $2 "MHz"$ 时吃掉约 *$36 degree$* 相位裕度，易导致裕度不足或 peaking 恶化。
+- *练习2：* 角频率 $omega _( "ref" ) = 2 pi times 40 "MHz"$。相位步进 $omega _( "ref" ) Delta t = 2 pi times 40 times 10^6 times 20 times 10^(-12) approx 0.00503 "rad"$（约 *$0.005 "rad"$*）；过零点附近正弦采样电压差 $Delta V approx A omega _( "ref" ) Delta t approx 0.5 "V" times 0.00503 approx$ *2.51 mV*。因 $omega _( "ref" ) Delta t << 1 "rad"$，相对误差约 $( omega _( "ref" ) Delta t)^2\/6 approx 4.2 times 10^(-6)$，*线性假设成立*。
+- *练习3：* 在常见归一化定义（如输出 $plus.minus 1$、高斯抖动下 $K_( "BBPD" ) = sqrt(2\/ pi ) \/ sigma _t$）中，$sigma _t = 10 "ps"$ 时小信号增益约为 *$0.080\/ "ps"$*。当 $sigma _t$ 恶化至 $40 "ps"$（扩大 4 倍）时，增益变为原来的 *$1\/4$*；在一阶环路近似下，环路带宽随开环增益同比例缩放，量级约为原来的 *$1\/4$*（实际受比例-积分支路与零极点位置影响会略有偏差）。
+- *练习4：*
+- *根源一（增益偏大 / 未归一化）：* DCO 增益（$K_( "DCO" )$）、TDC/BBPD 增益或数字环路滤波器比例系数偏高，导致开环增益高于设计值、带宽偏宽，并将量化/抖动噪声更多推入带内。*定位：* 扫频或闭环阶跃响应测实际带宽与 peaking，核对实测 $K_( "DCO" )$ 与环路增益字配置，关闭或固定增益校准环路对比测试。
+- *根源二（时序抖动/参考或电源噪声恶化）：* BBPD 处等效抖动减小会使小信号增益上升（拉宽带宽），或参考/电源/衬底噪声抬升直接抬高带内噪底。*定位：* 分别观测参考时钟、供电轨与数字开关活动变化时的带内相噪与锁定行为，对比不同工作点或校准状态下的噪声斜率。
+- *练习5：* $T_d = 1.5\/48 "MHz" approx 31.25 "ns"$；在 $f_( "BW" ) = 2 "MHz"$ 下，纯延迟附加相移 $Delta phi = 360 degree times 2 times 10^6 times 31.25 times 10^(-9) = 22.5 degree$。若原设计相位裕度仅约 $45 degree "--" 60 degree$，叠加后*相位裕度风险较高*，易出现振铃或稳定性余量不足。
+- *改进手段一（降低环路延迟 / 流水线重定时）：* 精简 TDC/数字滤波器关键路径与同步级数，或采用并行/低延迟架构缩短 $T_d$。*代价：* 关键时序收敛难度上升，可能需要更高时钟频率或额外寄存器/逻辑功耗与面积。
+- *改进手段二（适度下调环路带宽或增加超前补偿/零点调节）：* 略降 $f_( "BW" )$ 以减小 $2 pi f_( "BW" ) T_d$，或在环路滤波器中增加相位超前/零点调整以抵消部分相移。*代价：* 带宽降低会使 DCO 噪声被环路抑制的频段变窄、积分抖动贡献增大，并延长锁定时间；增加补偿网络会引入额外面积、设计复杂度与噪声折中。
+
+#block(above: 2.6em, below: 0.4em, sticky: true)[#line(length: 100%, stroke: 0.45pt + rgb("#e7e5e4"))]
+== 本章锚点文献
+
+- Chen, Trends and New Opportunities in Digital Phase-Locked Loop Design, IEEE Solid-State Circuits Magazine, 2021
+- Ho & Chen, Smoothing the Way for Digital Phase-Locked Loops, IEEE Microwave Magazine, 2019
+- Zhang, Xu & Okada, Digital Phase-Locked Loops: Exploring Different Boundaries, 2024
+- Du et al., A Reference-Waveform Oversampling Technique in a Fractional-N ADPLL, IEEE JSSC, 2021
+- Tao et al., A Charge-Domain Fractional-N ADPLL Based on Charge-Steering Sampling, IEEE JSSC, 2025
 #context [#metadata((vol: "pll", pages: counter(page).final().first(), pdf: "book/siliconpath-pll-book.pdf", volume: "卷二 锁相环 PLL")) <sp-vol-meta>]

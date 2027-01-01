@@ -1127,6 +1127,52 @@ def make_fig27_folding_dtc():
     (FIGS_DIR / "fig27-folding-dtc.svg").write_text("\n".join(s), encoding="utf-8")
 
 
+def make_fig28_latency_pm():
+    """Phase-margin loss from loop latency vs bandwidth (f_ref=48 MHz)."""
+    W, H = 680, 270
+    s = _svg_open(W, H, "环路延迟吃掉相位裕度")
+    s.append(_text(W / 2, 22, "延迟固定时，带宽越宽、相位裕度被吃掉越多（f_ref=48 MHz）", size=12.5, weight="bold"))
+    ox, oy, pw, ph = 80, 44, 520, 178
+    _axes2(s, ox, oy, pw, ph, "环路带宽 f_BW (MHz)", "相位裕度损失 ΔPM (°)")
+    bw = np.linspace(0, 4.8, 200)  # MHz, up to f_ref/10
+    for cycles, col, lab in [(1.0, BLUE, "T_d=1 周期"), (1.5, ACC, "T_d=1.5 周期"), (2.0, MUT, "T_d=2 周期")]:
+        dpm = 360 * bw * cycles / 48.0
+        s.append(_polyline([(ox + b / 4.8 * pw, oy + ph - d / 80 * ph) for b, d in zip(bw, dpm)], color=col, sw=2.3))
+        s.append(_text(ox + pw - 70, oy + ph - (360 * 4.8 * cycles / 48.0) / 80 * ph - 6, lab, size=10, color=col, weight="bold"))
+    # example point: 2 MHz, 1.5 cycles -> 22.5 deg
+    ex, ey = ox + 2.0 / 4.8 * pw, oy + ph - 22.5 / 80 * ph
+    s.append(f'<circle cx="{ex}" cy="{ey}" r="4.5" fill="{ACC}"/>')
+    s.append(_text(ex + 86, ey + 4, "例 10.1：2 MHz → 22.5°", size=10, color=ACC, weight="bold"))
+    s.append(_text(ox + pw - 44, oy + ph + 16, "f_ref/10", size=9.5, color=MUT))
+    s.append("</svg>")
+    (FIGS_DIR / "fig28-latency-pm.svg").write_text("\n".join(s), encoding="utf-8")
+
+
+def make_fig29_oversample_bb():
+    """Left: oversampling lowers in-band quant noise; right: BB gain vs jitter."""
+    W, H = 680, 270
+    s = _svg_open(W, H, "过采样降噪与 bang-bang 增益")
+    s.append(_text(W / 2, 22, "过采样把噪声底压低；bang-bang 增益随抖动变小（示意）", size=12.5, weight="bold"))
+    ox, oy, pw, ph = 70, 44, 240, 178
+    _axes2(s, ox, oy, pw, ph, "过采样倍数", "带内量化噪声底 (相对 dB)")
+    for k, lab in [(1, "1×"), (2, "2×"), (4, "4×"), (8, "8×")]:
+        x = ox + (np.log2(k) / 3) * pw
+        y = oy + 30 + (10 * np.log10(k)) / 12 * (ph - 50)
+        s.append(f'<rect x="{x-16}" y="{oy+ph-((ph-30)-(y-oy))}" width="32" height="{(ph-30)-(y-oy)}" fill="{BLUE}" opacity="0.75"/>')
+        s.append(_text(x, oy + ph + 16, lab, size=10))
+    s.append(_text(ox + pw / 2, oy + 18, "4× → −6.02 dB", size=10.5, color=BLUE, weight="bold"))
+    ox2 = 400
+    _axes2(s, ox2, oy, pw, ph, "抖动 σ_t (ps)", "等效增益 (1/ps)")
+    sig = np.linspace(1, 20, 200)
+    g = np.sqrt(2 / np.pi) / sig
+    s.append(_polyline([(ox2 + (v - 1) / 19 * pw, oy + ph - gg / 0.85 * ph) for v, gg in zip(sig, g)], color=ACC, sw=2.3))
+    ex, ey = ox2 + 4 / 19 * pw, oy + ph - 0.1596 / 0.85 * ph
+    s.append(f'<circle cx="{ex}" cy="{ey}" r="4.5" fill="{ACC}"/>')
+    s.append(_text(ex + 92, ey - 8, "σ=5 ps → 0.160 /ps", size=10, color=ACC, weight="bold"))
+    s.append("</svg>")
+    (FIGS_DIR / "fig29-oversample-bb.svg").write_text("\n".join(s), encoding="utf-8")
+
+
 def main():
     try:
         generate_matplotlib_figs()
@@ -1151,6 +1197,8 @@ def main():
     print("fig24-fig25 generated as pure vector SVGs")
     make_fig26_integer_boundary(); make_fig27_folding_dtc()
     print("fig26-fig27 generated as pure vector SVGs")
+    make_fig28_latency_pm(); make_fig29_oversample_bb()
+    print("fig28-fig29 generated as pure vector SVGs")
 
 
 if __name__ == "__main__":
